@@ -220,6 +220,12 @@ export class RenameItemDto {
   @MinLength(1)
   @MaxLength(500)
   name!: string;
+
+  @ApiPropertyOptional({ description: 'The item `version` this edit is based on; a mismatch answers 409 with the current item' })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  expectedVersion?: number;
 }
 
 export class MoveItemDto {
@@ -257,6 +263,12 @@ export class SetCellValueDto {
   })
   @IsOptional()
   value?: unknown;
+
+  @ApiPropertyOptional({ description: 'The item `version` this edit is based on; a mismatch answers 409 with the current item' })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  expectedVersion?: number;
 }
 
 export class BatchItemsDto {

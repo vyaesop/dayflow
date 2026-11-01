@@ -12,12 +12,13 @@ import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { extname } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import type { Readable } from 'node:stream';
-import { Database, DRIZZLE } from '../../db/db.module';
+import { Database, DRIZZLE, type Executor } from '../../db/db.module';
 import { itemIsLive } from '../../db/live';
 import { boards, columns, columnValues, files, items, updates, userProfiles } from '../../db/schema';
 import type { AuthContext } from '../../common/auth-context';
 import type { Env } from '../../config/env';
 import { BoardAccessService } from '../access/board-access.service';
+import { EventsService } from '../events/events.service';
 import {
   downloadHeaders,
   INLINE_IMAGE_TYPES,
@@ -106,6 +107,7 @@ export class FilesService {
     private readonly boardAccess: BoardAccessService,
     private readonly jwt: JwtService,
     config: ConfigService<Env, true>,
+    private readonly events: EventsService,
   ) {
     this.directUploads = config.get('S3_DIRECT_UPLOADS', { infer: true }) === true && storage.kind === 's3';
     this.presignTtlSec = config.get('S3_PRESIGN_TTL_SEC', { infer: true }) ?? 300;
@@ -270,8 +272,18 @@ export class FilesService {
       if (!board) throw new NotFoundException('File not found');
     }
 
-    await this.db.delete(files).where(eq(files.id, fileId));
-    if (row.columnId && row.itemId) await this.syncFilesCell(row.itemId, row.columnId, auth.userId);
+    const boardId = row.boardId;
+    await this.events.transaction(async (tx) => {
+      await tx.delete(files).where(eq(files.id, fileId));
+      if (!boardId) return;
+      if (row.columnId && row.itemId) await this.syncFilesCell(tx, auth, boardId, row.itemId, row.columnId);
+      await this.events.record(tx, auth, {
+        type: 'file.removed',
+        boardId,
+        itemId: row.itemId,
+        payload: { fileId, itemId: row.itemId, updateId: row.updateId, columnId: row.columnId },
+      });
+    });
     // The row is gone either way; a failed blob delete only leaves an orphan.
     await this.storage.delete(row.storageKey).catch((err: unknown) => {
       this.logger.warn(`Could not delete stored object for file ${fileId}: ${String(err)}`);
@@ -381,28 +393,40 @@ export class FilesService {
   ): Promise<FilePayload> {
     let row: typeof files.$inferSelect;
     try {
-      [row] = await this.db
-        .insert(files)
-        .values({
-          id: meta.id,
-          boardId: target.boardId,
-          itemId: target.itemId,
-          updateId: target.updateId,
-          columnId: target.columnId,
-          uploadedByUserId: auth.userId,
-          storageKey: meta.storageKey,
-          fileName: meta.fileName,
-          mimeType: meta.mimeType,
-          sizeBytes: meta.sizeBytes,
-        })
-        .returning();
+      row = await this.events.transaction(async (tx) => {
+        const [inserted] = await tx
+          .insert(files)
+          .values({
+            id: meta.id,
+            boardId: target.boardId,
+            itemId: target.itemId,
+            updateId: target.updateId,
+            columnId: target.columnId,
+            uploadedByUserId: auth.userId,
+            storageKey: meta.storageKey,
+            fileName: meta.fileName,
+            mimeType: meta.mimeType,
+            sizeBytes: meta.sizeBytes,
+          })
+          .returning();
+        const { boardId, itemId, updateId, columnId } = target;
+        if (boardId) {
+          if (columnId && itemId) await this.syncFilesCell(tx, auth, boardId, itemId, columnId);
+          await this.events.record(tx, auth, {
+            type: 'file.added',
+            boardId,
+            itemId,
+            payload: { fileId: inserted.id, itemId, updateId, columnId, fileName: inserted.fileName },
+          });
+        }
+        return inserted;
+      });
     } catch (err) {
       // No row means nothing will ever reference the bytes — do not leak them.
       await this.storage.delete(meta.storageKey).catch(() => undefined);
       throw err;
     }
 
-    if (target.columnId && target.itemId) await this.syncFilesCell(target.itemId, target.columnId, auth.userId);
     return this.present(row, await this.uploaderName(auth.userId));
   }
 
@@ -415,26 +439,52 @@ export class FilesService {
     return profile?.fullName ?? '';
   }
 
-  /** Rewrites a Files cell from the file rows that reference the column. */
-  private async syncFilesCell(itemId: string, columnId: string, userId: string): Promise<void> {
-    const rows = await this.db
+  /**
+   * Rewrites a Files cell from the file rows that reference the column, bumps
+   * the item's version and records the `cell.changed` board viewers apply.
+   */
+  private async syncFilesCell(exec: Executor, auth: AuthContext, boardId: string, itemId: string, columnId: string): Promise<void> {
+    const [stamped] = await exec
+      .update(items)
+      .set({ updatedAt: sql`now()`, updatedByUserId: auth.userId, version: sql`${items.version} + 1` })
+      .where(eq(items.id, itemId))
+      .returning({ version: items.version });
+    const [previous] = await exec
+      .select({ value: columnValues.value })
+      .from(columnValues)
+      .where(and(eq(columnValues.itemId, itemId), eq(columnValues.columnId, columnId)))
+      .limit(1);
+    const rows = await exec
       .select({ id: files.id })
       .from(files)
       .where(and(eq(files.itemId, itemId), eq(files.columnId, columnId)))
       .orderBy(files.createdAt);
-    if (rows.length === 0) {
-      await this.db.delete(columnValues).where(and(eq(columnValues.itemId, itemId), eq(columnValues.columnId, columnId)));
+    const value = rows.length ? { fileIds: rows.map((r) => r.id) } : null;
+    if (value === null) {
+      await exec.delete(columnValues).where(and(eq(columnValues.itemId, itemId), eq(columnValues.columnId, columnId)));
     } else {
-      const value = { fileIds: rows.map((r) => r.id) };
-      await this.db
+      await exec
         .insert(columnValues)
-        .values({ itemId, columnId, value, updatedByUserId: userId })
+        .values({ itemId, columnId, value, updatedByUserId: auth.userId })
         .onConflictDoUpdate({
           target: [columnValues.itemId, columnValues.columnId],
-          set: { value, updatedByUserId: userId, updatedAt: new Date() },
+          set: { value, updatedByUserId: auth.userId, updatedAt: new Date() },
         });
     }
-    await this.db.update(items).set({ updatedAt: sql`now()`, updatedByUserId: userId }).where(eq(items.id, itemId));
+    if (!stamped) return;
+    await this.events.record(exec, auth, {
+      type: 'cell.changed',
+      boardId,
+      itemId,
+      payload: {
+        itemId,
+        columnId,
+        columnType: 'files',
+        value,
+        previous: (previous?.value ?? null) as Record<string, unknown> | null,
+        version: stamped.version,
+      },
+    });
   }
 
   private present(row: typeof files.$inferSelect, uploadedByName: string): FilePayload {

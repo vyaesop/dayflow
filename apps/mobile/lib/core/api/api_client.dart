@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../auth/token_store.dart';
 import 'api_exception.dart';
+import 'client_identity.dart';
 
 /// Resolves the API origin for the current platform.
 /// Override with: flutter run --dart-define=API_BASE_URL=https://api.dayflow.app
@@ -18,8 +19,9 @@ String apiBaseUrl() {
 
 typedef SessionExpiredHandler = void Function();
 
-/// Thin typed wrapper over Dio with bearer injection and single-flight
-/// refresh-on-401. All repositories go through this.
+/// Thin typed wrapper over Dio with bearer injection, the per-instance
+/// `X-Client-Id` (see [ClientIdentity]) and single-flight refresh-on-401.
+/// All repositories go through this.
 class ApiClient {
   ApiClient._() {
     _dio = Dio(BaseOptions(
@@ -34,6 +36,7 @@ class ApiClient {
         if (token != null && options.headers['Authorization'] == null && options.extra['noAuth'] != true) {
           options.headers['Authorization'] = 'Bearer $token';
         }
+        options.headers['X-Client-Id'] = ClientIdentity.instance.id;
         handler.next(options);
       },
       onError: (error, handler) async {

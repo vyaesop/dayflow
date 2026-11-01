@@ -72,6 +72,24 @@ const envSchema = z
       .url()
       .optional()
       .transform((v) => v?.replace(/\/+$/, '')),
+    /**
+     * Shared secret for `/v1/internal/jobs/drain` (sent as `Authorization:
+     * Bearer <secret>`, which is what Vercel Cron does). Unset disables the
+     * endpoint.
+     */
+    CRON_SECRET: z
+      .string()
+      .optional()
+      .transform((v) => (v?.trim() ? v.trim() : undefined))
+      .refine((v) => v === undefined || v.length >= 16, 'must be at least 16 characters'),
+    /**
+     * `inline` runs the job worker inside the API process (long-running
+     * hosts); `off` leaves jobs to `npm run worker` or the drain endpoint.
+     * Serverless entrypoints never start the loop regardless.
+     */
+    JOBS_WORKER: z.enum(['inline', 'off']).default('inline'),
+    /** Idle poll interval of the job worker; LISTEN/NOTIFY wakes it sooner when available. */
+    JOBS_POLL_MS: z.coerce.number().int().min(50).max(60_000).default(1_000),
   })
   .superRefine((env, ctx) => {
     if (env.STORAGE_DRIVER === 's3' && !env.S3_BUCKET) {

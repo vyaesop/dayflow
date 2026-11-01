@@ -14,9 +14,32 @@ export const DB_POOL = Symbol('DB_POOL');
 
 export type Database = NodePgDatabase<typeof schema>;
 export type DbPool = Pool | NeonPool;
+/** The handle a `db.transaction(async (tx) => …)` callback receives. */
+export type Tx = Parameters<Parameters<Database['transaction']>[0]>[0];
+/** Anything queries can run on: the pool or an open transaction. */
+export type Executor = Database | Tx;
 
-function isNeonUrl(url: string): boolean {
+export function isNeonUrl(url: string): boolean {
   return /neon\.tech/i.test(url);
+}
+
+/** The URL the app's pool connects to: DB_LIVE_URL when set (non-empty), else DATABASE_URL. */
+export function primaryDatabaseUrl(config: ConfigService<Env, true>): string {
+  const liveUrl: string | undefined = config.get('DB_LIVE_URL', { infer: true });
+  // An empty DB_LIVE_URL counts as unset, so it can be overridden away in a shell.
+  return liveUrl?.trim() ? liveUrl : config.getOrThrow('DATABASE_URL', { infer: true });
+}
+
+/**
+ * A URL that supports session state (LISTEN), or null when only a pooled
+ * endpoint is known. LISTEN registrations live on one server connection, so
+ * they do not survive a transaction-mode pooler such as Neon's `-pooler` host.
+ */
+export function listenDatabaseUrl(config: ConfigService<Env, true>): string | null {
+  const direct = config.get('DIRECT_DATABASE_URL', { infer: true });
+  if (direct?.trim()) return direct;
+  const url = primaryDatabaseUrl(config);
+  return isNeonUrl(url) ? null : url;
 }
 
 @Global()
@@ -26,9 +49,7 @@ function isNeonUrl(url: string): boolean {
       provide: DB_POOL,
       inject: [ConfigService],
       useFactory: (config: ConfigService<Env, true>): DbPool => {
-        const liveUrl: string | undefined = config.get('DB_LIVE_URL', { infer: true });
-        // An empty DB_LIVE_URL counts as unset, so it can be overridden away in a shell.
-        const url = liveUrl?.trim() ? liveUrl : config.getOrThrow('DATABASE_URL', { infer: true });
+        const url = primaryDatabaseUrl(config);
         let pool: DbPool;
         if (isNeonUrl(url)) {
           neonConfig.webSocketConstructor = ws;

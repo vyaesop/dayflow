@@ -340,12 +340,17 @@ class BoardItem {
     this.updatedByUserId,
     this.parentItemId,
     this.subitems = const [],
+    this.version = 0,
   });
 
   final String id;
   final String name;
   final double position;
   final int updatesCount;
+
+  /// Optimistic-concurrency token from the server (0 = unknown). Sent back as
+  /// `expectedVersion` on renames and cell writes; a mismatch answers 409.
+  final int version;
 
   /// columnId → raw value json (shape owned by the column type).
   final Map<String, dynamic> values;
@@ -380,6 +385,7 @@ class BoardItem {
         subitems: (json['subitems'] as List<dynamic>? ?? const [])
             .map((s) => BoardItem.fromJson(s as Map<String, dynamic>))
             .toList(),
+        version: (json['version'] as num?)?.toInt() ?? 0,
       );
 
   BoardItem copyWith({
@@ -389,6 +395,7 @@ class BoardItem {
     DateTime? updatedAt,
     String? updatedByUserId,
     List<BoardItem>? subitems,
+    int? version,
   }) =>
       BoardItem(
         id: id,
@@ -403,6 +410,7 @@ class BoardItem {
         updatedByUserId: updatedByUserId ?? this.updatedByUserId,
         parentItemId: parentItemId,
         subitems: subitems ?? this.subitems,
+        version: version ?? this.version,
       );
 
   /// Count of subitems whose status cell sits on a label marked done.
@@ -588,6 +596,21 @@ class BoardView {
       );
 }
 
+/// Someone currently viewing a board (realtime presence).
+class BoardViewer {
+  const BoardViewer({required this.userId, required this.fullName, this.avatarUrl});
+
+  final String userId;
+  final String fullName;
+  final String? avatarUrl;
+
+  factory BoardViewer.fromJson(Map<String, dynamic> json) => BoardViewer(
+        userId: json['userId'] as String,
+        fullName: json['fullName'] as String? ?? '',
+        avatarUrl: json['avatarUrl'] as String?,
+      );
+}
+
 class BoardDetail {
   const BoardDetail({
     required this.id,
@@ -603,11 +626,19 @@ class BoardDetail {
     this.views = const [],
     this.canEdit = true,
     this.canManage = false,
+    this.seq = 0,
+    this.viewers = const [],
   });
 
   final String id;
   final String name;
   final String? description;
+
+  /// The board's event sequence this snapshot reflects; realtime resumes after it.
+  final int seq;
+
+  /// Who is looking at the board right now (live presence; empty when offline).
+  final List<BoardViewer> viewers;
   final String type;
   final String workspaceId;
   final String workspaceName;
@@ -651,6 +682,7 @@ class BoardDetail {
           .toList(),
       canEdit: me['canEdit'] as bool? ?? true,
       canManage: me['canManage'] as bool? ?? false,
+      seq: (json['seq'] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -661,6 +693,7 @@ class BoardDetail {
     List<BoardColumn>? columns,
     List<BoardGroup>? groups,
     List<BoardView>? views,
+    List<BoardViewer>? viewers,
   }) =>
       BoardDetail(
         id: id,
@@ -676,6 +709,8 @@ class BoardDetail {
         views: views ?? this.views,
         canEdit: canEdit,
         canManage: canManage,
+        seq: seq,
+        viewers: viewers ?? this.viewers,
       );
 
   /// Replaces one group in place, preserving order.
