@@ -2,9 +2,8 @@ import { Module } from '@nestjs/common';
 import { MaintenanceService } from './maintenance.service';
 
 /**
- * The @Cron methods only fire when ScheduleModule is registered (see
- * AppModule — it is skipped on serverless, where no process lives long
- * enough to host a cron).
+ * Housekeeping as recurring jobs on the Postgres queue (see
+ * MaintenanceService), so it runs on long-running and serverless hosts alike.
  */
 @Module({ providers: [MaintenanceService] })
 export class MaintenanceModule {}

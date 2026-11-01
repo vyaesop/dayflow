@@ -251,9 +251,9 @@ export class BoardsController {
   }
 
   @Patch('items/:id')
-  @ApiOperation({ summary: 'Rename an item' })
+  @ApiOperation({ summary: 'Rename an item (409 with the current item when `expectedVersion` is stale)' })
   renameItem(@CurrentAuth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Body() dto: RenameItemDto) {
-    return this.itemWrites.renameItem(auth, id, dto.name);
+    return this.itemWrites.renameItem(auth, id, dto.name, dto.expectedVersion);
   }
 
   @Post('items/:id/move')
@@ -310,14 +310,14 @@ export class BoardsController {
   }
 
   @Put('items/:itemId/columns/:columnId')
-  @ApiOperation({ summary: 'Set or clear one cell value' })
+  @ApiOperation({ summary: 'Set or clear one cell value (409 with the current item when `expectedVersion` is stale)' })
   setCellValue(
     @CurrentAuth() auth: AuthContext,
     @Param('itemId', ParseUUIDPipe) itemId: string,
     @Param('columnId', ParseUUIDPipe) columnId: string,
     @Body() dto: SetCellValueDto,
   ) {
-    return this.itemWrites.setCellValue(auth, itemId, columnId, dto.value ?? null);
+    return this.itemWrites.setCellValue(auth, itemId, columnId, dto.value ?? null, dto.expectedVersion);
   }
 
   // ------------------------------------------------------------------ columns

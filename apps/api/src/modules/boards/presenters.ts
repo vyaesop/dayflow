@@ -9,6 +9,8 @@ export interface ItemPayload {
   updatesCount: number;
   values: Record<string, unknown>;
   serial: number;
+  /** Optimistic-concurrency token: send it back as `expectedVersion` on renames and cell writes. */
+  version: number;
   createdAt: string;
   createdByUserId: string | null;
   updatedAt: string;
@@ -51,6 +53,7 @@ export function presentItem(
     updatesCount,
     values,
     serial: row.serial,
+    version: row.version,
     createdAt: row.createdAt.toISOString(),
     createdByUserId: row.createdByUserId,
     updatedAt: row.updatedAt.toISOString(),

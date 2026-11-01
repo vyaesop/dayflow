@@ -96,6 +96,9 @@ export default async function setup(project: TestProject): Promise<() => Promise
       THROTTLE_DISABLED: 'true',
       UPLOAD_DIR: join(workDir, 'uploads'),
       PUBLIC_BASE_URL: `http://127.0.0.1:${apiPort}`,
+      // Drain endpoint auth and a snappy job worker (see events.int.ts).
+      CRON_SECRET: 'integration-cron-secret-0123456789',
+      JOBS_POLL_MS: '200',
       ...(process.env.INT_API_ENV ? JSON.parse(process.env.INT_API_ENV) : {}),
     },
     stdio: ['ignore', 'pipe', 'pipe'],

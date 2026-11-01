@@ -66,6 +66,18 @@ describe('validateEnv', () => {
     expect(() => validateEnv({ ...minimal, PUBLIC_BASE_URL: 'not a url' })).toThrow(/PUBLIC_BASE_URL/);
   });
 
+  it('configures the job queue: inline worker by default, optional drain secret', () => {
+    const env = validateEnv(minimal);
+    expect(env.JOBS_WORKER).toBe('inline');
+    expect(env.JOBS_POLL_MS).toBe(1_000);
+    expect(env.CRON_SECRET).toBeUndefined();
+
+    expect(validateEnv({ ...minimal, CRON_SECRET: '' }).CRON_SECRET).toBeUndefined();
+    expect(validateEnv({ ...minimal, CRON_SECRET: 'a-long-enough-cron-secret' }).CRON_SECRET).toBe('a-long-enough-cron-secret');
+    expect(() => validateEnv({ ...minimal, CRON_SECRET: 'short' })).toThrow(/CRON_SECRET/);
+    expect(validateEnv({ ...minimal, JOBS_WORKER: 'off', JOBS_POLL_MS: '250' })).toMatchObject({ JOBS_WORKER: 'off', JOBS_POLL_MS: 250 });
+  });
+
   describe('production hardening', () => {
     const production = {
       ...minimal,

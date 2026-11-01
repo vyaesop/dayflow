@@ -22,6 +22,7 @@ import { BoardContextService } from '../access/board-context.service';
 import { ActivityService, type ActivityEntry } from '../activity/activity.service';
 import { presentColumn, presentItem, type ColumnPayload, type ItemPayload } from '../boards/presenters';
 import { FilesService, type FilePayload } from '../files/files.service';
+import { EventsService } from '../events/events.service';
 import { NotifierService } from '../notifications/notifier.service';
 import { docToPlainText, mentionsIn, normalizeStoredDoc, parseMarkdownLite, serializeDoc, type Doc } from './rich-text';
 
@@ -40,6 +41,8 @@ export interface ItemDetailPayload {
   createdByUserId: string | null;
   updatedByUserId: string | null;
   serial: number;
+  /** Optimistic-concurrency token for renames and cell writes. */
+  version: number;
   parent: { id: string; name: string } | null;
   values: Record<string, unknown>;
   /** Columns of this item's level (item columns, or the subitem set for a subitem). */
@@ -103,6 +106,7 @@ export class ItemsService {
     private readonly ctx: BoardContextService,
     private readonly activity: ActivityService,
     private readonly files: FilesService,
+    private readonly events: EventsService,
   ) {}
 
   async getItem(auth: AuthContext, itemId: string): Promise<ItemDetailPayload> {
@@ -183,6 +187,7 @@ export class ItemsService {
       createdByUserId: item.createdByUserId,
       updatedByUserId: item.updatedByUserId,
       serial: item.serial,
+      version: item.version,
       parent: parentRow[0] ? { id: parentRow[0].id, name: parentRow[0].name } : null,
       values,
       columns: cols.filter((c) => c.scope === ownScope).map(presentColumn),
@@ -250,47 +255,68 @@ export class ItemsService {
       .where(eq(userProfiles.userId, auth.userId))
       .limit(1);
 
-    const [created] = await this.db
-      .insert(updates)
-      .values({
-        boardId: target.boardId,
-        itemId: target.itemId,
-        authorUserId: auth.userId,
-        parentId: parentId ?? null,
-        body: doc,
-        bodyText,
-        mentionedUserIds: notifyMention,
-      })
-      .returning();
-
     const [board] = await this.db.select({ name: boards.name }).from(boards).where(eq(boards.id, target.boardId)).limit(1);
     const snippet = bodyText.slice(0, 140);
-    const basePayload = {
-      boardId: target.boardId,
-      boardName: board?.name ?? '',
-      itemId: target.itemId ?? undefined,
-      itemName: target.itemName ?? board?.name ?? '',
-      updateId: created.id,
-      snippet,
-    };
 
-    // Replying notifies the parent author (never yourself, never twice).
-    if (parentAuthorId && parentAuthorId !== auth.userId && !notifyMention.includes(parentAuthorId)) {
-      await this.notifier.dispatch([
-        { accountId: auth.accountId, userId: parentAuthorId, type: 'reply', actorUserId: auth.userId, payload: basePayload },
-      ]);
-    }
-    if (notifyMention.length) {
-      await this.notifier.dispatch(
-        notifyMention.map((userId) => ({
-          accountId: auth.accountId,
-          userId,
-          type: 'mention' as const,
-          actorUserId: auth.userId,
-          payload: { ...basePayload, everyone: everyone && !mentioned.includes(userId) },
-        })),
-      );
-    }
+    // The update, its notifications (and their email jobs) and the domain
+    // event commit together.
+    const created = await this.events.transaction(async (tx) => {
+      const [row] = await tx
+        .insert(updates)
+        .values({
+          boardId: target.boardId,
+          itemId: target.itemId,
+          authorUserId: auth.userId,
+          parentId: parentId ?? null,
+          body: doc,
+          bodyText,
+          mentionedUserIds: notifyMention,
+        })
+        .returning();
+
+      const basePayload = {
+        boardId: target.boardId,
+        boardName: board?.name ?? '',
+        itemId: target.itemId ?? undefined,
+        itemName: target.itemName ?? board?.name ?? '',
+        updateId: row.id,
+        snippet,
+      };
+
+      // Replying notifies the parent author (never yourself, never twice).
+      if (parentAuthorId && parentAuthorId !== auth.userId && !notifyMention.includes(parentAuthorId)) {
+        await this.notifier.dispatch(
+          [{ accountId: auth.accountId, userId: parentAuthorId, type: 'reply', actorUserId: auth.userId, payload: basePayload }],
+          { tx },
+        );
+      }
+      if (notifyMention.length) {
+        await this.notifier.dispatch(
+          notifyMention.map((userId) => ({
+            accountId: auth.accountId,
+            userId,
+            type: 'mention' as const,
+            actorUserId: auth.userId,
+            payload: { ...basePayload, everyone: everyone && !mentioned.includes(userId) },
+          })),
+          { tx },
+        );
+      }
+      await this.events.record(tx, auth, {
+        type: 'update.created',
+        boardId: target.boardId,
+        itemId: target.itemId,
+        payload: {
+          updateId: row.id,
+          itemId: target.itemId,
+          parentId: parentId ?? null,
+          authorUserId: auth.userId,
+          snippet,
+          mentionedUserIds: notifyMention,
+        },
+      });
+      return row;
+    });
 
     return {
       id: created.id,
@@ -320,10 +346,18 @@ export class ItemsService {
     const { userIds } = mentionsIn(doc);
     const mentioned = await this.activeMembers(auth, userIds);
 
-    await this.db
-      .update(updates)
-      .set({ body: doc, bodyText, mentionedUserIds: mentioned, editedAt: new Date() })
-      .where(eq(updates.id, updateId));
+    await this.events.transaction(async (tx) => {
+      await tx
+        .update(updates)
+        .set({ body: doc, bodyText, mentionedUserIds: mentioned, editedAt: new Date() })
+        .where(eq(updates.id, updateId));
+      await this.events.record(tx, auth, {
+        type: 'update.edited',
+        boardId: row.boardId,
+        itemId: row.itemId,
+        payload: { updateId, itemId: row.itemId },
+      });
+    });
     const [hydrated] = await this.hydratedUpdates(auth, eq(updates.id, updateId), { includeReplies: false });
     return hydrated;
   }
@@ -429,9 +463,17 @@ export class ItemsService {
     if (row.authorUserId !== auth.userId && auth.role !== 'admin') {
       throw new ForbiddenException('You can only delete your own updates');
     }
-    // Replies have no FK to their parent, so remove them explicitly.
-    await this.db.delete(updates).where(eq(updates.parentId, updateId));
-    await this.db.delete(updates).where(eq(updates.id, updateId));
+    await this.events.transaction(async (tx) => {
+      // Replies have no FK to their parent, so remove them explicitly.
+      await tx.delete(updates).where(eq(updates.parentId, updateId));
+      await tx.delete(updates).where(eq(updates.id, updateId));
+      await this.events.record(tx, auth, {
+        type: 'update.deleted',
+        boardId: row.boardId,
+        itemId: row.itemId,
+        payload: { updateId, itemId: row.itemId },
+      });
+    });
     return { ok: true };
   }
 
@@ -439,7 +481,7 @@ export class ItemsService {
 
   private async updateInAccount(auth: AuthContext, updateId: string) {
     const [row] = await this.db
-      .select({ id: updates.id, authorUserId: updates.authorUserId, boardId: updates.boardId })
+      .select({ id: updates.id, authorUserId: updates.authorUserId, boardId: updates.boardId, itemId: updates.itemId })
       .from(updates)
       .innerJoin(boards, eq(updates.boardId, boards.id))
       .where(and(eq(updates.id, updateId), eq(boards.accountId, auth.accountId), this.boardAccess.visibleTo(auth)))

@@ -1,5 +1,6 @@
 import {
   type AnyPgColumn,
+  bigint,
   boolean,
   doublePrecision,
   index,
@@ -46,6 +47,8 @@ export const boards = pgTable(
     /** Archive keeps the board indefinitely; trash is purged 30 days after `trashedAt`. */
     archivedAt: timestamp('archived_at', { withTimezone: true }),
     trashedAt: timestamp('trashed_at', { withTimezone: true }),
+    /** Last per-board domain event sequence number (see `domain_events.seq`). */
+    eventSeq: bigint('event_seq', { mode: 'number' }).notNull().default(0),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -134,6 +137,8 @@ export const items = pgTable(
     parentItemId: uuid('parent_item_id').references((): AnyPgColumn => items.id, { onDelete: 'cascade' }),
     /** Stable per-board sequence number, shown by the Item ID column. */
     serial: integer('serial').notNull(),
+    /** Optimistic-concurrency counter, bumped by every write to the item or its cells. */
+    version: integer('version').notNull().default(1),
     createdByUserId: uuid('created_by_user_id').references(() => users.id, { onDelete: 'set null' }),
     updatedByUserId: uuid('updated_by_user_id').references(() => users.id, { onDelete: 'set null' }),
     /** Archive keeps the item indefinitely; trash is purged 30 days after `trashedAt`. */

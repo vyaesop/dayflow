@@ -46,6 +46,13 @@ export interface BoardPayload {
   members: Array<{ userId: string; fullName: string; avatarUrl: string | null; role: string }>;
   views: ViewPayload[];
   me: { userId: string; canEdit: boolean; canManage: boolean };
+  /**
+   * The board's event sequence, read before the rest of the snapshot: the
+   * payload reflects every event up to `seq` (and possibly a few after).
+   * Subscribe to realtime with `sinceSeq: seq` to receive everything after
+   * it; re-applying an event the snapshot already contains is harmless.
+   */
+  seq: number;
 }
 
 export function presentView(view: typeof boardViews.$inferSelect): ViewPayload {
@@ -80,6 +87,7 @@ export class BoardsService {
         type: boards.type,
         workspaceId: boards.workspaceId,
         workspaceName: workspaces.name,
+        seq: boards.eventSeq,
       })
       .from(boards)
       .innerJoin(workspaces, eq(boards.workspaceId, workspaces.id))
@@ -170,6 +178,7 @@ export class BoardsService {
       members: memberRows,
       views: viewRows.map(presentView),
       me: { userId: auth.userId, canEdit, canManage },
+      seq: Number(board.seq),
     };
   }
 

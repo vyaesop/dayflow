@@ -1237,7 +1237,7 @@
             "bearer": []
           }
         ],
-        "summary": "Rename an item",
+        "summary": "Rename an item (409 with the current item when `expectedVersion` is stale)",
         "tags": [
           "boards"
         ]
@@ -1569,7 +1569,7 @@
             "bearer": []
           }
         ],
-        "summary": "Set or clear one cell value",
+        "summary": "Set or clear one cell value (409 with the current item when `expectedVersion` is stale)",
         "tags": [
           "boards"
         ]
@@ -3648,6 +3648,10 @@
         "properties": {
           "name": {
             "type": "string"
+          },
+          "expectedVersion": {
+            "type": "number",
+            "description": "The item `version` this edit is based on; a mismatch answers 409 with the current item"
           }
         },
         "required": [
@@ -3695,6 +3699,10 @@
             "example": {
               "labelId": "done"
             }
+          },
+          "expectedVersion": {
+            "type": "number",
+            "description": "The item `version` this edit is based on; a mismatch answers 409 with the current item"
           }
         },
         "required": [

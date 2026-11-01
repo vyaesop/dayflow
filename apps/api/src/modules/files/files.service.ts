@@ -6,12 +6,13 @@ import { mkdir, unlink, writeFile } from 'node:fs/promises';
 import { dirname, extname, join, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import type { ReadStream } from 'node:fs';
-import { Database, DRIZZLE } from '../../db/db.module';
+import { Database, DRIZZLE, type Executor } from '../../db/db.module';
 import { itemIsLive } from '../../db/live';
 import { boards, columns, columnValues, files, items, updates, userProfiles } from '../../db/schema';
 import type { AuthContext } from '../../common/auth-context';
 import type { Env } from '../../config/env';
 import { BoardAccessService } from '../access/board-access.service';
+import { EventsService } from '../events/events.service';
 import { INLINE_IMAGE_TYPES, normalizeMime } from './files.policy';
 
 export const MAX_UPLOAD_BYTES = 15 * 1024 * 1024; // 15MB
@@ -48,6 +49,7 @@ export class FilesService {
     @Inject(DRIZZLE) private readonly db: Database,
     private readonly boardAccess: BoardAccessService,
     config: ConfigService<Env, true>,
+    private readonly events: EventsService,
   ) {
     this.root = resolve(
       config.get('UPLOAD_DIR', { infer: true }) ?? join(__dirname, '..', '..', '..', '..', '..', '.uploads'),
@@ -139,23 +141,33 @@ export class FilesService {
     await mkdir(dirname(absolute), { recursive: true });
     await writeFile(absolute, file.buffer);
 
-    const [row] = await this.db
-      .insert(files)
-      .values({
-        id,
-        boardId,
-        itemId,
-        updateId,
-        columnId,
-        uploadedByUserId: auth.userId,
-        storageKey,
-        fileName: file.originalname || 'file',
-        mimeType: file.mimetype || 'application/octet-stream',
-        sizeBytes: file.size,
-      })
-      .returning();
-
-    if (columnId && itemId) await this.syncFilesCell(itemId, columnId, auth.userId);
+    const row = await this.events.transaction(async (tx) => {
+      const [inserted] = await tx
+        .insert(files)
+        .values({
+          id,
+          boardId,
+          itemId,
+          updateId,
+          columnId,
+          uploadedByUserId: auth.userId,
+          storageKey,
+          fileName: file.originalname || 'file',
+          mimeType: file.mimetype || 'application/octet-stream',
+          sizeBytes: file.size,
+        })
+        .returning();
+      if (boardId) {
+        if (columnId && itemId) await this.syncFilesCell(tx, auth, boardId, itemId, columnId);
+        await this.events.record(tx, auth, {
+          type: 'file.added',
+          boardId,
+          itemId,
+          payload: { fileId: inserted.id, itemId, updateId, columnId, fileName: inserted.fileName },
+        });
+      }
+      return inserted;
+    });
 
     const [profile] = await this.db
       .select({ fullName: userProfiles.fullName })
@@ -184,26 +196,52 @@ export class FilesService {
     return out;
   }
 
-  /** Rewrites a Files cell from the file rows that reference the column. */
-  private async syncFilesCell(itemId: string, columnId: string, userId: string): Promise<void> {
-    const rows = await this.db
+  /**
+   * Rewrites a Files cell from the file rows that reference the column, bumps
+   * the item's version and records the `cell.changed` board viewers apply.
+   */
+  private async syncFilesCell(exec: Executor, auth: AuthContext, boardId: string, itemId: string, columnId: string): Promise<void> {
+    const [stamped] = await exec
+      .update(items)
+      .set({ updatedAt: sql`now()`, updatedByUserId: auth.userId, version: sql`${items.version} + 1` })
+      .where(eq(items.id, itemId))
+      .returning({ version: items.version });
+    const [previous] = await exec
+      .select({ value: columnValues.value })
+      .from(columnValues)
+      .where(and(eq(columnValues.itemId, itemId), eq(columnValues.columnId, columnId)))
+      .limit(1);
+    const rows = await exec
       .select({ id: files.id })
       .from(files)
       .where(and(eq(files.itemId, itemId), eq(files.columnId, columnId)))
       .orderBy(files.createdAt);
-    if (rows.length === 0) {
-      await this.db.delete(columnValues).where(and(eq(columnValues.itemId, itemId), eq(columnValues.columnId, columnId)));
+    const value = rows.length ? { fileIds: rows.map((r) => r.id) } : null;
+    if (value === null) {
+      await exec.delete(columnValues).where(and(eq(columnValues.itemId, itemId), eq(columnValues.columnId, columnId)));
     } else {
-      const value = { fileIds: rows.map((r) => r.id) };
-      await this.db
+      await exec
         .insert(columnValues)
-        .values({ itemId, columnId, value, updatedByUserId: userId })
+        .values({ itemId, columnId, value, updatedByUserId: auth.userId })
         .onConflictDoUpdate({
           target: [columnValues.itemId, columnValues.columnId],
-          set: { value, updatedByUserId: userId, updatedAt: new Date() },
+          set: { value, updatedByUserId: auth.userId, updatedAt: new Date() },
         });
     }
-    await this.db.update(items).set({ updatedAt: sql`now()`, updatedByUserId: userId }).where(eq(items.id, itemId));
+    if (!stamped) return;
+    await this.events.record(exec, auth, {
+      type: 'cell.changed',
+      boardId,
+      itemId,
+      payload: {
+        itemId,
+        columnId,
+        columnType: 'files',
+        value,
+        previous: (previous?.value ?? null) as Record<string, unknown> | null,
+        version: stamped.version,
+      },
+    });
   }
 
   async listForItem(auth: AuthContext, itemId: string): Promise<FilePayload[]> {
@@ -237,8 +275,18 @@ export class FilesService {
       if (!board) throw new NotFoundException('File not found');
     }
 
-    await this.db.delete(files).where(eq(files.id, fileId));
-    if (row.columnId && row.itemId) await this.syncFilesCell(row.itemId, row.columnId, auth.userId);
+    const boardId = row.boardId;
+    await this.events.transaction(async (tx) => {
+      await tx.delete(files).where(eq(files.id, fileId));
+      if (!boardId) return;
+      if (row.columnId && row.itemId) await this.syncFilesCell(tx, auth, boardId, row.itemId, row.columnId);
+      await this.events.record(tx, auth, {
+        type: 'file.removed',
+        boardId,
+        itemId: row.itemId,
+        payload: { fileId, itemId: row.itemId, updateId: row.updateId, columnId: row.columnId },
+      });
+    });
     await unlink(join(this.root, row.storageKey)).catch(() => undefined);
     return { ok: true };
   }

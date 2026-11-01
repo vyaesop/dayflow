@@ -1,5 +1,7 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import '../api/client_identity.dart';
+
 /// Persists the session tokens in platform secure storage
 /// (Keychain / Keystore / encrypted prefs / WebCrypto-backed storage on web).
 class TokenStore {
@@ -34,6 +36,9 @@ class TokenStore {
   }
 
   Future<void> restore() async {
+    // Startup is the one place every launch passes through before its first
+    // authenticated request, so the client id is settled here too.
+    await ClientIdentity.instance.load();
     _accessToken = await _storage.read(key: _kAccess);
   }
 

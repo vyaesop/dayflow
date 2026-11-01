@@ -173,7 +173,12 @@ class BoardRepository {
   Future<BoardItem> createSubitem({required String parentItemId, required String name}) async =>
       BoardItem.fromJson(await _api.post('/items/$parentItemId/subitems', body: {'name': name}));
 
-  Future<void> renameItem(String itemId, String name) => _api.patch('/items/$itemId', body: {'name': name});
+  /// Renames an item; with [expectedVersion] the server answers 409 if someone
+  /// changed it since. Returns the item's new version.
+  Future<int?> renameItem(String itemId, String name, {int? expectedVersion}) async {
+    final json = await _api.patch('/items/$itemId', body: {'name': name, 'expectedVersion': ?expectedVersion});
+    return (json['version'] as num?)?.toInt();
+  }
 
   Future<void> moveItem({required String itemId, String? groupId, String? afterItemId}) =>
       _api.post('/items/$itemId/move', body: {'groupId': ?groupId, 'afterItemId': afterItemId});
@@ -196,9 +201,22 @@ class BoardRepository {
     required String itemId,
     required String columnId,
     required Map<String, dynamic>? value,
+  }) async =>
+      (await writeCell(itemId: itemId, columnId: columnId, value: value)).value;
+
+  /// Sets one cell and returns the stored (canonical) value with the item's
+  /// new version. With [expectedVersion] a concurrent change answers 409.
+  Future<({Map<String, dynamic>? value, int? version})> writeCell({
+    required String itemId,
+    required String columnId,
+    required Map<String, dynamic>? value,
+    int? expectedVersion,
   }) async {
-    final json = await _api.put('/items/$itemId/columns/$columnId', body: {'value': value});
-    return json['value'] as Map<String, dynamic>?;
+    final json = await _api.put(
+      '/items/$itemId/columns/$columnId',
+      body: {'value': value, 'expectedVersion': ?expectedVersion},
+    );
+    return (value: json['value'] as Map<String, dynamic>?, version: (json['version'] as num?)?.toInt());
   }
 
   /// One transactional action over many items; returns how many were affected.

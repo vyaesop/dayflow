@@ -25,6 +25,7 @@ import 'columns_sheet.dart';
 import 'conditional_colors_sheet.dart';
 import 'create_board_screen.dart' show boardTypeOptions;
 import 'filter_builder_sheet.dart';
+import 'presence_avatars.dart';
 import 'sort_sheet.dart';
 import 'subitem_rows.dart';
 import 'summary_footer.dart';
@@ -223,6 +224,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
           else
             ...state.maybeWhen(
               data: (board) => [
+                PresenceAvatars(viewers: board.viewers, meUserId: meUserId),
                 IconButton(
                   icon: Icon(
                     board.isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
