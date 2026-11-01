@@ -5,11 +5,15 @@ import 'package:go_router/go_router.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
+import '../../l10n/locale_controller.dart';
 import '../../ui/widgets/df_avatar.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
 import '../../ui/widgets/df_text_field.dart';
 import '../members/members_providers.dart';
+import '../settings/settings_screen.dart' show accountRoleLabel;
+import '../../ui/layout/adaptive.dart';
 
 /// "More" tab — profile header, shortcuts, sign out.
 class MoreScreen extends ConsumerWidget {
@@ -20,10 +24,11 @@ class MoreScreen extends ConsumerWidget {
     final auth = ref.watch(authControllerProvider);
     final me = auth is SignedIn ? auth.me : null;
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('More'), centerTitle: false, titleSpacing: DfSpacing.md),
-      body: ListView(
+      appBar: AppBar(title: Text(l10n.navMore), centerTitle: false, titleSpacing: DfSpacing.md),
+      body: DfMaxWidth(child: ListView(
         padding: const EdgeInsets.all(DfSpacing.md),
         children: [
           if (me != null)
@@ -36,7 +41,7 @@ class MoreScreen extends ConsumerWidget {
                     Text(me.fullName, style: text.titleMedium),
                     Text(me.email, style: text.bodySmall),
                     const SizedBox(height: DfSpacing.xxs),
-                    Text('${me.account.name} · ${me.account.role}', style: text.labelSmall),
+                    Text(l10n.moreAccountRole(me.account.name, accountRoleLabel(l10n, me.account.role)), style: text.labelSmall),
                   ]),
                 ),
               ]),
@@ -44,52 +49,56 @@ class MoreScreen extends ConsumerWidget {
           const SizedBox(height: DfSpacing.md),
           _MoreTile(
             icon: Icons.dynamic_feed_rounded,
-            label: 'Update Feed',
+            label: l10n.moreUpdateFeed,
             onTap: () => context.push('/feed'),
           ),
           _MoreTile(
             icon: Icons.search_rounded,
-            label: 'Search',
+            label: l10n.navSearch,
             onTap: () => context.push('/search'),
           ),
           _MoreTile(
             icon: Icons.dashboard_customize_outlined,
-            label: 'New board',
+            label: l10n.moreNewBoard,
             onTap: () => context.push('/boards-new'),
           ),
           _MoreTile(
             icon: Icons.settings_outlined,
-            label: 'Settings',
+            label: l10n.navSettings,
             onTap: () => context.push('/settings'),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: DfSpacing.xs),
+            child: DfCard(padding: EdgeInsets.zero, child: const LanguageTile()),
           ),
           _MoreTile(
             icon: Icons.people_outline_rounded,
-            label: 'Members & invitations',
+            label: l10n.moreMembers,
             onTap: () => context.push('/members'),
           ),
           _MoreTile(
             icon: Icons.archive_outlined,
-            label: 'Archive & trash',
+            label: l10n.moreArchive,
             onTap: () => context.push('/archive'),
           ),
           _MoreTile(
             icon: Icons.mail_outline_rounded,
-            label: 'Accept an invitation',
+            label: l10n.moreAcceptInvite,
             onTap: () => _showAcceptInvite(context, ref),
           ),
           _MoreTile(
             icon: Icons.help_outline_rounded,
-            label: 'Help & support',
+            label: l10n.supportTitle,
             onTap: () => context.push('/support'),
           ),
           const SizedBox(height: DfSpacing.md),
           DfButton(
-            label: 'Log out',
+            label: l10n.settingsLogOut,
             variant: DfButtonVariant.danger,
             onPressed: () => ref.read(authControllerProvider.notifier).logout(),
           ),
         ],
-      ),
+      )),
     );
   }
 }
@@ -101,20 +110,21 @@ class MoreScreen extends ConsumerWidget {
 /// available; the token is extracted from a full link or used verbatim.
 void _showAcceptInvite(BuildContext context, WidgetRef ref) {
   final controller = TextEditingController();
+  final l10n = context.l10n;
   showDialog<void>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      title: Text('Accept an invitation', style: Theme.of(dialogContext).textTheme.titleMedium),
+      title: Text(l10n.moreAcceptInvite, style: Theme.of(dialogContext).textTheme.titleMedium),
       content: Column(mainAxisSize: MainAxisSize.min, children: [
         Text(
-          'Paste the invitation link you were sent.',
+          l10n.moreAcceptInviteBody,
           style: Theme.of(dialogContext).textTheme.bodySmall,
         ),
         const SizedBox(height: DfSpacing.sm),
         DfTextField(controller: controller, hint: 'dayflow://invite/…', autofocus: true),
       ]),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(l10n.commonCancel)),
         TextButton(
           onPressed: () async {
             final raw = controller.text.trim();
@@ -126,7 +136,7 @@ void _showAcceptInvite(BuildContext context, WidgetRef ref) {
               final me = await ref.read(authRepositoryProvider).fetchMe();
               ref.read(authControllerProvider.notifier).updateMe(me);
               if (context.mounted) {
-                showDfToast(context, 'You joined ${result.accountName} as ${result.role}');
+                showDfToast(context, l10n.moreJoinedAs(result.accountName, accountRoleLabel(l10n, result.role)));
               }
             } on ApiException catch (e) {
               if (context.mounted) {
@@ -134,7 +144,7 @@ void _showAcceptInvite(BuildContext context, WidgetRef ref) {
               }
             }
           },
-          child: const Text('Join'),
+          child: Text(l10n.moreJoin),
         ),
       ],
     ),

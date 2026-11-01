@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_button.dart';
 import 'filter_builder_sheet.dart';
 import 'view_engine.dart';
@@ -52,7 +53,7 @@ class _ConditionalColorsSheet extends StatefulWidget {
 
 class _ConditionalColorsSheetState extends State<_ConditionalColorsSheet> {
   late List<ConditionalColor> _rules = [...widget.initial];
-  late final List<RuleField> _fields = filterableFields(widget.board);
+  late final List<RuleField> _fields = filterableFields(widget.board, l10n: context.l10n);
 
   void _replace(int index, ConditionalColor rule) => setState(() {
         final next = [..._rules];
@@ -72,27 +73,34 @@ class _ConditionalColorsSheetState extends State<_ConditionalColorsSheet> {
 
   Future<void> _pickColor(int index) async {
     final current = _rules[index].color;
+    final l10n = context.l10n;
     final picked = await showModalBottomSheet<String>(
       context: context,
       builder: (sheetContext) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(DfSpacing.md),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('Color', style: Theme.of(sheetContext).textTheme.titleMedium),
+            Text(l10n.condColorsColor, style: Theme.of(sheetContext).textTheme.titleMedium),
             const SizedBox(height: DfSpacing.md),
             Wrap(spacing: DfSpacing.sm, runSpacing: DfSpacing.sm, children: [
               for (final token in viewColorPalette)
-                GestureDetector(
-                  onTap: () => Navigator.pop(sheetContext, token),
-                  child: Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: DfColors.token(token),
-                      borderRadius: BorderRadius.circular(DfRadius.sm),
-                      border: token == current ? Border.all(color: DfColors.textPrimary, width: 2.5) : null,
+                Semantics(
+                  button: true,
+                  selected: token == current,
+                  label: colorTokenLabel(l10n, token),
+                  excludeSemantics: true,
+                  child: GestureDetector(
+                    onTap: () => Navigator.pop(sheetContext, token),
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: DfColors.token(token),
+                        borderRadius: BorderRadius.circular(DfRadius.sm),
+                        border: token == current ? Border.all(color: DfColors.textPrimary, width: 2.5) : null,
+                      ),
+                      child: token == current ? const Icon(Icons.check_rounded, color: Colors.white, size: 20) : null,
                     ),
-                    child: token == current ? const Icon(Icons.check_rounded, color: Colors.white, size: 20) : null,
                   ),
                 ),
             ]),
@@ -107,21 +115,22 @@ class _ConditionalColorsSheetState extends State<_ConditionalColorsSheet> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     return Column(children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(DfSpacing.md, DfSpacing.md, DfSpacing.md, DfSpacing.xs),
         child: Row(children: [
-          Expanded(child: Text('Conditional colors', style: text.titleLarge)),
+          Expanded(child: Text(l10n.condColorsTitle, style: text.titleLarge)),
           if (_rules.isNotEmpty)
-            TextButton(onPressed: () => setState(() => _rules = []), child: const Text('Clear all')),
+            TextButton(onPressed: () => setState(() => _rules = []), child: Text(l10n.ruleClearAll)),
         ]),
       ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: DfSpacing.md),
         child: Align(
           alignment: Alignment.centerLeft,
-          child: Text('The first matching rule wins. Row rules tint the whole item.', style: text.labelSmall),
+          child: Text(l10n.condColorsHint, style: text.labelSmall),
         ),
       ),
       Expanded(
@@ -133,7 +142,7 @@ class _ConditionalColorsSheetState extends State<_ConditionalColorsSheet> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: DfSpacing.lg),
                 child: Text(
-                  'No colour rules yet. Highlight cells or rows that match a condition.',
+                  l10n.condColorsEmpty,
                   style: text.bodySmall,
                   textAlign: TextAlign.center,
                 ),
@@ -143,7 +152,7 @@ class _ConditionalColorsSheetState extends State<_ConditionalColorsSheet> {
                 padding: const EdgeInsets.only(bottom: DfSpacing.xs),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   RuleEditorRow(
-                    prefix: 'If',
+                    prefix: l10n.condColorsIf,
                     rule: rule.asRule,
                     board: widget.board,
                     members: widget.members,
@@ -171,7 +180,7 @@ class _ConditionalColorsSheetState extends State<_ConditionalColorsSheet> {
                             decoration: BoxDecoration(color: DfColors.token(rule.color), shape: BoxShape.circle),
                           ),
                           const SizedBox(width: 4),
-                          Text(rule.color, style: text.labelMedium),
+                          Text(colorTokenLabel(l10n, rule.color), style: text.labelMedium),
                         ]),
                       ),
                     ),
@@ -181,9 +190,9 @@ class _ConditionalColorsSheetState extends State<_ConditionalColorsSheet> {
                     child: SegmentedButton<String>(
                       showSelectedIcon: false,
                       style: const ButtonStyle(visualDensity: VisualDensity.compact),
-                      segments: const [
-                        ButtonSegment(value: 'cell', label: Text('Cell')),
-                        ButtonSegment(value: 'row', label: Text('Row')),
+                      segments: [
+                        ButtonSegment(value: 'cell', label: Text(l10n.condColorsCell)),
+                        ButtonSegment(value: 'row', label: Text(l10n.condColorsRow)),
                       ],
                       selected: {rule.applyTo},
                       onSelectionChanged: (selection) => _replace(index, rule.copyWith(applyTo: selection.first)),
@@ -194,14 +203,14 @@ class _ConditionalColorsSheetState extends State<_ConditionalColorsSheet> {
             TextButton.icon(
               onPressed: _add,
               icon: const Icon(Icons.add_rounded, size: 18),
-              label: Text(_rules.isEmpty ? 'Add rule' : 'Add another rule'),
+              label: Text(_rules.isEmpty ? l10n.condColorsAddRule : l10n.condColorsAddAnother),
             ),
           ],
         ),
       ),
       Padding(
         padding: const EdgeInsets.all(DfSpacing.md),
-        child: DfButton(label: 'Apply', onPressed: () => Navigator.pop(context, _rules)),
+        child: DfButton(label: l10n.commonApply, onPressed: () => Navigator.pop(context, _rules)),
       ),
     ]);
   }

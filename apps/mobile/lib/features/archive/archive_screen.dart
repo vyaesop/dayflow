@@ -2,16 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/motion.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
 import '../board/board_controller.dart';
 import '../home/home_providers.dart';
-import '../item/update_card.dart' show relativeTime;
 import 'archive_providers.dart';
 
 /// Archived and trashed boards/items with restore and permanent delete.
@@ -45,11 +46,11 @@ class _ArchiveScreenState extends ConsumerState<ArchiveScreen> with SingleTicker
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Archive & trash'),
+        title: Text(context.l10n.archiveTitle),
         leading: BackButton(onPressed: () => context.pop()),
         bottom: TabBar(
           controller: _tabs,
-          tabs: [for (final mode in ArchiveMode.values) Tab(text: mode.label)],
+          tabs: [for (final mode in ArchiveMode.values) Tab(text: mode.localizedLabel(context.l10n))],
         ),
       ),
       body: TabBarView(
@@ -113,16 +114,17 @@ class _ArchiveTabState extends ConsumerState<_ArchiveTab> {
   }
 
   Future<bool> _confirmDelete(String name) async {
+    final l10n = context.l10n;
     final result = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Delete "$name" permanently?', style: Theme.of(dialogContext).textTheme.titleMedium),
-        content: Text('This cannot be undone.', style: Theme.of(dialogContext).textTheme.bodyMedium),
+        title: Text(l10n.archiveDeleteTitle(name), style: Theme.of(dialogContext).textTheme.titleMedium),
+        content: Text(l10n.archiveDeleteBody, style: Theme.of(dialogContext).textTheme.bodyMedium),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(l10n.commonCancel)),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Delete permanently', style: TextStyle(color: DfColors.danger)),
+            child: Text(l10n.archiveDeletePermanently, style: const TextStyle(color: DfColors.danger)),
           ),
         ],
       ),
@@ -133,34 +135,34 @@ class _ArchiveTabState extends ConsumerState<_ArchiveTab> {
   Future<void> _restoreBoard(ArchivedBoard board) => _run(
         board.id,
         () => ref.read(boardRepositoryProvider).restoreBoard(board.id),
-        success: 'Restored "${board.name}"',
-        openLabel: 'Open',
+        success: context.l10n.archiveRestored(board.name),
+        openLabel: context.l10n.commonOpen,
         openRoute: '/boards/${board.id}',
       );
 
   Future<void> _deleteBoard(ArchivedBoard board) async {
-    if (!await _confirmDelete(board.name)) return;
+    if (!await _confirmDelete(board.name) || !mounted) return;
     await _run(
       board.id,
       () => ref.read(boardRepositoryProvider).deleteBoardPermanently(board.id),
-      success: 'Deleted "${board.name}" permanently',
+      success: context.l10n.archiveDeleted(board.name),
     );
   }
 
   Future<void> _restoreItem(ArchivedItem item) => _run(
         item.id,
         () => ref.read(boardRepositoryProvider).restoreItem(item.id),
-        success: 'Restored "${item.name}"',
-        openLabel: 'Open',
+        success: context.l10n.archiveRestored(item.name),
+        openLabel: context.l10n.commonOpen,
         openRoute: '/items/${item.id}',
       );
 
   Future<void> _deleteItem(ArchivedItem item) async {
-    if (!await _confirmDelete(item.name)) return;
+    if (!await _confirmDelete(item.name) || !mounted) return;
     await _run(
       item.id,
       () => ref.read(boardRepositoryProvider).deleteItemPermanently(item.id),
-      success: 'Deleted "${item.name}" permanently',
+      success: context.l10n.archiveDeleted(item.name),
     );
   }
 
@@ -168,6 +170,7 @@ class _ArchiveTabState extends ConsumerState<_ArchiveTab> {
   Widget build(BuildContext context) {
     final state = ref.watch(archiveListingProvider(_query));
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     return state.when(
       loading: () => const Center(child: CircularProgressIndicator()),
@@ -180,7 +183,7 @@ class _ArchiveTabState extends ConsumerState<_ArchiveTab> {
             Text('$error', textAlign: TextAlign.center, style: text.bodySmall),
             const SizedBox(height: DfSpacing.md),
             DfButton(
-              label: 'Try again',
+              label: l10n.commonTryAgain,
               variant: DfButtonVariant.tonal,
               expand: false,
               onPressed: () => ref.invalidate(archiveListingProvider(_query)),
@@ -199,7 +202,7 @@ class _ArchiveTabState extends ConsumerState<_ArchiveTab> {
                   padding: const EdgeInsets.fromLTRB(DfSpacing.md, DfSpacing.sm, DfSpacing.md, DfSpacing.xxl),
                   children: [
                     if (showBoards) ...[
-                      _SectionHeader(title: 'Boards', count: listing.boards.length),
+                      _SectionHeader(title: l10n.archiveBoards, count: listing.boards.length),
                       for (final (index, board) in listing.boards.indexed)
                         _BoardTile(
                           board: board,
@@ -214,7 +217,7 @@ class _ArchiveTabState extends ConsumerState<_ArchiveTab> {
                       const SizedBox(height: DfSpacing.sm),
                     ],
                     if (listing.items.isNotEmpty) ...[
-                      _SectionHeader(title: 'Items', count: listing.items.length),
+                      _SectionHeader(title: l10n.archiveItems, count: listing.items.length),
                       for (final (index, item) in listing.items.indexed)
                         _ItemTile(
                           item: item,
@@ -254,25 +257,44 @@ void _toast(BuildContext context, String message, {String? openLabel, String? op
 }
 
 /// "Archived 3d ago" / "Deleted yesterday · purged in 27 days".
-String archiveStamp(ArchiveMode mode, {DateTime? archivedAt, DateTime? trashedAt, DateTime? purgeAt}) {
-  final verb = mode == ArchiveMode.trash ? 'Deleted' : 'Archived';
-  final at = mode == ArchiveMode.trash ? (trashedAt ?? archivedAt) : (archivedAt ?? trashedAt);
-  final buffer = StringBuffer(verb);
-  if (at != null) {
-    final rel = relativeTime(at);
-    if (RegExp(r'^\d+[mhd]$').hasMatch(rel)) {
-      buffer.write(' $rel ago');
-    } else if (rel == 'just now' || rel == 'yesterday') {
-      buffer.write(' $rel');
+///
+/// Localized for [context]'s locale; without a context (unit tests) it is
+/// English.
+String archiveStamp(
+  ArchiveMode mode, {
+  DateTime? archivedAt,
+  DateTime? trashedAt,
+  DateTime? purgeAt,
+  BuildContext? context,
+}) {
+  final l10n = context?.l10n ?? lookupAppLocalizations(const Locale('en'));
+  final trash = mode == ArchiveMode.trash;
+  final at = trash ? (trashedAt ?? archivedAt) : (archivedAt ?? trashedAt);
+  final String stamp;
+  if (at == null) {
+    stamp = trash ? l10n.archiveStampDeleted : l10n.archiveStampArchived;
+  } else {
+    final now = DateTime.now();
+    final delta = now.difference(at);
+    String ago(String time) => trash ? l10n.archiveStampDeletedAgo(time) : l10n.archiveStampArchivedAgo(time);
+    if (delta.inMinutes < 1) {
+      stamp = trash ? l10n.archiveStampDeletedJustNow : l10n.archiveStampArchivedJustNow;
+    } else if (delta.inMinutes < 60) {
+      stamp = ago(l10n.timeMinutesShort(delta.inMinutes));
+    } else if (delta.inHours < 24) {
+      stamp = ago(l10n.timeHoursShort(delta.inHours));
+    } else if (delta.inDays == 1) {
+      stamp = trash ? l10n.archiveStampDeletedYesterday : l10n.archiveStampArchivedYesterday;
+    } else if (delta.inDays < 7) {
+      stamp = ago(l10n.timeDaysShort(delta.inDays));
     } else {
-      buffer.write(' on $rel');
+      final date = context != null ? DfFormat.shortDate(context, at, now: now) : DateFormat.MMMd('en').format(at);
+      stamp = trash ? l10n.archiveStampDeletedOn(date) : l10n.archiveStampArchivedOn(date);
     }
   }
-  if (mode == ArchiveMode.trash && purgeAt != null) {
-    final days = purgeAt.difference(DateTime.now()).inDays;
-    buffer.write(days <= 0 ? ' · purged soon' : ' · purged in $days day${days == 1 ? '' : 's'}');
-  }
-  return buffer.toString();
+  if (!trash || purgeAt == null) return stamp;
+  final days = purgeAt.difference(DateTime.now()).inDays;
+  return '$stamp · ${days <= 0 ? l10n.archivePurgedSoon : l10n.archivePurgedIn(days)}';
 }
 
 class _SectionHeader extends StatelessWidget {
@@ -336,20 +358,26 @@ class _BoardTile extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(left: DfSpacing.xxs),
                       child: Tooltip(
-                        message: board.type == 'private' ? 'Private board' : 'Shareable board',
+                        message: board.type == 'private' ? context.l10n.archivePrivateBoard : context.l10n.archiveShareableBoard,
                         child: Icon(typeIcon, size: 16, color: DfColors.textTertiary),
                       ),
                     ),
                 ]),
                 Text(
-                  '${board.workspaceName} · ${board.itemCount} item${board.itemCount == 1 ? '' : 's'}',
+                  context.l10n.archiveBoardMeta(board.workspaceName, board.itemCount),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: text.bodySmall,
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  archiveStamp(mode, archivedAt: board.archivedAt, trashedAt: board.trashedAt, purgeAt: board.purgeAt),
+                  archiveStamp(
+                    mode,
+                    archivedAt: board.archivedAt,
+                    trashedAt: board.trashedAt,
+                    purgeAt: board.purgeAt,
+                    context: context,
+                  ),
                   style: text.labelSmall,
                 ),
               ]),
@@ -420,7 +448,7 @@ class _ItemTile extends StatelessWidget {
                     const SizedBox(width: 2),
                     Flexible(
                       child: Text(
-                        'in ${item.parentItemName}',
+                        context.l10n.archiveInParent(item.parentItemName!),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: text.bodySmall,
@@ -429,7 +457,13 @@ class _ItemTile extends StatelessWidget {
                   ]),
                 const SizedBox(height: 2),
                 Text(
-                  archiveStamp(mode, archivedAt: item.archivedAt, trashedAt: item.trashedAt, purgeAt: item.purgeAt),
+                  archiveStamp(
+                    mode,
+                    archivedAt: item.archivedAt,
+                    trashedAt: item.trashedAt,
+                    purgeAt: item.purgeAt,
+                    context: context,
+                  ),
                   style: text.labelSmall,
                 ),
               ]),
@@ -465,12 +499,12 @@ class _ActionRow extends StatelessWidget {
             onPressed: busy ? null : onDelete,
             style: TextButton.styleFrom(foregroundColor: DfColors.danger),
             icon: const Icon(Icons.delete_forever_outlined, size: 18),
-            label: const Text('Delete permanently'),
+            label: Text(context.l10n.archiveDeletePermanently),
           ),
         TextButton.icon(
           onPressed: busy ? null : onRestore,
           icon: const Icon(Icons.restore_rounded, size: 18),
-          label: const Text('Restore'),
+          label: Text(context.l10n.commonRestore),
         ),
       ]),
     );
@@ -487,6 +521,7 @@ class _EmptyArchive extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isTrash = mode == ArchiveMode.trash;
+    final l10n = context.l10n;
     return ListView(
       children: [
         const SizedBox(height: 80),
@@ -509,15 +544,13 @@ class _EmptyArchive extends StatelessWidget {
               ),
               const SizedBox(height: DfSpacing.md),
               Text(
-                isTrash ? 'The trash is empty' : 'Nothing in the archive',
+                isTrash ? l10n.archiveTrashEmptyTitle : l10n.archiveEmptyTitle,
                 textAlign: TextAlign.center,
                 style: text.titleLarge,
               ),
               const SizedBox(height: DfSpacing.xxs),
               Text(
-                isTrash
-                    ? 'Deleted boards and items stay here for 30 days\nbefore they are purged for good.'
-                    : 'Archived boards and items show up here,\nready to restore whenever you need them.',
+                isTrash ? l10n.archiveTrashEmptyBody : l10n.archiveEmptyBody,
                 textAlign: TextAlign.center,
                 style: text.bodySmall,
               ),

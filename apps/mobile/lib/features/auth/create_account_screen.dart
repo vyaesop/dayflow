@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_text_field.dart';
 import 'signup_flow_state.dart';
@@ -39,6 +40,7 @@ class _CreateAccountScreenState extends ConsumerState<CreateAccountScreen> {
   Widget build(BuildContext context) {
     final flow = ref.watch(signupFlowProvider);
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
         leading: BackButton(onPressed: () => context.pop()),
@@ -48,17 +50,17 @@ class _CreateAccountScreenState extends ConsumerState<CreateAccountScreen> {
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: DfSpacing.xl, vertical: DfSpacing.md),
           children: [
-            Text("Let's create your account", textAlign: TextAlign.center, style: text.headlineSmall),
+            Text(l10n.authCreateAccountTitle, textAlign: TextAlign.center, style: text.headlineSmall),
             const SizedBox(height: DfSpacing.xs),
             Text(
-              'Enter your name and password to create an account for\n${flow.email}',
+              l10n.authCreateAccountSubtitle(flow.email),
               textAlign: TextAlign.center,
               style: text.bodySmall,
             ),
             const SizedBox(height: DfSpacing.xxl),
             DfTextField(
               controller: _name,
-              label: 'Your full name',
+              label: l10n.authFullNameLabel,
               autofocus: true,
               textInputAction: TextInputAction.next,
               autofillHints: const [AutofillHints.name],
@@ -67,7 +69,7 @@ class _CreateAccountScreenState extends ConsumerState<CreateAccountScreen> {
             const SizedBox(height: DfSpacing.md),
             DfTextField(
               controller: _password,
-              label: 'Create password (8+ characters)',
+              label: l10n.authCreatePasswordLabel,
               obscure: true,
               textInputAction: TextInputAction.done,
               autofillHints: const [AutofillHints.newPassword],
@@ -75,7 +77,7 @@ class _CreateAccountScreenState extends ConsumerState<CreateAccountScreen> {
               onSubmitted: (_) => _valid ? _next() : null,
             ),
             const SizedBox(height: DfSpacing.xl),
-            DfButton(label: 'Next', onPressed: _valid ? _next : null),
+            DfButton(label: l10n.commonNext, onPressed: _valid ? _next : null),
           ],
         ),
       ),

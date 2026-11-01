@@ -8,6 +8,7 @@ import '../../core/auth/auth_controller.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/motion.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_button.dart';
 import '../item/item_repository.dart';
 import '../item/rich_composer.dart';
@@ -60,13 +61,14 @@ class _BoardDiscussionScreenState extends ConsumerState<BoardDiscussionScreen> {
     final me = auth is SignedIn ? auth.me : null;
     final canEdit = ref.watch(boardControllerProvider(widget.boardId)).valueOrNull?.canEdit ?? true;
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     bool canModify(ItemUpdate u) => u.authorId == me?.id || me?.account.role == 'admin';
 
     return Scaffold(
       appBar: AppBar(
         leading: BackButton(onPressed: () => context.pop()),
-        title: const Text('Board discussion'),
+        title: Text(l10n.boardDiscussionTitle),
       ),
       body: Column(children: [
         Expanded(
@@ -80,7 +82,7 @@ class _BoardDiscussionScreenState extends ConsumerState<BoardDiscussionScreen> {
                   const SizedBox(height: DfSpacing.sm),
                   Text('$error', textAlign: TextAlign.center, style: text.bodySmall),
                   const SizedBox(height: DfSpacing.md),
-                  DfButton(label: 'Try again', variant: DfButtonVariant.tonal, expand: false, onPressed: _reload),
+                  DfButton(label: l10n.commonTryAgain, variant: DfButtonVariant.tonal, expand: false, onPressed: _reload),
                 ]),
               ),
             ),
@@ -98,10 +100,10 @@ class _BoardDiscussionScreenState extends ConsumerState<BoardDiscussionScreen> {
                           child: Column(mainAxisSize: MainAxisSize.min, children: [
                             const Icon(Icons.forum_outlined, size: 32, color: DfColors.textTertiary),
                             const SizedBox(height: DfSpacing.xs),
-                            Text('Start the conversation about this board', style: text.titleMedium),
+                            Text(l10n.boardDiscussionEmptyTitle, style: text.titleMedium),
                             const SizedBox(height: DfSpacing.xxs),
                             Text(
-                              'Updates here are about the board as a whole,\nnot a single item.',
+                              l10n.boardDiscussionEmptyBody,
                               textAlign: TextAlign.center,
                               style: text.bodySmall,
                             ),
@@ -147,7 +149,7 @@ class _BoardDiscussionScreenState extends ConsumerState<BoardDiscussionScreen> {
             top: false,
             child: RichComposer(
               focusNode: _composerFocus,
-              hintText: _replyTo == null ? 'Write to the board… (@name to mention)' : 'Write a reply…',
+              hintText: _replyTo == null ? l10n.boardDiscussionHint : l10n.boardDiscussionReplyHint,
               replyingTo: _replyTo?.authorName,
               onCancelReply: () => setState(() => _replyTo = null),
               onSubmit: _post,
