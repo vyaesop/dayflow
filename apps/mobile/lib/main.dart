@@ -3,10 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/router.dart';
+import 'core/errors/error_reporting.dart';
 import 'core/realtime/realtime_client.dart';
 import 'core/theme/theme.dart';
 
-void main() {
+// Every uncaught error (framework, platform, zone) is logged in debug and
+// forwarded to the reporter configured by --dart-define=SENTRY_DSN.
+void main() => runWithErrorReporting(_main);
+
+void _main() {
   // A release build without an API origin would silently point at a dev
   // loopback address and appear dead on launch. Fail loudly and legibly.
   const apiBaseUrl = String.fromEnvironment('API_BASE_URL');

@@ -133,9 +133,10 @@ flutter run --dart-define=API_BASE_URL=https://api.example.com
 - Board discussion: an update thread on the board itself
 - Board activity log with filters, keyset pagination and a 7-day undo for
   value changes, renames, moves and archives
-- Files: upload attachments (15MB cap, local-disk storage in dev), image
-  previews, delete; served via unguessable-id URLs so image widgets can load
-  them without a bearer token (production would swap in presigned R2/S3 URLs)
+- Files: upload attachments (15MB cap; local disk or S3/R2 via
+  `STORAGE_DRIVER`), image previews, delete; served via unguessable-id URLs so
+  image widgets can load them without a bearer token (with S3 the URL
+  redirects to a short-lived presigned download)
 - Activity log under the Columns tab; every mutation writes an entry
 
 **Motion**
@@ -182,7 +183,8 @@ flutter run --dart-define=API_BASE_URL=https://api.example.com
 ## Verification
 
 ```bash
-npm run typecheck && npm run lint && npm run api:test    # API — 81 unit tests
+npm run typecheck && npm run lint && npm run api:test    # API — unit tests
+npm run test:int -w @dayflow/api                         # API — integration (embedded Postgres, S3 emulator)
 cd apps/mobile && flutter analyze && flutter test        # client — 87 tests
 ```
 
@@ -229,20 +231,22 @@ Also outstanding:
   needs a shared bus (Redis pub/sub) before events reach clients on other
   nodes. Clients fall back to polling (25s) with a visible notice whenever the
   socket cannot connect — e.g. on a serverless host.
-- **Production file storage.** Attachments live on local disk and are served by
-  unguessable id (only allowlisted image types render inline; everything else
-  downloads as an opaque attachment). Production wants R2/S3 with presigned
-  URLs.
+- **Production file storage.** Done: `STORAGE_DRIVER=s3` stores attachments in
+  S3/R2 with presigned downloads and optional direct uploads; local disk stays
+  the default. See `DEPLOY.md` for deployment (Docker, Fly.io), observability,
+  backups and restore.
 - **List view.** The mobile table already renders as a list; a distinct
   condensed list view was skipped (a `list` view type is accepted and renders
   as the table).
 - **Google and Apple sign-in.** The mobile buttons show a "coming soon" toast
   until OAuth client IDs exist; the API's `POST /v1/auth/google` verifies the
   token audience and is ready once `GOOGLE_CLIENT_ID` is set.
-- **Crash reporting.** No Sentry/Crashlytics — needs an account/DSN.
-- **Release packaging.** Android still signs with the debug keystore and both
-  platforms ship the stock Flutter launcher icon; a keystore, icon set, and
-  splash art are needed before a store submission.
+- **Crash reporting.** Wired (API: `SENTRY_DSN`; client:
+  `--dart-define=SENTRY_DSN=…`), but needs a Sentry project/DSN to turn on.
+- **Release packaging.** Android release signing reads
+  `android/key.properties` (see `apps/mobile/android/RELEASE_SIGNING.md`) and
+  falls back to the debug key with a warning; a real keystore, icon set and
+  splash art are still needed before a store submission.
 - **Coach-marks tour, i18n, automations, workdocs, audio notes, document
   scan.** Not started (several are deferred to v1.1 in the plan).
 

@@ -1,0 +1,18 @@
+# Build context is the repo root (npm workspaces need the root lockfile);
+# send only what the API image needs.
+**/node_modules
+**/dist
+**/dist-scripts
+**/.env
+**/.env.*
+!**/.env.example
+.git
+.github
+.claude
+.pgdata
+.uploads
+backups
+apps/mobile
+*.md
+**/*.log
+**/*.tsbuildinfo

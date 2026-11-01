@@ -4,7 +4,11 @@ import { Pool } from 'pg';
 import { join } from 'node:path';
 
 async function main(): Promise<void> {
-  const url = process.env.DIRECT_DATABASE_URL ?? process.env.DB_LIVE_URL ?? process.env.DATABASE_URL;
+  // Blank values count as unset (as in DbModule), so `DB_LIVE_URL=` switches
+  // the hosted database off instead of shadowing DATABASE_URL with ''.
+  const url = [process.env.DIRECT_DATABASE_URL, process.env.DB_LIVE_URL, process.env.DATABASE_URL]
+    .map((v) => v?.trim())
+    .find(Boolean);
   if (!url) {
     // No silent localhost fallback: a misconfigured environment must fail
     // loudly rather than migrate the wrong database.

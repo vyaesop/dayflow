@@ -1,0 +1,73 @@
+# Fly.io deployment for the Dayflow API + worker (one image, two process
+# groups). Run from the repo root so the Docker build sees the workspace:
+#
+#   fly launch --no-deploy --copy-config   # first time: creates the app
+#   fly secrets set JWT_SECRET=… RESEND_API_KEY=… DATABASE_URL=… DIRECT_DATABASE_URL=… \
+#     S3_BUCKET=… S3_ENDPOINT=… S3_ACCESS_KEY_ID=… S3_SECRET_ACCESS_KEY=… \
+#     METRICS_TOKEN=… SENTRY_DSN=… CORS_ORIGINS=… PUBLIC_BASE_URL=…
+#   fly deploy
+#
+# Why Fly (vs Render): one config runs the API and the worker as process
+# groups of the same image, `release_command` migrates once per deploy before
+# any machine is replaced, kill_signal/kill_timeout line up with the API's
+# graceful-shutdown settings, and machines can sit in the same region as the
+# Neon database. See DEPLOY.md.
+
+app = "dayflow-api"
+primary_region = "iad" # keep next to the Neon project's region
+
+kill_signal = "SIGTERM"
+kill_timeout = "35s" # > SHUTDOWN_DRAIN_DELAY_MS + SHUTDOWN_TIMEOUT_MS
+
+[build]
+  dockerfile = "apps/api/Dockerfile"
+
+[deploy]
+  # Runs on a temporary machine with the new image before rollout; a failed
+  # migration aborts the deploy and leaves the old version serving.
+  release_command = "node apps/api/dist-scripts/migrate.js"
+  strategy = "rolling"
+
+[env]
+  NODE_ENV = "production"
+  PORT = "8080"
+  LOG_FORMAT = "json"
+  STORAGE_DRIVER = "s3"
+  S3_REGION = "auto"
+  SHUTDOWN_DRAIN_DELAY_MS = "5000"
+  SHUTDOWN_TIMEOUT_MS = "25000"
+  # DB_LIVE_URL stays unset: on a long-running host use DATABASE_URL (pooled,
+  # for queries) and DIRECT_DATABASE_URL (non-pooled, for migrations and
+  # LISTEN/NOTIFY) — see DEPLOY.md.
+
+[processes]
+  api = "node apps/api/dist/main.js"
+  worker = "npm run worker -w @dayflow/api"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  processes = ["api"]
+  # WebSockets and in-process crons need machines that stay up.
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [http_service.concurrency]
+    type = "connections"
+    soft_limit = 800
+    hard_limit = 1000
+
+  # Routing decisions use readiness: it fails while the database is
+  # unreachable and as soon as a machine starts draining.
+  [[http_service.checks]]
+    grace_period = "30s"
+    interval = "15s"
+    timeout = "5s"
+    method = "GET"
+    path = "/readyz"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
+  processes = ["api", "worker"]

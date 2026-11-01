@@ -1,5 +1,15 @@
 import { z } from 'zod';
 
+/** `KEY=` in a .env file arrives as '' — for optional settings that must mean "unset", not "invalid". */
+const unsetIfBlank = <T extends z.ZodTypeAny>(schema: T) =>
+  z.preprocess((v) => (typeof v === 'string' && v.trim() === '' ? undefined : v), schema);
+
+/** A `true`/anything-else switch; only the literal string `true` turns it on. */
+const flag = z
+  .string()
+  .optional()
+  .transform((v) => v === 'true');
+
 const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -11,16 +21,51 @@ const envSchema = z
     JWT_SECRET: z.string().min(16),
     ACCESS_TOKEN_TTL_SEC: z.coerce.number().int().positive().default(900),
     REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(30),
-    OTP_DEV_ECHO: z
-      .string()
-      .optional()
-      .transform((v) => v === 'true'),
+    OTP_DEV_ECHO: flag,
     RESEND_API_KEY: z.string().optional(),
     MAIL_FROM: z.string().default('Dayflow <no-reply@dayflow.app>'),
     GOOGLE_CLIENT_ID: z.string().optional(),
     CORS_ORIGINS: z.string().default(''),
     /** Where uploaded files live. Required on read-only checkouts (serverless → /tmp/uploads). */
-    UPLOAD_DIR: z.string().optional(),
+    UPLOAD_DIR: unsetIfBlank(z.string().optional()),
+    /**
+     * Where file bytes live: `local` (disk under UPLOAD_DIR — dev, single long-running host)
+     * or `s3` (any S3-compatible bucket: AWS S3, Cloudflare R2, MinIO).
+     */
+    STORAGE_DRIVER: unsetIfBlank(z.enum(['local', 's3']).default('local')),
+    S3_BUCKET: unsetIfBlank(z.string().optional()),
+    /** AWS region; R2 uses `auto`. */
+    S3_REGION: unsetIfBlank(z.string().default('auto')),
+    /** Custom endpoint for non-AWS providers, e.g. https://<account>.r2.cloudflarestorage.com. */
+    S3_ENDPOINT: unsetIfBlank(z.string().url().optional()),
+    /** Optional — when unset the AWS SDK's default credential chain (env, IAM role) applies. */
+    S3_ACCESS_KEY_ID: unsetIfBlank(z.string().optional()),
+    S3_SECRET_ACCESS_KEY: unsetIfBlank(z.string().optional()),
+    /** Path-style addressing (`endpoint/bucket/key`); needed by MinIO and most local S3 servers. */
+    S3_FORCE_PATH_STYLE: flag,
+    /** Prepended to every object key, so one bucket can serve several environments. */
+    S3_KEY_PREFIX: z
+      .string()
+      .default('')
+      .transform((v) => v.trim().replace(/^\/+|\/+$/g, '')),
+    /** Lifetime of presigned GET/PUT URLs. Short: a leaked URL should stop working quickly. */
+    S3_PRESIGN_TTL_SEC: unsetIfBlank(z.coerce.number().int().min(30).max(3600).default(300)),
+    /** Lets clients PUT bytes straight to the bucket (POST /v1/files/uploads + finalize). */
+    S3_DIRECT_UPLOADS: flag,
+    /** `json` = one JSON object per log line (default in production), `text` = Nest's coloured lines. */
+    LOG_FORMAT: unsetIfBlank(z.enum(['json', 'text']).optional()),
+    /** When set, GET /metrics requires `Authorization: Bearer <token>`. */
+    METRICS_TOKEN: unsetIfBlank(z.string().optional()),
+    /** Sentry DSN for server-side error capture; unset = Sentry is never loaded. */
+    SENTRY_DSN: unsetIfBlank(z.string().url().optional()),
+    SENTRY_ENVIRONMENT: unsetIfBlank(z.string().optional()),
+    /**
+     * On SIGTERM, /readyz reports 503 for this long before the HTTP server stops
+     * accepting connections, so a load balancer can stop routing here first.
+     */
+    SHUTDOWN_DRAIN_DELAY_MS: unsetIfBlank(z.coerce.number().int().min(0).max(60_000).default(0)),
+    /** Hard deadline for a graceful shutdown; the process exits non-zero after it. */
+    SHUTDOWN_TIMEOUT_MS: unsetIfBlank(z.coerce.number().int().min(1_000).max(120_000).default(15_000)),
     /** Public https origin of this API, used to build clickable links in emails (invites). */
     PUBLIC_BASE_URL: z
       .string()
@@ -29,6 +74,20 @@ const envSchema = z
       .transform((v) => v?.replace(/\/+$/, '')),
   })
   .superRefine((env, ctx) => {
+    if (env.STORAGE_DRIVER === 's3' && !env.S3_BUCKET) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['S3_BUCKET'],
+        message: 'required when STORAGE_DRIVER=s3',
+      });
+    }
+    if (!!env.S3_ACCESS_KEY_ID !== !!env.S3_SECRET_ACCESS_KEY) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['S3_SECRET_ACCESS_KEY'],
+        message: 'S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY must be set together',
+      });
+    }
     if (env.NODE_ENV !== 'production') return;
     // Production must fail at boot rather than silently degrade.
     if (!env.RESEND_API_KEY) {

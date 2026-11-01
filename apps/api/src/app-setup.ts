@@ -1,6 +1,8 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule, type OpenAPIObject } from '@nestjs/swagger';
 import helmet from 'helmet';
+import { requestIdMiddleware } from './common/request-context';
+import { MetricsService } from './modules/observability/metrics.service';
 
 /**
  * Configuration shared by the long-running (`main.ts`) and serverless
@@ -13,8 +15,12 @@ import helmet from 'helmet';
 export function configureApp(app: INestApplication): OpenAPIObject | null {
   const production = process.env.NODE_ENV === 'production';
 
+  // Request id first, so every later middleware, log line and error carries it;
+  // metrics next, so the latency histogram covers the whole pipeline.
+  app.use(requestIdMiddleware);
+  app.use(app.get(MetricsService).middleware());
   app.use(helmet());
-  app.setGlobalPrefix('v1', { exclude: ['healthz', 'invite/:token'] });
+  app.setGlobalPrefix('v1', { exclude: ['healthz', 'readyz', 'metrics', 'invite/:token'] });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
 
   const corsOrigins = (process.env.CORS_ORIGINS ?? '')

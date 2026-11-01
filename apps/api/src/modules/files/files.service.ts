@@ -1,20 +1,33 @@
-import { BadRequestException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Inject,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { JwtService } from '@nestjs/jwt';
 import { and, desc, eq, inArray, sql } from 'drizzle-orm';
-import { createReadStream, existsSync } from 'node:fs';
-import { mkdir, unlink, writeFile } from 'node:fs/promises';
-import { dirname, extname, join, resolve } from 'node:path';
+import { extname } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import type { ReadStream } from 'node:fs';
+import type { Readable } from 'node:stream';
 import { Database, DRIZZLE } from '../../db/db.module';
 import { itemIsLive } from '../../db/live';
 import { boards, columns, columnValues, files, items, updates, userProfiles } from '../../db/schema';
 import type { AuthContext } from '../../common/auth-context';
 import type { Env } from '../../config/env';
 import { BoardAccessService } from '../access/board-access.service';
-import { INLINE_IMAGE_TYPES, normalizeMime } from './files.policy';
+import {
+  downloadHeaders,
+  INLINE_IMAGE_TYPES,
+  MAX_UPLOAD_BYTES,
+  normalizeMime,
+  verifyDirectUpload,
+} from './files.policy';
+import { objectKey, STORAGE_DRIVER, type PresignedUpload, type StorageDriver } from './storage/storage-driver';
 
-export const MAX_UPLOAD_BYTES = 15 * 1024 * 1024; // 15MB
+export { MAX_UPLOAD_BYTES } from './files.policy';
 
 /** Extensions rendered as image previews by the client. */
 const IMAGE_EXT = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.bmp']);
@@ -31,33 +44,77 @@ export interface FilePayload {
   createdAt: string;
 }
 
+export interface UploadTarget {
+  itemId?: string;
+  updateId?: string;
+  columnId?: string;
+}
+
+/** What GET /files/:id/content should do: redirect to the bucket, or stream bytes itself. */
+export type FileContent =
+  | { kind: 'redirect'; url: string }
+  | { kind: 'stream'; stream: Readable; headers: ReturnType<typeof downloadHeaders> };
+
+export interface DirectUploadTicket extends PresignedUpload {
+  fileId: string;
+  /** Opaque; hand it back to POST /files/uploads/finalize once the PUT succeeded. */
+  uploadToken: string;
+}
+
+/** Claims carried by a direct-upload token between "presign" and "finalize". */
+interface UploadTokenPayload {
+  typ: 'upload';
+  sub: string;
+  acc: string;
+  fid: string;
+  key: string;
+  name: string;
+  mime: string;
+  size: number;
+  itemId?: string;
+  updateId?: string;
+  columnId?: string;
+}
+
+interface ResolvedTarget {
+  boardId: string | null;
+  itemId: string | null;
+  updateId: string | null;
+  columnId: string | null;
+}
+
 /**
- * Attachment storage on local disk under `<repo>/.uploads`.
+ * File attachments and avatars. Bytes live behind a {@link StorageDriver}
+ * (local disk by default, S3/R2 when STORAGE_DRIVER=s3); rows in `files`
+ * hold the metadata and the driver-relative storage key.
  *
- * Dev-grade by design: content is served without auth, relying on the
- * unguessable UUID in the URL (like an unlisted link) because `Image.network`
- * cannot attach a bearer token. Production would swap this for R2/S3 with
- * presigned URLs — the call sites would not change shape.
+ * Content is served without auth, relying on the unguessable UUID in the URL
+ * (like an unlisted link) because `Image.network` cannot attach a bearer
+ * token. With S3 the API answers that URL with a 302 to a presigned GET that
+ * expires in minutes, so a copied bucket link stops working quickly while the
+ * stable `/v1/files/:id/content` URL keeps working for the app.
  */
 @Injectable()
 export class FilesService {
-  /** Override with UPLOAD_DIR where the checkout is read-only (e.g. serverless → /tmp). */
-  private readonly root: string;
+  private readonly logger = new Logger('Files');
+  private readonly directUploads: boolean;
+  private readonly presignTtlSec: number;
 
   constructor(
     @Inject(DRIZZLE) private readonly db: Database,
+    @Inject(STORAGE_DRIVER) private readonly storage: StorageDriver,
     private readonly boardAccess: BoardAccessService,
+    private readonly jwt: JwtService,
     config: ConfigService<Env, true>,
   ) {
-    this.root = resolve(
-      config.get('UPLOAD_DIR', { infer: true }) ?? join(__dirname, '..', '..', '..', '..', '..', '.uploads'),
-    );
+    this.directUploads = config.get('S3_DIRECT_UPLOADS', { infer: true }) === true && storage.kind === 's3';
+    this.presignTtlSec = config.get('S3_PRESIGN_TTL_SEC', { infer: true }) ?? 300;
   }
 
   async upload(
     auth: AuthContext,
     file: { originalname: string; mimetype: string; size: number; buffer: Buffer },
-    target: { itemId?: string; updateId?: string; columnId?: string },
+    target: UploadTarget,
     options?: { imageOnly?: boolean },
   ): Promise<FilePayload> {
     if (!file?.buffer?.length) throw new BadRequestException('No file received');
@@ -66,7 +123,182 @@ export class FilesService {
       throw new BadRequestException('Profile photos must be a PNG, JPEG, GIF, or WebP image');
     }
 
-    // Resolve the board through the target so tenancy is enforced.
+    const resolved = await this.resolveTarget(auth, target);
+    const id = randomUUID();
+    const storageKey = this.finalKey(auth.accountId, id, file.originalname);
+    const mimeType = file.mimetype || 'application/octet-stream';
+    // Memory-bounded by multer's 15MB limit; the bytes go straight to the
+    // driver (disk or bucket) without a temp file in between.
+    await this.storage.put(storageKey, file.buffer, { contentType: mimeType });
+
+    return this.insertRow(auth, resolved, {
+      id,
+      storageKey,
+      fileName: file.originalname || 'file',
+      mimeType,
+      sizeBytes: file.size,
+    });
+  }
+
+  /** True when clients may PUT straight to the bucket (S3 driver + S3_DIRECT_UPLOADS=true). */
+  get directUploadsEnabled(): boolean {
+    return this.directUploads;
+  }
+
+  /**
+   * Step 1 of a direct upload: authorize the target now (so a client cannot
+   * upload first and ask permission later), then hand out a presigned PUT to
+   * a staging key plus a signed token describing what was promised.
+   */
+  async createDirectUpload(
+    auth: AuthContext,
+    request: UploadTarget & { fileName: string; mimeType: string; sizeBytes: number },
+  ): Promise<DirectUploadTicket> {
+    if (!this.directUploads) throw new NotFoundException('Direct uploads are not enabled on this server');
+    if (request.sizeBytes <= 0) throw new BadRequestException('The file is empty');
+    if (request.sizeBytes > MAX_UPLOAD_BYTES) throw new BadRequestException('Files are limited to 15MB');
+    await this.resolveTarget(auth, request);
+
+    const fileId = randomUUID();
+    const mimeType = normalizeMime(request.mimeType) || 'application/octet-stream';
+    const stagingKey = objectKey('pending', auth.accountId, fileId);
+    const presigned = await this.storage.presignUpload(stagingKey, { contentType: mimeType, sizeBytes: request.sizeBytes });
+    if (!presigned) throw new NotFoundException('Direct uploads are not enabled on this server');
+
+    const claims: UploadTokenPayload = {
+      typ: 'upload',
+      sub: auth.userId,
+      acc: auth.accountId,
+      fid: fileId,
+      key: stagingKey,
+      name: request.fileName,
+      mime: mimeType,
+      size: request.sizeBytes,
+      itemId: request.itemId,
+      updateId: request.updateId,
+      columnId: request.columnId,
+    };
+    // A little longer than the PUT URL so a slow upload can still be finalized.
+    const uploadToken = await this.jwt.signAsync(claims, { expiresIn: this.presignTtlSec + 600 });
+    return { ...presigned, fileId, uploadToken };
+  }
+
+  /**
+   * Step 2: check what actually landed in the bucket against the promise,
+   * re-check permissions (they may have changed during the upload), then move
+   * the object out of staging and record it. Idempotent per token.
+   */
+  async finalizeDirectUpload(auth: AuthContext, uploadToken: string): Promise<FilePayload> {
+    let claims: UploadTokenPayload;
+    try {
+      claims = await this.jwt.verifyAsync<UploadTokenPayload>(uploadToken);
+    } catch {
+      throw new BadRequestException('Upload token is invalid or expired');
+    }
+    if (claims.typ !== 'upload' || claims.sub !== auth.userId || claims.acc !== auth.accountId) {
+      throw new ForbiddenException('This upload belongs to someone else');
+    }
+
+    const [existing] = await this.db.select().from(files).where(eq(files.id, claims.fid)).limit(1);
+    if (existing) return this.present(existing, await this.uploaderName(auth.userId));
+
+    const stored = await this.storage.stat(claims.key);
+    const problem = verifyDirectUpload({ sizeBytes: claims.size, mimeType: claims.mime }, stored);
+    if (problem) {
+      if (stored) await this.storage.delete(claims.key);
+      throw new BadRequestException(problem);
+    }
+
+    const resolved = await this.resolveTarget(auth, claims);
+    const storageKey = this.finalKey(auth.accountId, claims.fid, claims.name);
+    await this.storage.move(claims.key, storageKey);
+    return this.insertRow(auth, resolved, {
+      id: claims.fid,
+      storageKey,
+      fileName: claims.name || 'file',
+      mimeType: claims.mime,
+      sizeBytes: stored!.sizeBytes,
+    });
+  }
+
+  /** Files attached to many updates at once, for update payloads. */
+  async listForUpdates(updateIds: string[]): Promise<Map<string, FilePayload[]>> {
+    const out = new Map<string, FilePayload[]>();
+    if (updateIds.length === 0) return out;
+    const rows = await this.db
+      .select({ file: files, uploaderName: userProfiles.fullName })
+      .from(files)
+      .leftJoin(userProfiles, eq(files.uploadedByUserId, userProfiles.userId))
+      .where(inArray(files.updateId, updateIds))
+      .orderBy(desc(files.createdAt));
+    for (const r of rows) {
+      const list = out.get(r.file.updateId!) ?? [];
+      list.push(this.present(r.file, r.uploaderName ?? ''));
+      out.set(r.file.updateId!, list);
+    }
+    return out;
+  }
+
+  async listForItem(auth: AuthContext, itemId: string): Promise<FilePayload[]> {
+    const rows = await this.db
+      .select({
+        file: files,
+        uploaderName: userProfiles.fullName,
+      })
+      .from(files)
+      .innerJoin(boards, eq(files.boardId, boards.id))
+      .leftJoin(userProfiles, eq(files.uploadedByUserId, userProfiles.userId))
+      .where(and(eq(files.itemId, itemId), eq(boards.accountId, auth.accountId), this.boardAccess.visibleTo(auth)))
+      .orderBy(desc(files.createdAt));
+    return rows.map((r) => this.present(r.file, r.uploaderName ?? ''));
+  }
+
+  async remove(auth: AuthContext, fileId: string): Promise<{ ok: true }> {
+    const [row] = await this.db.select().from(files).where(eq(files.id, fileId)).limit(1);
+    if (!row) throw new NotFoundException('File not found');
+
+    // Only the uploader or an account admin may delete.
+    if (row.uploadedByUserId !== auth.userId && auth.role !== 'admin') {
+      throw new BadRequestException('You can only delete files you uploaded');
+    }
+    if (row.boardId) {
+      const [board] = await this.db
+        .select({ id: boards.id })
+        .from(boards)
+        .where(and(eq(boards.id, row.boardId), eq(boards.accountId, auth.accountId)))
+        .limit(1);
+      if (!board) throw new NotFoundException('File not found');
+    }
+
+    await this.db.delete(files).where(eq(files.id, fileId));
+    if (row.columnId && row.itemId) await this.syncFilesCell(row.itemId, row.columnId, auth.userId);
+    // The row is gone either way; a failed blob delete only leaves an orphan.
+    await this.storage.delete(row.storageKey).catch((err: unknown) => {
+      this.logger.warn(`Could not delete stored object for file ${fileId}: ${String(err)}`);
+    });
+    return { ok: true };
+  }
+
+  /** Unauthenticated by design — see the class comment. */
+  async content(fileId: string): Promise<FileContent> {
+    const [row] = await this.db.select().from(files).where(eq(files.id, fileId)).limit(1);
+    if (!row) throw new NotFoundException('File not found');
+    const headers = downloadHeaders(row.mimeType, row.fileName);
+
+    const url = await this.storage.presignDownload(row.storageKey, headers);
+    if (url) return { kind: 'redirect', url };
+
+    const stream = await this.storage.read(row.storageKey);
+    if (!stream) throw new NotFoundException('File content is missing');
+    return { kind: 'stream', stream, headers };
+  }
+
+  /**
+   * Resolves the board through the target so tenancy is enforced, and checks
+   * the caller may write there. No target at all → a profile asset (avatar),
+   * stored account-less.
+   */
+  private async resolveTarget(auth: AuthContext, target: UploadTarget): Promise<ResolvedTarget> {
     let boardId: string | null = null;
     let itemId: string | null = null;
     let updateId: string | null = null;
@@ -106,7 +338,6 @@ export class FilesService {
       itemId = update.itemId;
       updateId = update.id;
     }
-    // No target at all → a profile asset (avatar); stored account-less.
 
     if (boardId) {
       if (auth.role === 'viewer' || auth.role === 'guest') {
@@ -132,56 +363,56 @@ export class FilesService {
       columnId = column.id;
     }
 
-    const id = randomUUID();
-    const safeExt = extname(file.originalname).slice(0, 10);
-    const storageKey = join(auth.accountId, `${id}${safeExt}`);
-    const absolute = join(this.root, storageKey);
-    await mkdir(dirname(absolute), { recursive: true });
-    await writeFile(absolute, file.buffer);
+    return { boardId, itemId, updateId, columnId };
+  }
 
-    const [row] = await this.db
-      .insert(files)
-      .values({
-        id,
-        boardId,
-        itemId,
-        updateId,
-        columnId,
-        uploadedByUserId: auth.userId,
-        storageKey,
-        fileName: file.originalname || 'file',
-        mimeType: file.mimetype || 'application/octet-stream',
-        sizeBytes: file.size,
-      })
-      .returning();
+  /** `<accountId>/<fileId><ext>` — the extension only helps humans browsing the bucket, so it is sanitized hard. */
+  private finalKey(accountId: string, fileId: string, originalName: string): string {
+    const safeExt = extname(originalName ?? '')
+      .replace(/[^A-Za-z0-9.]/g, '')
+      .slice(0, 10);
+    return objectKey(accountId, `${fileId}${safeExt}`);
+  }
 
-    if (columnId && itemId) await this.syncFilesCell(itemId, columnId, auth.userId);
+  private async insertRow(
+    auth: AuthContext,
+    target: ResolvedTarget,
+    meta: { id: string; storageKey: string; fileName: string; mimeType: string; sizeBytes: number },
+  ): Promise<FilePayload> {
+    let row: typeof files.$inferSelect;
+    try {
+      [row] = await this.db
+        .insert(files)
+        .values({
+          id: meta.id,
+          boardId: target.boardId,
+          itemId: target.itemId,
+          updateId: target.updateId,
+          columnId: target.columnId,
+          uploadedByUserId: auth.userId,
+          storageKey: meta.storageKey,
+          fileName: meta.fileName,
+          mimeType: meta.mimeType,
+          sizeBytes: meta.sizeBytes,
+        })
+        .returning();
+    } catch (err) {
+      // No row means nothing will ever reference the bytes — do not leak them.
+      await this.storage.delete(meta.storageKey).catch(() => undefined);
+      throw err;
+    }
 
+    if (target.columnId && target.itemId) await this.syncFilesCell(target.itemId, target.columnId, auth.userId);
+    return this.present(row, await this.uploaderName(auth.userId));
+  }
+
+  private async uploaderName(userId: string): Promise<string> {
     const [profile] = await this.db
       .select({ fullName: userProfiles.fullName })
       .from(userProfiles)
-      .where(eq(userProfiles.userId, auth.userId))
+      .where(eq(userProfiles.userId, userId))
       .limit(1);
-
-    return this.present(row, profile?.fullName ?? '');
-  }
-
-  /** Files attached to many updates at once, for update payloads. */
-  async listForUpdates(updateIds: string[]): Promise<Map<string, FilePayload[]>> {
-    const out = new Map<string, FilePayload[]>();
-    if (updateIds.length === 0) return out;
-    const rows = await this.db
-      .select({ file: files, uploaderName: userProfiles.fullName })
-      .from(files)
-      .leftJoin(userProfiles, eq(files.uploadedByUserId, userProfiles.userId))
-      .where(inArray(files.updateId, updateIds))
-      .orderBy(desc(files.createdAt));
-    for (const r of rows) {
-      const list = out.get(r.file.updateId!) ?? [];
-      list.push(this.present(r.file, r.uploaderName ?? ''));
-      out.set(r.file.updateId!, list);
-    }
-    return out;
+    return profile?.fullName ?? '';
   }
 
   /** Rewrites a Files cell from the file rows that reference the column. */
@@ -204,52 +435,6 @@ export class FilesService {
         });
     }
     await this.db.update(items).set({ updatedAt: sql`now()`, updatedByUserId: userId }).where(eq(items.id, itemId));
-  }
-
-  async listForItem(auth: AuthContext, itemId: string): Promise<FilePayload[]> {
-    const rows = await this.db
-      .select({
-        file: files,
-        uploaderName: userProfiles.fullName,
-      })
-      .from(files)
-      .innerJoin(boards, eq(files.boardId, boards.id))
-      .leftJoin(userProfiles, eq(files.uploadedByUserId, userProfiles.userId))
-      .where(and(eq(files.itemId, itemId), eq(boards.accountId, auth.accountId), this.boardAccess.visibleTo(auth)))
-      .orderBy(desc(files.createdAt));
-    return rows.map((r) => this.present(r.file, r.uploaderName ?? ''));
-  }
-
-  async remove(auth: AuthContext, fileId: string): Promise<{ ok: true }> {
-    const [row] = await this.db.select().from(files).where(eq(files.id, fileId)).limit(1);
-    if (!row) throw new NotFoundException('File not found');
-
-    // Only the uploader or an account admin may delete.
-    if (row.uploadedByUserId !== auth.userId && auth.role !== 'admin') {
-      throw new BadRequestException('You can only delete files you uploaded');
-    }
-    if (row.boardId) {
-      const [board] = await this.db
-        .select({ id: boards.id })
-        .from(boards)
-        .where(and(eq(boards.id, row.boardId), eq(boards.accountId, auth.accountId)))
-        .limit(1);
-      if (!board) throw new NotFoundException('File not found');
-    }
-
-    await this.db.delete(files).where(eq(files.id, fileId));
-    if (row.columnId && row.itemId) await this.syncFilesCell(row.itemId, row.columnId, auth.userId);
-    await unlink(join(this.root, row.storageKey)).catch(() => undefined);
-    return { ok: true };
-  }
-
-  /** Unauthenticated by design — see the class comment. */
-  async openStream(fileId: string): Promise<{ stream: ReadStream; mimeType: string; fileName: string }> {
-    const [row] = await this.db.select().from(files).where(eq(files.id, fileId)).limit(1);
-    if (!row) throw new NotFoundException('File not found');
-    const absolute = join(this.root, row.storageKey);
-    if (!existsSync(absolute)) throw new NotFoundException('File content is missing');
-    return { stream: createReadStream(absolute), mimeType: row.mimeType, fileName: row.fileName };
   }
 
   private present(row: typeof files.$inferSelect, uploadedByName: string): FilePayload {

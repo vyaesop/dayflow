@@ -22,6 +22,7 @@ import { MailModule } from './modules/mail/mail.module';
 import { MaintenanceModule } from './modules/maintenance/maintenance.module';
 import { MembersModule } from './modules/members/members.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
+import { ObservabilityModule } from './modules/observability/observability.module';
 import { RealtimeModule } from './modules/realtime/realtime.module';
 import { SearchModule } from './modules/search/search.module';
 import { UsersModule } from './modules/users/users.module';
@@ -48,6 +49,7 @@ const serverless = !!process.env.VERCEL || !!process.env.AWS_LAMBDA_FUNCTION_NAM
     }),
     ...(serverless ? [] : [ScheduleModule.forRoot()]),
     DbModule,
+    ObservabilityModule,
     AccessModule,
     RealtimeModule,
     MailModule,
