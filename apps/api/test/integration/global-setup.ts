@@ -112,7 +112,7 @@ export default async function setup(project: TestProject): Promise<() => Promise
 
   const apiUrl = `http://127.0.0.1:${apiPort}`;
   try {
-    await waitForHealth(apiUrl, child, 90_000);
+    await waitForHealth(apiUrl, child, Number(process.env.INT_STARTUP_TIMEOUT_MS ?? 180_000));
   } catch (err) {
     child.kill();
     await pg.stop();

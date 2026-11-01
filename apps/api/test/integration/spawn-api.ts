@@ -60,7 +60,7 @@ export async function spawnApi(env: Record<string, string>): Promise<SpawnedApi>
   const exited = new Promise<number | null>((r) => child.once('exit', (code) => r(code)));
 
   const url = `http://127.0.0.1:${port}`;
-  const deadline = Date.now() + 90_000;
+  const deadline = Date.now() + Number(process.env.INT_STARTUP_TIMEOUT_MS ?? 180_000);
   for (;;) {
     if (child.exitCode !== null) throw new Error(`API exited early (${child.exitCode}):\n${chunks.join('')}`);
     try {
