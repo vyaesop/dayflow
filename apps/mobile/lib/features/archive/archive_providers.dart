@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/models/models.dart';
+import '../../l10n/l10n.dart';
 import '../board/board_controller.dart';
 
 /// Which bin a listing shows. Archive is indefinite; Trash purges after 30 days.
@@ -9,7 +10,15 @@ enum ArchiveMode {
   trash('Trash');
 
   const ArchiveMode(this.label);
+
+  /// English label; UI should use [localizedLabel].
   final String label;
+
+  /// Tab / picker label in the active language.
+  String localizedLabel(AppLocalizations l10n) => switch (this) {
+        ArchiveMode.archive => l10n.archiveTabArchive,
+        ArchiveMode.trash => l10n.archiveTabTrash,
+      };
 }
 
 /// Family key for [archiveListingProvider]; `boardId == null` means account-wide.

@@ -1,11 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import 'app/router.dart';
 import 'core/errors/error_reporting.dart';
 import 'core/realtime/realtime_client.dart';
 import 'core/theme/theme.dart';
+import 'l10n/l10n.dart';
+import 'l10n/locale_controller.dart';
 
 // Every uncaught error (framework, platform, zone) is logged in debug and
 // forwarded to the reporter configured by --dart-define=SENTRY_DSN.
@@ -50,12 +53,21 @@ class _DayflowAppState extends ConsumerState<DayflowApp> {
   @override
   Widget build(BuildContext context) {
     final router = ref.watch(routerProvider);
+    final locale = ref.watch(appLocaleProvider);
     return MaterialApp.router(
-      title: 'Dayflow',
+      onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,
       theme: dayflowLightTheme(),
       darkTheme: dayflowDarkTheme(),
+      locale: locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: router,
+      builder: (context, child) {
+        // `intl` formatters without an explicit locale follow the app's.
+        Intl.defaultLocale = context.localeTag;
+        return child ?? const SizedBox.shrink();
+      },
     );
   }
 }
@@ -68,23 +80,23 @@ class _MissingConfigApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Dayflow',
+      onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.build_circle_outlined, size: 48),
-              const SizedBox(height: 16),
-              Text('This build is misconfigured', style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 8),
-              const Text(
-                'It was compiled without an API address. Rebuild with\n'
-                '--dart-define=API_BASE_URL=https://…',
-                textAlign: TextAlign.center,
-              ),
-            ]),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(32),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.build_circle_outlined, size: 48),
+                const SizedBox(height: 16),
+                Text(context.l10n.appMisconfiguredTitle, style: Theme.of(context).textTheme.titleLarge),
+                const SizedBox(height: 8),
+                Text(context.l10n.appMisconfiguredBody, textAlign: TextAlign.center),
+              ]),
+            ),
           ),
         ),
       ),

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_text_field.dart';
 import 'signup_flow_state.dart';
@@ -61,14 +62,15 @@ class _EmailScreenState extends ConsumerState<EmailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final title = widget.isSignup ? 'Create new account' : 'Log in to your account';
+    final l10n = context.l10n;
+    final title = widget.isSignup ? l10n.authEmailSignupTitle : l10n.authEmailLoginTitle;
     return Scaffold(
       appBar: AppBar(
         leading: BackButton(onPressed: () => context.pop()),
         actions: [
           IconButton(
             icon: const Icon(Icons.info_outline_rounded, size: 22),
-            tooltip: 'Help',
+            tooltip: l10n.authHelp,
             onPressed: () {},
           ),
         ],
@@ -80,19 +82,19 @@ class _EmailScreenState extends ConsumerState<EmailScreen> {
             Text(title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: DfSpacing.xxl),
             DfButton(
-              label: widget.isSignup ? 'Sign up with Google' : 'Log in with Google',
+              label: widget.isSignup ? l10n.authSignUpWithGoogle : l10n.authLogInWithGoogle,
               icon: const _GoogleG(),
               onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Google sign-in will be enabled once a client ID is configured.')),
+                SnackBar(content: Text(l10n.authGoogleUnavailable)),
               ),
             ),
             const SizedBox(height: DfSpacing.sm),
             DfButton(
-              label: widget.isSignup ? 'Sign up with Apple' : 'Log in with Apple',
+              label: widget.isSignup ? l10n.authSignUpWithApple : l10n.authLogInWithApple,
               variant: DfButtonVariant.outline,
               icon: const Icon(Icons.apple_rounded, size: 22),
               onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Sign in with Apple is coming soon.')),
+                SnackBar(content: Text(l10n.authAppleComingSoon)),
               ),
             ),
             const SizedBox(height: DfSpacing.xl),
@@ -100,15 +102,15 @@ class _EmailScreenState extends ConsumerState<EmailScreen> {
               const Expanded(child: Divider()),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: DfSpacing.md),
-                child: Text('or', style: Theme.of(context).textTheme.bodySmall),
+                child: Text(l10n.authOr, style: Theme.of(context).textTheme.bodySmall),
               ),
               const Expanded(child: Divider()),
             ]),
             const SizedBox(height: DfSpacing.xl),
             DfTextField(
               controller: _email,
-              label: 'Email address',
-              hint: 'Enter your work email address',
+              label: l10n.authEmailLabel,
+              hint: l10n.authEmailHint,
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.done,
               autofillHints: const [AutofillHints.email],
@@ -119,7 +121,7 @@ class _EmailScreenState extends ConsumerState<EmailScreen> {
             ),
             const SizedBox(height: DfSpacing.md),
             DfButton(
-              label: widget.isSignup ? 'Create account' : 'Continue with email',
+              label: widget.isSignup ? l10n.authCreateAccountButton : l10n.authContinueWithEmail,
               loading: _loading,
               onPressed: _valid ? _continue : null,
             ),

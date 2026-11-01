@@ -6,6 +6,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_avatar.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
@@ -37,6 +38,7 @@ class _KanbanScreenState extends ConsumerState<KanbanScreen> {
     final auth = ref.watch(authControllerProvider);
     final meUserId = auth is SignedIn ? auth.me.id : null;
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     final board = state.value;
     final view = board?.views.where((v) => v.id == widget.viewId).firstOrNull;
@@ -53,15 +55,18 @@ class _KanbanScreenState extends ConsumerState<KanbanScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(board.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-              Text('${view?.name ?? 'Kanban'} · ${board.itemCount} items', style: text.labelSmall),
+              Text(
+                l10n.boardViewSubtitleItems(view?.name ?? l10n.boardViewTypeKanban, board.itemCount),
+                style: text.labelSmall,
+              ),
             ],
           ),
-          orElse: () => const Text('Kanban'),
+          orElse: () => Text(l10n.boardViewTypeKanban),
         ),
         actions: [
           IconButton(
             icon: const Icon(Icons.table_rows_outlined),
-            tooltip: 'Table view',
+            tooltip: l10n.boardTableViewTooltip,
             onPressed: () => context.pushReplacement('/boards/${widget.boardId}'),
           ),
         ],
@@ -75,7 +80,7 @@ class _KanbanScreenState extends ConsumerState<KanbanScreen> {
               Text('$error', textAlign: TextAlign.center, style: text.bodySmall),
               const SizedBox(height: DfSpacing.md),
               DfButton(
-                label: 'Try again',
+                label: l10n.commonTryAgain,
                 variant: DfButtonVariant.tonal,
                 expand: false,
                 onPressed: () => ref.invalidate(boardControllerProvider(widget.boardId)),
@@ -104,7 +109,7 @@ class _KanbanScreenState extends ConsumerState<KanbanScreen> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: DfSpacing.md, vertical: DfSpacing.xs),
                 child: Row(children: [
-                  Text('Lanes by', style: text.labelMedium),
+                  Text(l10n.boardKanbanLanesBy, style: text.labelMedium),
                   const SizedBox(width: DfSpacing.xs),
                   DropdownButton<String>(
                     value: laneColumn.id,
@@ -123,7 +128,7 @@ class _KanbanScreenState extends ConsumerState<KanbanScreen> {
                   ),
                   if (config.hasFilters) ...[
                     const Spacer(),
-                    Text('Filtered by view', style: text.labelSmall),
+                    Text(l10n.boardKanbanFilteredByView, style: text.labelSmall),
                   ],
                 ]),
               ),
@@ -183,7 +188,7 @@ class _Lanes extends StatelessWidget {
       children: [
         // An explicit "unset" lane so items without a value stay reachable.
         _Lane(
-          title: 'No ${laneColumn.title.toLowerCase()}',
+          title: context.l10n.boardKanbanNoValueLane(laneColumn.title.toLowerCase()),
           colorToken: 'grey',
           items: itemsFor(null),
           board: board,
@@ -203,7 +208,7 @@ class _Lanes extends StatelessWidget {
 
   Future<void> _setLane(BuildContext context, BoardItem item, String? id) async {
     if (!board.canEdit) {
-      showDfToast(context, 'You can only view this board', icon: Icons.info_outline_rounded);
+      showDfToast(context, context.l10n.boardViewOnlyToast, icon: Icons.info_outline_rounded);
       return;
     }
     final value = id == null
@@ -282,7 +287,7 @@ class _Lane extends StatelessWidget {
               child: items.isEmpty
                   ? Center(
                       child: Text(
-                        highlighted ? 'Drop here' : 'Empty',
+                        highlighted ? context.l10n.boardKanbanDropHere : context.l10n.boardKanbanEmptyLane,
                         style: Theme.of(context).textTheme.labelSmall,
                       ),
                     )
@@ -401,22 +406,23 @@ class _NoStatusColumn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(DfSpacing.xl),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           const Icon(Icons.view_kanban_outlined, size: 34, color: DfColors.textTertiary),
           const SizedBox(height: DfSpacing.sm),
-          Text('No status column', style: text.titleMedium),
+          Text(l10n.boardKanbanNoStatusTitle, style: text.titleMedium),
           const SizedBox(height: DfSpacing.xxs),
           Text(
-            'Kanban lanes come from a status or dropdown column.\nAdd one on the table view to use this.',
+            l10n.boardKanbanNoStatusBody,
             textAlign: TextAlign.center,
             style: text.bodySmall,
           ),
           const SizedBox(height: DfSpacing.md),
           DfButton(
-            label: 'Back to table',
+            label: l10n.boardBackToTable,
             variant: DfButtonVariant.tonal,
             expand: false,
             onPressed: () => context.pushReplacement('/boards/$boardId'),

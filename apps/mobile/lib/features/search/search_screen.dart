@@ -8,7 +8,9 @@ import '../../core/api/api_client.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_misc.dart';
+import '../../ui/layout/adaptive.dart';
 
 /// Debounced search over boards and items.
 class SearchScreen extends ConsumerStatefulWidget {
@@ -69,6 +71,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final results = _results;
+    final l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(
@@ -80,7 +83,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           textInputAction: TextInputAction.search,
           onChanged: _onChanged,
           decoration: InputDecoration(
-            hintText: 'Search boards and items',
+            hintText: l10n.searchHint,
             filled: false,
             border: InputBorder.none,
             enabledBorder: InputBorder.none,
@@ -89,7 +92,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 ? null
                 : IconButton(
                     icon: const Icon(Icons.close_rounded, size: 20),
-                    tooltip: 'Clear',
+                    tooltip: l10n.commonClear,
                     onPressed: () {
                       _query.clear();
                       _onChanged('');
@@ -98,7 +101,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           ),
         ),
       ),
-      body: Builder(builder: (context) {
+      body: DfMaxWidth(child: Builder(builder: (context) {
         if (_error != null) {
           return Center(
             child: Padding(
@@ -114,7 +117,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 const Icon(Icons.search_rounded, size: 32, color: DfColors.textTertiary),
                 const SizedBox(height: DfSpacing.xs),
-                Text('Type at least two characters', style: text.bodySmall),
+                Text(l10n.searchMinChars, style: text.bodySmall),
               ]),
             ),
           );
@@ -126,7 +129,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           return Center(
             child: Padding(
               padding: const EdgeInsets.all(DfSpacing.xl),
-              child: Text('No matches for "${_query.text.trim()}"', style: text.bodySmall),
+              child: Text(l10n.searchNoMatches(_query.text.trim()), style: text.bodySmall),
             ),
           );
         }
@@ -135,7 +138,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           padding: const EdgeInsets.all(DfSpacing.md),
           children: [
             if (results.boards.isNotEmpty) ...[
-              Text('Boards', style: text.labelMedium),
+              Text(l10n.searchBoards, style: text.labelMedium),
               const SizedBox(height: DfSpacing.xs),
               for (final board in results.boards)
                 Padding(
@@ -159,7 +162,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               const SizedBox(height: DfSpacing.md),
             ],
             if (results.items.isNotEmpty) ...[
-              Text('Items', style: text.labelMedium),
+              Text(l10n.searchItems, style: text.labelMedium),
               const SizedBox(height: DfSpacing.xs),
               for (final item in results.items)
                 Padding(
@@ -189,7 +192,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             ],
           ],
         );
-      }),
+      })),
     );
   }
 }

@@ -188,6 +188,39 @@ flutter run --dart-define=API_BASE_URL=https://api.example.com
 - Profile photo upload, name and personal-status editing, change password
   (revokes other sessions), notification preferences, send feedback
 
+**Desktop, tablet & web**
+- Window size classes in `lib/ui/layout/breakpoints.dart`: compact `< 600`,
+  medium `600–1024`, expanded `≥ 1024` (`DfWindowSize.of(context)`), plus
+  `DfAdaptiveBuilder`, `DfMaxWidth` and `DfSidePanelLayout` in
+  `lib/ui/layout/adaptive.dart`
+- One adaptive shell around every signed-in route (`AdaptiveAppShell`, a
+  go_router `ShellRoute` — paths unchanged): phones keep the bottom tabs,
+  tablets get a navigation rail, desktop gets a collapsible sidebar (Home, My
+  Work, Notifications, Search, Feed, favorites, workspaces and their boards)
+  and a top bar
+- Board grid on expanded windows: sticky header and item-name column,
+  horizontal + vertical scrolling, resizable columns persisted with
+  `PATCH /v1/columns/:id {width}`, virtualized rows (thousands of items), hover
+  states, right-click item menus, mouse-drag reordering (also across groups),
+  and the item card in a right-side panel (`/items/:id` deep links still open
+  the full card)
+- Keyboard: `/` or Ctrl/Cmd+K search, `?` shortcut list, Esc closes panels and
+  dialogs; in the grid arrows move the focused cell, Enter edits, Shift+Enter
+  opens the item, Ctrl/Cmd+Enter adds an item below
+
+**Languages**
+- English, Spanish and Simplified Chinese via `flutter gen-l10n` (ARB files in
+  `apps/mobile/lib/l10n/`, ICU plurals/placeholders, `intl` date and number
+  formatting through `DfFormat`)
+- The profile's `language` picks the locale (falling back to the device
+  locale); pick it under Settings → Language, More, or the globe on Welcome
+
+To add a string: add the key to `lib/l10n/app_en.arb` (with an `@key` entry
+declaring any placeholders), add the same key to `app_es.arb` and
+`app_zh.arb`, run `flutter gen-l10n` (also runs on `flutter run`/`build`),
+then use `context.l10n.yourKey`. `test/l10n_test.dart` fails if the files'
+keys or placeholders drift apart.
+
 ## Verification
 
 ```bash
@@ -265,8 +298,10 @@ Also outstanding:
   `android/key.properties` (see `apps/mobile/android/RELEASE_SIGNING.md`) and
   falls back to the debug key with a warning; a real keystore, icon set and
   splash art are still needed before a store submission.
-- **Coach-marks tour, i18n, automations, workdocs, audio notes, document
-  scan.** Not started (several are deferred to v1.1 in the plan).
+- **Coach-marks tour, workdocs, audio notes, document scan.** Not started
+  (several are deferred to v1.1 in the plan).
+- **Server-generated text.** API error messages and server-provided content
+  (template names, notification emails) are still English only.
 
 Recently closed out (all verified by the e2e suite or manual probes): invite
 deep links (`dayflow:///invite/<token>` registered on both platforms, hosted
