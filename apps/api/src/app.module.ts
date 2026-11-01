@@ -41,7 +41,11 @@ const serverless = !!process.env.VERCEL || !!process.env.AWS_LAMBDA_FUNCTION_NAM
         secret: config.get('JWT_SECRET', { infer: true }),
       }),
     }),
-    ThrottlerModule.forRoot([{ limit: 120, ttl: 60_000 }]),
+    ThrottlerModule.forRoot({
+      throttlers: [{ limit: 120, ttl: 60_000 }],
+      // The integration suite signs up dozens of users from one IP; never honoured in production.
+      skipIf: () => process.env.THROTTLE_DISABLED === 'true' && process.env.NODE_ENV !== 'production',
+    }),
     ...(serverless ? [] : [ScheduleModule.forRoot()]),
     DbModule,
     AccessModule,
