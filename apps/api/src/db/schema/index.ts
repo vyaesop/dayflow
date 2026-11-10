@@ -12,3 +12,4 @@ export * from './automations';
 export * from './agile';
 export * from './security';
 export * from './platform';
+export * from './relations';

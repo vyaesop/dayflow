@@ -49,8 +49,13 @@ import {
  *
  * What cannot be compiled is reported, never approximated: `compileView`
  * returns `{ ok: false, reason }` and the caller evaluates the view in memory
- * instead (see BoardItemsService). Today that happens only when the database
- * lacks ICU collations or does not know the API's time zone.
+ * instead (see BoardItemsService). That happens when the database lacks ICU
+ * collations or does not know the API's time zone, and for the relation and
+ * computed column types (connect boards, dependency, mirror, formula,
+ * progress, time tracking): their values are computed at read time from
+ * links, other boards and time entries (modules/relations), so a view that
+ * filters or sorts on one is evaluated by `applyView` over the computed
+ * board payload.
  */
 
 export interface SqlCapabilities {
@@ -91,6 +96,15 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Thrown inside the compiler when a construct has no exact SQL form; becomes `{ ok: false }`. */
 class Unsupported extends Error {}
+
+/** Mirrors relations/computed.ts COMPUTED_COLUMN_TYPES (kept literal to avoid a module cycle). */
+const READ_TIME_TYPES = new Set(['connect_boards', 'dependency', 'mirror', 'formula', 'progress', 'time_tracking']);
+
+function assertStored(column: QueryColumn | undefined): void {
+  if (column && READ_TIME_TYPES.has(column.type)) {
+    throw new Unsupported(`${column.type} values are computed at read time, not stored`);
+  }
+}
 
 function lowerIcu(text: SQL): SQL {
   return sql`lower((${text}) collate ${ICU})`;
@@ -280,6 +294,7 @@ class Compiler {
     if (!kind) return FALSE;
     if (!operatorsFor(kind).includes(rule.operator)) return FALSE;
     const column = columnById(rule.field, this.columns);
+    assertStored(column);
     const op = rule.operator;
 
     if (op === 'is_empty') return bool(this.isEmpty(rule.field, column, kind));
@@ -407,6 +422,7 @@ class Compiler {
 
     const column = columnById(rule.field, this.columns);
     if (!column) return null;
+    assertStored(column);
     const kind = fieldKind(rule.field, this.columns);
     if (!kind) return null;
     const v = () => this.refs.cell(column.id);

@@ -301,8 +301,9 @@ affected tests report themselves as skipped.
 
 ## Not built yet
 
-Automations, timeline/Gantt views, dependencies, mirror/formula columns and
-time tracking. See `MONDAY_FEATURE_GAP.md` for the full comparison and the
+Timeline/Gantt views and the client UI for item links, dependency, connect
+boards, mirror, formula, time tracking and progress columns (the API is done:
+see `docs/api/relations.md` and `docs/api/formulas.md`). See `MONDAY_FEATURE_GAP.md` for the full comparison and the
 remaining backlog.
 
 Also outstanding:

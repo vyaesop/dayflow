@@ -1,4 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
+import { defaultRelationSettings, MAX_LINKS_PER_CELL, normalizeRelationSettings } from '../relations/settings';
 
 /**
  * The column-type registry: each column type owns the shape of its cell value.
@@ -36,6 +37,11 @@ export interface ColumnSettings {
   summary?: 'sum' | 'avg' | 'min' | 'max' | 'count' | 'none';
   /** Free-text help shown in column menus. */
   description?: string;
+  /**
+   * Relation/computed columns (dependency, connect_boards, mirror, formula,
+   * progress) keep their own keys — see docs/api/relations.md.
+   */
+  [key: string]: unknown;
 }
 
 /** Every column type a board may hold. Mirrors the `column_type` enum. */
@@ -63,6 +69,12 @@ export const ALL_COLUMN_TYPES = [
   'auto_number',
   'sprint',
   'item_type',
+  'dependency',
+  'connect_boards',
+  'mirror',
+  'formula',
+  'time_tracking',
+  'progress',
 ] as const;
 
 export type ColumnType = (typeof ALL_COLUMN_TYPES)[number];
@@ -73,6 +85,11 @@ export const READ_ONLY_COLUMN_TYPES: ReadonlySet<string> = new Set([
   'creation_log',
   'last_updated',
   'auto_number',
+  // Computed at read time; time tracking is written through its timer/entry endpoints.
+  'mirror',
+  'formula',
+  'progress',
+  'time_tracking',
 ]);
 
 export function isReadOnlyColumnType(type: string): boolean {
@@ -342,11 +359,31 @@ export function normalizeColumnValue(
       if (isEmpty(value.typeId)) return null;
       return { typeId: asString(value.typeId, 'typeId', 80) };
     }
+    case 'connect_boards':
+    case 'dependency': {
+      // Stored as item links, not as a cell (see modules/relations).
+      const value = asRecord(raw, columnType);
+      const itemIds = asStringArray(value.itemIds ?? [], 'itemIds');
+      for (const id of itemIds) {
+        if (!UUID.test(id)) throw new BadRequestException(`"${id}" is not a valid item id`);
+      }
+      const unique = [...new Set(itemIds.map((id) => id.toLowerCase()))];
+      if (unique.length > MAX_LINKS_PER_CELL) {
+        throw new BadRequestException(`A cell may link at most ${MAX_LINKS_PER_CELL} items`);
+      }
+      return unique.length ? { itemIds: unique } : null;
+    }
+
+    case 'time_tracking':
+      throw new BadRequestException('Time tracking is written through the timer and time-entry endpoints');
 
     case 'item_id':
     case 'creation_log':
     case 'last_updated':
     case 'auto_number':
+    case 'mirror':
+    case 'formula':
+    case 'progress':
       throw new BadRequestException(`Column type "${columnType}" is read-only`);
 
     default:
@@ -366,7 +403,7 @@ export function ratingMax(settings: ColumnSettings): number {
  */
 export function normalizeColumnSettings(columnType: string, raw: Record<string, unknown> | undefined): ColumnSettings {
   const input = raw ?? {};
-  const out: ColumnSettings = {};
+  const out: ColumnSettings = { ...(normalizeRelationSettings(columnType, input) ?? {}) };
 
   if (columnType === 'status') {
     out.labels = normalizeLabels(input.labels);
@@ -469,6 +506,6 @@ export function defaultSettingsFor(columnType: string): ColumnSettings {
     case 'dropdown':
       return { options: [] };
     default:
-      return {};
+      return defaultRelationSettings(columnType) ?? {};
   }
 }

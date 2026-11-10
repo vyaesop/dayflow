@@ -35,6 +35,8 @@ import {
 import { neighboursFor, needsRebalance, positionAtEnd, positionBetween, rebalanced } from './positioning';
 import { presentColumn, presentGroup } from './presenters';
 import { findTemplate, type BoardTemplate, type TemplateColumn } from './templates.catalog';
+import { RelationSettingsService } from '../relations/relation-settings.service';
+import { copyBoardLinks, remapRelationSettings } from '../relations/relations-transfer';
 
 const GROUP_COLORS = ['blue', 'purple', 'green', 'pink', 'amber', 'red', 'teal', 'indigo'];
 const TEMPLATE_ICONS = ['grid', 'check', 'calendar', 'briefcase', 'event', 'inbox', 'star', 'flag'];
@@ -73,6 +75,7 @@ export class BoardWritesService {
     private readonly events: EventsService,
     private readonly boardAccess: BoardAccessService,
     private readonly ctx: BoardContextService,
+    private readonly relationSettings: RelationSettingsService,
   ) {}
 
   // -------------------------------------------------------------------- boards
@@ -312,6 +315,14 @@ export class BoardWritesService {
           .returning({ id: columns.id });
         columnIdMap.set(column.id, created.id);
       }
+      // Relation/computed settings reference column (and board) ids.
+      const boardIdMap = new Map([[boardId, copy.id]]);
+      for (const column of cols) {
+        const remapped = remapRelationSettings(column.type, column.settings, columnIdMap, boardIdMap);
+        if (remapped !== column.settings) {
+          await tx.update(columns).set({ settings: remapped }).where(eq(columns.id, columnIdMap.get(column.id)!));
+        }
+      }
 
       const groupIdMap = new Map<string, string>();
       for (const group of groupRows) {
@@ -408,6 +419,7 @@ export class BoardWritesService {
         for (let i = 0; i < insertable.length; i += 1000) {
           await tx.insert(columnValues).values(insertable.slice(i, i + 1000));
         }
+        await copyBoardLinks(tx, auth.accountId, auth.userId, itemIdMap, columnIdMap);
 
         if (dto.mode === 'items_and_updates' && itemRows.length) {
           const updateRows = await tx
@@ -723,9 +735,15 @@ export class BoardWritesService {
       .from(columns)
       .where(and(eq(columns.boardId, boardId), eq(columns.scope, scope)));
 
-    const settings = dto.settings ? normalizeColumnSettings(dto.type, dto.settings) : defaultSettingsFor(dto.type);
+    const settings = await this.relationSettings.prepare(
+      auth,
+      boardId,
+      dto.type,
+      scope,
+      dto.settings ? normalizeColumnSettings(dto.type, dto.settings) : defaultSettingsFor(dto.type),
+    );
     return this.events.transaction(async (tx) => {
-      const [column] = await tx
+      const [inserted] = await tx
         .insert(columns)
         .values({
           boardId,
@@ -736,6 +754,8 @@ export class BoardWritesService {
           position: positionAtEnd(existing.map((c) => c.position)),
         })
         .returning();
+      // Two-way connect columns create/pair their partner on the other board.
+      const { column, events: related } = await this.relationSettings.afterSave(tx, auth, inserted, null);
       await tx.insert(activityLog).values({
         boardId,
         actorUserId: auth.userId,
@@ -744,6 +764,7 @@ export class BoardWritesService {
       });
       const payload = presentColumn(column);
       await this.events.record(tx, auth, { type: 'column.created', boardId, payload: { column: payload } });
+      await this.events.recordAll(tx, auth, related);
       return payload;
     });
   }
@@ -756,12 +777,25 @@ export class BoardWritesService {
     const column = await this.ctx.writableColumn(auth, columnId);
     const patch: Record<string, unknown> = {};
     if (dto.title !== undefined) patch.title = dto.title.trim();
-    if (dto.settings !== undefined) patch.settings = normalizeColumnSettings(column.type, dto.settings);
+    if (dto.settings !== undefined) {
+      patch.settings = await this.relationSettings.prepare(
+        auth,
+        column.boardId,
+        column.type,
+        column.scope,
+        normalizeColumnSettings(column.type, dto.settings),
+        column.id,
+      );
+    }
     if (dto.width !== undefined) patch.width = dto.width;
     if (Object.keys(patch).length === 0) return presentColumn(column);
 
     const updated = await this.events.transaction(async (tx) => {
-      const [row] = await tx.update(columns).set(patch).where(eq(columns.id, columnId)).returning();
+      const [written] = await tx.update(columns).set(patch).where(eq(columns.id, columnId)).returning();
+      const { column: row, events: related } =
+        dto.settings !== undefined
+          ? await this.relationSettings.afterSave(tx, auth, written, (column.settings ?? {}) as Record<string, unknown>)
+          : { column: written, events: [] };
       if (dto.title !== undefined && row.title !== column.title) {
         await tx.insert(activityLog).values({
           boardId: column.boardId,
@@ -770,7 +804,12 @@ export class BoardWritesService {
           payload: { columnId, from: column.title, to: row.title },
         });
       }
-      await this.events.record(tx, auth, { type: 'column.updated', boardId: column.boardId, payload: { columnId, patch: { ...dto } } });
+      await this.events.record(tx, auth, {
+        type: 'column.updated',
+        boardId: column.boardId,
+        payload: { columnId, patch: { ...dto, ...(dto.settings !== undefined ? { settings: row.settings } : {}) } },
+      });
+      await this.events.recordAll(tx, auth, related);
       return row;
     });
     return presentColumn(updated);
@@ -832,6 +871,7 @@ export class BoardWritesService {
     const column = await this.ctx.writableColumn(auth, columnId);
     await this.events.transaction(async (tx) => {
       await tx.delete(columns).where(eq(columns.id, columnId));
+      const related = await this.relationSettings.afterDelete(tx, column);
       await tx.insert(activityLog).values({
         boardId: column.boardId,
         actorUserId: auth.userId,
@@ -839,6 +879,7 @@ export class BoardWritesService {
         payload: { columnId, title: column.title, type: column.type },
       });
       await this.events.record(tx, auth, { type: 'column.deleted', boardId: column.boardId, payload: { columnId } });
+      await this.events.recordAll(tx, auth, related);
     });
     return { ok: true as const };
   }

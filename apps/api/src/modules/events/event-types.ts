@@ -32,6 +32,18 @@ export interface DomainEventPayloads {
     version: number;
   };
 
+  /**
+   * Item links (see modules/relations). Recorded on the source item's board
+   * and, when different, on the target item's board too.
+   */
+  'item.link_added': { linkId: string; kind: string; sourceItemId: string; targetItemId: string; columnId: string | null };
+  'item.link_removed': { linkId: string; kind: string; sourceItemId: string; targetItemId: string; columnId: string | null };
+  /**
+   * Computed values (formula, mirror, progress) of these items may have
+   * changed; refetch them with `GET /boards/:id/computed?itemIds=…`.
+   */
+  'item.computed_changed': { itemIds: string[] };
+
   'group.created': { group: GroupPayload };
   'group.updated': { groupId: string; patch: { title?: string; color?: string; collapsed?: boolean } };
   'group.deleted': { groupId: string };

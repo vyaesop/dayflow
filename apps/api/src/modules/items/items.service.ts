@@ -30,6 +30,7 @@ import { FilesService, type FilePayload } from '../files/files.service';
 import { EventsService } from '../events/events.service';
 import { NotifierService } from '../notifications/notifier.service';
 import { ItemQueryService } from '../query/item-query.service';
+import { RelationsService } from '../relations/relations.service';
 import { docToPlainText, mentionsIn, normalizeStoredDoc, parseMarkdownLite, serializeDoc, type Doc } from './rich-text';
 
 /** Emoji the API accepts as reactions, in picker order. */
@@ -51,6 +52,8 @@ export interface ItemDetailPayload {
   version: number;
   parent: { id: string; name: string } | null;
   values: Record<string, unknown>;
+  /** Done/total of children through `parent` links; null without children. */
+  childProgress: { done: number; total: number } | null;
   /** Columns of this item's level (item columns, or the subitem set for a subitem). */
   columns: ColumnPayload[];
   subitemColumns: ColumnPayload[];
@@ -115,6 +118,7 @@ export class ItemsService {
     private readonly files: FilesService,
     private readonly itemQuery: ItemQueryService,
     private readonly events: EventsService,
+    private readonly relations: RelationsService,
   ) {}
 
   async getItem(auth: AuthContext, itemId: string): Promise<ItemDetailPayload> {
@@ -171,8 +175,11 @@ export class ItemsService {
     const canEdit = access.canEditAllItems || (access.canEditItems && assigned.has(itemId));
     const presentCol = (c: (typeof cols)[number]) => ({ ...presentColumn(c), canEdit: canEdit && canEditColumn(c.permissions, viewer) });
 
-    const values: Record<string, unknown> = {};
+    let values: Record<string, unknown> = {};
     for (const v of valueRows) if (!hidden.has(v.columnId)) values[v.columnId] = v.value;
+    const visibleCols = cols.filter((c) => !hidden.has(c.id));
+    const computed = await this.relations.computeForItems(this.db, auth, [item], new Map([[row.boardId, visibleCols]]), new Map([[item.id, values]]));
+    values = { ...values, ...(computed.values.get(item.id) ?? {}) };
 
     const subIds = subRows.map((s) => s.id);
     const [subValues, subUpdateCounts] = await Promise.all([
@@ -206,6 +213,7 @@ export class ItemsService {
       version: item.version,
       parent: parentRow[0] ? { id: parentRow[0].id, name: parentRow[0].name } : null,
       values,
+      childProgress: computed.childProgress.get(item.id) ?? null,
       columns: cols.filter((c) => c.scope === ownScope && !hidden.has(c.id)).map(presentCol),
       subitemColumns: cols.filter((c) => c.scope === 'subitems' && !hidden.has(c.id)).map(presentCol),
       subitems,

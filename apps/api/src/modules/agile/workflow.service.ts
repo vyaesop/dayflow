@@ -1,7 +1,9 @@
 import { BadRequestException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, inArray, isNull } from 'drizzle-orm';
 import { Database, DRIZZLE, type Executor } from '../../db/db.module';
-import { columns, statusWorkflows } from '../../db/schema';
+import { columns, items, statusWorkflows } from '../../db/schema';
+import { LinksService } from '../relations/links.service';
+import { RelationsService } from '../relations/relations.service';
 import type { AuthContext } from '../../common/auth-context';
 import { BoardContextService, type ColumnRow } from '../access/board-context.service';
 import { EventsService } from '../events/events.service';
@@ -51,6 +53,8 @@ export class WorkflowService {
     @Inject(DRIZZLE) private readonly db: Database,
     private readonly ctx: BoardContextService,
     private readonly events: EventsService,
+    private readonly links: LinksService,
+    private readonly relations: RelationsService,
   ) {}
 
   /**
@@ -107,7 +111,20 @@ export class WorkflowService {
       actorUserId: actor.userId,
       actorIsBoardOwner: mode === 'automation' ? true : await this.ctx.isBoardManager(actor, item.boardId),
       skipActorConditions: mode === 'automation',
+      openBlockerIds: await this.openBlockers(exec, item.id),
     };
+  }
+
+  /** Live items blocking `itemId` (blocks links, any board) whose status is not done. */
+  private async openBlockers(exec: Executor, itemId: string): Promise<string[]> {
+    const blockers = (await this.links.blockersOf(exec, [itemId])).get(itemId) ?? [];
+    if (blockers.length === 0) return [];
+    const live = await exec
+      .select({ id: items.id })
+      .from(items)
+      .where(and(inArray(items.id, blockers), isNull(items.archivedAt), isNull(items.trashedAt)));
+    const statuses = await this.relations.statusSummaries(exec, live.map((r) => r.id));
+    return live.map((r) => r.id).filter((id) => !statuses.get(id)?.isDone);
   }
 
   // ------------------------------------------------------------ endpoints
@@ -201,6 +218,8 @@ function describeFailures(failures: ConditionFailure[]): string {
           return 'only board owners may do this';
         case 'required_columns':
           return `fill in ${f.columnIds.length} required column(s) first`;
+        case 'blocked':
+          return `finish the ${f.blockerIds.length} item(s) blocking this one first`;
       }
     })
     .join('; ');

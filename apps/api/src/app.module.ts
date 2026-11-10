@@ -32,6 +32,7 @@ import { QueryModule } from './modules/query/query.module';
 import { PlatformModule } from './modules/platform/platform.module';
 import { ObservabilityModule } from './modules/observability/observability.module';
 import { RealtimeModule } from './modules/realtime/realtime.module';
+import { RelationsModule } from './modules/relations/relations.module';
 import { SearchModule } from './modules/search/search.module';
 import { TeamsModule } from './modules/teams/teams.module';
 import { UsersModule } from './modules/users/users.module';
@@ -60,6 +61,7 @@ import { WorkspacesModule } from './modules/workspaces/workspaces.module';
     ObservabilityModule,
     EventsModule,
     AccessModule,
+    RelationsModule,
     RealtimeModule,
     MailModule,
     AuthModule,

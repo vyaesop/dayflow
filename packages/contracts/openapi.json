@@ -1,6 +1,427 @@
 {
   "openapi": "3.0.0",
   "paths": {
+    "/v1/items/{id}/links": {
+      "get": {
+        "operationId": "RelationsController_listLinks",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "includeConnect",
+            "required": false,
+            "in": "query",
+            "description": "Also list connect-boards links",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "An item's links (both directions) with the linked items' board and status; restricted ones are not named",
+        "tags": [
+          "relations"
+        ]
+      },
+      "post": {
+        "operationId": "RelationsController_addLink",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddLinkDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Link this item to another (blocks, is_blocked_by, relates_to, duplicates, clones, parent, child, …)",
+        "tags": [
+          "relations"
+        ]
+      }
+    },
+    "/v1/item-links/{id}": {
+      "delete": {
+        "operationId": "RelationsController_removeLink",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove a link (anyone who can edit either item)",
+        "tags": [
+          "relations"
+        ]
+      }
+    },
+    "/v1/boards/{id}/computed": {
+      "get": {
+        "operationId": "RelationsController_computed",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "itemIds",
+            "required": true,
+            "in": "query",
+            "description": "Comma-separated item ids (max 500)",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Recomputed link-backed and computed column values for some items (after item.computed_changed)",
+        "tags": [
+          "relations"
+        ]
+      }
+    },
+    "/v1/formulas/functions": {
+      "get": {
+        "operationId": "RelationsController_functions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The formula functions with their arity, for editors",
+        "tags": [
+          "relations"
+        ]
+      }
+    },
+    "/v1/boards/{id}/formulas/validate": {
+      "post": {
+        "operationId": "RelationsController_validateFormula",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ValidateFormulaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Check a formula against this board without saving it (400 with the error, or its canonical form and type)",
+        "tags": [
+          "relations"
+        ]
+      }
+    },
+    "/v1/items/{id}/columns/{columnId}/time-entries": {
+      "get": {
+        "operationId": "RelationsController_listEntries",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "columnId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Time entries of one time tracking cell, oldest first, plus its value",
+        "tags": [
+          "relations"
+        ]
+      },
+      "post": {
+        "operationId": "RelationsController_addEntry",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "columnId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManualTimeEntryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a manual time entry (start + end or duration, optional note)",
+        "tags": [
+          "relations"
+        ]
+      }
+    },
+    "/v1/items/{id}/columns/{columnId}/timer/start": {
+      "post": {
+        "operationId": "RelationsController_startTimer",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "columnId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start your timer on this item (409 when it is already running)",
+        "tags": [
+          "relations"
+        ]
+      }
+    },
+    "/v1/items/{id}/columns/{columnId}/timer/stop": {
+      "post": {
+        "operationId": "RelationsController_stopTimer",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "columnId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Stop your running timer on this item (409 when none is running)",
+        "tags": [
+          "relations"
+        ]
+      }
+    },
+    "/v1/time-entries/{id}": {
+      "patch": {
+        "operationId": "RelationsController_updateEntry",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTimeEntryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Edit a time entry (owner, board owners, admins)",
+        "tags": [
+          "relations"
+        ]
+      },
+      "delete": {
+        "operationId": "RelationsController_deleteEntry",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a time entry (owner, board owners, admins)",
+        "tags": [
+          "relations"
+        ]
+      }
+    },
     "/v1/auth/otp/request": {
       "post": {
         "operationId": "AuthController_requestOtp",
@@ -8077,6 +8498,98 @@
       }
     },
     "schemas": {
+      "AddLinkDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "blocks",
+              "is_blocked_by",
+              "relates_to",
+              "duplicates",
+              "is_duplicated_by",
+              "clones",
+              "is_cloned_by",
+              "parent",
+              "child"
+            ],
+            "description": "How the other item relates to this one, read from this item"
+          },
+          "itemId": {
+            "type": "string",
+            "description": "The other item"
+          }
+        },
+        "required": [
+          "type",
+          "itemId"
+        ]
+      },
+      "ValidateFormulaDto": {
+        "type": "object",
+        "properties": {
+          "formula": {
+            "type": "string",
+            "example": "IF({Status} = \"Done\", {Budget}, 0)"
+          },
+          "columnId": {
+            "type": "string",
+            "description": "The formula column being edited (enables the cycle check)"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "items",
+              "subitems"
+            ]
+          }
+        },
+        "required": [
+          "formula"
+        ]
+      },
+      "ManualTimeEntryDto": {
+        "type": "object",
+        "properties": {
+          "startedAt": {
+            "type": "string",
+            "example": "2026-11-01T09:00:00Z"
+          },
+          "endedAt": {
+            "type": "string",
+            "example": "2026-11-01T10:30:00Z",
+            "description": "Either endedAt or durationSeconds"
+          },
+          "durationSeconds": {
+            "type": "number",
+            "example": 5400
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "startedAt"
+        ]
+      },
+      "UpdateTimeEntryDto": {
+        "type": "object",
+        "properties": {
+          "startedAt": {
+            "type": "string"
+          },
+          "endedAt": {
+            "type": "string"
+          },
+          "durationSeconds": {
+            "type": "number"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      },
       "RequestOtpDto": {
         "type": "object",
         "properties": {
@@ -8685,7 +9198,13 @@
               "last_updated",
               "auto_number",
               "sprint",
-              "item_type"
+              "item_type",
+              "dependency",
+              "connect_boards",
+              "mirror",
+              "formula",
+              "time_tracking",
+              "progress"
             ]
           },
           "title": {

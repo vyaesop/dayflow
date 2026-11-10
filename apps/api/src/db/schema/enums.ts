@@ -46,6 +46,13 @@ export const columnType = pgEnum('column_type', [
   // Agile: the item's sprint ({sprintId}) and item type ({typeId}).
   'sprint',
   'item_type',
+  // Relations and computed columns (see modules/relations).
+  'dependency',
+  'connect_boards',
+  'mirror',
+  'formula',
+  'time_tracking',
+  'progress',
 ]);
 /** Which item level a column belongs to: the board's items or their subitems. */
 export const columnScope = pgEnum('column_scope', ['items', 'subitems']);

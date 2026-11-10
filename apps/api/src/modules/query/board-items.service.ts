@@ -10,6 +10,8 @@ import { redactItem } from '../access/column-permissions';
 import { BoardContextService } from '../access/board-context.service';
 import { BoardsService } from '../boards/boards.service';
 import { itemFields, loadItemPayloads } from '../boards/item-loader';
+import { hasComputedColumns } from '../relations/computed';
+import { RelationsService } from '../relations/relations.service';
 import type { ItemPayload, ItemRecord } from '../boards/presenters';
 import {
   applyView,
@@ -115,6 +117,7 @@ export class BoardItemsService {
     private readonly views: ViewsService,
     private readonly capabilities: QueryCapabilitiesService,
     private readonly boardAccess: BoardAccessService,
+    private readonly relations: RelationsService,
   ) {}
 
   async page(auth: AuthContext, boardId: string, query: BoardItemsQuery): Promise<BoardItemsPage> {
@@ -195,10 +198,27 @@ export class BoardItemsService {
       }
     }
 
-    const [payloads, totals] = await Promise.all([
+    const [loaded, totals] = await Promise.all([
       loadItemPayloads(this.db, rows.map((r) => r.item)),
       query.cursor ? Promise.resolve(null) : plan.totals(compiled.view, query.groupId ?? null, groupIds),
     ]);
+    // Link-backed and computed values (connect, mirror, formula, …) are not
+    // stored cells; merge them in for the page's items and their subitems.
+    let payloads = loaded;
+    if (hasComputedColumns(cols)) {
+      const ids = loaded.flatMap((p) => [p.id, ...p.subitems.map((s) => s.id)]);
+      const computed = await this.relations.computeForBoardItems(this.db, auth, boardId, ids);
+      const merge = (p: ItemPayload): ItemPayload => {
+        const progress = computed.childProgress.get(p.id);
+        return {
+          ...p,
+          values: { ...p.values, ...(computed.values.get(p.id) ?? {}) },
+          subitems: p.subitems.map(merge),
+          ...(progress ? { childProgress: progress } : {}),
+        };
+      };
+      payloads = loaded.map(merge);
+    }
     return {
       items: payloads.map((p) => redactItem(p, hidden)),
       nextCursor: nextAt ? encodeCursor(sqlScope, nextAt) : null,
