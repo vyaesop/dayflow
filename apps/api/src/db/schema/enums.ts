@@ -59,6 +59,8 @@ export const notificationType = pgEnum('notification_type', [
   'account_invite',
   // Sent by an automation's notify action.
   'automation',
+  // Developer platform: a webhook was turned off after repeated delivery failures.
+  'webhook_disabled',
 ]);
 export const activityEvent = pgEnum('activity_event', [
   'item_created',

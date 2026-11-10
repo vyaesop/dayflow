@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, Param, ParseIntPipe, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { CurrentAuth } from '../../common/current-auth.decorator';
+import { ApiTokenScope } from '../../common/api-scopes';
 import { JwtAuthGuard } from '../../common/jwt-auth.guard';
 import type { AuthContext } from '../../common/auth-context';
 import { BoardItemsService } from './board-items.service';
@@ -10,6 +11,7 @@ import { ItemQueryService } from './item-query.service';
 @ApiTags('query')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
+@ApiTokenScope({ read: 'boards:read', write: 'boards:write' })
 @Controller()
 export class QueryController {
   constructor(

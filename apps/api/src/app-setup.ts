@@ -3,6 +3,7 @@ import { DocumentBuilder, SwaggerModule, type OpenAPIObject } from '@nestjs/swag
 import helmet from 'helmet';
 import { requestIdMiddleware } from './common/request-context';
 import { MetricsService } from './modules/observability/metrics.service';
+import { mountPublicOpenApi } from './modules/platform/docs/public-openapi';
 
 /**
  * Configuration shared by the long-running (`main.ts`) and serverless
@@ -30,6 +31,9 @@ export function configureApp(app: INestApplication): OpenAPIObject | null {
   // An empty list in production means "no browser origins" — never reflect-any.
   // (Native apps are unaffected: they don't send an Origin header.)
   app.enableCors({ origin: corsOrigins.length ? corsOrigins : production ? false : true });
+
+  // The public (token) API's OpenAPI document is served in every environment.
+  mountPublicOpenApi(app);
 
   if (production) return null;
 

@@ -88,6 +88,16 @@ export interface DomainEventPayloads {
     change: 'created' | 'updated' | 'deleted' | 'members_changed' | 'folders_changed' | 'board_moved';
     boardId?: string;
   };
+  // Developer platform (tokens, webhooks, import/export) — audit-worthy, no realtime frames.
+  'account.api_token_created': { tokenId: string; kind: string; name: string; scopes: string[]; ownerUserId: string };
+  'account.api_token_revoked': { tokenId: string; kind: string; name: string; ownerUserId: string };
+  'account.webhook_created': { webhookId: string; boardId: string | null; url: string; events: string[] };
+  'account.webhook_updated': { webhookId: string; changes: string[] };
+  'account.webhook_deleted': { webhookId: string; url: string };
+  'account.webhook_disabled': { webhookId: string; url: string; reason: string; consecutiveFailures: number };
+  'account.import_started': { importId: string; source: string; fileName: string; boardId: string | null };
+  'account.import_finished': { importId: string; boardId: string | null; status: string; createdItems: number; errorCount: number };
+  'account.export_requested': { exportId: string; boardId: string; format: string };
 }
 
 export type DomainEventType = keyof DomainEventPayloads;

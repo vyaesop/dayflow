@@ -14,6 +14,7 @@ import {
   ValidateIf,
 } from 'class-validator';
 import { CurrentAuth } from '../../common/current-auth.decorator';
+import { ApiTokenScope } from '../../common/api-scopes';
 import { JwtAuthGuard } from '../../common/jwt-auth.guard';
 import type { AuthContext } from '../../common/auth-context';
 import { FOLDER_COLORS, WorkspacesService } from './workspaces.service';
@@ -141,6 +142,7 @@ export class MoveBoardDto {
 @ApiTags('workspaces')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
+@ApiTokenScope({ read: 'boards:read', write: 'boards:write' })
 @Controller()
 export class WorkspacesController {
   constructor(private readonly workspaces: WorkspacesService) {}

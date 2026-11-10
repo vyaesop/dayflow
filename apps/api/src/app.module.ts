@@ -4,6 +4,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { validateEnv, type Env } from './config/env';
+import { hasAuthenticatedApiToken } from './common/api-token-auth';
 import { HttpExceptionFilter } from './common/http-exception.filter';
 import { LoggingInterceptor } from './common/logging.interceptor';
 import { DbModule } from './db/db.module';
@@ -28,6 +29,7 @@ import { SsoModule } from './modules/sso/sso.module';
 import { MembersModule } from './modules/members/members.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { QueryModule } from './modules/query/query.module';
+import { PlatformModule } from './modules/platform/platform.module';
 import { ObservabilityModule } from './modules/observability/observability.module';
 import { RealtimeModule } from './modules/realtime/realtime.module';
 import { SearchModule } from './modules/search/search.module';
@@ -49,7 +51,10 @@ import { WorkspacesModule } from './modules/workspaces/workspaces.module';
     ThrottlerModule.forRoot({
       throttlers: [{ limit: 120, ttl: 60_000 }],
       // The integration suite signs up dozens of users from one IP; never honoured in production.
-      skipIf: () => process.env.THROTTLE_DISABLED === 'true' && process.env.NODE_ENV !== 'production',
+      // Requests with a valid API token are limited per token instead (see PlatformModule).
+      skipIf: (ctx) =>
+        (process.env.THROTTLE_DISABLED === 'true' && process.env.NODE_ENV !== 'production') ||
+        hasAuthenticatedApiToken(ctx.switchToHttp().getRequest()),
     }),
     DbModule,
     ObservabilityModule,
@@ -80,6 +85,7 @@ import { WorkspacesModule } from './modules/workspaces/workspaces.module';
     SsoModule,
     ScimModule,
     AutomationsModule,
+    PlatformModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

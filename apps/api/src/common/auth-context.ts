@@ -16,6 +16,8 @@ export interface AuthContext {
   /** Client address and user agent, stamped by the guard for audit entries. */
   ip?: string;
   userAgent?: string;
+  /** Set when the request authenticated with an API token (dfp_/dfa_) instead of a session. */
+  apiToken?: { id: string; kind: 'personal' | 'account'; scopes: string[] };
 }
 
 /** Client ids are opaque, short and printable; anything else is ignored. */
