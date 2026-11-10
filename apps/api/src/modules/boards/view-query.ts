@@ -24,9 +24,17 @@ import { z } from 'zod';
  *   not make every saved view on the board unsaveable.
  * - Group filter values are checked against the board's group ids; label,
  *   option and user ids are not (they simply never match once removed).
+ * - Relation and computed columns (see docs/api/relations.md) filter on the
+ *   value the board payload carries: formula by its result type (number,
+ *   date, checkbox for booleans, text otherwise — errors count as empty),
+ *   mirror by its aggregated value (number, date range start, people, or
+ *   the display text for status/text), connect boards and dependency by the
+ *   linked items' names (`relation` kind; restricted links count towards
+ *   "not empty" but never match a name), time tracking by total seconds,
+ *   progress by percent.
  */
 
-export type FieldKind = 'text' | 'choice' | 'people' | 'date' | 'number' | 'checkbox' | 'group' | 'files';
+export type FieldKind = 'text' | 'choice' | 'people' | 'date' | 'number' | 'checkbox' | 'group' | 'files' | 'relation';
 
 export interface FilterRule {
   id: string;
@@ -140,7 +148,45 @@ const KIND_BY_TYPE: Record<string, FieldKind> = {
   auto_number: 'number',
   checkbox: 'checkbox',
   files: 'files',
+  connect_boards: 'relation',
+  dependency: 'relation',
+  time_tracking: 'number',
+  progress: 'number',
 };
+
+/** Formula and mirror columns filter by what they compute, recorded in their settings. */
+function computedKind(column: QueryColumn): FieldKind | null {
+  const settings = (column.settings ?? {}) as Record<string, unknown>;
+  if (column.type === 'formula') {
+    switch (settings.resultType) {
+      case 'number':
+        return 'number';
+      case 'date':
+        return 'date';
+      case 'boolean':
+        return 'checkbox';
+      default:
+        return 'text';
+    }
+  }
+  if (column.type === 'mirror') {
+    switch (settings.resultKind) {
+      case 'number':
+        return 'number';
+      case 'date':
+        return 'date';
+      case 'people':
+        return 'people';
+      default:
+        return 'text';
+    }
+  }
+  return null;
+}
+
+function kindOfColumn(column: QueryColumn): FieldKind | null {
+  return KIND_BY_TYPE[column.type] ?? computedKind(column);
+}
 
 const OPERATORS: Record<FieldKind, string[]> = {
   text: ['contains', 'not_contains', 'is', 'is_not', 'is_empty', 'is_not_empty'],
@@ -151,6 +197,7 @@ const OPERATORS: Record<FieldKind, string[]> = {
   checkbox: ['is_checked', 'is_not_checked'],
   group: ['is_any_of', 'is_none_of'],
   files: ['is_empty', 'is_not_empty'],
+  relation: ['contains', 'not_contains', 'is_empty', 'is_not_empty'],
 };
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -165,7 +212,7 @@ export function fieldKind(field: string, columns: QueryColumn[]): FieldKind | nu
   if (field === 'group') return 'group';
   const column = columnById(field, columns);
   if (!column) return null;
-  return KIND_BY_TYPE[column.type] ?? null;
+  return kindOfColumn(column);
 }
 
 export function operatorsFor(kind: FieldKind): string[] {
@@ -329,6 +376,43 @@ function cellValue(field: string, columns: QueryColumn[], item: QueryItem): Cell
       return num(item.autoNumber);
     case 'checkbox':
       return cell?.checked === true;
+    case 'connect_boards':
+    case 'dependency': {
+      // Names of the linked items; restricted links count as unnamed entries.
+      const names = Array.isArray(cell?.items) ? (cell.items as Array<{ name?: unknown }>).map((i) => str(i.name) ?? '') : [];
+      const restricted = num(cell?.restrictedCount) ?? 0;
+      return [...names, ...Array<string>(restricted).fill('')];
+    }
+    case 'time_tracking':
+      return num(cell?.totalSeconds);
+    case 'progress':
+      return num(cell?.percent);
+    case 'formula': {
+      if (!cell || cell.type === 'error') return null;
+      switch (kindOfColumn(column)) {
+        case 'number':
+          return num(cell.value);
+        case 'date':
+          return typeof cell.value === 'string' ? cell.value.slice(0, 10) : null;
+        case 'checkbox':
+          return cell.value === true;
+        default:
+          return str(cell.display);
+      }
+    }
+    case 'mirror': {
+      if (!cell) return null;
+      switch (kindOfColumn(column)) {
+        case 'number':
+          return num(cell.number);
+        case 'date':
+          return str(cell.from);
+        case 'people':
+          return strArray(cell.userIds);
+        default:
+          return str(cell.display);
+      }
+    }
     default:
       return null;
   }
@@ -458,6 +542,16 @@ export function matchesRule(
       // Only the emptiness operators exist for files; handled above.
       return false;
 
+    case 'relation': {
+      const needle = typeof rule.value === 'string' ? rule.value.toLowerCase() : null;
+      if (needle === null) return false;
+      const names = (Array.isArray(value) ? value : []).filter((n) => n !== '').map((n) => n.toLowerCase());
+      const hit = names.some((n) => n.includes(needle));
+      if (op === 'contains') return hit;
+      if (op === 'not_contains') return !hit;
+      return false;
+    }
+
     default:
       return false;
   }
@@ -504,7 +598,7 @@ function sortKey(field: string, columns: QueryColumn[], item: QueryItem, ctx: Qu
 
   const column = columnById(field, columns);
   if (!column) return null;
-  const kind = KIND_BY_TYPE[column.type];
+  const kind = kindOfColumn(column);
   if (!kind) return null;
   const value = cellValue(field, columns, item);
 
@@ -537,6 +631,13 @@ function sortKey(field: string, columns: QueryColumn[], item: QueryItem, ctx: Qu
   }
 
   if (isEmptyCell(value)) return null;
+  // Formula booleans sort like checkboxes; relations and mirrored people by their first entry.
+  if (typeof value === 'boolean') return value ? 0 : 1;
+  if (Array.isArray(value)) {
+    const first = value.find((v) => v !== '');
+    if (first === undefined) return null;
+    return (kind === 'people' ? (ctx.memberNames?.[first] ?? first) : first).toLowerCase();
+  }
   if (typeof value === 'string') return kind === 'text' ? value.toLowerCase() : value;
   if (typeof value === 'number') return value;
   return null;
@@ -894,7 +995,29 @@ export function displayValue(column: QueryColumn, item: QueryItem, ctx: QueryCon
         .map((id) => options.find((o) => o.id === id)?.label ?? id)
         .join('; ');
     }
+    case 'connect_boards':
+    case 'dependency': {
+      const names = Array.isArray(value.items) ? (value.items as Array<{ name?: unknown }>).map((i) => String(i.name ?? '')) : [];
+      const restricted = num(value.restrictedCount) ?? 0;
+      if (restricted) names.push(`${restricted} restricted`);
+      return names.join('; ');
+    }
+    case 'formula':
+    case 'mirror':
+      return String(value.display ?? '');
+    case 'progress':
+      return typeof value.percent === 'number' ? `${value.percent}%` : '';
+    case 'time_tracking':
+      return typeof value.totalSeconds === 'number' ? formatDuration(value.totalSeconds) : '';
     default:
       return '';
   }
+}
+
+/** Seconds as `H:MM:SS` (hours unbounded), as the time tracking column shows it. */
+export function formatDuration(totalSeconds: number): string {
+  const s = Math.max(0, Math.floor(totalSeconds));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  return `${h}:${pad2(m)}:${pad2(s % 60)}`;
 }

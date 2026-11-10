@@ -20,6 +20,7 @@ import type { AuthContext } from '../../common/auth-context';
 import { BoardAccessService } from '../access/board-access.service';
 import { BoardContextService } from '../access/board-context.service';
 import { presentColumn, presentGroup, presentItem, type ColumnPayload, type GroupPayload } from './presenters';
+import { RelationsService } from '../relations/relations.service';
 
 export interface ViewPayload {
   id: string;
@@ -76,6 +77,7 @@ export class BoardsService {
     @Inject(DRIZZLE) private readonly db: Database,
     private readonly boardAccess: BoardAccessService,
     private readonly ctx: BoardContextService,
+    private readonly relations: RelationsService,
   ) {}
 
   async getBoard(auth: AuthContext, boardId: string): Promise<BoardPayload> {
@@ -144,6 +146,11 @@ export class BoardsService {
     const updatesByItem = new Map<string, number>();
     for (const u of updateCounts) if (u.itemId) updatesByItem.set(u.itemId, Number(u.n));
 
+    // Link-backed and computed columns (connect, dependency, mirror, formula,
+    // progress, time tracking) and child roll-ups, in a few batched queries.
+    const computed = await this.relations.computeForItems(this.db, auth, itemRows, new Map([[boardId, cols]]), valuesByItem);
+    for (const [itemId, extra] of computed.values) valuesByItem.set(itemId, { ...(valuesByItem.get(itemId) ?? {}), ...extra });
+
     // Subitems nest under their parent; an orphaned subitem (parent archived
     // separately) is simply not shown.
     const subitemsByParent = new Map<string, typeof itemRows>();
@@ -153,12 +160,21 @@ export class BoardsService {
       list.push(row);
       subitemsByParent.set(row.parentItemId, list);
     }
+    const withRollup = (payload: ReturnType<typeof presentItem>) => {
+      const progress = computed.childProgress.get(payload.id);
+      if (progress) payload.childProgress = progress;
+      return payload;
+    };
     const present = (row: (typeof itemRows)[number]) =>
-      presentItem(
-        row,
-        valuesByItem.get(row.id) ?? {},
-        updatesByItem.get(row.id) ?? 0,
-        (subitemsByParent.get(row.id) ?? []).map((s) => presentItem(s, valuesByItem.get(s.id) ?? {}, updatesByItem.get(s.id) ?? 0)),
+      withRollup(
+        presentItem(
+          row,
+          valuesByItem.get(row.id) ?? {},
+          updatesByItem.get(row.id) ?? 0,
+          (subitemsByParent.get(row.id) ?? []).map((s) =>
+            withRollup(presentItem(s, valuesByItem.get(s.id) ?? {}, updatesByItem.get(s.id) ?? 0)),
+          ),
+        ),
       );
 
     return {

@@ -28,6 +28,13 @@ export const columnType = pgEnum('column_type', [
   'creation_log',
   'last_updated',
   'auto_number',
+  // Relations and computed columns (see modules/relations).
+  'dependency',
+  'connect_boards',
+  'mirror',
+  'formula',
+  'time_tracking',
+  'progress',
 ]);
 /** Which item level a column belongs to: the board's items or their subitems. */
 export const columnScope = pgEnum('column_scope', ['items', 'subitems']);

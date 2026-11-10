@@ -18,6 +18,11 @@ export interface ItemPayload {
   parentItemId: string | null;
   /** Only populated on top-level items. */
   subitems: ItemPayload[];
+  /**
+   * Done/total of the item's children through `parent` links (cross-board
+   * hierarchy); present only on items that have children.
+   */
+  childProgress?: { done: number; total: number };
 }
 
 export interface ColumnPayload {

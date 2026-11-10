@@ -25,8 +25,22 @@ export interface TransferPlan {
   dropped: Array<{ columnId: string; title: string; type: string }>;
 }
 
-/** Read-only columns carry no stored values, so they never need mapping. */
-const UNMAPPED_TYPES = new Set(['item_id', 'creation_log', 'last_updated', 'auto_number']);
+/**
+ * Read-only and computed columns carry no stored values, so they never need
+ * mapping. Connect boards and time tracking keep their data in other tables
+ * (links, time entries) but map like stored columns — see
+ * relations/relations-transfer.ts.
+ */
+const UNMAPPED_TYPES = new Set([
+  'item_id',
+  'creation_log',
+  'last_updated',
+  'auto_number',
+  'mirror',
+  'formula',
+  'progress',
+  'dependency',
+]);
 
 /**
  * Pairs source columns with target columns of the same scope and type whose

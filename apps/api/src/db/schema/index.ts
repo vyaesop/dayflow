@@ -7,3 +7,4 @@ export * from './notifications';
 export * from './templates';
 export * from './feedback';
 export * from './events';
+export * from './relations';

@@ -23,6 +23,11 @@ import { assignedUserIds, defaultSettingsFor, normalizeColumnValue, type ColumnS
 import { bumpVersion, itemVersionGuard, StaleVersionError, staleVersionConflict } from './concurrency';
 import { neighboursFor, needsRebalance, positionAtEnd, positionBetween, rebalanced } from './positioning';
 import { presentItem, type ItemPayload } from './presenters';
+import { DependenciesService } from '../relations/dependencies.service';
+import { LinksService } from '../relations/links.service';
+import { RelationsService } from '../relations/relations.service';
+import { LINK_COLUMN_TYPES } from '../relations/computed';
+import { copyItemConnections, moveItemRelations } from '../relations/relations-transfer';
 
 export type BatchAction = 'archive' | 'trash' | 'restore' | 'duplicate' | 'move' | 'set_cell' | 'delete_permanent';
 
@@ -48,6 +53,9 @@ export class ItemWritesService {
     private readonly events: EventsService,
     private readonly notifier: NotifierService,
     private readonly ctx: BoardContextService,
+    private readonly links: LinksService,
+    private readonly dependencies: DependenciesService,
+    private readonly relations: RelationsService,
   ) {}
 
   private record(tx: Executor, auth: AuthContext, input: EventInput): Promise<unknown> {
@@ -337,11 +345,17 @@ export class ItemWritesService {
           next: written.value,
         });
         await this.recordCellChange(tx, auth, item, column, written);
+        // Other items the write touched (two-way connections, strict
+        // dependency shifts), then anything whose computed values moved.
+        await this.events.recordAll(tx, auth, written.effects);
+        const touched = [itemId, ...written.effects.map((e) => e.itemId).filter((id): id is string => !!id)];
+        await this.events.recordAll(tx, auth, await this.relations.staleComputedEvents(tx, [...new Set(touched)]));
         return written;
       }),
     );
     await this.touchBoard(item.boardId);
-    return { columnId, value: result.value, version: result.version };
+    const computed = (await this.relations.computeForBoardItems(this.db, auth, item.boardId, [itemId])).values.get(itemId);
+    return { columnId, value: result.value, version: result.version, ...(computed ? { computed } : {}) };
   }
 
   // --------------------------------------------------------------------- batch
@@ -483,7 +497,14 @@ export class ItemWritesService {
                 version: written.version,
               },
             });
+            pending.push(...written.effects);
           }
+          pending.push(
+            ...(await this.relations.staleComputedEvents(
+              tx,
+              live.map((r) => r.id),
+            )),
+          );
           break;
         }
       }
@@ -582,6 +603,7 @@ export class ItemWritesService {
         return value ? [{ itemId: v.itemId, columnId: targetColumn.id, value, updatedByUserId: auth.userId }] : [];
       });
       if (translated.length) await tx.insert(columnValues).values(translated);
+      await moveItemRelations(tx, movingIds, plan.mapping, sourceCols, targetCols);
 
       // New serials on the target board, keeping the parent before its subitems.
       const ordered = await this.siblings(tx, { groupId: dto.groupId, parentItemId: null });
@@ -876,6 +898,7 @@ export class ItemWritesService {
       .returning({ id: items.id });
 
     await this.copyValues(exec, auth, item.id, copy.id);
+    if (!item.parentItemId) await copyItemConnections(exec, auth.accountId, auth.userId, item.boardId, item.id, copy.id);
 
     if (!item.parentItemId) {
       const subRows = await exec
@@ -939,8 +962,17 @@ export class ItemWritesService {
     column: typeof columns.$inferSelect,
     raw: unknown,
     expectedVersion?: number,
-  ): Promise<{ previous: Record<string, unknown> | null; value: Record<string, unknown> | null; updatedAt: Date; version: number }> {
+  ): Promise<{
+    previous: Record<string, unknown> | null;
+    value: Record<string, unknown> | null;
+    updatedAt: Date;
+    version: number;
+    /** Events for other items this write changed; record them after every row write. */
+    effects: EventInput[];
+  }> {
     const normalized = normalizeColumnValue(column.type, (column.settings ?? {}) as ColumnSettings, raw);
+    const linkCell = LINK_COLUMN_TYPES.has(column.type);
+    await this.dependencies.assertDateAllowed(exec, item, column, normalized);
     if (column.type === 'files' && normalized) {
       const ids = normalized.fileIds as string[];
       const owned = await exec
@@ -957,6 +989,21 @@ export class ItemWritesService {
       .where(itemVersionGuard(item.id, expectedVersion))
       .returning({ version: items.version });
     if (!stamped) throw new StaleVersionError(item.id);
+
+    if (linkCell) {
+      // Connect/dependency cells are item links, not stored cells.
+      const link = await this.links.writeLinkCell(exec, auth, item, column, normalized);
+      if (JSON.stringify(link.previous) !== JSON.stringify(link.value)) {
+        await exec.insert(activityLog).values({
+          boardId: item.boardId,
+          itemId: item.id,
+          actorUserId: auth.userId,
+          event: 'column_value_changed',
+          payload: { columnId: column.id, columnTitle: column.title, from: link.previous, to: link.value },
+        });
+      }
+      return { previous: link.previous, value: link.value, updatedAt, version: stamped.version, effects: link.events };
+    }
 
     const [previous] = await exec
       .select({ value: columnValues.value })
@@ -982,11 +1029,13 @@ export class ItemWritesService {
       event: 'column_value_changed',
       payload: { columnId: column.id, columnTitle: column.title, from: previous?.value ?? null, to: normalized },
     });
+    const before = (previous?.value ?? null) as Record<string, unknown> | null;
     return {
-      previous: (previous?.value ?? null) as Record<string, unknown> | null,
+      previous: before,
       value: normalized,
       updatedAt,
       version: stamped.version,
+      effects: await this.dependencies.afterDateWrite(exec, auth, item, column, before, normalized),
     };
   }
 
