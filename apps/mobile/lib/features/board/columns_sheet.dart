@@ -5,6 +5,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
 import '../../ui/widgets/df_button.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_misc.dart';
 import 'board_controller.dart';
 import 'cell_editors.dart';
@@ -13,49 +14,79 @@ import 'view_engine.dart';
 
 /// One entry of the "Add column" picker.
 class ColumnTypeEntry {
-  const ColumnTypeEntry({required this.type, required this.label, required this.icon, this.section});
+  const ColumnTypeEntry({required this.type, required this.icon, this.boardInfo = false});
 
   final String type;
-  final String label;
   final IconData icon;
 
-  /// Set on the read-only "Board info" types.
-  final String? section;
+  /// True for the read-only "Board info" types.
+  final bool boardInfo;
+
+  /// Localized display name of [type].
+  String label(AppLocalizations l10n) => columnTypeLabel(type, l10n: l10n);
 }
 
 /// Column types in the order the contract's picker lists them (§1).
 const columnTypeCatalog = <ColumnTypeEntry>[
-  ColumnTypeEntry(type: 'status', label: 'Status', icon: Icons.donut_large_rounded),
-  ColumnTypeEntry(type: 'people', label: 'People', icon: Icons.person_outline_rounded),
-  ColumnTypeEntry(type: 'date', label: 'Date', icon: Icons.event_rounded),
-  ColumnTypeEntry(type: 'timeline', label: 'Timeline', icon: Icons.date_range_rounded),
-  ColumnTypeEntry(type: 'text', label: 'Text', icon: Icons.notes_rounded),
-  ColumnTypeEntry(type: 'long_text', label: 'Long text', icon: Icons.subject_rounded),
-  ColumnTypeEntry(type: 'number', label: 'Number', icon: Icons.numbers_rounded),
-  ColumnTypeEntry(type: 'checkbox', label: 'Checkbox', icon: Icons.check_box_outlined),
-  ColumnTypeEntry(type: 'dropdown', label: 'Dropdown', icon: Icons.arrow_drop_down_circle_outlined),
-  ColumnTypeEntry(type: 'tags', label: 'Tags', icon: Icons.sell_outlined),
-  ColumnTypeEntry(type: 'link', label: 'Link', icon: Icons.link_rounded),
-  ColumnTypeEntry(type: 'email', label: 'Email', icon: Icons.alternate_email_rounded),
-  ColumnTypeEntry(type: 'phone', label: 'Phone', icon: Icons.phone_outlined),
-  ColumnTypeEntry(type: 'location', label: 'Location', icon: Icons.place_outlined),
-  ColumnTypeEntry(type: 'files', label: 'Files', icon: Icons.attach_file_rounded),
-  ColumnTypeEntry(type: 'rating', label: 'Rating', icon: Icons.star_border_rounded),
-  ColumnTypeEntry(type: 'vote', label: 'Vote', icon: Icons.thumb_up_alt_outlined),
-  ColumnTypeEntry(type: 'item_id', label: 'Item ID', icon: Icons.tag_rounded, section: 'Board info'),
-  ColumnTypeEntry(type: 'creation_log', label: 'Creation log', icon: Icons.history_rounded, section: 'Board info'),
-  ColumnTypeEntry(type: 'last_updated', label: 'Last updated', icon: Icons.update_rounded, section: 'Board info'),
-  ColumnTypeEntry(type: 'auto_number', label: 'Auto number', icon: Icons.format_list_numbered_rounded, section: 'Board info'),
+  ColumnTypeEntry(type: 'status', icon: Icons.donut_large_rounded),
+  ColumnTypeEntry(type: 'people', icon: Icons.person_outline_rounded),
+  ColumnTypeEntry(type: 'date', icon: Icons.event_rounded),
+  ColumnTypeEntry(type: 'timeline', icon: Icons.date_range_rounded),
+  ColumnTypeEntry(type: 'text', icon: Icons.notes_rounded),
+  ColumnTypeEntry(type: 'long_text', icon: Icons.subject_rounded),
+  ColumnTypeEntry(type: 'number', icon: Icons.numbers_rounded),
+  ColumnTypeEntry(type: 'checkbox', icon: Icons.check_box_outlined),
+  ColumnTypeEntry(type: 'dropdown', icon: Icons.arrow_drop_down_circle_outlined),
+  ColumnTypeEntry(type: 'tags', icon: Icons.sell_outlined),
+  ColumnTypeEntry(type: 'link', icon: Icons.link_rounded),
+  ColumnTypeEntry(type: 'email', icon: Icons.alternate_email_rounded),
+  ColumnTypeEntry(type: 'phone', icon: Icons.phone_outlined),
+  ColumnTypeEntry(type: 'location', icon: Icons.place_outlined),
+  ColumnTypeEntry(type: 'files', icon: Icons.attach_file_rounded),
+  ColumnTypeEntry(type: 'rating', icon: Icons.star_border_rounded),
+  ColumnTypeEntry(type: 'vote', icon: Icons.thumb_up_alt_outlined),
+  ColumnTypeEntry(type: 'item_id', icon: Icons.tag_rounded, boardInfo: true),
+  ColumnTypeEntry(type: 'creation_log', icon: Icons.history_rounded, boardInfo: true),
+  ColumnTypeEntry(type: 'last_updated', icon: Icons.update_rounded, boardInfo: true),
+  ColumnTypeEntry(type: 'auto_number', icon: Icons.format_list_numbered_rounded, boardInfo: true),
 ];
 
 IconData columnTypeIcon(String type) =>
     columnTypeCatalog.where((t) => t.type == type).firstOrNull?.icon ?? Icons.view_column_outlined;
 
-String columnTypeLabel(String type) =>
-    columnTypeCatalog.where((t) => t.type == type).firstOrNull?.label ?? type.replaceAll('_', ' ');
+/// Display name of a column type ("long_text" -> "Long text"). Pass [l10n]
+/// from widgets; without it the English name is returned.
+String columnTypeLabel(String type, {AppLocalizations? l10n}) {
+  final t = l10nOrEnglish(l10n);
+  return switch (type) {
+    'status' => t.colTypeStatus,
+    'people' => t.colTypePeople,
+    'date' => t.colTypeDate,
+    'timeline' => t.colTypeTimeline,
+    'text' => t.colTypeText,
+    'long_text' => t.colTypeLongText,
+    'number' => t.colTypeNumber,
+    'checkbox' => t.colTypeCheckbox,
+    'dropdown' => t.colTypeDropdown,
+    'tags' => t.colTypeTags,
+    'link' => t.colTypeLink,
+    'email' => t.colTypeEmail,
+    'phone' => t.colTypePhone,
+    'location' => t.colTypeLocation,
+    'files' => t.colTypeFiles,
+    'rating' => t.colTypeRating,
+    'vote' => t.colTypeVote,
+    'item_id' => t.colTypeItemId,
+    'creation_log' => t.colTypeCreationLog,
+    'last_updated' => t.colTypeLastUpdated,
+    'auto_number' => t.colTypeAutoNumber,
+    _ => type.replaceAll('_', ' '),
+  };
+}
 
 /// Type picker followed by a name prompt. Returns null when dismissed.
 Future<({String type, String title})?> showAddColumnSheet(BuildContext context, {String scope = 'items'}) async {
+  final l10n = context.l10n;
   final picked = await showModalBottomSheet<ColumnTypeEntry>(
     context: context,
     isScrollControlled: true,
@@ -70,20 +101,23 @@ Future<({String type, String title})?> showAddColumnSheet(BuildContext context, 
           Padding(
             padding: const EdgeInsets.all(DfSpacing.md),
             child: Text(
-              scope == 'subitems' ? 'Add a subitem column' : 'Add a column',
+              scope == 'subitems' ? l10n.colTypePickerTitleSubitem : l10n.colTypePickerTitle,
               style: Theme.of(sheetContext).textTheme.titleMedium,
             ),
           ),
           for (final (index, entry) in columnTypeCatalog.indexed) ...[
-            if (entry.section != null && (index == 0 || columnTypeCatalog[index - 1].section != entry.section))
+            if (entry.boardInfo && (index == 0 || !columnTypeCatalog[index - 1].boardInfo))
               Padding(
                 padding: const EdgeInsets.fromLTRB(DfSpacing.md, DfSpacing.sm, DfSpacing.md, DfSpacing.xxs),
-                child: Text(entry.section!.toUpperCase(), style: Theme.of(sheetContext).textTheme.labelSmall),
+                child: Text(
+                  l10n.colTypeSectionBoardInfo.toUpperCase(),
+                  style: Theme.of(sheetContext).textTheme.labelSmall,
+                ),
               ),
             ListTile(
               leading: Icon(entry.icon, color: DfColors.primary),
-              title: Text(entry.label),
-              subtitle: entry.section != null ? const Text('Read-only, filled in automatically') : null,
+              title: Text(entry.label(l10n)),
+              subtitle: entry.boardInfo ? Text(l10n.colTypeReadOnlyHint) : null,
               onTap: () => Navigator.pop(sheetContext, entry),
             ),
           ],
@@ -93,7 +127,7 @@ Future<({String type, String title})?> showAddColumnSheet(BuildContext context, 
   );
   if (picked == null || !context.mounted) return null;
 
-  final title = await promptForText(context, title: 'Column name', initial: picked.label);
+  final title = await promptForText(context, title: l10n.colTypeColumnName, initial: picked.label(l10n));
   if (title == null || title.isEmpty) return null;
   return (type: picked.type, title: title);
 }
@@ -171,7 +205,7 @@ class _ColumnsSheetState extends ConsumerState<_ColumnsSheet> {
   }
 
   Future<void> _rename(BoardColumn column) async {
-    final title = await promptForText(context, title: 'Rename column', initial: column.title);
+    final title = await promptForText(context, title: context.l10n.columnsSheetRenameColumn, initial: column.title);
     if (title == null || title.isEmpty || title == column.title) return;
     await _guard(() => _controller.renameColumn(column.id, title));
   }
@@ -183,19 +217,20 @@ class _ColumnsSheetState extends ConsumerState<_ColumnsSheet> {
   }
 
   Future<void> _delete(BoardColumn column) async {
+    final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Delete "${column.title}"?', style: Theme.of(dialogContext).textTheme.titleMedium),
+        title: Text(l10n.columnsSheetDeleteTitle(column.title), style: Theme.of(dialogContext).textTheme.titleMedium),
         content: Text(
-          'Its values are removed from every ${column.isSubitemColumn ? 'subitem' : 'item'} on this board.',
+          column.isSubitemColumn ? l10n.columnsSheetDeleteBodySubitems : l10n.columnsSheetDeleteBodyItems,
           style: Theme.of(dialogContext).textTheme.bodyMedium,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(l10n.commonCancel)),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Delete', style: TextStyle(color: DfColors.danger)),
+            child: Text(l10n.commonDelete, style: const TextStyle(color: DfColors.danger)),
           ),
         ],
       ),
@@ -213,6 +248,7 @@ class _ColumnsSheetState extends ConsumerState<_ColumnsSheet> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     final board = ref.watch(boardControllerProvider(widget.boardId)).value;
     if (board == null) return const Center(child: CircularProgressIndicator());
 
@@ -224,11 +260,11 @@ class _ColumnsSheetState extends ConsumerState<_ColumnsSheet> {
       Padding(
         padding: const EdgeInsets.fromLTRB(DfSpacing.md, DfSpacing.md, DfSpacing.md, DfSpacing.xs),
         child: Row(children: [
-          Expanded(child: Text('Columns', style: text.titleLarge)),
+          Expanded(child: Text(l10n.columnsSheetTitle, style: text.titleLarge)),
           if (canEdit)
             IconButton(
               icon: const Icon(Icons.add_rounded, color: DfColors.primary),
-              tooltip: 'Add column',
+              tooltip: _scope == 'subitems' ? l10n.columnsSheetAddSubitemColumn : l10n.columnsSheetAddColumn,
               onPressed: _add,
             ),
         ]),
@@ -237,9 +273,9 @@ class _ColumnsSheetState extends ConsumerState<_ColumnsSheet> {
         padding: const EdgeInsets.symmetric(horizontal: DfSpacing.md),
         child: SegmentedButton<String>(
           showSelectedIcon: false,
-          segments: const [
-            ButtonSegment(value: 'items', label: Text('Item columns')),
-            ButtonSegment(value: 'subitems', label: Text('Subitem columns')),
+          segments: [
+            ButtonSegment(value: 'items', label: Text(l10n.columnsSheetItemColumns)),
+            ButtonSegment(value: 'subitems', label: Text(l10n.columnsSheetSubitemColumns)),
           ],
           selected: {_scope},
           onSelectionChanged: (selection) => setState(() => _scope = selection.first),
@@ -250,9 +286,7 @@ class _ColumnsSheetState extends ConsumerState<_ColumnsSheet> {
         child: Align(
           alignment: Alignment.centerLeft,
           child: Text(
-            canEdit
-                ? 'Drag to reorder the board. The eye only changes this view.'
-                : 'The eye only changes this view.',
+            canEdit ? l10n.columnsSheetHintEditable : l10n.columnsSheetHintReadOnly,
             style: text.labelSmall,
           ),
         ),
@@ -261,9 +295,7 @@ class _ColumnsSheetState extends ConsumerState<_ColumnsSheet> {
         child: columns.isEmpty
             ? Center(
                 child: Text(
-                  _scope == 'subitems'
-                      ? 'No subitem columns yet — they appear with the first subitem.'
-                      : 'No columns yet.',
+                  _scope == 'subitems' ? l10n.columnsSheetEmptySubitems : l10n.columnsSheetEmpty,
                   style: text.bodySmall,
                 ),
               )
@@ -288,7 +320,7 @@ class _ColumnsSheetState extends ConsumerState<_ColumnsSheet> {
                       column.title,
                       style: isHidden ? text.bodyMedium?.copyWith(color: DfColors.textTertiary) : null,
                     ),
-                    subtitle: Text(columnTypeLabel(column.type)),
+                    subtitle: Text(columnTypeLabel(column.type, l10n: l10n)),
                     trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                       IconButton(
                         icon: Icon(
@@ -296,7 +328,7 @@ class _ColumnsSheetState extends ConsumerState<_ColumnsSheet> {
                           size: 20,
                           color: isHidden ? DfColors.textTertiary : DfColors.textSecondary,
                         ),
-                        tooltip: isHidden ? 'Show in this view' : 'Hide in this view',
+                        tooltip: isHidden ? l10n.columnsSheetShowInView : l10n.columnsSheetHideInView,
                         onPressed: () => _setHidden(column.id, !isHidden),
                       ),
                       if (canEdit)
@@ -308,12 +340,12 @@ class _ColumnsSheetState extends ConsumerState<_ColumnsSheet> {
                             'delete' => _delete(column),
                             _ => null,
                           },
-                          itemBuilder: (context) => const [
-                            PopupMenuItem(value: 'rename', child: Text('Rename')),
-                            PopupMenuItem(value: 'settings', child: Text('Settings')),
+                          itemBuilder: (context) => [
+                            PopupMenuItem(value: 'rename', child: Text(l10n.commonRename)),
+                            PopupMenuItem(value: 'settings', child: Text(l10n.columnsSheetSettings)),
                             PopupMenuItem(
                               value: 'delete',
-                              child: Text('Delete', style: TextStyle(color: DfColors.danger)),
+                              child: Text(l10n.commonDelete, style: const TextStyle(color: DfColors.danger)),
                             ),
                           ],
                         ),
@@ -326,7 +358,7 @@ class _ColumnsSheetState extends ConsumerState<_ColumnsSheet> {
         Padding(
           padding: const EdgeInsets.all(DfSpacing.md),
           child: DfButton(
-            label: _scope == 'subitems' ? 'Add subitem column' : 'Add column',
+            label: _scope == 'subitems' ? l10n.columnsSheetAddSubitemColumn : l10n.columnsSheetAddColumn,
             variant: DfButtonVariant.tonal,
             icon: const Icon(Icons.add_rounded, size: 20),
             onPressed: _add,

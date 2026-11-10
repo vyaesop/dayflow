@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_avatar.dart';
 import '../../ui/widgets/df_button.dart';
 
@@ -85,6 +86,7 @@ class _FilterSheet extends ConsumerWidget {
     final filter = ref.watch(boardFilterProvider(boardId));
     final notifier = ref.read(boardFilterProvider(boardId).notifier);
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     final statusColumns = board.columns.where((c) => c.type == 'status').toList();
 
     return SafeArea(
@@ -92,7 +94,7 @@ class _FilterSheet extends ConsumerWidget {
         padding: const EdgeInsets.all(DfSpacing.md),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Text('Quick filters', style: text.titleMedium),
+            Text(l10n.boardQuickFilters, style: text.titleMedium),
             const Spacer(),
             if (filter.isActive)
               TextButton(
@@ -100,12 +102,12 @@ class _FilterSheet extends ConsumerWidget {
                   notifier.state = BoardFilter(query: filter.query);
                   Navigator.pop(context);
                 },
-                child: const Text('Clear'),
+                child: Text(l10n.commonClear),
               ),
           ]),
           if (members.isNotEmpty) ...[
             const SizedBox(height: DfSpacing.xs),
-            Text('Person', style: text.labelMedium),
+            Text(l10n.boardFilterPerson, style: text.labelMedium),
             const SizedBox(height: DfSpacing.xs),
             Wrap(spacing: DfSpacing.xs, runSpacing: DfSpacing.xs, children: [
               for (final member in members)
@@ -164,7 +166,7 @@ class _FilterSheet extends ConsumerWidget {
             ]),
           ],
           const SizedBox(height: DfSpacing.md),
-          DfButton(label: 'Done', onPressed: () => Navigator.pop(context)),
+          DfButton(label: l10n.commonDone, onPressed: () => Navigator.pop(context)),
         ]),
       ),
     );

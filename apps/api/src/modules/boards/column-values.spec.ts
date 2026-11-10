@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import { describe, expect, it } from 'vitest';
-import { assignedUserIds, defaultSettingsFor, normalizeColumnValue, type ColumnSettings } from './column-values';
+import { assignedTeamIds, assignedUserIds, defaultSettingsFor, normalizeColumnValue, type ColumnSettings } from './column-values';
 
 const statusSettings: ColumnSettings = {
   labels: [
@@ -80,6 +80,22 @@ describe('normalizeColumnValue — people', () => {
 
   it('rejects a non-array', () => {
     expect(() => normalizeColumnValue('people', {}, { userIds: USER_A })).toThrow(/must be an array/);
+  });
+
+  it('accepts teams alongside people, keeping person-only cells in their old shape', () => {
+    expect(normalizeColumnValue('people', {}, { userIds: [USER_A], teamIds: [USER_B, USER_B] })).toEqual({
+      userIds: [USER_A],
+      teamIds: [USER_B],
+    });
+    expect(normalizeColumnValue('people', {}, { teamIds: [USER_B] })).toEqual({ userIds: [], teamIds: [USER_B] });
+    expect(normalizeColumnValue('people', {}, { userIds: [USER_A], teamIds: [] })).toEqual({ userIds: [USER_A] });
+    expect(normalizeColumnValue('people', {}, { userIds: [], teamIds: [] })).toBeNull();
+  });
+
+  it('is strict about team ids and unknown fields', () => {
+    expect(() => normalizeColumnValue('people', {}, { teamIds: ['design'] })).toThrow(/not a valid team id/);
+    expect(() => normalizeColumnValue('people', {}, { teamIds: USER_B })).toThrow(/must be an array/);
+    expect(() => normalizeColumnValue('people', {}, { userIds: [USER_A], groupIds: [] })).toThrow(/Unknown people field/);
   });
 });
 
@@ -213,6 +229,15 @@ describe('normalizeColumnValue — location', () => {
   it('rejects out-of-range coordinates', () => {
     expect(() => normalizeColumnValue('location', {}, { address: 'X', lat: 91, lng: 0 })).toThrow(/-90 and 90/);
     expect(() => normalizeColumnValue('location', {}, { address: 'X', lat: 0, lng: 181 })).toThrow(/-180 and 180/);
+  });
+});
+
+describe('assignedTeamIds', () => {
+  it('extracts team ids from a people value only', () => {
+    expect(assignedTeamIds('people', { userIds: [USER_A], teamIds: [USER_B] })).toEqual([USER_B]);
+    expect(assignedTeamIds('people', { userIds: [USER_A] })).toEqual([]);
+    expect(assignedTeamIds('vote', { teamIds: [USER_B] })).toEqual([]);
+    expect(assignedTeamIds('people', null)).toEqual([]);
   });
 });
 

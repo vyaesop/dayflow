@@ -4,6 +4,21 @@ export const accountRole = pgEnum('account_role', ['admin', 'member', 'viewer', 
 export const memberStatus = pgEnum('member_status', ['active', 'pending', 'deactivated']);
 export const boardType = pgEnum('board_type', ['main', 'shareable', 'private']);
 export const boardRole = pgEnum('board_role', ['owner', 'member', 'viewer']);
+/**
+ * What non-owner members may change on a board (monday's board permissions).
+ * Board owners and account admins are never restricted by it.
+ */
+export const boardPermissionMode = pgEnum('board_permission_mode', [
+  'edit_everything',
+  'edit_content',
+  'edit_assigned_rows',
+  'view_only',
+]);
+/** A team owner manages the team's membership and profile; members just belong. */
+export const teamRole = pgEnum('team_role', ['owner', 'member']);
+/** Open workspaces are visible to every account member; closed ones only to their members. */
+export const workspaceKind = pgEnum('workspace_kind', ['open', 'closed']);
+export const workspaceRole = pgEnum('workspace_role', ['owner', 'member']);
 export const viewType = pgEnum('view_type', ['table', 'list', 'kanban', 'calendar', 'dashboard']);
 export const columnType = pgEnum('column_type', [
   'status',
@@ -28,6 +43,9 @@ export const columnType = pgEnum('column_type', [
   'creation_log',
   'last_updated',
   'auto_number',
+  // Agile: the item's sprint ({sprintId}) and item type ({typeId}).
+  'sprint',
+  'item_type',
   // Relations and computed columns (see modules/relations).
   'dependency',
   'connect_boards',
@@ -46,6 +64,8 @@ export const notificationType = pgEnum('notification_type', [
   'reply',
   'board_invite',
   'account_invite',
+  // Sent by an automation's notify action.
+  'automation',
 ]);
 export const activityEvent = pgEnum('activity_event', [
   'item_created',

@@ -7,10 +7,12 @@ import '../../core/auth/auth_controller.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/motion.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_button.dart';
 import '../home/home_providers.dart';
 import '../item/item_repository.dart';
 import '../item/update_card.dart';
+import '../../ui/layout/adaptive.dart';
 
 /// null boardId = all boards.
 class _FeedQuery {
@@ -47,12 +49,13 @@ class UpdateFeedScreen extends ConsumerWidget {
     final auth = ref.watch(authControllerProvider);
     final me = auth is SignedIn ? auth.me : null;
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(
         title: state.maybeWhen(
-          data: (entries) => Text('Update Feed (${entries.length})'),
-          orElse: () => const Text('Update Feed'),
+          data: (entries) => Text(l10n.feedTitleWithCount(entries.length)),
+          orElse: () => Text(l10n.feedTitle),
         ),
         leading: BackButton(onPressed: () => context.pop()),
         actions: [
@@ -61,25 +64,25 @@ class UpdateFeedScreen extends ConsumerWidget {
               query.bookmarkedOnly ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
               color: query.bookmarkedOnly ? DfColors.primary : null,
             ),
-            tooltip: query.bookmarkedOnly ? 'Show everything' : 'Bookmarks only',
+            tooltip: query.bookmarkedOnly ? l10n.feedShowEverything : l10n.feedBookmarksOnly,
             onPressed: () => ref.read(_feedFilterProvider.notifier).state =
                 _FeedQuery(boardId: query.boardId, bookmarkedOnly: !query.bookmarkedOnly),
           ),
           IconButton(
             icon: const Icon(Icons.tune_rounded),
-            tooltip: 'Filter by board',
+            tooltip: l10n.feedFilterByBoard,
             onPressed: () => _pickBoard(context, ref, query),
           ),
         ],
       ),
-      body: state.when(
+      body: DfMaxWidth(child: state.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Text('$error', style: text.bodySmall),
             const SizedBox(height: DfSpacing.md),
             DfButton(
-              label: 'Try again',
+              label: l10n.commonTryAgain,
               variant: DfButtonVariant.tonal,
               expand: false,
               onPressed: () => ref.invalidate(_feedProvider),
@@ -103,14 +106,12 @@ class UpdateFeedScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: DfSpacing.sm),
                       Text(
-                        query.bookmarkedOnly ? 'No bookmarks yet' : 'No updates yet',
+                        query.bookmarkedOnly ? l10n.feedNoBookmarks : l10n.feedNoUpdates,
                         style: text.titleMedium,
                       ),
                       const SizedBox(height: DfSpacing.xxs),
                       Text(
-                        query.bookmarkedOnly
-                            ? 'Bookmark an update to find it here later.'
-                            : 'Updates from every board land here.',
+                        query.bookmarkedOnly ? l10n.feedNoBookmarksBody : l10n.feedNoUpdatesBody,
                         style: text.bodySmall,
                       ),
                     ]),
@@ -142,7 +143,7 @@ class UpdateFeedScreen extends ConsumerWidget {
                   ],
                 ),
         ),
-      ),
+      )),
     );
   }
 
@@ -160,10 +161,10 @@ class UpdateFeedScreen extends ConsumerWidget {
           children: [
             Padding(
               padding: const EdgeInsets.all(DfSpacing.md),
-              child: Text('Filter by board', style: Theme.of(sheetContext).textTheme.titleMedium),
+              child: Text(context.l10n.feedFilterByBoard, style: Theme.of(sheetContext).textTheme.titleMedium),
             ),
             ListTile(
-              title: const Text('All boards'),
+              title: Text(context.l10n.feedAllBoards),
               trailing: query.boardId == null ? const Icon(Icons.check_rounded, color: DfColors.primary) : null,
               onTap: () {
                 ref.read(_feedFilterProvider.notifier).state =

@@ -1,7 +1,9 @@
+import { sql } from 'drizzle-orm';
 import { index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { activityEvent } from './enums';
 import { boards, columns, items } from './work';
 import { users } from './auth';
+import { tsvector } from './search';
 
 /**
  * Updates live either on an item (item feed) or directly on a board (board discussion).
@@ -26,8 +28,14 @@ export const updates = pgTable(
     mentionedUserIds: uuid('mentioned_user_ids').array().notNull().default([]),
     editedAt: timestamp('edited_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    /** Over `body_text`, the plain-text rendering of the rich document, so marks and mentions never pollute search. */
+    searchVector: tsvector('search_vector').generatedAlwaysAs(sql`to_tsvector('dayflow_search'::regconfig, "body_text")`),
   },
-  (t) => [index('updates_item_idx').on(t.itemId), index('updates_board_idx').on(t.boardId)],
+  (t) => [
+    index('updates_item_idx').on(t.itemId),
+    index('updates_board_idx').on(t.boardId),
+    index('updates_search_idx').using('gin', t.searchVector),
+  ],
 );
 
 /** Emoji reactions on updates; a 👍 reaction is what the legacy "like" maps to. */
@@ -83,7 +91,13 @@ export const files = pgTable(
     sizeBytes: integer('size_bytes').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index('files_item_idx').on(t.itemId)],
+  (t) => [
+    index('files_item_idx').on(t.itemId),
+    index('files_board_idx').on(t.boardId),
+    // File names are matched by trigram ("q3 rep" finds "Q3-report_final.pdf");
+    // a tsvector would split them on punctuation unpredictably.
+    index('files_name_trgm_idx').using('gin', t.fileName.op('gin_trgm_ops')),
+  ],
 );
 
 export const activityLog = pgTable(

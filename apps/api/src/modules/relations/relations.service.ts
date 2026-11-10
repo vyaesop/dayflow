@@ -1,10 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { and, asc, eq, inArray, isNotNull, isNull, or, sql, type SQL } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNotNull, isNull, or, sql, type AnyColumn, type SQL } from 'drizzle-orm';
 import type { Executor } from '../../db/db.module';
 import { boardIsLive, itemIsLive } from '../../db/live';
-import { accountMembers, boards, columns, columnValues, itemLinks, items, timeEntries, userProfiles } from '../../db/schema';
+import { accountMembers, boardMembers, boards, columns, columnValues, itemLinks, items, timeEntries, userProfiles } from '../../db/schema';
 import type { AuthContext } from '../../common/auth-context';
 import { BoardAccessService } from '../access/board-access.service';
+import { hiddenColumnIdsFor, stripHiddenValues } from '../access/column-permissions';
 import type { EventInput } from '../events/event-types';
 import {
   COMPUTED_COLUMN_TYPES,
@@ -79,7 +80,11 @@ export class RelationsService {
 
   /**
    * Computed values for `rows` (items of one or more boards). `columnsByBoard`
-   * must hold every column of those boards; `storedValues` their stored cells.
+   * holds the columns of those boards the reader may see (column view
+   * permissions already applied — a hidden column must not be passed, so it
+   * cannot leak through a formula or progress column); `storedValues` their
+   * stored cells, equally stripped. Mirror targets on other boards are
+   * checked against the reader's column permissions here.
    * With `auth` null nothing is treated as restricted (server-side use only).
    */
   async computeForItems(
@@ -154,16 +159,24 @@ export class RelationsService {
           updatedAt: items.updatedAt,
         })
         .from(items)
-        .where(and(eq(items.boardId, boardId), inArray(items.id, itemIds))),
-      exec.select().from(columnValues).where(inArray(columnValues.itemId, itemIds)),
+        .where(and(eq(items.boardId, boardId), anyOf(items.id, itemIds))),
+      exec.select().from(columnValues).where(anyOf(columnValues.itemId, itemIds)),
     ]);
+    // Column view permissions: hidden columns neither show nor feed formulas/progress.
+    let hidden = new Set<string>();
+    if (auth) {
+      const profile = await this.boardAccess.profile(auth, boardId, exec);
+      hidden = hiddenColumnIdsFor(cols, { userId: auth.userId, teamIds: profile.teamIds, isManager: profile.isManager });
+    }
     const stored = new Map<string, Record<string, unknown>>();
     for (const v of valueRows) {
       const bag = stored.get(v.itemId) ?? {};
       bag[v.columnId] = v.value;
       stored.set(v.itemId, bag);
     }
-    return this.computeForItems(exec, auth, rows, new Map([[boardId, cols]]), stored);
+    for (const [id, bag] of stored) stored.set(id, stripHiddenValues(bag, hidden));
+    const visible = cols.filter((c) => !hidden.has(c.id));
+    return this.computeForItems(exec, auth, rows, new Map([[boardId, visible]]), stored);
   }
 
   private async loadRelationData(
@@ -193,13 +206,13 @@ export class RelationsService {
     }
     const linkConditions: SQL[] = [];
     if (connectIds.length) {
-      linkConditions.push(and(inArray(itemLinks.columnId, connectIds), inArray(itemLinks.sourceItemId, itemIds))!);
+      linkConditions.push(and(anyOf(itemLinks.columnId, connectIds), anyOf(itemLinks.sourceItemId, itemIds))!);
     }
     if (pairedOf.size) {
-      linkConditions.push(and(inArray(itemLinks.columnId, [...pairedOf.keys()]), inArray(itemLinks.targetItemId, itemIds))!);
+      linkConditions.push(and(anyOf(itemLinks.columnId, [...pairedOf.keys()]), anyOf(itemLinks.targetItemId, itemIds))!);
     }
     if (hasDependency) {
-      linkConditions.push(and(eq(itemLinks.kind, 'blocks'), inArray(itemLinks.targetItemId, itemIds))!);
+      linkConditions.push(and(eq(itemLinks.kind, 'blocks'), anyOf(itemLinks.targetItemId, itemIds))!);
     }
     const linkRows = linkConditions.length
       ? await exec
@@ -246,7 +259,7 @@ export class RelationsService {
         .innerJoin(boards, eq(items.boardId, boards.id))
         .where(
           and(
-            inArray(items.id, [...otherIds]),
+            anyOf(items.id, [...otherIds]),
             auth ? eq(boards.accountId, auth.accountId) : undefined,
             itemIsLive(),
             boardIsLive(),
@@ -264,15 +277,16 @@ export class RelationsService {
     if (targetColumnIds.size && mirrorItemIds.length) {
       const [targetCols, targetValues] = await Promise.all([
         exec
-          .select({ id: columns.id, type: columns.type, settings: columns.settings, boardId: columns.boardId })
+          .select({ id: columns.id, type: columns.type, settings: columns.settings, boardId: columns.boardId, permissions: columns.permissions })
           .from(columns)
-          .where(inArray(columns.id, [...targetColumnIds])),
+          .where(anyOf(columns.id, [...targetColumnIds])),
         exec
           .select({ itemId: columnValues.itemId, columnId: columnValues.columnId, value: columnValues.value })
           .from(columnValues)
-          .where(and(inArray(columnValues.itemId, mirrorItemIds), inArray(columnValues.columnId, [...targetColumnIds]))),
+          .where(and(anyOf(columnValues.itemId, mirrorItemIds), anyOf(columnValues.columnId, [...targetColumnIds]))),
       ]);
-      for (const c of targetCols) data.linkedColumns.set(c.id, c);
+      const hiddenTargets = await this.hiddenForeignColumns(exec, auth, targetCols);
+      for (const c of targetCols) if (!hiddenTargets.has(c.id)) data.linkedColumns.set(c.id, c);
       for (const v of targetValues) {
         const bag = data.linkedValues.get(v.itemId) ?? {};
         bag[v.columnId] = v.value;
@@ -292,7 +306,7 @@ export class RelationsService {
             seconds: sql<number>`coalesce(sum(floor(extract(epoch from (${timeEntries.endedAt} - ${timeEntries.startedAt})))), 0)::bigint`,
           })
           .from(timeEntries)
-          .where(and(inArray(timeEntries.columnId, ids), inArray(timeEntries.itemId, itemIds), isNotNull(timeEntries.endedAt)))
+          .where(and(anyOf(timeEntries.columnId, ids), anyOf(timeEntries.itemId, itemIds), isNotNull(timeEntries.endedAt)))
           .groupBy(timeEntries.itemId, timeEntries.columnId),
         exec
           .select({
@@ -302,7 +316,7 @@ export class RelationsService {
             startedAt: timeEntries.startedAt,
           })
           .from(timeEntries)
-          .where(and(inArray(timeEntries.columnId, ids), inArray(timeEntries.itemId, itemIds), isNull(timeEntries.endedAt)))
+          .where(and(anyOf(timeEntries.columnId, ids), anyOf(timeEntries.itemId, itemIds), isNull(timeEntries.endedAt)))
           .orderBy(asc(timeEntries.startedAt)),
       ]);
       const slot = (itemId: string, columnId: string): TimeTotals => {
@@ -327,6 +341,35 @@ export class RelationsService {
     return data;
   }
 
+  /**
+   * Columns of other boards the reader may not view (mirror targets). Board
+   * ownership counts direct owner membership only, so a team-only owner may
+   * see less through a mirror than on the board itself — never more.
+   */
+  private async hiddenForeignColumns(
+    exec: Executor,
+    auth: AuthContext | null,
+    cols: Array<{ id: string; boardId: string; permissions: unknown }>,
+  ): Promise<Set<string>> {
+    const restricted = cols.filter((c) => c.permissions != null);
+    if (!auth || auth.role === 'admin' || restricted.length === 0) return new Set();
+    const boardIds = [...new Set(restricted.map((c) => c.boardId))];
+    const [teamIds, owned] = await Promise.all([
+      this.boardAccess.teamIdsOf(auth, exec),
+      exec
+        .select({ boardId: boardMembers.boardId })
+        .from(boardMembers)
+        .where(and(eq(boardMembers.userId, auth.userId), eq(boardMembers.role, 'owner'), anyOf(boardMembers.boardId, boardIds))),
+    ]);
+    const owner = new Set(owned.map((o) => o.boardId));
+    const hidden = new Set<string>();
+    for (const boardId of boardIds) {
+      const onBoard = restricted.filter((c) => c.boardId === boardId);
+      for (const id of hiddenColumnIdsFor(onBoard, { userId: auth.userId, teamIds, isManager: owner.has(boardId) })) hidden.add(id);
+    }
+    return hidden;
+  }
+
   /** Done/total of each parent's live children (cross-board hierarchy). */
   async childProgress(exec: Executor, parentIds: string[]): Promise<Map<string, ChildProgress>> {
     const out = new Map<string, ChildProgress>();
@@ -335,7 +378,7 @@ export class RelationsService {
       .select({ parentId: itemLinks.sourceItemId, childId: itemLinks.targetItemId })
       .from(itemLinks)
       .innerJoin(items, eq(items.id, itemLinks.targetItemId))
-      .where(and(eq(itemLinks.kind, 'parent'), inArray(itemLinks.sourceItemId, parentIds), itemIsLive()));
+      .where(and(eq(itemLinks.kind, 'parent'), anyOf(itemLinks.sourceItemId, parentIds), itemIsLive()));
     if (children.length === 0) return out;
     const statuses = await this.statusSummaries(exec, [...new Set(children.map((c) => c.childId))]);
     for (const c of children) {
@@ -361,10 +404,7 @@ export class RelationsService {
         on c.board_id = i.board_id and c.type = 'status'
        and c.scope = (case when i.parent_item_id is null then 'items' else 'subitems' end)::column_scope
       left join ${columnValues} cv on cv.item_id = i.id and cv.column_id = c.id
-      where i.id in (${sql.join(
-        itemIds.map((id) => sql`${id}::uuid`),
-        sql`, `,
-      )})
+      where i.id = any(${sql.param(itemIds)}::uuid[])
       order by i.id, c.position`);
     for (const r of rowsOf<{ item_id: string; settings: unknown; value: unknown }>(rows)) {
       const labelId = rec(r.value)?.labelId;
@@ -398,16 +438,16 @@ export class RelationsService {
     const own = await exec
       .select({ id: items.id, boardId: items.boardId })
       .from(items)
-      .where(inArray(items.id, itemIds));
+      .where(anyOf(items.id, itemIds));
     const boardIds = [...new Set(own.map((r) => r.boardId))];
 
     const links = await exec
       .select({ sourceItemId: itemLinks.sourceItemId, targetItemId: itemLinks.targetItemId, columnId: itemLinks.columnId })
       .from(itemLinks)
-      .where(and(eq(itemLinks.kind, 'connect'), or(inArray(itemLinks.sourceItemId, itemIds), inArray(itemLinks.targetItemId, itemIds))));
+      .where(and(eq(itemLinks.kind, 'connect'), or(anyOf(itemLinks.sourceItemId, itemIds), anyOf(itemLinks.targetItemId, itemIds))));
     const linkColumnIds = [...new Set(links.map((l) => l.columnId).filter((c): c is string => !!c))];
     const linkColumns = linkColumnIds.length
-      ? await exec.select({ id: columns.id, settings: columns.settings }).from(columns).where(inArray(columns.id, linkColumnIds))
+      ? await exec.select({ id: columns.id, settings: columns.settings }).from(columns).where(anyOf(columns.id, linkColumnIds))
       : [];
     const pairedOf = new Map(linkColumns.map((c) => [c.id, settingsOf(c).pairedColumnId as string | undefined] as const));
 
@@ -423,14 +463,14 @@ export class RelationsService {
       ? await exec
           .select({ id: items.id, boardId: items.boardId })
           .from(items)
-          .where(inArray(items.id, [...new Set(watchers.map((w) => w.itemId))]))
+          .where(anyOf(items.id, [...new Set(watchers.map((w) => w.itemId))]))
       : [];
     const allBoards = [...new Set([...boardIds, ...watcherItems.map((w) => w.boardId)])];
     const computedCols = allBoards.length
       ? await exec
           .select({ boardId: columns.boardId, type: columns.type, settings: columns.settings })
           .from(columns)
-          .where(and(inArray(columns.boardId, allBoards), inArray(columns.type, ['formula', 'progress', 'mirror'])))
+          .where(and(anyOf(columns.boardId, allBoards), inArray(columns.type, ['formula', 'progress', 'mirror'])))
       : [];
 
     const stale = new Map<string, Set<string>>();
@@ -455,6 +495,14 @@ export class RelationsService {
       payload: { itemIds: [...ids] },
     }));
   }
+}
+
+/**
+ * `col = any($1::uuid[])`: one bind parameter however many ids, so boards
+ * past 65,535 items stay under the protocol's parameter limit.
+ */
+function anyOf(column: SQL | AnyColumn, ids: string[]): SQL {
+  return sql`${column} = any(${sql.param(ids)}::uuid[])`;
 }
 
 /** `execute()` returns `{ rows }` on node-postgres and the neon driver. */

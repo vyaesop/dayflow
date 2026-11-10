@@ -9,7 +9,7 @@ import { BadRequestException } from '@nestjs/common';
  *   blocks   — one per line; `- `/`* ` bullet items, `1. ` ordered items
  *              (consecutive items form one list), everything else a paragraph;
  *              blank lines are dropped and never break a list.
- *   inline   — `@[label](user:uuid)` / `@[label](board)` mentions,
+ *   inline   — `@[label](user:uuid)` / `@[label](team:uuid)` / `@[label](board)` mentions,
  *              `[label](https://…)` links, `` `code` ``, `**bold**`,
  *              `~~strike~~`, `_italic_` (only at word boundaries, so
  *              snake_case survives), bare `https?://` autolinks with trailing
@@ -39,6 +39,8 @@ export interface MentionInline {
   type: 'mention';
   label: string;
   userId?: string;
+  /** A team mention notifies every member of the team. */
+  teamId?: string;
   scope?: 'board';
 }
 
@@ -67,7 +69,8 @@ export const MAX_BODY_LENGTH = 10_000;
 const MARK_ORDER: Mark[] = ['bold', 'italic', 'strike', 'code'];
 
 // Sticky regexes: set lastIndex and exec to match exactly at a position.
-const MENTION = /@\[([^\]\n]+)\]\((?:user:([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})|board)\)/y;
+const MENTION =
+  /@\[([^\]\n]+)\]\((?:(user|team):([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})|board)\)/y;
 const LINK = /\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/y;
 const BARE_URL = /https?:\/\/[^\s]+/y;
 const TRAILING_PUNCTUATION = /[.,;:!?)]+$/;
@@ -157,7 +160,9 @@ function scanInline(s: string, marks: Mark[]): Inline[] {
       const m = execAt(MENTION, s, i);
       if (m) {
         flush();
-        out.push(m[2] ? { type: 'mention', label: m[1], userId: m[2].toLowerCase() } : { type: 'mention', label: m[1], scope: 'board' });
+        if (!m[2]) out.push({ type: 'mention', label: m[1], scope: 'board' });
+        else if (m[2] === 'team') out.push({ type: 'mention', label: m[1], teamId: m[3].toLowerCase() });
+        else out.push({ type: 'mention', label: m[1], userId: m[3].toLowerCase() });
         i += m[0].length;
         continue;
       }
@@ -273,7 +278,8 @@ function markToken(mark: Mark): string {
 
 function serializeAtom(node: LinkInline | MentionInline): string {
   if (node.type === 'link') return node.text === node.href ? node.href : `[${node.text}](${node.href})`;
-  return node.scope === 'board' ? `@[${node.label}](board)` : `@[${node.label}](user:${node.userId})`;
+  if (node.scope === 'board') return `@[${node.label}](board)`;
+  return node.teamId ? `@[${node.label}](team:${node.teamId})` : `@[${node.label}](user:${node.userId})`;
 }
 
 /**
@@ -368,16 +374,19 @@ function* inlinesOf(doc: Doc): Generator<Inline> {
   }
 }
 
-/** The distinct mentioned user ids (in order of first appearance) and whether the board was mentioned. */
-export function mentionsIn(doc: Doc): { userIds: string[]; everyone: boolean } {
+/** The distinct mentioned user and team ids (in order of first appearance) and whether the board was mentioned. */
+export function mentionsIn(doc: Doc): { userIds: string[]; teamIds: string[]; everyone: boolean } {
   const userIds: string[] = [];
+  const teamIds: string[] = [];
   let everyone = false;
   for (const node of inlinesOf(doc)) {
     if (node.type !== 'mention') continue;
     if (node.scope === 'board') everyone = true;
-    else if (node.userId && !userIds.includes(node.userId)) userIds.push(node.userId);
+    else if (node.teamId) {
+      if (!teamIds.includes(node.teamId)) teamIds.push(node.teamId);
+    } else if (node.userId && !userIds.includes(node.userId)) userIds.push(node.userId);
   }
-  return { userIds, everyone };
+  return { userIds, teamIds, everyone };
 }
 
 // ---------------------------------------------------------------------------
@@ -417,6 +426,7 @@ function sanitizeInline(raw: unknown): Inline | null {
     case 'mention': {
       if (typeof raw.label !== 'string' || raw.label === '') return null;
       if (raw.scope === 'board') return { type: 'mention', label: raw.label, scope: 'board' };
+      if (typeof raw.teamId === 'string' && raw.teamId !== '') return { type: 'mention', label: raw.label, teamId: raw.teamId };
       if (typeof raw.userId === 'string' && raw.userId !== '') return { type: 'mention', label: raw.label, userId: raw.userId };
       return null;
     }

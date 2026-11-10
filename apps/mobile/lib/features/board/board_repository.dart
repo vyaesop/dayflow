@@ -1,5 +1,6 @@
 import '../../core/api/api_client.dart';
 import '../../core/models/models.dart';
+import 'board_paging.dart';
 
 /// Every board mutation the client can perform.
 class BoardRepository {
@@ -9,6 +10,27 @@ class BoardRepository {
 
   Future<BoardDetail> fetch(String boardId) async =>
       BoardDetail.fromJson(await _api.get('/boards/$boardId'));
+
+  /// The board with its items when it has at most [maxItems] of them,
+  /// otherwise structure only (columns, groups, views, members, counts).
+  Future<BoardLoad> fetchAuto(String boardId, {int maxItems = pagedBoardThreshold}) async =>
+      BoardLoad.fromJson(await _api.get('/boards/$boardId', query: {'items': 'auto', 'maxItems': maxItems}));
+
+  /// One page of a board's items, filtered and sorted by the server.
+  /// [query] is the `{filters, sort}` body from `serverQueryFor`.
+  Future<BoardItemsPage> pageItems(
+    String boardId, {
+    required Map<String, dynamic> query,
+    String? groupId,
+    String? cursor,
+    int limit = boardPageSize,
+  }) async =>
+      BoardItemsPage.fromJson(await _api.post('/boards/$boardId/items/query', body: {
+        ...query,
+        'groupId': ?groupId,
+        'cursor': ?cursor,
+        'limit': limit,
+      }));
 
   Future<void> recordVisit(String boardId) => _api.post('/boards/$boardId/visit');
 

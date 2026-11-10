@@ -124,6 +124,14 @@ flutter run --dart-define=API_BASE_URL=https://api.example.com
 - Optimistic editing throughout: the UI updates first and rolls back if the
   server rejects the change
 
+**Agile (API only so far — see `docs/api/agile.md`)**
+- Status workflows (allowed transitions, assignee/owner/required-column
+  conditions, initial/done labels) enforced on every status write
+- Item types with required columns; Scrum and Kanban templates
+- Sprints with a ranked backlog, capacity and carry-over; releases with
+  release notes; status history with burndown/burnup, velocity, cumulative
+  flow, cycle/lead time and created-vs-resolved reports
+
 **Items**
 - Item card with Columns / Updates / Files / Subitems tabs
 - Updates: rich text (bold, italic, strike, code, links, lists), threaded
@@ -177,8 +185,27 @@ flutter run --dart-define=API_BASE_URL=https://api.example.com
 **My Work, search, notifications, feed**
 - My Work aggregates items assigned to you across every board, bucketed into
   overdue / today / this week / later / no date, with "Hide done items" and a
-  visible-boards filter as in the design
-- Search across board and item names (debounced, LIKE-escaped)
+  visible-boards filter as in the design (built on the cross-board query below)
+- Full-text search (`GET /v1/search/full`) over items (names and text cells),
+  boards, updates, files and people: Postgres FTS with prefix matching on the
+  word being typed, accent folding, trigram fuzzy matching for typos, ranked
+  and highlighted, filtered by board / workspace / board type, archived items
+  on request. `GET /v1/search` keeps its original shape
+
+**Query layer (large boards)**
+- Saved-view filters and sorts compile to SQL (`modules/query/view-sql.ts`)
+  with the exact semantics of the in-memory engine — a differential
+  integration test checks hundreds of random configs against `applyView`
+- `GET /v1/boards/:id/items` (or `POST …/items/query`): items through a view or
+  inline filters/sort, one group or all, keyset cursors, per-group totals.
+  `GET /v1/boards/:id?items=none|auto` returns structure without items; the
+  app pages boards above 1,000 items group by group and lets the server filter
+- `POST /v1/items/query`: items across every visible board by name, assignee,
+  done status, date range, board or workspace, keyset-paged
+- Indexes: jsonb GIN on cell values, `(column_id, date)`, a live-items paging
+  index, tsvector GINs and trigram GINs. `node -r ts-node/register/transpile-only
+  scripts/query-bench.ts` (in `apps/api`) seeds a 50k-item board in a throwaway
+  Postgres and prints EXPLAIN timings
 - Notification center with All / Unread / I was mentioned / Assigned tabs and
   in-feed search; per-user email/push preference toggles
 - Company-wide Update Feed with board filter and bookmarks-only view
@@ -187,6 +214,39 @@ flutter run --dart-define=API_BASE_URL=https://api.example.com
 **Profile & settings**
 - Profile photo upload, name and personal-status editing, change password
   (revokes other sessions), notification preferences, send feedback
+
+**Desktop, tablet & web**
+- Window size classes in `lib/ui/layout/breakpoints.dart`: compact `< 600`,
+  medium `600–1024`, expanded `≥ 1024` (`DfWindowSize.of(context)`), plus
+  `DfAdaptiveBuilder`, `DfMaxWidth` and `DfSidePanelLayout` in
+  `lib/ui/layout/adaptive.dart`
+- One adaptive shell around every signed-in route (`AdaptiveAppShell`, a
+  go_router `ShellRoute` — paths unchanged): phones keep the bottom tabs,
+  tablets get a navigation rail, desktop gets a collapsible sidebar (Home, My
+  Work, Notifications, Search, Feed, favorites, workspaces and their boards)
+  and a top bar
+- Board grid on expanded windows: sticky header and item-name column,
+  horizontal + vertical scrolling, resizable columns persisted with
+  `PATCH /v1/columns/:id {width}`, virtualized rows (thousands of items), hover
+  states, right-click item menus, mouse-drag reordering (also across groups),
+  and the item card in a right-side panel (`/items/:id` deep links still open
+  the full card)
+- Keyboard: `/` or Ctrl/Cmd+K search, `?` shortcut list, Esc closes panels and
+  dialogs; in the grid arrows move the focused cell, Enter edits, Shift+Enter
+  opens the item, Ctrl/Cmd+Enter adds an item below
+
+**Languages**
+- English, Spanish and Simplified Chinese via `flutter gen-l10n` (ARB files in
+  `apps/mobile/lib/l10n/`, ICU plurals/placeholders, `intl` date and number
+  formatting through `DfFormat`)
+- The profile's `language` picks the locale (falling back to the device
+  locale); pick it under Settings → Language, More, or the globe on Welcome
+
+To add a string: add the key to `lib/l10n/app_en.arb` (with an `@key` entry
+declaring any placeholders), add the same key to `app_es.arb` and
+`app_zh.arb`, run `flutter gen-l10n` (also runs on `flutter run`/`build`),
+then use `context.l10n.yourKey`. `test/l10n_test.dart` fails if the files'
+keys or placeholders drift apart.
 
 ## Verification
 
@@ -203,6 +263,8 @@ rows written atomically with (and only with) their change, job retries and
 dead-lettering, the mention email job, realtime delivery to the same user's
 second connection but not the originating one, resume with `sinceSeq`,
 presence, 409 on a stale `expectedVersion`, and the drain endpoint's auth.
+It also runs the view-compiler differential test; set `DIFF_SEED` /
+`DIFF_CONFIGS` to reproduce a failure or run more configs.
 
 The realtime gateway also has a manual smoke check against a running API. It
 needs two access tokens for the same account:
@@ -234,8 +296,9 @@ affected tests report themselves as skipped.
 
 ## Not built yet
 
-Automations, timeline/Gantt views, dependencies, mirror/formula columns and
-time tracking. See `MONDAY_FEATURE_GAP.md` for the full comparison and the
+Timeline/Gantt views and the client UI for item links, dependency, connect
+boards, mirror, formula, time tracking and progress columns (the API is done:
+see `docs/api/relations.md` and `docs/api/formulas.md`). See `MONDAY_FEATURE_GAP.md` for the full comparison and the
 remaining backlog.
 
 Also outstanding:
@@ -265,8 +328,12 @@ Also outstanding:
   `android/key.properties` (see `apps/mobile/android/RELEASE_SIGNING.md`) and
   falls back to the debug key with a warning; a real keystore, icon set and
   splash art are still needed before a store submission.
-- **Coach-marks tour, i18n, automations, workdocs, audio notes, document
-  scan.** Not started (several are deferred to v1.1 in the plan).
+- **Coach-marks tour, workdocs, audio notes, document scan.** Not started
+  (several are deferred to v1.1 in the plan).
+- **Server-generated text.** API error messages and server-provided content
+  (template names, notification emails) are still English only.
+- **Automations UI.** The engine and API are done (see *Automations* below
+  and `docs/api/automations.md`); the Flutter screens are not built yet.
 
 Recently closed out (all verified by the e2e suite or manual probes): invite
 deep links (`dayflow:///invite/<token>` registered on both platforms, hosted
@@ -369,6 +436,33 @@ cell write and returned by `PATCH /v1/items/:id` and `PUT
 /v1/items/:id/columns/:columnId`. Both accept `expectedVersion`; a mismatch
 answers 409 with `{code:'stale_version', item}` (the item as it is now).
 Writes without it stay last-writer-wins.
+
+## Automations
+
+Per-board rules — "When X, if Y, then Z" — live in `modules/automations`
+(tables `automation_rules`, `automation_runs`; API in
+`docs/api/automations.md`). They are built entirely on the event backbone:
+
+- **Dispatch.** The `automations.dispatch` subscriber matches each item,
+  cell, move, archive and update event against the board's enabled rules
+  and enqueues one `automations.run` job per (event, rule). Date-arrives
+  rules get an `automations.date` job at their fire time (rescheduled when
+  the date changes — stale jobs notice and do nothing); recurring rules
+  chain `automations.recurring` jobs, with a 15-minute sweep as safety net.
+- **Runs.** A run first claims `automation_runs (rule_id, trigger_key)`, so
+  retries and duplicate jobs never act twice, and a crashed run resumes after
+  its last finished action. It then re-checks the creator's authority and
+  the rule's config against the board (disabling the rule when either broke),
+  the per-board rate limit (`AUTOMATIONS_MAX_RUNS_PER_MINUTE`, default 120)
+  and the conditions (the saved-view filter engine).
+- **Actions** call the ordinary write services as the rule's creator with an
+  `AuthContext` carrying `via: {automationId, depth}`. `EventsService.record`
+  stamps `via` on the event payload and on the activity rows the same
+  transaction wrote, so automation changes look like any other change plus a
+  label. Events of depth ≥ 3 stop the chain (`stopped / loop`).
+- **Maintenance.** The `automations.maintain` subscriber revalidates rules
+  when columns, labels or groups are deleted, or board/account membership
+  changes, and disables what no longer fits.
 
 ## Board types
 

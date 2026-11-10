@@ -11,15 +11,20 @@ import {
   files,
   groups,
   items,
+  teamMembers,
+  teams,
   updates,
 } from '../../db/schema';
 import type { AuthContext } from '../../common/auth-context';
+import { BoardAccessService } from '../access/board-access.service';
 import { BoardContextService, type ItemRow } from '../access/board-context.service';
+import { AgileHooksService } from '../agile/agile-hooks.service';
+import type { TransitionMode } from '../agile/workflow.service';
 import { EventsService } from '../events/events.service';
 import type { EventInput } from '../events/event-types';
 import { NotifierService } from '../notifications/notifier.service';
 import { planColumnMapping, remapCellValue } from './board-transfer';
-import { assignedUserIds, defaultSettingsFor, normalizeColumnValue, type ColumnSettings } from './column-values';
+import { assignedTeamIds, assignedUserIds, defaultSettingsFor, normalizeColumnValue, type ColumnSettings } from './column-values';
 import { bumpVersion, itemVersionGuard, StaleVersionError, staleVersionConflict } from './concurrency';
 import { neighboursFor, needsRebalance, positionAtEnd, positionBetween, rebalanced } from './positioning';
 import { presentItem, type ItemPayload } from './presenters';
@@ -53,10 +58,17 @@ export class ItemWritesService {
     private readonly events: EventsService,
     private readonly notifier: NotifierService,
     private readonly ctx: BoardContextService,
+    private readonly boardAccess: BoardAccessService,
+    private readonly agile: AgileHooksService,
     private readonly links: LinksService,
     private readonly dependencies: DependenciesService,
     private readonly relations: RelationsService,
-  ) {}
+  ) {
+    // Strict dependency shifts are ordinary cell writes through writeCellsInTx.
+    this.dependencies.registerWriter((exec, auth, boardId, writes) =>
+      this.writeCellsInTx(exec, auth, boardId, writes, { mode: 'automation', cascade: false }),
+    );
+  }
 
   private record(tx: Executor, auth: AuthContext, input: EventInput): Promise<unknown> {
     return this.events.record(tx, auth, input);
@@ -67,15 +79,16 @@ export class ItemWritesService {
   async createItem(
     auth: AuthContext,
     boardId: string,
-    dto: { groupId: string; name: string; afterItemId?: string | null },
+    dto: { groupId: string; name: string; afterItemId?: string | null; values?: Record<string, unknown> },
   ): Promise<ItemPayload> {
-    await this.ctx.writableBoard(auth, boardId);
+    await this.ctx.writableBoard(auth, boardId, { action: 'create_item' });
     const [group] = await this.db
       .select({ id: groups.id })
       .from(groups)
       .where(and(eq(groups.id, dto.groupId), eq(groups.boardId, boardId)))
       .limit(1);
     if (!group) throw new NotFoundException('Group not found on this board');
+    const initialCells = await this.initialCellColumns(boardId, dto.values);
 
     const payload = await this.events.transaction(async (tx) => {
       const ordered = await this.siblings(tx, { groupId: dto.groupId, parentItemId: null });
@@ -102,7 +115,11 @@ export class ItemWritesService {
         event: 'item_created',
         payload: { name: row.name, groupId: dto.groupId },
       });
-      const created = presentItem(row, {}, 0);
+      // Initial values go through the normal cell write (validation,
+      // workflow entry, item-type required columns), then the agile defaults.
+      for (const { column, raw } of initialCells) await this.writeCell(tx, auth, row, column, raw);
+      const filled = (await this.agile.onItemCreated(tx, auth, row)) || initialCells.length > 0;
+      const created = filled ? await this.loadItemPayload(row.id, tx) : presentItem(row, {}, 0);
       await this.record(tx, auth, { type: 'item.created', boardId, itemId: row.id, payload: { groupId: dto.groupId, item: created } });
       return created;
     });
@@ -145,7 +162,7 @@ export class ItemWritesService {
       });
       // The parent's own fields are untouched, so its version stays put.
       await tx.update(items).set({ updatedAt: new Date(), updatedByUserId: auth.userId }).where(eq(items.id, parent.id));
-      const created = presentItem(row, {}, 0);
+      const created = (await this.agile.onItemCreated(tx, auth, row)) ? await this.loadItemPayload(row.id, tx) : presentItem(row, {}, 0);
       await this.record(tx, auth, {
         type: 'item.created',
         boardId: parent.boardId,
@@ -166,7 +183,7 @@ export class ItemWritesService {
   /** Renames an item; with `expectedVersion`, only if nobody changed it since (409 otherwise). */
   async renameItem(auth: AuthContext, itemId: string, name: string, expectedVersion?: number) {
     const item = await this.ctx.writableItem(auth, itemId);
-    const updated = await this.guardVersion(itemId, () =>
+    const updated = await this.guardVersion(auth, itemId, () =>
       this.events.transaction(async (tx) => {
         const [row] = await tx
           .update(items)
@@ -264,7 +281,7 @@ export class ItemWritesService {
   /** Restores from the archive or the trash, subitems included. */
   async restoreItem(auth: AuthContext, itemId: string): Promise<ItemPayload> {
     const item = await this.ctx.writableItem(auth, itemId, { includeInactive: true });
-    if (!item.archivedAt && !item.trashedAt) return this.loadItemPayload(itemId);
+    if (!item.archivedAt && !item.trashedAt) return this.redacted(auth, item.boardId, await this.loadItemPayload(itemId));
     if (item.parentItemId) {
       const [parent] = await this.db
         .select({ archivedAt: items.archivedAt, trashedAt: items.trashedAt })
@@ -278,11 +295,11 @@ export class ItemWritesService {
     const payload = await this.events.transaction(async (tx) => {
       await this.restoreRows(tx, auth, [item]);
       const restored = await this.loadItemPayload(itemId, tx);
-      await this.record(tx, auth, { type: 'item.created', boardId: item.boardId, itemId, payload: { groupId: item.groupId, item: restored } });
+      await this.record(tx, auth, { type: 'item.created', boardId: item.boardId, itemId, payload: { groupId: item.groupId, item: restored, source: 'restored' } });
       return restored;
     });
     await this.touchBoard(item.boardId);
-    return payload;
+    return this.redacted(auth, item.boardId, payload);
   }
 
   /** Hard delete from the trash — board owners and account admins only. */
@@ -302,6 +319,8 @@ export class ItemWritesService {
   /** Copies an item, its cell values and its subitems directly below the original. */
   async duplicateItem(auth: AuthContext, itemId: string): Promise<ItemPayload> {
     const item = await this.ctx.writableItem(auth, itemId);
+    // A top-level copy is a new item on the board.
+    if (!item.parentItemId) await this.boardAccess.assertWrite(auth, item.boardId, 'create_item');
     const payload = await this.events.transaction(async (tx) => {
       const copyId = await this.duplicateRow(tx, auth, item);
       const copy = await this.loadItemPayload(copyId, tx);
@@ -309,7 +328,7 @@ export class ItemWritesService {
       return copy;
     });
     await this.touchBoard(item.boardId);
-    return payload;
+    return this.redacted(auth, item.boardId, payload);
   }
 
   // --------------------------------------------------------------------- cells
@@ -321,19 +340,14 @@ export class ItemWritesService {
    * applies to the item version the client last saw (409 otherwise).
    */
   async setCellValue(auth: AuthContext, itemId: string, columnId: string, raw: unknown, expectedVersion?: number) {
-    const item = await this.ctx.writableItem(auth, itemId);
-    const [column] = await this.db
-      .select()
-      .from(columns)
-      .where(and(eq(columns.id, columnId), eq(columns.boardId, item.boardId)))
-      .limit(1);
-    if (!column) throw new NotFoundException('Column not found on this board');
+    // Item editable (permission mode) and column editable (column permissions).
+    const { item, column } = await this.ctx.writableCell(auth, itemId, columnId);
     const expectedScope = item.parentItemId ? 'subitems' : 'items';
     if (column.scope !== expectedScope) {
       throw new BadRequestException(`That column belongs to the board's ${column.scope}, not its ${expectedScope}`);
     }
 
-    const result = await this.guardVersion(itemId, () =>
+    const result = await this.guardVersion(auth, itemId, () =>
       this.events.transaction(async (tx) => {
         const written = await this.writeCell(tx, auth, item, column, raw, expectedVersion);
         await this.notifyNewAssignees(tx, auth, {
@@ -365,7 +379,8 @@ export class ItemWritesService {
     boardId: string,
     dto: { itemIds: string[]; action: BatchAction; groupId?: string; columnId?: string; value?: unknown },
   ): Promise<{ affected: number; items?: ItemPayload[] }> {
-    await this.ctx.writableBoard(auth, boardId);
+    // Role/mode gate first; every row (and the column) is checked below.
+    await this.ctx.writableBoard(auth, boardId, { action: 'precheck' });
     const ids = [...new Set(dto.itemIds)];
     const rows = await this.db
       .select({
@@ -383,6 +398,11 @@ export class ItemWritesService {
       .where(and(eq(items.boardId, boardId), inArray(items.id, ids)))
       .orderBy(asc(items.position));
     if (rows.length !== ids.length) throw new NotFoundException('Some items are not on this board');
+    const profile = await this.boardAccess.profile(auth, boardId);
+    await this.boardAccess.assertItemsEditable(auth, boardId, ids, profile);
+    if (dto.action === 'duplicate' && rows.some((r) => !r.parentItemId)) {
+      await this.boardAccess.assertWrite(auth, boardId, 'create_item', { profile });
+    }
 
     const live = rows.filter((r) => !r.archivedAt && !r.trashedAt);
 
@@ -412,6 +432,7 @@ export class ItemWritesService {
           .where(and(eq(columns.id, dto.columnId), eq(columns.boardId, boardId)))
           .limit(1);
         if (!column) throw new NotFoundException('Column not found on this board');
+        await this.ctx.assertColumnEditable(auth, column, profile);
         break;
     }
 
@@ -519,7 +540,8 @@ export class ItemWritesService {
     const affected = dto.action === 'duplicate' || dto.action === 'restore' ? produced.length : rows.length;
     if (produced.length) {
       const payloads = await Promise.all(produced.map((id) => this.loadItemPayload(id)));
-      return { affected, items: payloads };
+      const redactor = await this.boardAccess.redactorFor(auth, [boardId]);
+      return { affected, items: payloads.map((p) => redactor.item(boardId, p)) };
     }
     return { affected };
   }
@@ -555,10 +577,14 @@ export class ItemWritesService {
    * Moves an item (with its subitems, updates, files and activity) to another
    * board, translating cell values through the column mapping.
    */
-  async moveToBoard(auth: AuthContext, itemId: string, dto: { boardId: string; groupId: string }) {
+  async moveToBoard(
+    auth: AuthContext,
+    itemId: string,
+    dto: { boardId: string; groupId: string; statusLabels?: Record<string, string | null> },
+  ) {
     const item = await this.ctx.writableItem(auth, itemId);
     if (item.parentItemId) throw new BadRequestException('Move the parent item instead');
-    const target = await this.ctx.writableBoard(auth, dto.boardId);
+    const target = await this.ctx.writableBoard(auth, dto.boardId, { action: 'create_item' });
     if (target.id === item.boardId) throw new BadRequestException('The item is already on that board');
     const [group] = await this.db
       .select({ id: groups.id })
@@ -594,7 +620,7 @@ export class ItemWritesService {
       const movingIds = [item.id, ...subitemRows.map((s) => s.id)];
       const valueRows = await tx.select().from(columnValues).where(inArray(columnValues.itemId, movingIds));
       await tx.delete(columnValues).where(inArray(columnValues.itemId, movingIds));
-      const translated = valueRows.flatMap((v) => {
+      const mapped = valueRows.flatMap((v) => {
         const mapping = plan.mapping.find((m) => m.sourceColumnId === v.columnId);
         const source = sourceById.get(v.columnId);
         if (!mapping?.targetColumnId || !source) return [];
@@ -602,7 +628,18 @@ export class ItemWritesService {
         const value = remapCellValue(source.type, v.value as Record<string, unknown> | null, source.settings, targetColumn.settings);
         return value ? [{ itemId: v.itemId, columnId: targetColumn.id, value, updatedByUserId: auth.userId }] : [];
       });
+      // Sprint/type/workflow rules of the target board (may refuse with 422).
+      const translated = await this.agile.onMoveToBoard(tx, auth, {
+        parentItemId: item.id,
+        movingIds,
+        sourceBoardId: item.boardId,
+        targetBoardId: target.id,
+        targetColumns: targetCols,
+        values: mapped,
+        statusLabels: dto.statusLabels,
+      });
       if (translated.length) await tx.insert(columnValues).values(translated);
+      await this.agile.recordArrivalStatuses(tx, auth, target.id, targetById, translated);
       await moveItemRelations(tx, movingIds, plan.mapping, sourceCols, targetCols);
 
       // New serials on the target board, keeping the parent before its subitems.
@@ -669,11 +706,90 @@ export class ItemWritesService {
         payload: { itemId: item.id, reason: 'moved_to_board' },
       });
       const moved = await this.loadItemPayload(item.id, tx);
-      await this.record(tx, auth, { type: 'item.created', boardId: target.id, itemId: item.id, payload: { groupId: dto.groupId, item: moved } });
+      await this.record(tx, auth, { type: 'item.created', boardId: target.id, itemId: item.id, payload: { groupId: dto.groupId, item: moved, source: 'moved_to_board' } });
     });
 
     await Promise.all([this.touchBoard(item.boardId), this.touchBoard(target.id)]);
     return { itemId: item.id, boardId: target.id };
+  }
+
+  // ------------------------------------------------------- programmatic writes
+
+  /**
+   * Writes many cells on one board inside the caller's transaction, through
+   * the same path as a user's cell edit (validation, workflow enforcement,
+   * status history, sprint/type rules, activity log, version bump, assignee
+   * notifications) and records their `cell.changed` events. The entry point
+   * for system writers: sprint completion, automations, importers. Use
+   * `mode: 'automation'` for writes without a human actor (assignee/owner
+   * workflow conditions are skipped; transitions still apply).
+   */
+  async writeCellsInTx(
+    tx: Executor,
+    auth: AuthContext,
+    boardId: string,
+    writes: Array<{ itemId: string; columnId: string; value: unknown }>,
+    options: { mode?: TransitionMode; cascade?: boolean } = {},
+  ): Promise<Array<{ itemId: string; columnId: string; value: Record<string, unknown> | null; version: number }>> {
+    if (writes.length === 0) return [];
+    const itemIds = [...new Set(writes.map((w) => w.itemId))];
+    const columnIds = [...new Set(writes.map((w) => w.columnId))];
+    const [itemRows, columnRows] = await Promise.all([
+      tx.select().from(items).where(and(eq(items.boardId, boardId), inArray(items.id, itemIds))),
+      tx.select().from(columns).where(and(eq(columns.boardId, boardId), inArray(columns.id, columnIds))),
+    ]);
+    const itemById = new Map(itemRows.map((r) => [r.id, r]));
+    const columnById = new Map(columnRows.map((c) => [c.id, c]));
+    const pending: EventInput[] = [];
+    const out = [];
+    for (const write of writes) {
+      const item = itemById.get(write.itemId);
+      const column = columnById.get(write.columnId);
+      if (!item) throw new NotFoundException('Some items are not on this board');
+      if (!column) throw new NotFoundException('Column not found on this board');
+      const written = await this.writeCell(tx, auth, item, column, write.value, undefined, options.mode, options.cascade ?? true);
+      await this.notifyNewAssignees(tx, auth, {
+        boardId,
+        itemId: item.id,
+        itemName: item.name,
+        columnType: column.type,
+        previous: written.previous,
+        next: written.value,
+      });
+      pending.push({
+        type: 'cell.changed',
+        boardId,
+        itemId: item.id,
+        payload: {
+          itemId: item.id,
+          columnId: column.id,
+          columnType: column.type,
+          value: written.value,
+          previous: written.previous,
+          version: written.version,
+        },
+      });
+      pending.push(...written.effects);
+      out.push({ itemId: item.id, columnId: column.id, value: written.value, version: written.version });
+    }
+    // Item rows are locked above; the board row (seq) only after, as everywhere.
+    await this.events.recordAll(tx, auth, pending);
+    return out;
+  }
+
+  /**
+   * Resolves `values` of a create request to columns of the board's item
+   * scope, ordered so item-type cells are written last (their required
+   * columns must already be in place) and statuses just before them.
+   */
+  private async initialCellColumns(boardId: string, values: Record<string, unknown> | undefined) {
+    const ids = Object.keys(values ?? {});
+    if (!ids.length) return [];
+    const rows = await this.db.select().from(columns).where(and(eq(columns.boardId, boardId), inArray(columns.id, ids)));
+    if (rows.length !== ids.length) throw new NotFoundException('Some value columns are not on this board');
+    if (rows.some((c) => c.scope !== 'items')) throw new BadRequestException('Item values must use item-level columns');
+    const order = (type: string) => (type === 'item_type' ? 2 : type === 'status' ? 1 : 0);
+    return rows.sort((a, b) => order(a.type) - order(b.type)).map((column) => ({ column, raw: values![column.id] }));
   }
 
   // -------------------------------------------------------------------- shared
@@ -714,13 +830,23 @@ export class ItemWritesService {
    * Runs a versioned write; when it lost the race, answers 409 with the item
    * as it stands now (read after the failed transaction rolled back).
    */
-  private async guardVersion<T>(itemId: string, write: () => Promise<T>): Promise<T> {
+  private async guardVersion<T>(auth: AuthContext, itemId: string, write: () => Promise<T>): Promise<T> {
     try {
       return await write();
     } catch (err) {
-      if (err instanceof StaleVersionError) throw staleVersionConflict(await this.loadItemPayload(itemId));
+      if (err instanceof StaleVersionError) {
+        const current = await this.loadItemPayload(itemId);
+        const [row] = await this.db.select({ boardId: items.boardId }).from(items).where(eq(items.id, itemId)).limit(1);
+        throw staleVersionConflict(row ? await this.redacted(auth, row.boardId, current) : current);
+      }
       throw err;
     }
+  }
+
+  /** An item payload as the caller may see it (column view permissions applied). */
+  private async redacted(auth: AuthContext, boardId: string, payload: ItemPayload): Promise<ItemPayload> {
+    const redactor = await this.boardAccess.redactorFor(auth, [boardId]);
+    return redactor.item(boardId, payload);
   }
 
   /** `cell.changed` plus the `item.updated` stamp older clients use to refresh "last updated". */
@@ -962,6 +1088,9 @@ export class ItemWritesService {
     column: typeof columns.$inferSelect,
     raw: unknown,
     expectedVersion?: number,
+    mode?: TransitionMode,
+    /** False for writes that are themselves part of a strict dependency cascade. */
+    cascade = true,
   ): Promise<{
     previous: Record<string, unknown> | null;
     value: Record<string, unknown> | null;
@@ -972,7 +1101,15 @@ export class ItemWritesService {
   }> {
     const normalized = normalizeColumnValue(column.type, (column.settings ?? {}) as ColumnSettings, raw);
     const linkCell = LINK_COLUMN_TYPES.has(column.type);
-    await this.dependencies.assertDateAllowed(exec, item, column, normalized);
+    if (cascade) await this.dependencies.assertDateAllowed(exec, item, column, normalized);
+    const teamIds = assignedTeamIds(column.type, normalized);
+    if (teamIds.length) {
+      const found = await exec
+        .select({ id: teams.id })
+        .from(teams)
+        .where(and(eq(teams.accountId, auth.accountId), inArray(teams.id, teamIds)));
+      if (found.length !== teamIds.length) throw new BadRequestException('People cells may only reference teams of this account');
+    }
     if (column.type === 'files' && normalized) {
       const ids = normalized.fileIds as string[];
       const owned = await exec
@@ -1022,6 +1159,14 @@ export class ItemWritesService {
           set: { value: normalized, updatedByUserId: auth.userId, updatedAt: new Date() },
         });
     }
+    // Workflow enforcement, status history, item-type and sprint rules.
+    await this.agile.onCellWritten(exec, auth, {
+      item,
+      column,
+      previous: (previous?.value ?? null) as Record<string, unknown> | null,
+      value: normalized,
+      mode,
+    });
     await exec.insert(activityLog).values({
       boardId: item.boardId,
       itemId: item.id,
@@ -1035,13 +1180,24 @@ export class ItemWritesService {
       value: normalized,
       updatedAt,
       version: stamped.version,
-      effects: await this.dependencies.afterDateWrite(exec, auth, item, column, before, normalized),
+      effects: cascade ? await this.dependencies.afterDateWrite(exec, auth, item, column, before, normalized) : [],
     };
   }
 
   /** Keeps `boards.updatedAt` meaningful — it orders the board lists. */
   private async touchBoard(boardId: string): Promise<void> {
     await this.db.update(boards).set({ updatedAt: new Date() }).where(eq(boards.id, boardId));
+  }
+
+  /** User ids of the members of `teamIds` (teams of the caller's account). */
+  private async teamMemberIds(exec: Executor, auth: AuthContext, teamIds: string[]): Promise<string[]> {
+    if (teamIds.length === 0) return [];
+    const rows = await exec
+      .select({ userId: teamMembers.userId })
+      .from(teamMembers)
+      .innerJoin(teams, eq(teams.id, teamMembers.teamId))
+      .where(and(inArray(teamMembers.teamId, teamIds), eq(teams.accountId, auth.accountId)));
+    return [...new Set(rows.map((r) => r.userId))];
   }
 
   /** Notifies people newly added to a people cell (never the actor themselves), in the write's transaction. */
@@ -1057,8 +1213,18 @@ export class ItemWritesService {
       next: Record<string, unknown> | null;
     },
   ): Promise<void> {
-    const was = new Set(assignedUserIds(ctx.columnType, ctx.previous));
-    const added = assignedUserIds(ctx.columnType, ctx.next).filter((id) => !was.has(id) && id !== auth.userId);
+    // People newly assigned directly, plus members of newly assigned teams —
+    // minus anyone who was already assigned either way. One notification each.
+    const wasTeams = new Set(assignedTeamIds(ctx.columnType, ctx.previous));
+    const newTeams = assignedTeamIds(ctx.columnType, ctx.next).filter((id) => !wasTeams.has(id));
+    const [previousViaTeams, nextViaTeams] = await Promise.all([
+      this.teamMemberIds(exec, auth, [...wasTeams]),
+      this.teamMemberIds(exec, auth, newTeams),
+    ]);
+    const was = new Set([...assignedUserIds(ctx.columnType, ctx.previous), ...previousViaTeams]);
+    const added = [...new Set([...assignedUserIds(ctx.columnType, ctx.next), ...nextViaTeams])].filter(
+      (id) => !was.has(id) && id !== auth.userId,
+    );
     if (added.length === 0) return;
 
     const members = await exec

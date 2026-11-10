@@ -567,3 +567,40 @@ describe('formula presentation', () => {
     expect(evaluateFormula(prepared, { now: NOW, today: TODAY, ref: () => null })).toMatchObject({ kind: 'error', code: '#NAME?' });
   });
 });
+
+describe('formula table', () => {
+  it.each<[string, FormulaValue]>([
+    ['1 + 2 * 3 - 4 / 2', 5],
+    ['(2 + 3) ^ 2', 25],
+    ['ROUND({Budget} / 3, 2)', 33.33],
+    ['IF({Budget} > {Spent}, "under", "over")', 'under'],
+    ['IF(AND({Done?}, {Budget} >= 100), "ok", "no")', 'ok'],
+    ['OR({Budget} < 0, {Spent} < 0)', false],
+    ['SWITCH(MONTH({Due}), 1, "Q1", 2, "Q1", 3, "Q1", "later")', 'Q1'],
+    ['CONCATENATE(LEFT({Name}, 3), "-", RIGHT("2026", 2))', 'Lau-26'],
+    ['UPPER(TRIM("  a  b "))', 'A B'],
+    ['LEN(SUBSTITUTE("banana", "a", ""))', 3],
+    ['MOD(DAYS({Due}, {Start date}), 3)', 1],
+    ['TEXT({Budget} * 1.5, "0.0")', '150.0'],
+    ['TEXT({Spent} / {Budget}, "0%")', '40%'],
+    ['ABS({Spent} - {Budget})', 60],
+    ['MAX({Budget}, {Spent}, 250)', 250],
+    ['MIN({Budget}, {Spent}, -1)', -1],
+    ['SUM({Budget}, {Spent}, {Margin})', 200],
+    ['AVERAGE(1, 2, 3, 4)', 2.5],
+    ['YEAR(TODAY()) - 2000', 26],
+    ['WEEKNUM(TODAY())', 44],
+    ['DAYS(TODAY(), {Due})', 215],
+    ['ISBLANK({Notes}) = FALSE', true],
+    ['{Progress} / 100', 0.5],
+    ['"a" & 1 & TRUE', 'a1TRUE'],
+    ['NOT(1 = 2)', true],
+    ['IF({Status} = "Working on it", 1, 0)', 1],
+    ['LEFT("🚀🚀🚀", 2)', '🚀🚀'],
+    ['LEN("e\u0301")', 2],
+    ['ROUNDUP(0.0001, 3)', 0.001],
+    ['ROUNDDOWN(-0.0001, 3)', 0],
+  ])('%s', (formula, expected) => {
+    expect(run(formula)).toEqual(expected);
+  });
+});

@@ -18,6 +18,7 @@ import { boards, columns, columnValues, files, items, updates, userProfiles } fr
 import type { AuthContext } from '../../common/auth-context';
 import type { Env } from '../../config/env';
 import { BoardAccessService } from '../access/board-access.service';
+import { BoardContextService } from '../access/board-context.service';
 import { EventsService } from '../events/events.service';
 import {
   downloadHeaders,
@@ -108,6 +109,7 @@ export class FilesService {
     private readonly jwt: JwtService,
     config: ConfigService<Env, true>,
     private readonly events: EventsService,
+    private readonly ctx: BoardContextService,
   ) {
     this.directUploads = config.get('S3_DIRECT_UPLOADS', { infer: true }) === true && storage.kind === 's3';
     this.presignTtlSec = config.get('S3_PRESIGN_TTL_SEC', { infer: true }) ?? 300;
@@ -259,8 +261,9 @@ export class FilesService {
     const [row] = await this.db.select().from(files).where(eq(files.id, fileId)).limit(1);
     if (!row) throw new NotFoundException('File not found');
 
-    // Only the uploader or an account admin may delete.
-    if (row.uploadedByUserId !== auth.userId && auth.role !== 'admin') {
+    // Only the uploader or an account admin may delete — and an admin only
+    // within their own account (profile assets have no board: uploader only).
+    if (row.uploadedByUserId !== auth.userId && (auth.role !== 'admin' || !row.boardId)) {
       throw new BadRequestException('You can only delete files you uploaded');
     }
     if (row.boardId) {
@@ -355,7 +358,10 @@ export class FilesService {
       if (auth.role === 'viewer' || auth.role === 'guest') {
         throw new ForbiddenException('Your role cannot upload files');
       }
-      await this.boardAccess.assertBoardEditable(auth, boardId);
+      // Attaching to an update is commenting (allowed in every permission
+      // mode); attaching to an item edits it (assigned rows only, etc.).
+      if (updateId) await this.boardAccess.assertWrite(auth, boardId, 'post_update');
+      else await this.boardAccess.assertWrite(auth, boardId, 'edit_item', { itemId: itemId ?? undefined });
     }
 
     // A Files column cell: the column must be a files column on the item's
@@ -369,6 +375,8 @@ export class FilesService {
         .where(and(eq(columns.id, target.columnId), eq(columns.boardId, boardId)))
         .limit(1);
       if (!column || column.type !== 'files') throw new NotFoundException('Files column not found on this board');
+      const [full] = await this.db.select().from(columns).where(eq(columns.id, column.id)).limit(1);
+      await this.ctx.assertColumnEditable(auth, full);
       const [owner] = await this.db.select({ parentItemId: items.parentItemId }).from(items).where(eq(items.id, itemId)).limit(1);
       const level = owner?.parentItemId ? 'subitems' : 'items';
       if (column.scope !== level) throw new BadRequestException(`That column belongs to the board's ${column.scope}`);

@@ -123,6 +123,11 @@ class _FakeActions implements BoardTableActions {
   @override
   Future<void> toggleCollapsed(String groupId) async => calls.add('toggleCollapsed:$groupId');
   @override
+  Future<void> addItemAfter({required String groupId, required String afterItemId, required String name}) async =>
+      calls.add('addItemAfter:$afterItemId:$name');
+  @override
+  Future<void> resizeColumn(String columnId, double width) async => calls.add('resize:$columnId');
+  @override
   Future<void> refresh() async => calls.add('refresh');
 }
 

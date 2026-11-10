@@ -356,7 +356,7 @@ export class LinksService {
         await this.assertNoBlockCycle(exec, id, item.id);
         const [row] = await exec
           .insert(itemLinks)
-          .values({ accountId: auth.accountId, kind: 'blocks', sourceItemId: id, targetItemId: item.id, createdByUserId: auth.userId })
+          .values({ accountId: auth.accountId, kind: 'blocks', sourceItemId: id, targetItemId: item.id, createdByUserId: auth.userId, createdAt: sql`clock_timestamp()` })
           .onConflictDoNothing()
           .returning();
         if (row) events.push(...this.linkEvents('item.link_added', row, { id, boardId: item.boardId }, item));
@@ -397,6 +397,8 @@ export class LinksService {
             targetItemId: target.id,
             columnId: column.id,
             createdByUserId: auth.userId,
+            // Distinct timestamps within the transaction keep the cell's order.
+            createdAt: sql`clock_timestamp()`,
           })
           .onConflictDoNothing()
           .returning();

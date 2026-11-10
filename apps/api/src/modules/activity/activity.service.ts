@@ -3,7 +3,9 @@ import { and, desc, eq, gte, inArray, isNull, lt, lte, or, sql } from 'drizzle-o
 import { Database, DRIZZLE } from '../../db/db.module';
 import { activityLog, boards, columns, groups, items, userProfiles } from '../../db/schema';
 import type { AuthContext } from '../../common/auth-context';
+import { BoardAccessService } from '../access/board-access.service';
 import { BoardContextService } from '../access/board-context.service';
+import { redactActivityPayload } from '../access/column-permissions';
 import { BoardWritesService } from '../boards/board-writes.service';
 import { ItemWritesService } from '../boards/item-writes.service';
 
@@ -54,12 +56,14 @@ export class ActivityService {
   constructor(
     @Inject(DRIZZLE) private readonly db: Database,
     private readonly ctx: BoardContextService,
+    private readonly boardAccess: BoardAccessService,
     private readonly boardWrites: BoardWritesService,
     private readonly itemWrites: ItemWritesService,
   ) {}
 
   async list(auth: AuthContext, boardId: string, filter: ActivityFilter): Promise<{ entries: ActivityEntry[]; nextCursor: string | null }> {
     await this.ctx.visibleBoard(auth, boardId, { includeInactive: true });
+    const hidden = await this.boardAccess.hiddenColumnIds(auth, boardId);
     const limit = Math.min(Math.max(filter.limit ?? 50, 1), 200);
     const conditions = [eq(activityLog.boardId, boardId)];
     if (filter.event) conditions.push(eq(activityLog.event, filter.event as typeof activityLog.$inferSelect.event));
@@ -101,7 +105,7 @@ export class ActivityService {
       : [];
     const columnById = new Map(columnRows.map((c) => [c.id, c]));
 
-    const entries = page.map((r) => this.present(r.entry, r.actorName, r.actorAvatar, r.itemName, columnById));
+    const entries = page.map((r) => this.present(r.entry, r.actorName, r.actorAvatar, r.itemName, columnById, hidden));
     const last = page.at(-1);
     return {
       entries,
@@ -119,7 +123,8 @@ export class ActivityService {
       .limit(1);
     if (!row) throw new NotFoundException('Activity entry not found');
     const entry = row.entry;
-    await this.ctx.writableBoard(auth, entry.boardId);
+    // Role/mode gate only: the inverse write below re-checks exactly like a manual change.
+    await this.ctx.writableBoard(auth, entry.boardId, { action: 'precheck' });
 
     if (!UNDOABLE_EVENTS.has(entry.event)) throw new BadRequestException('This kind of change cannot be undone');
     if (entry.undoneAt) throw new BadRequestException('This change was already undone');
@@ -186,8 +191,8 @@ export class ActivityService {
     return { ok: true, event: entry.event };
   }
 
-  /** Item-scoped feed for the item card, same shape as the board feed. */
-  async forItem(itemId: string, limit = 50): Promise<ActivityEntry[]> {
+  /** Item-scoped feed for the item card, same shape as the board feed; `hidden` = the caller's hidden column ids. */
+  async forItem(itemId: string, limit = 50, hidden: ReadonlySet<string> = new Set()): Promise<ActivityEntry[]> {
     const rows = await this.db
       .select({
         entry: activityLog,
@@ -208,7 +213,7 @@ export class ActivityService {
       ? await this.db.select({ id: columns.id, title: columns.title, type: columns.type }).from(columns).where(inArray(columns.id, columnIds))
       : [];
     const columnById = new Map(columnRows.map((c) => [c.id, c]));
-    return rows.map((r) => this.present(r.entry, r.actorName, r.actorAvatar, r.itemName, columnById));
+    return rows.map((r) => this.present(r.entry, r.actorName, r.actorAvatar, r.itemName, columnById, hidden));
   }
 
   private present(
@@ -217,9 +222,12 @@ export class ActivityService {
     actorAvatar: string | null,
     itemName: string | null,
     columnById: Map<string, { id: string; title: string; type: string }>,
+    hidden: ReadonlySet<string>,
   ): ActivityEntry {
-    const payload = (entry.payload ?? {}) as Record<string, unknown>;
-    const column = typeof payload.columnId === 'string' ? columnById.get(payload.columnId) ?? null : null;
+    // Changes to columns hidden from the caller keep only their identifiers.
+    const payload = redactActivityPayload(entry.payload ?? {}, hidden) as Record<string, unknown>;
+    const column =
+      typeof payload.columnId === 'string' && !hidden.has(payload.columnId) ? columnById.get(payload.columnId) ?? null : null;
     return {
       id: entry.id,
       event: entry.event,

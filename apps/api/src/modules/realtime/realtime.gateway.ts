@@ -7,12 +7,20 @@ import type { Server as HttpServer } from 'node:http';
 import { WebSocket, WebSocketServer } from 'ws';
 import { parseClientId, type AccessTokenPayload, type AuthContext } from '../../common/auth-context';
 import type { Env } from '../../config/env';
+import { BoardAccessService } from '../access/board-access.service';
 import { BoardContextService } from '../access/board-context.service';
+import { redactEventPayload } from '../access/column-permissions';
 import { realtimeFrame, type DomainEvent } from '../events/event-types';
 import { EventStream, type PresenceSignal } from '../events/event-stream.service';
 import { EventsService } from '../events/events.service';
 import { isContiguous, isOriginConnection, planLiveDelivery, planReplay } from '../events/queue-logic';
 import { PresenceService } from './presence.service';
+
+/** How long a connection's hidden-column set for a board is reused before it is recomputed. */
+const HIDDEN_TTL_MS = 10_000;
+/** Events after which every viewer's hidden-column set for the board is recomputed. */
+const PERMISSION_EVENTS = new Set(['column.created', 'column.updated', 'column.deleted', 'board.updated']);
+const NOTHING_HIDDEN: ReadonlySet<string> = new Set();
 
 /** Resuming further back than this many events answers `resync` (refetch the board) instead. */
 export const REPLAY_LIMIT = 500;
@@ -70,6 +78,8 @@ export class RealtimeGateway implements OnModuleDestroy {
   private readonly unlisten: Array<() => void> = [];
   /** Per-board promise chain: fan-out, gap fills and replays for one board never interleave. */
   private readonly chains = new Map<string, Promise<void>>();
+  /** `${accountId}:${userId}:${boardId}` → column ids hidden from that user (column view permissions). */
+  private readonly hiddenCache = new Map<string, { at: number; hidden: Promise<ReadonlySet<string>> }>();
 
   constructor(
     private readonly jwt: JwtService,
@@ -78,6 +88,7 @@ export class RealtimeGateway implements OnModuleDestroy {
     private readonly events: EventsService,
     private readonly presence: PresenceService,
     private readonly boards: BoardContextService,
+    private readonly access: BoardAccessService,
   ) {}
 
   /** Attaches the WebSocket server to the running HTTP server. */
@@ -163,6 +174,7 @@ export class RealtimeGateway implements OnModuleDestroy {
   private async fanout(event: DomainEvent): Promise<void> {
     const boardId = event.boardId!;
     const seq = event.seq!;
+    if (PERMISSION_EVENTS.has(event.type)) this.forgetHidden(boardId);
     const gapCache = new Map<string, Promise<DomainEvent[]>>();
     for (const conn of this.connections) {
       if (conn.auth.accountId !== event.accountId || !conn.boards.has(boardId)) continue;
@@ -171,17 +183,38 @@ export class RealtimeGateway implements OnModuleDestroy {
       if (decision.kind === 'gap') {
         const key = `${decision.from}-${decision.to}`;
         if (!gapCache.has(key)) gapCache.set(key, this.events.boardRange(boardId, decision.from, decision.to));
-        for (const missed of await gapCache.get(key)!) this.deliver(conn, missed);
+        for (const missed of await gapCache.get(key)!) this.deliver(conn, missed, await this.hiddenFor(conn, boardId));
       }
-      this.deliver(conn, event);
+      this.deliver(conn, event, await this.hiddenFor(conn, boardId));
       if (conn.boards.has(boardId)) conn.boards.set(boardId, seq);
     }
   }
 
-  /** Sends one event unless this connection caused it. */
-  private deliver(conn: Connection, event: DomainEvent): void {
+  /**
+   * Sends one event unless this connection caused it, with the cells of
+   * columns hidden from this user blanked (`redacted: true`) — never dropped,
+   * so the board's seq stays gapless for the client.
+   */
+  private deliver(conn: Connection, event: DomainEvent, hidden: ReadonlySet<string>): void {
     if (isOriginConnection({ userId: conn.auth.userId, clientId: conn.clientId }, event)) return;
-    this.send(conn, realtimeFrame(event));
+    const payload = redactEventPayload(event.type, event.payload, hidden) as DomainEvent['payload'];
+    this.send(conn, realtimeFrame(payload === event.payload ? event : { ...event, payload }));
+  }
+
+  /** Column ids hidden from this connection's user on a board (cached briefly). */
+  private hiddenFor(conn: Connection, boardId: string): Promise<ReadonlySet<string>> {
+    if (conn.auth.role === 'admin') return Promise.resolve(NOTHING_HIDDEN);
+    const key = `${conn.auth.accountId}:${conn.auth.userId}:${boardId}`;
+    const cached = this.hiddenCache.get(key);
+    if (cached && Date.now() - cached.at < HIDDEN_TTL_MS) return cached.hidden;
+    const hidden = this.access.hiddenColumnIds(conn.auth, boardId);
+    this.hiddenCache.set(key, { at: Date.now(), hidden });
+    hidden.catch(() => this.hiddenCache.delete(key));
+    return hidden;
+  }
+
+  private forgetHidden(boardId: string): void {
+    for (const key of this.hiddenCache.keys()) if (key.endsWith(`:${boardId}`)) this.hiddenCache.delete(key);
   }
 
   private onBoard(boardId: string, work: () => Promise<void>): void {
@@ -266,7 +299,8 @@ export class RealtimeGateway implements OnModuleDestroy {
     if (plan.kind === 'replay') {
       const missed = await this.events.boardRange(boardId, plan.from, plan.to);
       if (isContiguous(missed.map((e) => e.seq!), plan.from, plan.to)) {
-        for (const event of missed) this.deliver(conn, event);
+        const hidden = await this.hiddenFor(conn, boardId);
+        for (const event of missed) this.deliver(conn, event, hidden);
         conn.boards.set(boardId, current);
         this.send(conn, { type: 'subscribed', boardId, seq: current, replayed: missed.length });
         return;

@@ -1,11 +1,9 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import type { Executor } from '../../db/db.module';
-import { itemIsLive } from '../../db/live';
-import { activityLog, columns, columnValues, items, itemLinks } from '../../db/schema';
+import { columns, columnValues, items, itemLinks } from '../../db/schema';
 import type { AuthContext } from '../../common/auth-context';
 import type { EventInput } from '../events/event-types';
-import { bumpVersion } from '../boards/concurrency';
 import {
   addDaysIso,
   conflictingBlockers,
@@ -17,6 +15,14 @@ import {
 } from './dependency-shift';
 
 type ColumnRow = typeof columns.$inferSelect;
+
+/** Writes cells of one board as ordinary changes without re-running the cascade. */
+export type ShiftWriter = (
+  exec: Executor,
+  auth: AuthContext,
+  boardId: string,
+  writes: Array<{ itemId: string; columnId: string; value: Record<string, unknown> }>,
+) => Promise<unknown>;
 
 interface ItemRef {
   id: string;
@@ -45,6 +51,13 @@ function settingsOf(column: { settings: unknown }): Record<string, unknown> {
  */
 @Injectable()
 export class DependenciesService {
+  private writer: ShiftWriter | null = null;
+
+  /** ItemWritesService registers its `writeCellsInTx` here (it depends on this service, not the reverse). */
+  registerWriter(writer: ShiftWriter): void {
+    this.writer = writer;
+  }
+
   /** Strict dependency columns on a board that schedule by `dateColumnId`. */
   private async strictColumns(exec: Executor, boardId: string, dateColumnId?: string): Promise<ColumnRow[]> {
     const rows = await exec
@@ -195,7 +208,12 @@ export class DependenciesService {
     );
   }
 
-  /** Writes shifted date cells as ordinary changes; returns their events. */
+  /**
+   * Writes shifted date cells through `ItemWritesService.writeCellsInTx` (the
+   * ordinary cell-write path: activity, version bump, events), in plan order
+   * so blockers move before their dependents. The writer records the events
+   * itself, so nothing is returned for the caller to record.
+   */
   private async writeShifted(
     exec: Executor,
     auth: AuthContext,
@@ -203,57 +221,14 @@ export class DependenciesService {
     column: ColumnRow,
     shifts: Array<{ itemId: string; value: Record<string, unknown>; days: number }>,
   ): Promise<EventInput[]> {
-    const events: EventInput[] = [];
-    const updatedAt = new Date();
-    // Item rows in id order, so two cascades cannot lock each other's items in opposite orders.
-    for (const shift of [...shifts].sort((a, b) => a.itemId.localeCompare(b.itemId))) {
-      const [stamped] = await exec
-        .update(items)
-        .set({ updatedAt, updatedByUserId: auth.userId, version: bumpVersion() })
-        .where(and(eq(items.id, shift.itemId), itemIsLive()))
-        .returning({ version: items.version });
-      if (!stamped) continue;
-      const next = shiftCell(column.type, shift.value, shift.days);
-      await exec
-        .insert(columnValues)
-        .values({ itemId: shift.itemId, columnId: column.id, value: next, updatedByUserId: auth.userId })
-        .onConflictDoUpdate({
-          target: [columnValues.itemId, columnValues.columnId],
-          set: { value: next, updatedByUserId: auth.userId, updatedAt },
-        });
-      await exec.insert(activityLog).values({
-        boardId,
-        itemId: shift.itemId,
-        actorUserId: auth.userId,
-        event: 'column_value_changed',
-        payload: { columnId: column.id, columnTitle: column.title, from: shift.value, to: next, reason: 'dependency_shift' },
-      });
-      events.push(
-        {
-          type: 'cell.changed',
-          boardId,
-          itemId: shift.itemId,
-          payload: {
-            itemId: shift.itemId,
-            columnId: column.id,
-            columnType: column.type,
-            value: next,
-            previous: shift.value,
-            version: stamped.version,
-          },
-        },
-        {
-          type: 'item.updated',
-          boardId,
-          itemId: shift.itemId,
-          payload: {
-            itemId: shift.itemId,
-            patch: { updatedAt: updatedAt.toISOString(), updatedByUserId: auth.userId, version: stamped.version },
-          },
-        },
-      );
-    }
-    return events;
+    if (!this.writer) throw new Error('DependenciesService: no cell writer registered');
+    await this.writer(
+      exec,
+      auth,
+      boardId,
+      shifts.map((s) => ({ itemId: s.itemId, columnId: column.id, value: shiftCell(column.type, s.value, s.days) })),
+    );
+    return [];
   }
 }
 

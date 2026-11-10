@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
 import '../../ui/widgets/df_text_field.dart';
 import 'cell_editors.dart';
+import 'view_engine.dart' show colorTokenLabel;
 
 const _labelColors = ['amber', 'green', 'red', 'blue', 'purple', 'pink', 'teal', 'indigo', 'grey'];
 
@@ -124,10 +126,11 @@ class _ColumnSettingsSheetState extends State<_ColumnSettingsSheet> {
   }
 
   Future<void> _add() async {
+    final l10n = context.l10n;
     final label = await promptForText(
       context,
-      title: isStatus ? 'New label' : 'New option',
-      hint: 'Name',
+      title: isStatus ? l10n.colSettingsNewLabel : l10n.colSettingsNewOption,
+      hint: l10n.colSettingsNameHint,
     );
     if (label == null || label.isEmpty) return;
     setState(() => _choices.add(_Choice(id: _idFor(label), label: label, color: _nextColor())));
@@ -136,17 +139,18 @@ class _ColumnSettingsSheetState extends State<_ColumnSettingsSheet> {
   String _nextColor() => _labelColors[_choices.length % _labelColors.length];
 
   Future<void> _rename(_Choice choice) async {
-    final label = await promptForText(context, title: 'Rename', initial: choice.label);
+    final label = await promptForText(context, title: context.l10n.commonRename, initial: choice.label);
     if (label == null || label.isEmpty) return;
     setState(() => choice.label = label);
   }
 
   void _save() {
+    final l10n = context.l10n;
     final changes = <String, dynamic>{};
 
     final description = _description.text.trim();
     if (description.length > 500) {
-      showDfToast(context, 'Keep the description under 500 characters', icon: Icons.info_outline_rounded);
+      showDfToast(context, l10n.colSettingsDescriptionTooLong(500), icon: Icons.info_outline_rounded);
       return;
     }
     changes['description'] = description.isEmpty ? null : description;
@@ -155,7 +159,7 @@ class _ColumnSettingsSheetState extends State<_ColumnSettingsSheet> {
       case 'number':
         final unit = _unit.text.trim();
         if (unit.length > 12) {
-          showDfToast(context, 'Keep the unit under 12 characters', icon: Icons.info_outline_rounded);
+          showDfToast(context, l10n.colSettingsUnitTooLong(12), icon: Icons.info_outline_rounded);
           return;
         }
         changes['unit'] = unit.isEmpty ? null : unit;
@@ -173,7 +177,7 @@ class _ColumnSettingsSheetState extends State<_ColumnSettingsSheet> {
     if (hasChoices) {
       final cleaned = _choices.where((c) => c.label.trim().isNotEmpty).toList();
       if (cleaned.isEmpty) {
-        showDfToast(context, 'Keep at least one entry', icon: Icons.info_outline_rounded);
+        showDfToast(context, l10n.colSettingsKeepOne, icon: Icons.info_outline_rounded);
         return;
       }
       if (isStatus) {
@@ -189,6 +193,7 @@ class _ColumnSettingsSheetState extends State<_ColumnSettingsSheet> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.fromLTRB(
@@ -206,33 +211,33 @@ class _ColumnSettingsSheetState extends State<_ColumnSettingsSheet> {
           const SizedBox(height: DfSpacing.md),
           Align(
             alignment: Alignment.centerLeft,
-            child: Text('${column.title} settings', style: text.titleMedium),
+            child: Text(l10n.colSettingsTitle(column.title), style: text.titleMedium),
           ),
           const SizedBox(height: DfSpacing.sm),
           Flexible(
             child: ListView(
               shrinkWrap: true,
               children: [
-                _SectionLabel('Settings'),
+                _SectionLabel(l10n.colSettingsSection),
                 DfTextField(
                   controller: _description,
-                  label: 'Description',
-                  hint: 'What goes in this column?',
+                  label: l10n.colSettingsDescription,
+                  hint: l10n.colSettingsDescriptionHint,
                   textInputAction: TextInputAction.done,
                 ),
-                ..._typeSettings(text),
+                ..._typeSettings(text, l10n),
                 if (hasChoices) ...[
                   const SizedBox(height: DfSpacing.md),
-                  _SectionLabel(isStatus ? 'Labels' : 'Options'),
+                  _SectionLabel(isStatus ? l10n.colSettingsLabels : l10n.colSettingsOptions),
                   if (isStatus)
                     Padding(
                       padding: const EdgeInsets.only(bottom: DfSpacing.xs),
-                      child: Text('Items on a "done" label count as complete.', style: text.bodySmall),
+                      child: Text(l10n.colSettingsDoneHint, style: text.bodySmall),
                     ),
-                  for (final choice in _choices) _choiceRow(choice, text),
+                  for (final choice in _choices) _choiceRow(choice, text, l10n),
                   const SizedBox(height: DfSpacing.xs),
                   DfButton(
-                    label: isStatus ? 'Add label' : 'Add option',
+                    label: isStatus ? l10n.colSettingsAddLabel : l10n.colSettingsAddOption,
                     variant: DfButtonVariant.tonal,
                     icon: const Icon(Icons.add_rounded, size: 20),
                     onPressed: _add,
@@ -242,13 +247,13 @@ class _ColumnSettingsSheetState extends State<_ColumnSettingsSheet> {
             ),
           ),
           const SizedBox(height: DfSpacing.sm),
-          DfButton(label: 'Save', onPressed: _save),
+          DfButton(label: l10n.commonSave, onPressed: _save),
         ]),
       ),
     );
   }
 
-  List<Widget> _typeSettings(TextTheme text) {
+  List<Widget> _typeSettings(TextTheme text, AppLocalizations l10n) {
     switch (column.type) {
       case 'number':
         return [
@@ -256,15 +261,15 @@ class _ColumnSettingsSheetState extends State<_ColumnSettingsSheet> {
           Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
             SizedBox(
               width: 110,
-              child: DfTextField(controller: _unit, label: 'Unit', hint: r'$, kg, h'),
+              child: DfTextField(controller: _unit, label: l10n.colSettingsUnit, hint: r'$, kg, h'),
             ),
             const SizedBox(width: DfSpacing.sm),
             Expanded(
               child: SegmentedButton<String>(
                 showSelectedIcon: false,
-                segments: const [
-                  ButtonSegment(value: 'prefix', label: Text('Prefix')),
-                  ButtonSegment(value: 'suffix', label: Text('Suffix')),
+                segments: [
+                  ButtonSegment(value: 'prefix', label: Text(l10n.colSettingsPrefix)),
+                  ButtonSegment(value: 'suffix', label: Text(l10n.colSettingsSuffix)),
                 ],
                 selected: {_unitPosition},
                 onSelectionChanged: (s) => setState(() => _unitPosition = s.first),
@@ -274,9 +279,9 @@ class _ColumnSettingsSheetState extends State<_ColumnSettingsSheet> {
           const SizedBox(height: DfSpacing.sm),
           DropdownButtonFormField<int>(
             initialValue: _decimals ?? -1,
-            decoration: const InputDecoration(labelText: 'Decimals'),
+            decoration: InputDecoration(labelText: l10n.colSettingsDecimals),
             items: [
-              const DropdownMenuItem(value: -1, child: Text('Auto')),
+              DropdownMenuItem(value: -1, child: Text(l10n.colSettingsAuto)),
               for (var d = 0; d <= 6; d++) DropdownMenuItem(value: d, child: Text('$d')),
             ],
             onChanged: (v) => setState(() => _decimals = v == null || v < 0 ? null : v),
@@ -284,10 +289,10 @@ class _ColumnSettingsSheetState extends State<_ColumnSettingsSheet> {
           const SizedBox(height: DfSpacing.sm),
           DropdownButtonFormField<String>(
             initialValue: _numberSummary,
-            decoration: const InputDecoration(labelText: 'Summary'),
+            decoration: InputDecoration(labelText: l10n.colSettingsSummary),
             items: [
               for (final mode in _numberSummaryModes)
-                DropdownMenuItem(value: mode, child: Text(_summaryLabel(mode))),
+                DropdownMenuItem(value: mode, child: Text(_summaryLabel(l10n, mode))),
             ],
             onChanged: (v) => setState(() => _numberSummary = v ?? 'sum'),
           ),
@@ -298,7 +303,7 @@ class _ColumnSettingsSheetState extends State<_ColumnSettingsSheet> {
           const SizedBox(height: DfSpacing.sm),
           DropdownButtonFormField<int>(
             initialValue: _ratingMax,
-            decoration: const InputDecoration(labelText: 'Max stars'),
+            decoration: InputDecoration(labelText: l10n.colSettingsMaxStars),
             items: [for (var n = 1; n <= 10; n++) DropdownMenuItem(value: n, child: Text('$n'))],
             onChanged: (v) => setState(() => _ratingMax = v ?? 5),
           ),
@@ -310,8 +315,8 @@ class _ColumnSettingsSheetState extends State<_ColumnSettingsSheet> {
           const SizedBox(height: DfSpacing.xs),
           SwitchListTile.adaptive(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Show summary in footer'),
-            subtitle: Text(_footerHint(column.type), style: text.bodySmall),
+            title: Text(l10n.colSettingsShowFooterSummary),
+            subtitle: Text(_footerHint(l10n, column.type), style: text.bodySmall),
             value: _showFooterSummary,
             onChanged: (v) => setState(() => _showFooterSummary = v),
           ),
@@ -319,43 +324,56 @@ class _ColumnSettingsSheetState extends State<_ColumnSettingsSheet> {
     }
   }
 
-  static String _summaryLabel(String mode) => switch (mode) {
-        'sum' => 'Sum',
-        'avg' => 'Average',
-        'min' => 'Minimum',
-        'max' => 'Maximum',
-        'count' => 'Count',
-        _ => 'None',
+  static String _summaryLabel(AppLocalizations l10n, String mode) => switch (mode) {
+        'sum' => l10n.colSettingsSummarySum,
+        'avg' => l10n.colSettingsSummaryAvg,
+        'min' => l10n.colSettingsSummaryMin,
+        'max' => l10n.colSettingsSummaryMax,
+        'count' => l10n.colSettingsSummaryCount,
+        _ => l10n.commonNone,
       };
 
-  static String _footerHint(String type) => switch (type) {
-        'status' => 'Distribution of labels under each group',
-        'checkbox' => 'Checked out of total, e.g. 3/8',
-        'people' => 'Number of distinct assignees',
-        'date' => 'Earliest to latest date',
-        'timeline' => 'Earliest start to latest end',
+  static String _footerHint(AppLocalizations l10n, String type) => switch (type) {
+        'status' => l10n.colSettingsFooterHintStatus,
+        'checkbox' => l10n.colSettingsFooterHintCheckbox,
+        'people' => l10n.colSettingsFooterHintPeople,
+        'date' => l10n.colSettingsFooterHintDate,
+        'timeline' => l10n.colSettingsFooterHintTimeline,
         _ => '',
       };
 
-  Widget _choiceRow(_Choice choice, TextTheme text) {
+  Widget _choiceRow(_Choice choice, TextTheme text, AppLocalizations l10n) {
     return Padding(
       padding: const EdgeInsets.only(bottom: DfSpacing.xs),
       child: Row(children: [
-        GestureDetector(
-          onTap: () async {
-            final picked = await _pickColor(context, choice.color);
-            if (picked != null) setState(() => choice.color = picked);
-          },
-          child: Container(
-            width: 28,
-            height: 28,
-            decoration: BoxDecoration(
-              color: DfColors.token(choice.color),
-              borderRadius: BorderRadius.circular(8),
+        Semantics(
+          button: true,
+          label: l10n.cellColorPick(colorTokenLabel(l10n, choice.color)),
+          excludeSemantics: true,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () async {
+              final picked = await _pickColor(context, choice.color);
+              if (picked != null) setState(() => choice.color = picked);
+            },
+            // 40 px hit area around the 28 px swatch.
+            child: SizedBox(
+              width: 40,
+              height: 40,
+              child: Center(
+                child: Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    color: DfColors.token(choice.color),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+              ),
             ),
           ),
         ),
-        const SizedBox(width: DfSpacing.xs),
+        const SizedBox(width: DfSpacing.xxs),
         Expanded(
           child: GestureDetector(
             onTap: () => _rename(choice),
@@ -364,7 +382,7 @@ class _ColumnSettingsSheetState extends State<_ColumnSettingsSheet> {
         ),
         if (isStatus)
           Tooltip(
-            message: 'Counts as done',
+            message: l10n.colSettingsCountsAsDone,
             child: Checkbox(
               value: choice.isDone,
               onChanged: (value) => setState(() => choice.isDone = value ?? false),
@@ -373,7 +391,7 @@ class _ColumnSettingsSheetState extends State<_ColumnSettingsSheet> {
         IconButton(
           visualDensity: VisualDensity.compact,
           icon: const Icon(Icons.close_rounded, size: 18, color: DfColors.textTertiary),
-          tooltip: 'Remove',
+          tooltip: l10n.commonRemove,
           onPressed: () => setState(() => _choices.remove(choice)),
         ),
       ]),
@@ -381,6 +399,7 @@ class _ColumnSettingsSheetState extends State<_ColumnSettingsSheet> {
   }
 
   Future<String?> _pickColor(BuildContext context, String current) {
+    final l10n = context.l10n;
     return showModalBottomSheet<String>(
       context: context,
       builder: (sheetContext) => SafeArea(
@@ -391,7 +410,12 @@ class _ColumnSettingsSheetState extends State<_ColumnSettingsSheet> {
             runSpacing: DfSpacing.sm,
             children: [
               for (final token in _labelColors)
-                GestureDetector(
+                Semantics(
+                  button: true,
+                  selected: token == current,
+                  label: colorTokenLabel(l10n, token),
+                  excludeSemantics: true,
+                  child: GestureDetector(
                   onTap: () => Navigator.pop(sheetContext, token),
                   child: Container(
                     width: 44,
@@ -404,6 +428,7 @@ class _ColumnSettingsSheetState extends State<_ColumnSettingsSheet> {
                     child: token == current
                         ? const Icon(Icons.check_rounded, color: Colors.white, size: 20)
                         : null,
+                  ),
                   ),
                 ),
             ],

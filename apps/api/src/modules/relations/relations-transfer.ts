@@ -1,4 +1,4 @@
-import { and, eq, inArray, ne, or } from 'drizzle-orm';
+import { and, eq, inArray, ne, or, sql } from 'drizzle-orm';
 import type { Executor } from '../../db/db.module';
 import { columns, itemLinks, items, timeEntries } from '../../db/schema';
 import { remapFormulaRefs } from './formula';
@@ -178,12 +178,12 @@ export async function copyBoardLinks(
   const links = await exec
     .select()
     .from(itemLinks)
-    .where(and(inArray(itemLinks.sourceItemId, sourceIds), ne(itemLinks.kind, 'connect')));
+    .where(and(sql`${itemLinks.sourceItemId} = any(${sql.param(sourceIds)}::uuid[])`, ne(itemLinks.kind, 'connect')));
   const connectLinks = columnIdMap.size
     ? await exec
         .select()
         .from(itemLinks)
-        .where(and(inArray(itemLinks.sourceItemId, sourceIds), inArray(itemLinks.columnId, [...columnIdMap.keys()])))
+        .where(and(sql`${itemLinks.sourceItemId} = any(${sql.param(sourceIds)}::uuid[])`, inArray(itemLinks.columnId, [...columnIdMap.keys()])))
     : [];
   const rows = [
     // Typed links only when both ends were copied (a copy has no business blocking the originals).

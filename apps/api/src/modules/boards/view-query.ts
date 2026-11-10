@@ -104,7 +104,13 @@ export interface QueryGroup {
 export interface QueryContext {
   userId: string | null;
   now: Date;
+  /** Display names by user id — and by team id, for team assignments in People cells. */
   memberNames?: Record<string, string>;
+  /**
+   * The current user's teams: the dynamic `me` in a People filter also
+   * matches items assigned to one of them ("assigned to me" counts teams).
+   */
+  teamIds?: string[];
 }
 
 export const COLOR_PALETTE = ['blue', 'purple', 'green', 'pink', 'amber', 'red', 'teal', 'indigo', 'grey'] as const;
@@ -354,6 +360,9 @@ function cellValue(field: string, columns: QueryColumn[], item: QueryItem): Cell
     case 'tags':
       return strArray(cell?.optionIds);
     case 'people':
+      // People cells may assign teams too (`teamIds`); team ids join the
+      // user ids so `is_any_of` matches either and `is_empty` sees both.
+      return [...strArray(cell?.userIds), ...strArray(cell?.teamIds)];
     case 'vote':
       return strArray(cell?.userIds);
     case 'files':
@@ -434,6 +443,7 @@ function resolvePeople(ids: string[], ctx: QueryContext): string[] {
   for (const id of ids) {
     if (id === 'me') {
       if (ctx.userId) out.push(ctx.userId);
+      if (ctx.teamIds) out.push(...ctx.teamIds);
     } else {
       out.push(id);
     }
@@ -953,7 +963,7 @@ export function displayValue(column: QueryColumn, item: QueryItem, ctx: QueryCon
       return labels.find((l) => l.id === value.labelId)?.label ?? '';
     }
     case 'people': {
-      const ids = strArray(value.userIds);
+      const ids = [...strArray(value.userIds), ...strArray(value.teamIds)];
       if (ctx.memberNames) return ids.map((id) => ctx.memberNames?.[id] ?? id).join('; ');
       return ids.length ? `${ids.length} assigned` : '';
     }

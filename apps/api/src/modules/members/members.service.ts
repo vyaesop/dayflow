@@ -7,15 +7,19 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { and, asc, count, eq, gt, isNull } from 'drizzle-orm';
+import { and, asc, count, eq, gt, inArray, isNull } from 'drizzle-orm';
 import { createHash, randomBytes } from 'node:crypto';
 import { Database, DRIZZLE } from '../../db/db.module';
 import {
   accountMembers,
   accounts,
   invitations,
+  teamMembers,
+  teams,
   userProfiles,
   users,
+  workspaceMembers,
+  workspaces,
 } from '../../db/schema';
 import type { AuthContext } from '../../common/auth-context';
 import type { Env } from '../../config/env';
@@ -433,6 +437,18 @@ export class MembersService {
         .where(and(eq(accountMembers.accountId, auth.accountId), eq(accountMembers.userId, userId)))
         .returning({ id: accountMembers.id });
       if (deleted.length === 0) throw new NotFoundException('Member not found');
+      // Team and workspace memberships are per account: they go with it.
+      await tx
+        .delete(teamMembers)
+        .where(and(eq(teamMembers.userId, userId), inArray(teamMembers.teamId, tx.select({ id: teams.id }).from(teams).where(eq(teams.accountId, auth.accountId)))));
+      await tx
+        .delete(workspaceMembers)
+        .where(
+          and(
+            eq(workspaceMembers.userId, userId),
+            inArray(workspaceMembers.workspaceId, tx.select({ id: workspaces.id }).from(workspaces).where(eq(workspaces.accountId, auth.accountId))),
+          ),
+        );
       await this.events.record(tx, auth, { type: 'account.member_removed', payload: { userId } });
     });
     return { ok: true };

@@ -1,4 +1,6 @@
 import '../../core/models/models.dart';
+import '../../l10n/l10n.dart';
+import 'view_engine.dart' show l10nOrEnglish;
 
 /// Pure aggregations behind the board Dashboard view (unit-tested; no widgets).
 
@@ -71,7 +73,13 @@ class DashboardData {
   double get donePercent => itemCount == 0 ? 0 : doneCount / itemCount;
 }
 
-DashboardData computeDashboard(BoardDetail board, {DateTime? now, int upcomingLimit = 6}) {
+/// [l10n] names the "No status" bucket (English when omitted).
+DashboardData computeDashboard(
+  BoardDetail board, {
+  DateTime? now,
+  int upcomingLimit = 6,
+  AppLocalizations? l10n,
+}) {
   final today = _dateOnly(now ?? DateTime.now());
 
   final statusColumn = board.columns.where((c) => c.type == 'status').firstOrNull;
@@ -148,7 +156,12 @@ DashboardData computeDashboard(BoardDetail board, {DateTime? now, int upcomingLi
         ),
   ]..sort((a, b) => b.count.compareTo(a.count));
   if (unlabeled > 0) {
-    statusSlices.add(StatusSlice(label: 'No status', colorToken: 'grey', count: unlabeled, isDone: false));
+    statusSlices.add(StatusSlice(
+      label: l10nOrEnglish(l10n).cellStatusNone,
+      colorToken: 'grey',
+      count: unlabeled,
+      isDone: false,
+    ));
   }
 
   upcoming.sort((a, b) => a.date.compareTo(b.date));
