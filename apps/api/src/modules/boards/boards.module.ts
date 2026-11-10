@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AgileCoreModule } from '../agile/agile-core.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { ViewsModule } from '../views/views.module';
 import { BoardExportService } from './board-export.service';
@@ -10,7 +11,7 @@ import { BoardsService } from './boards.service';
 import { ItemWritesService } from './item-writes.service';
 
 @Module({
-  imports: [NotificationsModule, ViewsModule],
+  imports: [NotificationsModule, ViewsModule, AgileCoreModule],
   controllers: [BoardsController],
   providers: [
     BoardsService,

@@ -8,3 +8,4 @@ export * from './templates';
 export * from './feedback';
 export * from './events';
 export * from './automations';
+export * from './agile';

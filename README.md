@@ -124,6 +124,14 @@ flutter run --dart-define=API_BASE_URL=https://api.example.com
 - Optimistic editing throughout: the UI updates first and rolls back if the
   server rejects the change
 
+**Agile (API only so far — see `docs/api/agile.md`)**
+- Status workflows (allowed transitions, assignee/owner/required-column
+  conditions, initial/done labels) enforced on every status write
+- Item types with required columns; Scrum and Kanban templates
+- Sprints with a ranked backlog, capacity and carry-over; releases with
+  release notes; status history with burndown/burnup, velocity, cumulative
+  flow, cycle/lead time and created-vs-resolved reports
+
 **Items**
 - Item card with Columns / Updates / Files / Subitems tabs
 - Updates: rich text (bold, italic, strike, code, links, lists), threaded
