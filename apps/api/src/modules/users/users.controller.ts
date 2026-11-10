@@ -5,6 +5,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { IsBoolean, IsIn, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 import { CurrentAuth } from '../../common/current-auth.decorator';
+import { ApiTokenScope } from '../../common/api-scopes';
 import { JwtAuthGuard } from '../../common/jwt-auth.guard';
 import type { AuthContext } from '../../common/auth-context';
 import { SessionService } from '../auth/session.service';
@@ -80,6 +81,7 @@ export class UsersController {
   ) {}
 
   @Get()
+  @ApiTokenScope('account:read')
   @ApiOperation({ summary: 'Current user, profile, and account memberships' })
   me(@CurrentAuth() auth: AuthContext) {
     return this.sessions.buildMe(auth.userId, auth.accountId);

@@ -9,6 +9,8 @@ interface CopyPayload {
   itemName?: string;
   accountName?: string;
   snippet?: string;
+  url?: string;
+  failures?: number;
 }
 
 export function describeNotification(
@@ -45,6 +47,11 @@ export function describeNotification(
       return {
         subject: `${actor} added you to ${payload.boardName ?? 'a board'}`,
         line: `${actor} added you to the board “${payload.boardName ?? 'a board'}”.`,
+      };
+    case 'webhook_disabled':
+      return {
+        subject: 'A Dayflow webhook was turned off',
+        line: `Your webhook to ${payload.url ?? 'an endpoint'} was disabled after ${payload.failures ?? 'repeated'} failed deliveries in a row. Fix the endpoint, then re-enable it.`,
       };
     default:
       // Unknown types stay in-app only rather than sending a confusing email.

@@ -31,6 +31,6 @@ import { STORAGE_DRIVER, type StorageDriver } from './storage/storage-driver';
     },
     FilesService,
   ],
-  exports: [FilesService],
+  exports: [FilesService, STORAGE_DRIVER],
 })
 export class FilesModule {}

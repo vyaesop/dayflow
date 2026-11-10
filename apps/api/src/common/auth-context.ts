@@ -9,6 +9,8 @@ export interface AuthContext {
    * the same user.
    */
   clientId?: string;
+  /** Set when the request authenticated with an API token (dfp_/dfa_) instead of a session. */
+  apiToken?: { id: string; kind: 'personal' | 'account'; scopes: string[] };
 }
 
 /** Client ids are opaque, short and printable; anything else is ignored. */

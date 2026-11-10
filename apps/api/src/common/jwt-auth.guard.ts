@@ -1,6 +1,8 @@
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import type { Request } from 'express';
+import { authenticateApiToken, type ApiTokenRequest } from './api-token-auth';
 import { AccessTokenPayload, AuthContext, parseClientId } from './auth-context';
 
 export interface AuthedRequest extends Request {
@@ -9,13 +11,21 @@ export interface AuthedRequest extends Request {
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
-  constructor(private readonly jwt: JwtService) {}
+  constructor(
+    private readonly jwt: JwtService,
+    private readonly reflector: Reflector,
+  ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AuthedRequest>();
     const header = request.headers.authorization;
     if (!header?.startsWith('Bearer ')) {
       throw new UnauthorizedException('Missing bearer token');
+    }
+    // API tokens (dfp_/dfa_): resolved by the platform middleware, scope-checked here.
+    if (/^Bearer df[pa]_/.test(header)) {
+      request.auth = { ...authenticateApiToken(request as ApiTokenRequest, context, this.reflector), clientId: parseClientId(request.headers['x-client-id']) };
+      return true;
     }
     try {
       const payload = await this.jwt.verifyAsync<AccessTokenPayload>(header.slice(7));

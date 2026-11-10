@@ -17,6 +17,7 @@ import { Throttle } from '@nestjs/throttler';
 import { IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 import type { Response } from 'express';
 import { CurrentAuth } from '../../common/current-auth.decorator';
+import { ApiTokenScope } from '../../common/api-scopes';
 import { JwtAuthGuard } from '../../common/jwt-auth.guard';
 import type { AuthContext } from '../../common/auth-context';
 import { FilesService, MAX_UPLOAD_BYTES } from './files.service';
@@ -66,6 +67,7 @@ export class FinalizeUploadDto {
 }
 
 @ApiTags('files')
+@ApiTokenScope({ read: 'boards:read', write: 'boards:write' })
 @Controller()
 export class FilesController {
   constructor(private readonly files: FilesService) {}
