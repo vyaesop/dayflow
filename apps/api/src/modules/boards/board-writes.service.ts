@@ -20,6 +20,7 @@ import type { AuthContext } from '../../common/auth-context';
 import { BoardAccessService } from '../access/board-access.service';
 import { BoardContextService } from '../access/board-context.service';
 import { EventsService } from '../events/events.service';
+import { applyAgileBlueprint, copyAgileConfig, exportAgileBlueprint } from '../agile/agile-blueprint';
 import {
   ALL_COLUMN_TYPES,
   defaultSettingsFor,
@@ -120,6 +121,8 @@ export class BoardWritesService {
       });
 
       await this.applyTemplate(tx, auth, board.id, template);
+      // Workflows, item types, sprints/estimate settings of agile templates.
+      await applyAgileBlueprint(tx, board.id, template.agile);
 
       await tx.insert(activityLog).values({
         boardId: board.id,
@@ -393,6 +396,9 @@ export class BoardWritesService {
         }
       }
 
+      // Workflows, item types and agile settings follow the columns.
+      await copyAgileConfig(tx, boardId, copy.id, columnIdMap);
+
       await tx.insert(activityLog).values({
         boardId: copy.id,
         actorUserId: auth.userId,
@@ -495,6 +501,7 @@ export class BoardWritesService {
         })),
       groups: groupRows.map((g) => ({ title: g.title, color: g.color })),
       items: blueprintItems,
+      agile: await exportAgileBlueprint(this.db, boardId),
     };
 
     const [row] = await this.db
@@ -833,7 +840,8 @@ export class BoardWritesService {
 
       for (const [columnTitle, raw] of Object.entries(spec.cells ?? {})) {
         const column = columnByTitle.get(columnTitle);
-        if (!column || column.type === 'files') continue;
+        // Files cells reference the source's files, sprint cells its sprints.
+        if (!column || column.type === 'files' || column.type === 'sprint') continue;
         let value: Record<string, unknown> | null;
         try {
           value = normalizeColumnValue(column.type, column.settings, raw);

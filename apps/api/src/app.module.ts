@@ -10,6 +10,7 @@ import { DbModule } from './db/db.module';
 import { AccessModule } from './modules/access/access.module';
 import { ActivityModule } from './modules/activity/activity.module';
 import { AdminModule } from './modules/admin/admin.module';
+import { AgileModule } from './modules/agile/agile.module';
 import { ArchiveModule } from './modules/archive/archive.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { BoardsModule } from './modules/boards/boards.module';
@@ -55,6 +56,7 @@ import { ViewsModule } from './modules/views/views.module';
     BoardsModule,
     ViewsModule,
     ActivityModule,
+    AgileModule,
     ArchiveModule,
     ItemsModule,
     FilesModule,

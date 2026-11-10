@@ -61,6 +61,8 @@ export const ALL_COLUMN_TYPES = [
   'creation_log',
   'last_updated',
   'auto_number',
+  'sprint',
+  'item_type',
 ] as const;
 
 export type ColumnType = (typeof ALL_COLUMN_TYPES)[number];
@@ -310,6 +312,23 @@ export function normalizeColumnValue(
         throw new BadRequestException(`rating must be a whole number between 1 and ${max}`);
       }
       return { rating };
+    }
+
+    // Agile columns. Only the shape is checked here; that the sprint/type
+    // exists on the board is checked by AgileHooksService in the write's
+    // transaction (it needs the database).
+    case 'sprint': {
+      const value = asRecord(raw, 'sprint');
+      if (isEmpty(value.sprintId)) return null;
+      const sprintId = asString(value.sprintId, 'sprintId', 36);
+      if (!UUID.test(sprintId)) throw new BadRequestException(`"${sprintId}" is not a valid sprint id`);
+      return { sprintId };
+    }
+
+    case 'item_type': {
+      const value = asRecord(raw, 'item_type');
+      if (isEmpty(value.typeId)) return null;
+      return { typeId: asString(value.typeId, 'typeId', 80) };
     }
 
     case 'item_id':

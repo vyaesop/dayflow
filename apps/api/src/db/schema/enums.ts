@@ -28,6 +28,9 @@ export const columnType = pgEnum('column_type', [
   'creation_log',
   'last_updated',
   'auto_number',
+  // Agile: the item's sprint ({sprintId}) and item type ({typeId}).
+  'sprint',
+  'item_type',
 ]);
 /** Which item level a column belongs to: the board's items or their subitems. */
 export const columnScope = pgEnum('column_scope', ['items', 'subitems']);
