@@ -100,6 +100,20 @@ export class SwitchAccountDto {
   accountId!: string;
 }
 
+export class MfaChallengeDto {
+  @ApiProperty({ description: 'challengeToken from a 2fa_required / 2fa_setup_required answer' })
+  @IsString()
+  @IsNotEmpty()
+  challengeToken!: string;
+}
+
+export class MfaLoginDto extends MfaChallengeDto {
+  @ApiProperty({ description: '6-digit TOTP code, or a recovery code (xxxxx-xxxxx)', example: '123456' })
+  @IsString()
+  @Length(6, 32)
+  code!: string;
+}
+
 export class ChangePasswordDto {
   @ApiProperty()
   @IsString()

@@ -1,14 +1,18 @@
-import { Body, Controller, Headers, HttpCode, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Headers, HttpCode, Post, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
+import type { Request } from 'express';
 import { CurrentAuth } from '../../common/current-auth.decorator';
 import { JwtAuthGuard } from '../../common/jwt-auth.guard';
 import type { AuthContext } from '../../common/auth-context';
-import { AuthService } from './auth.service';
+import { normalizeIp } from '../security/cidr';
+import { AuthService, type ClientMeta } from './auth.service';
 import {
   ChangePasswordDto,
   CompleteSignupDto,
   GoogleLoginDto,
+  MfaChallengeDto,
+  MfaLoginDto,
   PasswordLoginDto,
   RefreshDto,
   RequestOtpDto,
@@ -16,6 +20,11 @@ import {
   SwitchAccountDto,
   VerifyOtpDto,
 } from './dto/auth.dto';
+
+function clientOf(req: Request): ClientMeta {
+  const ua = req.headers['user-agent'];
+  return { ip: normalizeIp(req.ip ?? req.socket?.remoteAddress), userAgent: typeof ua === 'string' ? ua : undefined };
+}
 
 @ApiTags('auth')
 @Controller('auth')
@@ -34,55 +43,71 @@ export class AuthController {
   @HttpCode(200)
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({ summary: 'Verify an OTP code; returns a signup token or the account picker payload' })
-  verifyOtp(@Body() dto: VerifyOtpDto) {
-    return this.auth.verifyOtp(dto.email, dto.code);
+  verifyOtp(@Body() dto: VerifyOtpDto, @Req() req: Request) {
+    return this.auth.verifyOtp(dto.email, dto.code, clientOf(req));
   }
 
   @Post('signup/complete')
   @HttpCode(201)
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({ summary: 'Create the user + account after OTP verification and the onboarding wizard' })
-  completeSignup(@Body() dto: CompleteSignupDto, @Headers('user-agent') userAgent?: string) {
-    return this.auth.completeSignup(dto, userAgent);
+  completeSignup(@Body() dto: CompleteSignupDto, @Req() req: Request, @Headers('user-agent') userAgent?: string) {
+    return this.auth.completeSignup(dto, userAgent, clientOf(req));
   }
 
   @Post('login/select')
   @HttpCode(200)
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @ApiOperation({ summary: 'Choose an account to log in (after OTP verify for an existing user)' })
-  selectAccount(@Body() dto: SelectAccountDto, @Headers('user-agent') userAgent?: string) {
-    return this.auth.selectAccount(dto.selectToken, dto.accountId, userAgent);
+  selectAccount(@Body() dto: SelectAccountDto, @Req() req: Request, @Headers('user-agent') userAgent?: string) {
+    return this.auth.selectAccount(dto.selectToken, dto.accountId, userAgent, clientOf(req));
   }
 
   @Post('login/password')
   @HttpCode(200)
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
-  @ApiOperation({ summary: 'Log in with email + password' })
-  passwordLogin(@Body() dto: PasswordLoginDto, @Headers('user-agent') userAgent?: string) {
-    return this.auth.passwordLogin(dto.email, dto.password, userAgent);
+  @ApiOperation({ summary: 'Log in with email + password; may answer 2fa_required with a challenge token' })
+  passwordLogin(@Body() dto: PasswordLoginDto, @Req() req: Request, @Headers('user-agent') userAgent?: string) {
+    return this.auth.passwordLogin(dto.email, dto.password, userAgent, clientOf(req));
+  }
+
+  @Post('login/2fa')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @ApiOperation({ summary: 'Second login step: TOTP or recovery code for a 2fa challenge (or the first code of a required setup)' })
+  secondFactor(@Body() dto: MfaLoginDto, @Req() req: Request, @Headers('user-agent') userAgent?: string) {
+    return this.auth.completeSecondFactor(dto.challengeToken, dto.code, userAgent, clientOf(req));
+  }
+
+  @Post('login/2fa/setup')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @ApiOperation({ summary: 'When an account requires 2FA and the user has none: start setup with the challenge token' })
+  secondFactorSetup(@Body() dto: MfaChallengeDto) {
+    return this.auth.startLoginEnrollment(dto.challengeToken);
   }
 
   @Post('google')
   @HttpCode(200)
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({ summary: 'Log in / sign up with a Google ID token' })
-  googleLogin(@Body() dto: GoogleLoginDto, @Headers('user-agent') userAgent?: string) {
-    return this.auth.googleLogin(dto.idToken, userAgent);
+  googleLogin(@Body() dto: GoogleLoginDto, @Req() req: Request, @Headers('user-agent') userAgent?: string) {
+    return this.auth.googleLogin(dto.idToken, userAgent, clientOf(req));
   }
 
   @Post('refresh')
   @HttpCode(200)
   @Throttle({ default: { limit: 30, ttl: 60_000 } })
   @ApiOperation({ summary: 'Rotate the refresh token and mint a new access token' })
-  refresh(@Body() dto: RefreshDto, @Headers('user-agent') userAgent?: string) {
-    return this.auth.refresh(dto.refreshToken, userAgent);
+  refresh(@Body() dto: RefreshDto, @Req() req: Request, @Headers('user-agent') userAgent?: string) {
+    return this.auth.refresh(dto.refreshToken, userAgent, clientOf(req));
   }
 
   @Post('logout')
   @HttpCode(204)
-  @ApiOperation({ summary: 'Revoke a refresh token' })
-  async logout(@Body() dto: RefreshDto): Promise<void> {
-    await this.auth.logout(dto.refreshToken);
+  @ApiOperation({ summary: 'Sign out: revokes the refresh token and its session' })
+  async logout(@Body() dto: RefreshDto, @Req() req: Request): Promise<void> {
+    await this.auth.logout(dto.refreshToken, clientOf(req));
   }
 
   @Post('switch')
@@ -103,7 +128,7 @@ export class AuthController {
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Change password (revokes all other sessions)' })
+  @ApiOperation({ summary: 'Change password (signs out every other session; password policy applies)' })
   async changePassword(@CurrentAuth() auth: AuthContext, @Body() dto: ChangePasswordDto): Promise<void> {
     await this.auth.changePassword(auth, dto.currentPassword, dto.newPassword);
   }
