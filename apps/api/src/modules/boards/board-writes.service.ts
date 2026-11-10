@@ -24,6 +24,7 @@ import { BoardContextService } from '../access/board-context.service';
 import { normalizeColumnPermissions, type ColumnPermissions } from '../access/column-permissions';
 import type { PermissionMode } from '../access/permissions';
 import { EventsService } from '../events/events.service';
+import { applyAgileBlueprint, copyAgileConfig, exportAgileBlueprint } from '../agile/agile-blueprint';
 import {
   ALL_COLUMN_TYPES,
   defaultSettingsFor,
@@ -115,6 +116,8 @@ export class BoardWritesService {
       });
 
       await this.applyTemplate(tx, auth, board.id, template);
+      // Workflows, item types, sprints/estimate settings of agile templates.
+      await applyAgileBlueprint(tx, board.id, template.agile);
 
       await tx.insert(activityLog).values({
         boardId: board.id,
@@ -353,9 +356,18 @@ export class BoardWritesService {
           .from(items)
           .where(and(eq(items.boardId, boardId), itemIsLive()))
           .orderBy(asc(items.position));
-        const itemIds = itemRows.map((i) => i.id);
-        const valueRows = itemIds.length
-          ? await tx.select().from(columnValues).where(inArray(columnValues.itemId, itemIds))
+        // A subquery, not `inArray(itemIds)`: one bind parameter per item
+        // fails past 65,535 items.
+        const valueRows = itemRows.length
+          ? await tx
+              .select()
+              .from(columnValues)
+              .where(
+                inArray(
+                  columnValues.itemId,
+                  tx.select({ id: items.id }).from(items).where(and(eq(items.boardId, boardId), itemIsLive())),
+                ),
+              )
           : [];
 
         const itemIdMap = new Map<string, string>();
@@ -391,9 +403,13 @@ export class BoardWritesService {
           }));
         const filesColumnIds = new Set(cols.filter((c) => c.type === 'files').map((c) => columnIdMap.get(c.id)!));
         const insertable = copiedValues.filter((v) => !filesColumnIds.has(v.columnId));
-        if (insertable.length) await tx.insert(columnValues).values(insertable);
+        // Chunked: a multi-row insert binds a parameter per field, and the
+        // protocol caps a statement at 65,535 of them.
+        for (let i = 0; i < insertable.length; i += 1000) {
+          await tx.insert(columnValues).values(insertable.slice(i, i + 1000));
+        }
 
-        if (dto.mode === 'items_and_updates' && itemIds.length) {
+        if (dto.mode === 'items_and_updates' && itemRows.length) {
           const updateRows = await tx
             .select()
             .from(updates)
@@ -423,6 +439,9 @@ export class BoardWritesService {
           }
         }
       }
+
+      // Workflows, item types and agile settings follow the columns.
+      await copyAgileConfig(tx, boardId, copy.id, columnIdMap);
 
       await tx.insert(activityLog).values({
         boardId: copy.id,
@@ -497,7 +516,18 @@ export class BoardWritesService {
         .where(and(eq(items.boardId, boardId), itemIsLive(), isNull(items.parentItemId)))
         .orderBy(asc(items.position));
       const valueRows = itemRows.length
-        ? await this.db.select().from(columnValues).where(inArray(columnValues.itemId, itemRows.map((i) => i.id)))
+        ? await this.db
+            .select()
+            .from(columnValues)
+            .where(
+              inArray(
+                columnValues.itemId,
+                this.db
+                  .select({ id: items.id })
+                  .from(items)
+                  .where(and(eq(items.boardId, boardId), itemIsLive(), isNull(items.parentItemId))),
+              ),
+            )
         : [];
       const groupIndex = new Map(groupRows.map((g, index) => [g.id, index]));
       for (const item of itemRows) {
@@ -527,6 +557,7 @@ export class BoardWritesService {
         })),
       groups: groupRows.map((g) => ({ title: g.title, color: g.color })),
       items: blueprintItems,
+      agile: await exportAgileBlueprint(this.db, boardId),
     };
 
     const [row] = await this.db
@@ -888,7 +919,8 @@ export class BoardWritesService {
 
       for (const [columnTitle, raw] of Object.entries(spec.cells ?? {})) {
         const column = columnByTitle.get(columnTitle);
-        if (!column || column.type === 'files') continue;
+        // Files cells reference the source's files, sprint cells its sprints.
+        if (!column || column.type === 'files' || column.type === 'sprint') continue;
         let value: Record<string, unknown> | null;
         try {
           value = normalizeColumnValue(column.type, column.settings, raw);

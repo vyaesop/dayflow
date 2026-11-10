@@ -1,0 +1,3557 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Spanish Castilian (`es`).
+class AppLocalizationsEs extends AppLocalizations {
+  AppLocalizationsEs([String locale = 'es']) : super(locale);
+
+  @override
+  String get appTitle => 'Dayflow';
+
+  @override
+  String get commonCancel => 'Cancelar';
+
+  @override
+  String get commonSave => 'Guardar';
+
+  @override
+  String get commonSaved => 'Guardado';
+
+  @override
+  String get commonDelete => 'Eliminar';
+
+  @override
+  String get commonConfirm => 'Confirmar';
+
+  @override
+  String get commonDone => 'Listo';
+
+  @override
+  String get commonAdd => 'Añadir';
+
+  @override
+  String get commonCreate => 'Crear';
+
+  @override
+  String get commonRename => 'Renombrar';
+
+  @override
+  String get commonDuplicate => 'Duplicar';
+
+  @override
+  String get commonArchive => 'Archivar';
+
+  @override
+  String get commonRestore => 'Restaurar';
+
+  @override
+  String get commonClose => 'Cerrar';
+
+  @override
+  String get commonTryAgain => 'Reintentar';
+
+  @override
+  String get commonNext => 'Siguiente';
+
+  @override
+  String get commonBack => 'Atrás';
+
+  @override
+  String get commonEdit => 'Editar';
+
+  @override
+  String get commonSearch => 'Buscar';
+
+  @override
+  String get commonOk => 'Aceptar';
+
+  @override
+  String get commonRemove => 'Quitar';
+
+  @override
+  String get commonCopy => 'Copiar';
+
+  @override
+  String get commonApply => 'Aplicar';
+
+  @override
+  String get commonClear => 'Borrar';
+
+  @override
+  String get commonSelectAll => 'Seleccionar todo';
+
+  @override
+  String get commonMore => 'Más';
+
+  @override
+  String get commonOpen => 'Abrir';
+
+  @override
+  String get commonSend => 'Enviar';
+
+  @override
+  String get commonSkip => 'Omitir';
+
+  @override
+  String get commonContinue => 'Continuar';
+
+  @override
+  String get commonShowMore => 'Mostrar más';
+
+  @override
+  String get commonNone => 'Ninguno';
+
+  @override
+  String get commonUntitled => 'Sin título';
+
+  @override
+  String get commonSomeone => 'Alguien';
+
+  @override
+  String get commonSomethingWentWrong => 'Algo salió mal. Inténtalo de nuevo.';
+
+  @override
+  String get navHome => 'Inicio';
+
+  @override
+  String get navMyWork => 'Mi trabajo';
+
+  @override
+  String get navNotifications => 'Notificaciones';
+
+  @override
+  String get navMore => 'Más';
+
+  @override
+  String get navSearch => 'Buscar';
+
+  @override
+  String get navUpdateFeed => 'Feed de actualizaciones';
+
+  @override
+  String get navFavorites => 'Favoritos';
+
+  @override
+  String get navWorkspaces => 'Espacios de trabajo';
+
+  @override
+  String get navSettings => 'Configuración';
+
+  @override
+  String get languageTitle => 'Idioma';
+
+  @override
+  String get languageSystem => 'Idioma del dispositivo';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageSpanish => 'Español';
+
+  @override
+  String get languageChinese => '中文';
+
+  @override
+  String get languageSaved => 'Idioma actualizado';
+
+  @override
+  String get timeJustNow => 'justo ahora';
+
+  @override
+  String timeMinutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'hace $count minutos',
+      one: 'hace 1 minuto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'hace $count horas',
+      one: 'hace 1 hora',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'hace $count días',
+      one: 'hace 1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeMinutesShort(int count) {
+    return '$count min';
+  }
+
+  @override
+  String timeHoursShort(int count) {
+    return '$count h';
+  }
+
+  @override
+  String timeDaysShort(int count) {
+    return '$count d';
+  }
+
+  @override
+  String get timeYesterday => 'ayer';
+
+  @override
+  String get timeToday => 'Hoy';
+
+  @override
+  String get timeTomorrow => 'Mañana';
+
+  @override
+  String get authAccountPickerTitle => 'Elige una cuenta para iniciar sesión';
+
+  @override
+  String authAccountPickerSubtitle(String email) {
+    return 'Encontramos varias cuentas vinculadas a\n$email';
+  }
+
+  @override
+  String authAccountLastUsed(String time) {
+    return 'Último uso: $time';
+  }
+
+  @override
+  String get authCreateAccountTitle => 'Vamos a crear tu cuenta';
+
+  @override
+  String authCreateAccountSubtitle(String email) {
+    return 'Introduce tu nombre y una contraseña para crear una cuenta para\n$email';
+  }
+
+  @override
+  String get authFullNameLabel => 'Tu nombre completo';
+
+  @override
+  String get authCreatePasswordLabel => 'Crea una contraseña (8+ caracteres)';
+
+  @override
+  String get authEmailSignupTitle => 'Crear cuenta nueva';
+
+  @override
+  String get authEmailLoginTitle => 'Inicia sesión en tu cuenta';
+
+  @override
+  String get authHelp => 'Ayuda';
+
+  @override
+  String get authSignUpWithGoogle => 'Registrarte con Google';
+
+  @override
+  String get authLogInWithGoogle => 'Iniciar sesión con Google';
+
+  @override
+  String get authGoogleUnavailable =>
+      'El inicio de sesión con Google se habilitará cuando se configure un ID de cliente.';
+
+  @override
+  String get authSignUpWithApple => 'Registrarte con Apple';
+
+  @override
+  String get authLogInWithApple => 'Iniciar sesión con Apple';
+
+  @override
+  String get authAppleComingSoon =>
+      'El inicio de sesión con Apple llegará pronto.';
+
+  @override
+  String get authOr => 'o';
+
+  @override
+  String get authEmailLabel => 'Correo electrónico';
+
+  @override
+  String get authEmailHint => 'Introduce tu correo electrónico del trabajo';
+
+  @override
+  String get authCreateAccountButton => 'Crear cuenta';
+
+  @override
+  String get authContinueWithEmail => 'Continuar con correo electrónico';
+
+  @override
+  String get authOtpTitle => 'Te enviamos un correo electrónico';
+
+  @override
+  String authOtpSubtitle(String email) {
+    return 'Introduce el código de verificación que enviamos a\n$email';
+  }
+
+  @override
+  String authOtpDevCode(String code) {
+    return 'Código de desarrollo: $code';
+  }
+
+  @override
+  String authOtpResendIn(int seconds) {
+    return '¿No recibiste el correo? Reenviar ($seconds s)';
+  }
+
+  @override
+  String get authOtpResend => 'Enviar el código de nuevo';
+
+  @override
+  String get authPasswordTitle => 'Introduce tu contraseña';
+
+  @override
+  String authLoggingInAs(String email) {
+    return 'Iniciando sesión como\n$email';
+  }
+
+  @override
+  String get authPasswordLabel => 'Contraseña';
+
+  @override
+  String get authLogIn => 'Iniciar sesión';
+
+  @override
+  String get authEmailCodeInstead =>
+      'Enviarme un código de un solo uso por correo';
+
+  @override
+  String get onboardingDoneTitle => '¡Listo!';
+
+  @override
+  String get onboardingDoneSubtitle =>
+      'Tu espacio de trabajo está listo.\nPongamos tu trabajo en marcha.';
+
+  @override
+  String get onboardingStartExploring => 'Empezar a explorar';
+
+  @override
+  String get onboardingNotificationsTitle =>
+      'Permite las notificaciones para saber cuándo te mencionan';
+
+  @override
+  String get onboardingNotificationsSubtitle =>
+      'Puedes pausarlas o desactivarlas en cualquier momento';
+
+  @override
+  String onboardingHereFor(String slot) {
+    return 'Estoy aquí por $slot';
+  }
+
+  @override
+  String onboardingWantToManage(String slot) {
+    return 'Quiero gestionar $slot';
+  }
+
+  @override
+  String onboardingMainlyWorkOn(String slot) {
+    return 'y trabajo principalmente en $slot';
+  }
+
+  @override
+  String get onboardingUseForWork => 'Trabajo';
+
+  @override
+  String get onboardingUseForPersonal => 'Personal';
+
+  @override
+  String get onboardingUseForSchool => 'Estudios';
+
+  @override
+  String get onboardingManageMoreWorkflows => 'Más flujos de trabajo';
+
+  @override
+  String get onboardingManageConstruction => 'Construcción';
+
+  @override
+  String get onboardingManageOperations => 'Operaciones';
+
+  @override
+  String get onboardingManageProductManagement => 'Gestión de productos';
+
+  @override
+  String get onboardingManageHrRecruiting => 'RR. HH. y selección de personal';
+
+  @override
+  String get onboardingWorkTaskManagement => 'Gestión de tareas';
+
+  @override
+  String get onboardingWorkBusinessOperations => 'Operaciones comerciales';
+
+  @override
+  String get onboardingWorkClientProjects => 'Proyectos de clientes';
+
+  @override
+  String get onboardingWorkContentCalendar => 'Calendario de contenidos';
+
+  @override
+  String get onboardingWorkEventManagement => 'Gestión de eventos';
+
+  @override
+  String get onboardingWorkDigitalAssetManagement =>
+      'Gestión de activos digitales';
+
+  @override
+  String get onboardingWorkRequestsAndApprovals => 'Solicitudes y aprobaciones';
+
+  @override
+  String get onboardingWorkResourceManagement => 'Gestión de recursos';
+
+  @override
+  String get onboardingWorkPortfolioManagement => 'Gestión de portafolios';
+
+  @override
+  String get onboardingWorkGoalsAndStrategy => 'Objetivos y estrategia';
+
+  @override
+  String get onboardingTermsNotice =>
+      'Al registrarte, aceptas los Términos de uso y la Política de privacidad';
+
+  @override
+  String get onboardingCreateAccount => 'Crea tu cuenta';
+
+  @override
+  String get welcomeTagline => 'Haz tu trabajo cuando quieras, donde quieras';
+
+  @override
+  String get welcomeCreateAccount => 'Crear cuenta nueva';
+
+  @override
+  String get inviteJoining => 'Uniéndote al equipo…';
+
+  @override
+  String get inviteFailedTitle => 'No se pudo usar esta invitación';
+
+  @override
+  String get inviteGoHome => 'Ir a Inicio';
+
+  @override
+  String get inviteJoinedTeam => '¡Te uniste al equipo!';
+
+  @override
+  String inviteWelcomeTo(String account) {
+    return '¡Te damos la bienvenida a $account!';
+  }
+
+  @override
+  String get inviteAllSet => 'Todo listo: los tableros del equipo te esperan.';
+
+  @override
+  String get inviteTakeMeThere => 'Llévame allí';
+
+  @override
+  String get supportTitle => 'Ayuda y soporte';
+
+  @override
+  String get supportFaqHeader => 'Preguntas frecuentes';
+
+  @override
+  String get supportFaqInviteQuestion => '¿Cómo invito a mi equipo?';
+
+  @override
+  String get supportFaqInviteAnswer =>
+      'Abre Más → Miembros e invitaciones e introduce su correo electrónico. Recibirán un enlace de invitación por correo; al abrirlo en un teléfono con Dayflow instalado, se unirán directamente a tu cuenta.';
+
+  @override
+  String get supportFaqBoardTypesQuestion =>
+      '¿Qué diferencia hay entre los tipos de tablero?';
+
+  @override
+  String get supportFaqBoardTypesAnswer =>
+      'Los tableros principales son visibles para todos en la cuenta. Los tableros privados y compartibles solo son visibles para sus miembros y los administradores de la cuenta.';
+
+  @override
+  String get supportFaqNotificationsQuestion =>
+      '¿De dónde vienen mis notificaciones?';
+
+  @override
+  String get supportFaqNotificationsAnswer =>
+      'Recibes una notificación cuando alguien te @menciona, responde a tu actualización o te asigna un elemento. Puedes desactivar el envío por correo en Configuración → Notificaciones.';
+
+  @override
+  String get supportFaqMyWorkQuestion =>
+      '¿Cómo organiza Mi trabajo sus secciones?';
+
+  @override
+  String get supportFaqMyWorkAnswer =>
+      'Mi trabajo reúne todos los elementos que tienes asignados mediante una columna de personas en todos los tableros que puedes ver, agrupados por la fecha del elemento: vencidos, hoy, esta semana, más adelante o sin fecha.';
+
+  @override
+  String get supportFaqOfflineQuestion => '¿Puedo usar Dayflow sin conexión?';
+
+  @override
+  String get supportFaqOfflineAnswer =>
+      'Dayflow necesita conexión para cargar y guardar el trabajo. Si se corta la conexión de actualizaciones en vivo, los tableros se actualizan automáticamente cada medio minuto hasta que se recupere.';
+
+  @override
+  String get supportFaqExportQuestion => '¿Cómo exporto un tablero?';
+
+  @override
+  String get supportFaqExportAnswer =>
+      'Abre el tablero, toca el menú ⋮ y elige “Exportar a CSV”. El archivo incluye todos los grupos, elementos y columnas.';
+
+  @override
+  String get supportStillStuck => '¿Sigues con problemas?';
+
+  @override
+  String get supportContactUs => 'Contáctanos';
+
+  @override
+  String get supportContactHint => 'Cuéntanos qué pasó o qué necesitas';
+
+  @override
+  String get supportMessageSent => 'Gracias, tu mensaje se envió';
+
+  @override
+  String get supportContactSubtitle =>
+      'Informa de un problema o haz una pregunta: le llegará al equipo.';
+
+  @override
+  String moreAccountRole(String account, String role) {
+    return '$account · $role';
+  }
+
+  @override
+  String get moreUpdateFeed => 'Feed de actualizaciones';
+
+  @override
+  String get moreNewBoard => 'Nuevo tablero';
+
+  @override
+  String get moreMembers => 'Miembros e invitaciones';
+
+  @override
+  String get moreArchive => 'Archivo y papelera';
+
+  @override
+  String get moreAcceptInvite => 'Aceptar una invitación';
+
+  @override
+  String get moreAcceptInviteBody =>
+      'Pega el enlace de invitación que recibiste.';
+
+  @override
+  String get moreJoin => 'Unirme';
+
+  @override
+  String moreJoinedAs(String account, String role) {
+    return 'Te uniste a $account como $role';
+  }
+
+  @override
+  String get widgetShowPassword => 'Mostrar contraseña';
+
+  @override
+  String get widgetHidePassword => 'Ocultar contraseña';
+
+  @override
+  String get settingsYourName => 'Tu nombre';
+
+  @override
+  String get settingsPhotoUpdated => 'Foto de perfil actualizada';
+
+  @override
+  String get settingsChangePhoto => 'Cambiar foto de perfil';
+
+  @override
+  String get settingsChangePassword => 'Cambiar contraseña';
+
+  @override
+  String get settingsCurrentPassword => 'Contraseña actual';
+
+  @override
+  String get settingsNewPassword => 'Nueva contraseña (8+ caracteres)';
+
+  @override
+  String get settingsChangePasswordNote =>
+      'Al cambiar la contraseña se cerrarán tus demás sesiones.';
+
+  @override
+  String get settingsChange => 'Cambiar';
+
+  @override
+  String get settingsPasswordChanged => 'Contraseña cambiada';
+
+  @override
+  String get settingsSendFeedback => 'Enviar comentarios';
+
+  @override
+  String get settingsFeedbackHint => '¿Qué tienes en mente?';
+
+  @override
+  String get settingsFeedbackSent => 'Tu solicitud se envió';
+
+  @override
+  String settingsDeleteAccountTitle(String name) {
+    return '¿Eliminar $name?';
+  }
+
+  @override
+  String settingsDeleteAccountBody(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days días',
+      one: '1 día',
+    );
+    return 'Todo lo que hay en esta cuenta (tableros, elementos, archivos y miembros) se eliminará de forma permanente en $_temp0. Hasta entonces, cualquier administrador puede cancelarlo desde esta pantalla.';
+  }
+
+  @override
+  String get settingsKeepAccount => 'Conservar cuenta';
+
+  @override
+  String get settingsScheduleDeletion => 'Programar eliminación';
+
+  @override
+  String settingsDeletionScheduled(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other:
+          'Eliminación programada: puedes cancelarla durante los próximos $days días',
+      one: 'Eliminación programada: puedes cancelarla durante el próximo día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsDeletionCancelled =>
+      'Eliminación cancelada: la cuenta se conserva';
+
+  @override
+  String get settingsSetStatus => 'Establece tu estado';
+
+  @override
+  String get settingsStatusNone => 'Sin estado';
+
+  @override
+  String get settingsStatusWorkingFromHome => 'Trabajando desde casa';
+
+  @override
+  String get settingsStatusOutSick => 'De baja por enfermedad';
+
+  @override
+  String get settingsStatusOnBreak => 'En un descanso';
+
+  @override
+  String get settingsStatusOutOfOffice => 'Fuera de la oficina';
+
+  @override
+  String get settingsStatusWorkingOutside => 'Trabajando fuera';
+
+  @override
+  String get settingsStatusFamilyTime => 'Tiempo en familia';
+
+  @override
+  String get settingsStatusDoNotDisturb => 'No molestar';
+
+  @override
+  String get settingsRoleAdmin => 'Administrador';
+
+  @override
+  String get settingsRoleMember => 'Miembro';
+
+  @override
+  String get settingsRoleViewer => 'Lector';
+
+  @override
+  String get settingsRoleGuest => 'Invitado';
+
+  @override
+  String get settingsProfile => 'Perfil';
+
+  @override
+  String get settingsName => 'Nombre';
+
+  @override
+  String get settingsStatus => 'Estado';
+
+  @override
+  String get settingsEmail => 'Correo electrónico';
+
+  @override
+  String get settingsPassword => 'Contraseña';
+
+  @override
+  String get settingsNotificationsSection => 'Notificaciones';
+
+  @override
+  String get settingsPushNotifications => 'Notificaciones push';
+
+  @override
+  String get settingsPushNotificationsSubtitle =>
+      'Menciones, asignaciones y respuestas';
+
+  @override
+  String get settingsEmailNotifications => 'Notificaciones por correo';
+
+  @override
+  String get settingsEmailNotificationsSubtitle => 'Un resumen cuando no estás';
+
+  @override
+  String get settingsPreferences => 'Preferencias';
+
+  @override
+  String get settingsSupport => 'Soporte';
+
+  @override
+  String get settingsAccount => 'Cuenta';
+
+  @override
+  String get settingsYourRole => 'Tu rol';
+
+  @override
+  String get settingsMembers => 'Miembros';
+
+  @override
+  String get settingsManage => 'Gestionar';
+
+  @override
+  String get settingsSwitchAccount => 'Cambiar de cuenta';
+
+  @override
+  String settingsSwitchedTo(String name) {
+    return 'Cambiaste a $name';
+  }
+
+  @override
+  String get settingsDangerZone => 'Zona de peligro';
+
+  @override
+  String get settingsDeleteThisAccount => 'Eliminar esta cuenta';
+
+  @override
+  String settingsGracePeriod(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days días de gracia',
+      one: '1 día de gracia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsDeletionDate(String date) {
+    return 'Esta cuenta se eliminará de forma permanente el $date.';
+  }
+
+  @override
+  String get settingsCancelDeletion => 'Cancelar eliminación';
+
+  @override
+  String get settingsLogOut => 'Cerrar sesión';
+
+  @override
+  String get boardViewTypeTable => 'Tabla';
+
+  @override
+  String get boardViewTypeList => 'Lista';
+
+  @override
+  String get boardViewTypeKanban => 'Kanban';
+
+  @override
+  String get boardViewTypeCalendar => 'Calendario';
+
+  @override
+  String get boardViewTypeDashboard => 'Panel';
+
+  @override
+  String get boardTableViewTooltip => 'Vista de tabla';
+
+  @override
+  String get boardBackToTable => 'Volver a la tabla';
+
+  @override
+  String boardViewSubtitleItems(String view, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos',
+      one: '1 elemento',
+    );
+    return '$view · $_temp0';
+  }
+
+  @override
+  String get boardViewOnlyToast => 'Solo puedes ver este tablero';
+
+  @override
+  String get boardFieldName => 'Nombre';
+
+  @override
+  String get boardViewsTitle => 'Vistas';
+
+  @override
+  String get boardNewView => 'Nueva vista';
+
+  @override
+  String get boardNoSavedViews =>
+      'Aún no hay vistas guardadas. La tabla muestra todos los elementos.';
+
+  @override
+  String get boardViewOptions => 'Opciones de la vista';
+
+  @override
+  String get boardViewSetDefault => 'Establecer como predeterminada';
+
+  @override
+  String get boardViewKeepOne => 'Un tablero conserva al menos una vista';
+
+  @override
+  String get boardRenameView => 'Renombrar vista';
+
+  @override
+  String boardDeleteViewTitle(String name) {
+    return '¿Eliminar «$name»?';
+  }
+
+  @override
+  String get boardDeleteViewBody =>
+      'Se perderán sus filtros, orden y ajustes de columnas. Los elementos no se verán afectados.';
+
+  @override
+  String get boardCreateView => 'Crear vista';
+
+  @override
+  String get boardDuplicateModeStructure => 'Solo la estructura';
+
+  @override
+  String get boardDuplicateModeStructureBlurb =>
+      'Columnas, grupos y vistas, sin elementos';
+
+  @override
+  String get boardDuplicateModeItems => 'Estructura y elementos';
+
+  @override
+  String get boardDuplicateModeItemsBlurb =>
+      'Todo lo anterior más todos los elementos y subelementos';
+
+  @override
+  String get boardDuplicateModeItemsAndUpdates =>
+      'Estructura, elementos y actualizaciones';
+
+  @override
+  String get boardDuplicateModeItemsAndUpdatesBlurb =>
+      'También copia la conversación de cada elemento';
+
+  @override
+  String boardDuplicatedAs(String name) {
+    return 'Duplicado como «$name»';
+  }
+
+  @override
+  String boardDuplicateCopyName(String name) {
+    return '$name (copia)';
+  }
+
+  @override
+  String get boardDuplicateTitle => 'Duplicar tablero';
+
+  @override
+  String get boardDuplicateWhatToCopy => 'Qué copiar';
+
+  @override
+  String get boardSavedAsTemplate => 'Guardado como plantilla';
+
+  @override
+  String get boardSaveAsTemplateTitle => 'Guardar como plantilla';
+
+  @override
+  String get boardSaveAsTemplateSubtitle =>
+      'Cualquier persona de tu cuenta podrá crear un tablero a partir de ella';
+
+  @override
+  String get boardTemplateNameLabel => 'Nombre de la plantilla';
+
+  @override
+  String get boardTemplateDescriptionLabel => 'Descripción (opcional)';
+
+  @override
+  String get boardTemplateIncludeItems => 'Incluir elementos';
+
+  @override
+  String get boardTemplateNoItems => 'Este tablero aún no tiene elementos';
+
+  @override
+  String boardTemplateCopiesItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Copia $count elementos como filas de ejemplo (sin subelementos ni actualizaciones)',
+      one:
+          'Copia 1 elemento como fila de ejemplo (sin subelementos ni actualizaciones)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boardSaveTemplateButton => 'Guardar plantilla';
+
+  @override
+  String boardMovedTo(String board) {
+    return 'Movido a $board';
+  }
+
+  @override
+  String get boardMoveToAnotherBoard => 'Mover a otro tablero';
+
+  @override
+  String boardQuotedName(String name) {
+    return '«$name»';
+  }
+
+  @override
+  String get boardSearchBoards => 'Buscar tableros';
+
+  @override
+  String get boardMoveNoOtherBoard =>
+      'No hay otro tablero al que mover este elemento.';
+
+  @override
+  String boardMoveNoBoardsMatch(String query) {
+    return 'Ningún tablero coincide con «$query».';
+  }
+
+  @override
+  String boardMoveToTitle(String board) {
+    return 'Mover a $board';
+  }
+
+  @override
+  String get boardMoveGroup => 'Grupo';
+
+  @override
+  String get boardMoveTargetNoGroups => 'Ese tablero aún no tiene grupos.';
+
+  @override
+  String get boardMoveWhatMoves => 'Qué se mueve';
+
+  @override
+  String get boardMoveNoValues =>
+      'Se mueve el nombre del elemento; no tiene valores de columna que trasladar.';
+
+  @override
+  String boardMoveColumnLost(String column) {
+    return 'Se perderá $column';
+  }
+
+  @override
+  String boardMoveNoMatchingColumn(String type, String board) {
+    return 'No hay ninguna columna de tipo $type en $board';
+  }
+
+  @override
+  String boardMoveSubitems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count subelementos se mueven con él y se asignan a las columnas de subelementos del tablero de destino.',
+      one:
+          '1 subelemento se mueve con él y se asigna a las columnas de subelementos del tablero de destino.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boardMoveTravels =>
+      'Las actualizaciones, los archivos y la actividad viajan con el elemento.';
+
+  @override
+  String get boardMove => 'Mover';
+
+  @override
+  String get boardColumnTypeStatus => 'estado';
+
+  @override
+  String get boardColumnTypePeople => 'personas';
+
+  @override
+  String get boardColumnTypeDate => 'fecha';
+
+  @override
+  String get boardColumnTypeTimeline => 'cronograma';
+
+  @override
+  String get boardColumnTypeText => 'texto';
+
+  @override
+  String get boardColumnTypeLongText => 'texto largo';
+
+  @override
+  String get boardColumnTypeNumber => 'número';
+
+  @override
+  String get boardColumnTypeCheckbox => 'casilla';
+
+  @override
+  String get boardColumnTypeDropdown => 'desplegable';
+
+  @override
+  String get boardColumnTypeTags => 'etiquetas';
+
+  @override
+  String get boardColumnTypeLink => 'enlace';
+
+  @override
+  String get boardColumnTypeEmail => 'correo electrónico';
+
+  @override
+  String get boardColumnTypePhone => 'teléfono';
+
+  @override
+  String get boardColumnTypeLocation => 'ubicación';
+
+  @override
+  String get boardColumnTypeFiles => 'archivos';
+
+  @override
+  String get boardColumnTypeRating => 'valoración';
+
+  @override
+  String get boardColumnTypeVote => 'votación';
+
+  @override
+  String get boardColumnTypeItemId => 'ID de elemento';
+
+  @override
+  String get boardColumnTypeCreationLog => 'registro de creación';
+
+  @override
+  String get boardColumnTypeLastUpdated => 'última actualización';
+
+  @override
+  String get boardColumnTypeAutoNumber => 'numeración automática';
+
+  @override
+  String get boardKanbanLanesBy => 'Carriles por';
+
+  @override
+  String get boardKanbanFilteredByView => 'Filtrado por la vista';
+
+  @override
+  String boardKanbanNoValueLane(String column) {
+    return 'Sin $column';
+  }
+
+  @override
+  String get boardKanbanDropHere => 'Suelta aquí';
+
+  @override
+  String get boardKanbanEmptyLane => 'Vacío';
+
+  @override
+  String get boardKanbanNoStatusTitle => 'No hay columna de estado';
+
+  @override
+  String get boardKanbanNoStatusBody =>
+      'Los carriles del Kanban salen de una columna de estado o desplegable.\nAñade una en la vista de tabla para usarlo.';
+
+  @override
+  String get boardCalendarDatesFrom => 'Fechas de';
+
+  @override
+  String get boardCalendarSelectDay =>
+      'Selecciona un día para ver sus elementos';
+
+  @override
+  String boardCalendarNothingDue(String date) {
+    return 'Nada pendiente el $date';
+  }
+
+  @override
+  String get boardCalendarPreviousMonth => 'Mes anterior';
+
+  @override
+  String get boardCalendarNextMonth => 'Mes siguiente';
+
+  @override
+  String get boardCalendarNoDateTitle => 'No hay columna de fecha';
+
+  @override
+  String get boardCalendarNoDateBody =>
+      'El calendario coloca los elementos según su columna de fecha.\nAñade una en la vista de tabla para usarlo.';
+
+  @override
+  String get boardDashboardEmptyTitle => 'Aún no hay nada que mostrar';
+
+  @override
+  String get boardDashboardEmptyBody =>
+      'Añade elementos al tablero y este panel se completará solo.';
+
+  @override
+  String get boardDashboardItems => 'Elementos';
+
+  @override
+  String get boardDashboardDone => 'Hecho';
+
+  @override
+  String boardDashboardDoneOf(int done, int total) {
+    return '$done de $total';
+  }
+
+  @override
+  String get boardDashboardOverdue => 'Vencidos';
+
+  @override
+  String get boardDashboardStatus => 'Estado';
+
+  @override
+  String get boardDashboardItemsPerGroup => 'Elementos por grupo';
+
+  @override
+  String get boardDashboardNumbers => 'Números';
+
+  @override
+  String boardDashboardSum(String value) {
+    return 'Σ $value';
+  }
+
+  @override
+  String boardDashboardAverage(String value) {
+    return 'media $value';
+  }
+
+  @override
+  String get boardDashboardComingUp => 'Próximamente';
+
+  @override
+  String get boardDashboardNothingScheduled =>
+      'No hay nada programado: los elementos con fecha aparecen aquí.';
+
+  @override
+  String get boardTypeMain => 'Principal';
+
+  @override
+  String get boardTypeMainDescription =>
+      'Visible para todas las personas de tu cuenta';
+
+  @override
+  String get boardTypePrivate => 'Privado';
+
+  @override
+  String get boardTypePrivateDescription =>
+      'Solo pueden verlo las personas que invites';
+
+  @override
+  String get boardTypeShareable => 'Compartible';
+
+  @override
+  String get boardTypeShareableDescription =>
+      'Solo por invitación: el tipo de tablero al que pueden unirse los invitados';
+
+  @override
+  String boardDeleteTemplateTitle(String name) {
+    return '¿Eliminar la plantilla «$name»?';
+  }
+
+  @override
+  String get boardDeleteTemplateBody =>
+      'Los tableros ya creados a partir de ella no se verán afectados.';
+
+  @override
+  String get boardTemplateDeleted => 'Plantilla eliminada';
+
+  @override
+  String get boardNewBoardTitle => 'Nuevo tablero';
+
+  @override
+  String get boardNameLabel => 'Nombre del tablero';
+
+  @override
+  String get boardNameHint => 'p. ej., Seguimiento de campañas';
+
+  @override
+  String get boardWorkspaceLabel => 'Espacio de trabajo';
+
+  @override
+  String get boardPrivacy => 'Privacidad';
+
+  @override
+  String get boardStartFromTemplate => 'Empezar con una plantilla';
+
+  @override
+  String get boardYourTemplates => 'Tus plantillas';
+
+  @override
+  String get boardYourTemplatesSubtitle =>
+      'Guardadas desde tableros de esta cuenta';
+
+  @override
+  String get boardCreateBoard => 'Crear tablero';
+
+  @override
+  String boardTemplateColumnCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count columnas',
+      one: '1 columna',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boardTemplateGroupCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count grupos',
+      one: '1 grupo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boardTemplateItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos',
+      one: '1 elemento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boardTemplateBy(String name) {
+    return 'de $name';
+  }
+
+  @override
+  String get boardTemplateCustom => 'Personalizada';
+
+  @override
+  String get boardTemplateOptions => 'Opciones de la plantilla';
+
+  @override
+  String get boardDeleteTemplate => 'Eliminar plantilla';
+
+  @override
+  String get boardBatchSetStatus => 'Definir estado';
+
+  @override
+  String get boardBatchAssign => 'Asignar';
+
+  @override
+  String get boardPeoplePickerTitle => 'Personas';
+
+  @override
+  String get boardPeoplePickerMe => 'Yo';
+
+  @override
+  String get boardPeoplePickerMeSubtitle => 'Quien esté mirando la vista';
+
+  @override
+  String get boardPeoplePickerEmpty =>
+      'Aún no se ha añadido a nadie a este tablero.';
+
+  @override
+  String boardSubitemToggle(int count, int done) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count subelementos',
+      one: '1 subelemento',
+    );
+    return '$_temp0 · $done hechos';
+  }
+
+  @override
+  String get boardAddSubitem => 'Añadir subelemento';
+
+  @override
+  String get boardSubitemOptions => 'Opciones del subelemento';
+
+  @override
+  String get boardRoleOwner => 'Propietario';
+
+  @override
+  String get boardRoleOwnerDescription =>
+      'Gestiona los miembros, la configuración y el tipo de tablero';
+
+  @override
+  String get boardRoleMember => 'Miembro';
+
+  @override
+  String get boardRoleMemberDescription => 'Edita todo lo del tablero';
+
+  @override
+  String get boardRoleViewer => 'Lector';
+
+  @override
+  String get boardRoleViewerDescription => 'Solo lectura en este tablero';
+
+  @override
+  String get boardRolePillOwner => 'propietario';
+
+  @override
+  String get boardRolePillMember => 'miembro';
+
+  @override
+  String get boardRolePillViewer => 'lector';
+
+  @override
+  String get boardMembersEveryoneAdded =>
+      'Todas las personas de la cuenta ya están en este tablero';
+
+  @override
+  String get boardMembersAddToBoard => 'Añadir al tablero';
+
+  @override
+  String get boardMembersCannotOwn =>
+      'Los lectores y los invitados de la cuenta no pueden ser propietarios de tableros';
+
+  @override
+  String get boardMembersLeave => 'Salir del tablero';
+
+  @override
+  String get boardMembersRemove => 'Quitar del tablero';
+
+  @override
+  String get boardMembersYouLeft => 'Saliste del tablero';
+
+  @override
+  String get boardMembersTitle => 'Miembros del tablero';
+
+  @override
+  String get boardMembersAddSomeone => 'Añadir a alguien';
+
+  @override
+  String get boardMembersManageHint =>
+      'Solo los propietarios del tablero y los administradores de la cuenta pueden cambiar esta lista.';
+
+  @override
+  String boardMembersYou(String name) {
+    return '$name (tú)';
+  }
+
+  @override
+  String get boardDiscussionTitle => 'Conversación del tablero';
+
+  @override
+  String get boardDiscussionEmptyTitle =>
+      'Empieza la conversación sobre este tablero';
+
+  @override
+  String get boardDiscussionEmptyBody =>
+      'Las actualizaciones de aquí tratan sobre el tablero en general,\nno sobre un solo elemento.';
+
+  @override
+  String get boardDiscussionHint =>
+      'Escribe en el tablero… (@nombre para mencionar)';
+
+  @override
+  String get boardDiscussionReplyHint => 'Escribe una respuesta…';
+
+  @override
+  String get boardQuickFilters => 'Filtros rápidos';
+
+  @override
+  String get boardFilterPerson => 'Persona';
+
+  @override
+  String get cellEmailTooLong => 'El correo es demasiado largo';
+
+  @override
+  String get cellEmailInvalid => 'Introduce un correo electrónico válido';
+
+  @override
+  String get cellPhoneInvalid => 'Introduce un número de teléfono válido';
+
+  @override
+  String cellReadOnly(String column) {
+    return '$column se rellena automáticamente';
+  }
+
+  @override
+  String cellSelectDate(String column) {
+    return 'Selecciona $column';
+  }
+
+  @override
+  String get cellEnterNumber => 'Introduce un número';
+
+  @override
+  String get cellLinkInvalid => 'Introduce una URL completa http(s)';
+
+  @override
+  String get cellLocationHint => 'Dirección o lugar';
+
+  @override
+  String get cellAddOptionsFirst => 'Primero añade opciones a esta columna';
+
+  @override
+  String get cellSignInToVote => 'Inicia sesión para votar';
+
+  @override
+  String get cellOpenItemForFiles =>
+      'Abre el elemento para gestionar sus archivos';
+
+  @override
+  String cellNotEditable(String column) {
+    return '$column aún no se puede editar';
+  }
+
+  @override
+  String get cellNoBoardMembers =>
+      'Todavía no se ha añadido a nadie a este tablero.';
+
+  @override
+  String get cellAddTime => 'Añadir hora';
+
+  @override
+  String cellTimeValue(String time) {
+    return 'Hora: $time';
+  }
+
+  @override
+  String get cellOptional => 'Opcional';
+
+  @override
+  String get cellRemoveTime => 'Quitar hora';
+
+  @override
+  String cellLongTextTooLong(int max) {
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'No superes los $maxString caracteres';
+  }
+
+  @override
+  String get cellLongTextHint => 'Escribe algo…';
+
+  @override
+  String get cellCountryCodeInvalid => 'Usa un código de 2 letras (p. ej., ES)';
+
+  @override
+  String get cellCountry => 'País';
+
+  @override
+  String get cellPhone => 'Teléfono';
+
+  @override
+  String cellRatingOf(int value, int max) {
+    return '$value de $max';
+  }
+
+  @override
+  String get cellRatingHint => 'Toca una estrella para valorar';
+
+  @override
+  String cellRatingCurrent(int value, int max) {
+    return '$value de $max: toca de nuevo para borrar';
+  }
+
+  @override
+  String get cellTimelineSelectStart => 'Selecciona el inicio';
+
+  @override
+  String get cellTimelineSelectEnd => 'Selecciona el fin';
+
+  @override
+  String get cellTimelinePickStart => 'Elige una fecha de inicio';
+
+  @override
+  String get cellTimelineEndBeforeStart =>
+      'El fin debe ser igual o posterior al inicio';
+
+  @override
+  String get cellPickDate => 'Elegir fecha';
+
+  @override
+  String get cellTimelineStart => 'Inicio';
+
+  @override
+  String get cellTimelineEnd => 'Fin';
+
+  @override
+  String get cellNoFiles => 'Todavía no hay archivos.';
+
+  @override
+  String get cellAddFile => 'Añadir archivo';
+
+  @override
+  String cellFileCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count archivos',
+      one: '1 archivo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cellChecked => 'Hecho';
+
+  @override
+  String get cellStatusNone => 'Sin estado';
+
+  @override
+  String get cellColorBlue => 'Azul';
+
+  @override
+  String get cellColorPurple => 'Morado';
+
+  @override
+  String get cellColorGreen => 'Verde';
+
+  @override
+  String get cellColorPink => 'Rosa';
+
+  @override
+  String get cellColorAmber => 'Ámbar';
+
+  @override
+  String get cellColorRed => 'Rojo';
+
+  @override
+  String get cellColorTeal => 'Verde azulado';
+
+  @override
+  String get cellColorIndigo => 'Índigo';
+
+  @override
+  String get cellColorGrey => 'Gris';
+
+  @override
+  String cellColorPick(String color) {
+    return 'Color: $color';
+  }
+
+  @override
+  String get colTypeStatus => 'Estado';
+
+  @override
+  String get colTypePeople => 'Personas';
+
+  @override
+  String get colTypeDate => 'Fecha';
+
+  @override
+  String get colTypeTimeline => 'Cronograma';
+
+  @override
+  String get colTypeText => 'Texto';
+
+  @override
+  String get colTypeLongText => 'Texto largo';
+
+  @override
+  String get colTypeNumber => 'Número';
+
+  @override
+  String get colTypeCheckbox => 'Casilla';
+
+  @override
+  String get colTypeDropdown => 'Desplegable';
+
+  @override
+  String get colTypeTags => 'Etiquetas';
+
+  @override
+  String get colTypeLink => 'Enlace';
+
+  @override
+  String get colTypeEmail => 'Correo electrónico';
+
+  @override
+  String get colTypePhone => 'Teléfono';
+
+  @override
+  String get colTypeLocation => 'Ubicación';
+
+  @override
+  String get colTypeFiles => 'Archivos';
+
+  @override
+  String get colTypeRating => 'Valoración';
+
+  @override
+  String get colTypeVote => 'Voto';
+
+  @override
+  String get colTypeItemId => 'ID del elemento';
+
+  @override
+  String get colTypeCreationLog => 'Registro de creación';
+
+  @override
+  String get colTypeLastUpdated => 'Última actualización';
+
+  @override
+  String get colTypeAutoNumber => 'Numeración automática';
+
+  @override
+  String get colTypeSectionBoardInfo => 'Información del tablero';
+
+  @override
+  String get colTypeReadOnlyHint => 'Solo lectura, se rellena automáticamente';
+
+  @override
+  String get colTypePickerTitle => 'Añadir una columna';
+
+  @override
+  String get colTypePickerTitleSubitem => 'Añadir una columna de subelementos';
+
+  @override
+  String get colTypeColumnName => 'Nombre de la columna';
+
+  @override
+  String get columnsSheetTitle => 'Columnas';
+
+  @override
+  String get columnsSheetAddColumn => 'Añadir columna';
+
+  @override
+  String get columnsSheetAddSubitemColumn => 'Añadir columna de subelementos';
+
+  @override
+  String get columnsSheetItemColumns => 'Columnas de elementos';
+
+  @override
+  String get columnsSheetSubitemColumns => 'Columnas de subelementos';
+
+  @override
+  String get columnsSheetHintEditable =>
+      'Arrastra para reordenar el tablero. El ojo solo cambia esta vista.';
+
+  @override
+  String get columnsSheetHintReadOnly => 'El ojo solo cambia esta vista.';
+
+  @override
+  String get columnsSheetEmptySubitems =>
+      'Aún no hay columnas de subelementos; aparecen con el primer subelemento.';
+
+  @override
+  String get columnsSheetEmpty => 'Aún no hay columnas.';
+
+  @override
+  String get columnsSheetShowInView => 'Mostrar en esta vista';
+
+  @override
+  String get columnsSheetHideInView => 'Ocultar en esta vista';
+
+  @override
+  String get columnsSheetRenameColumn => 'Renombrar columna';
+
+  @override
+  String get columnsSheetSettings => 'Configuración';
+
+  @override
+  String columnsSheetDeleteTitle(String name) {
+    return '¿Eliminar «$name»?';
+  }
+
+  @override
+  String get columnsSheetDeleteBodyItems =>
+      'Sus valores se eliminarán de todos los elementos de este tablero.';
+
+  @override
+  String get columnsSheetDeleteBodySubitems =>
+      'Sus valores se eliminarán de todos los subelementos de este tablero.';
+
+  @override
+  String get colSettingsNewLabel => 'Nueva etiqueta';
+
+  @override
+  String get colSettingsNewOption => 'Nueva opción';
+
+  @override
+  String get colSettingsNameHint => 'Nombre';
+
+  @override
+  String colSettingsDescriptionTooLong(int max) {
+    return 'La descripción debe tener menos de $max caracteres';
+  }
+
+  @override
+  String colSettingsUnitTooLong(int max) {
+    return 'La unidad debe tener menos de $max caracteres';
+  }
+
+  @override
+  String get colSettingsKeepOne => 'Deja al menos una entrada';
+
+  @override
+  String colSettingsTitle(String column) {
+    return 'Configuración de $column';
+  }
+
+  @override
+  String get colSettingsSection => 'Configuración';
+
+  @override
+  String get colSettingsDescription => 'Descripción';
+
+  @override
+  String get colSettingsDescriptionHint => '¿Qué va en esta columna?';
+
+  @override
+  String get colSettingsLabels => 'Etiquetas';
+
+  @override
+  String get colSettingsOptions => 'Opciones';
+
+  @override
+  String get colSettingsDoneHint =>
+      'Los elementos con una etiqueta de \"hecho\" cuentan como completados.';
+
+  @override
+  String get colSettingsAddLabel => 'Añadir etiqueta';
+
+  @override
+  String get colSettingsAddOption => 'Añadir opción';
+
+  @override
+  String get colSettingsUnit => 'Unidad';
+
+  @override
+  String get colSettingsPrefix => 'Prefijo';
+
+  @override
+  String get colSettingsSuffix => 'Sufijo';
+
+  @override
+  String get colSettingsDecimals => 'Decimales';
+
+  @override
+  String get colSettingsAuto => 'Automático';
+
+  @override
+  String get colSettingsSummary => 'Resumen';
+
+  @override
+  String get colSettingsSummarySum => 'Suma';
+
+  @override
+  String get colSettingsSummaryAvg => 'Promedio';
+
+  @override
+  String get colSettingsSummaryMin => 'Mínimo';
+
+  @override
+  String get colSettingsSummaryMax => 'Máximo';
+
+  @override
+  String get colSettingsSummaryCount => 'Recuento';
+
+  @override
+  String get colSettingsMaxStars => 'Máximo de estrellas';
+
+  @override
+  String get colSettingsShowFooterSummary => 'Mostrar resumen en el pie';
+
+  @override
+  String get colSettingsFooterHintStatus =>
+      'Distribución de etiquetas en cada grupo';
+
+  @override
+  String get colSettingsFooterHintCheckbox =>
+      'Marcados sobre el total, p. ej., 3/8';
+
+  @override
+  String get colSettingsFooterHintPeople =>
+      'Número de personas asignadas distintas';
+
+  @override
+  String get colSettingsFooterHintDate =>
+      'De la fecha más temprana a la más tardía';
+
+  @override
+  String get colSettingsFooterHintTimeline =>
+      'Del inicio más temprano al fin más tardío';
+
+  @override
+  String get colSettingsCountsAsDone => 'Cuenta como hecho';
+
+  @override
+  String get ruleFieldName => 'Nombre';
+
+  @override
+  String get ruleFieldGroup => 'Grupo';
+
+  @override
+  String get ruleFieldDeleted => 'Columna eliminada';
+
+  @override
+  String get ruleClearAll => 'Borrar todo';
+
+  @override
+  String get filterOpContains => 'contiene';
+
+  @override
+  String get filterOpNotContains => 'no contiene';
+
+  @override
+  String get filterOpIs => 'es';
+
+  @override
+  String get filterOpIsNot => 'no es';
+
+  @override
+  String get filterOpIsAnyOf => 'es alguno de';
+
+  @override
+  String get filterOpIsNoneOf => 'no es ninguno de';
+
+  @override
+  String get filterOpIsEmpty => 'está vacío';
+
+  @override
+  String get filterOpIsNotEmpty => 'no está vacío';
+
+  @override
+  String get filterOpIsBefore => 'es anterior a';
+
+  @override
+  String get filterOpIsAfter => 'es posterior a';
+
+  @override
+  String get filterOpIsBetween => 'está entre';
+
+  @override
+  String get filterOpIsChecked => 'está marcado';
+
+  @override
+  String get filterOpIsNotChecked => 'no está marcado';
+
+  @override
+  String get datePresetToday => 'Hoy';
+
+  @override
+  String get datePresetYesterday => 'Ayer';
+
+  @override
+  String get datePresetTomorrow => 'Mañana';
+
+  @override
+  String get datePresetThisWeek => 'Esta semana';
+
+  @override
+  String get datePresetLastWeek => 'La semana pasada';
+
+  @override
+  String get datePresetNextWeek => 'La próxima semana';
+
+  @override
+  String get datePresetThisMonth => 'Este mes';
+
+  @override
+  String get datePresetLastMonth => 'El mes pasado';
+
+  @override
+  String get datePresetNextMonth => 'El próximo mes';
+
+  @override
+  String get datePresetPast => 'En el pasado';
+
+  @override
+  String get datePresetFuture => 'En el futuro';
+
+  @override
+  String get filterSheetValuePlaceholder => 'valor';
+
+  @override
+  String get filterSheetMe => 'Yo';
+
+  @override
+  String get filterSheetTitle => 'Filtros';
+
+  @override
+  String get filterSheetMatchLabel => 'Mostrar elementos que cumplan';
+
+  @override
+  String get filterSheetMatchAll => 'Todas';
+
+  @override
+  String get filterSheetMatchAny => 'Alguna';
+
+  @override
+  String get filterSheetEmpty =>
+      'Aún no hay filtros. Añade uno para acotar lo que muestra esta vista.';
+
+  @override
+  String get filterSheetWhere => 'Donde';
+
+  @override
+  String get filterSheetAnd => 'Y';
+
+  @override
+  String get filterSheetOr => 'O';
+
+  @override
+  String get filterSheetAddFilter => 'Añadir filtro';
+
+  @override
+  String get filterSheetAddAnother => 'Añadir otro filtro';
+
+  @override
+  String get filterSheetField => 'Campo';
+
+  @override
+  String get filterSheetCondition => 'Condición';
+
+  @override
+  String get filterSheetValue => 'Valor';
+
+  @override
+  String get filterSheetGroups => 'Grupos';
+
+  @override
+  String get filterSheetNothingToChoose => 'Todavía no hay nada para elegir.';
+
+  @override
+  String get filterSheetDate => 'Fecha';
+
+  @override
+  String get filterSheetPickSpecificDay => 'Elegir un día concreto';
+
+  @override
+  String get filterSheetBetween => 'Entre';
+
+  @override
+  String get filterSheetFrom => 'Desde';
+
+  @override
+  String get filterSheetTo => 'Hasta';
+
+  @override
+  String get filterSheetEndBeforeStart =>
+      'El final no puede ser anterior al inicio.';
+
+  @override
+  String get sortSheetFieldCreated => 'Creado';
+
+  @override
+  String get sortSheetFieldUpdated => 'Actualizado';
+
+  @override
+  String get sortSheetSortBy => 'Ordenar por';
+
+  @override
+  String get sortSheetTitle => 'Ordenar';
+
+  @override
+  String get sortSheetTieHint =>
+      'Los elementos se ordenan por la primera regla y los empates, por la siguiente.';
+
+  @override
+  String get sortSheetEmpty =>
+      'Los elementos siguen el orden del tablero. Añade una regla para ordenarlos.';
+
+  @override
+  String get sortSheetDesc => 'Desc.';
+
+  @override
+  String get sortSheetAsc => 'Asc.';
+
+  @override
+  String get sortSheetAddSort => 'Añadir orden';
+
+  @override
+  String get sortSheetAddAnother => 'Añadir otro';
+
+  @override
+  String get condColorsColor => 'Color';
+
+  @override
+  String get condColorsTitle => 'Colores condicionales';
+
+  @override
+  String get condColorsHint =>
+      'Gana la primera regla que coincida. Las reglas de fila tiñen todo el elemento.';
+
+  @override
+  String get condColorsEmpty =>
+      'Aún no hay reglas de color. Resalta celdas o filas que cumplan una condición.';
+
+  @override
+  String get condColorsIf => 'Si';
+
+  @override
+  String get condColorsCell => 'Celda';
+
+  @override
+  String get condColorsRow => 'Fila';
+
+  @override
+  String get condColorsAddRule => 'Añadir regla';
+
+  @override
+  String get condColorsAddAnother => 'Añadir otra regla';
+
+  @override
+  String get summaryFooterAvg => 'prom.';
+
+  @override
+  String get summaryFooterMin => 'mín.';
+
+  @override
+  String get summaryFooterMax => 'máx.';
+
+  @override
+  String summaryFooterPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personas',
+      one: '1 persona',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String summaryFooterStatusCount(String label, int count) {
+    return '$label: $count';
+  }
+
+  @override
+  String summaryFooterNoStatus(int count) {
+    return 'Sin estado: $count';
+  }
+
+  @override
+  String summaryFooterDone(int done, int total) {
+    return '$done/$total hechos';
+  }
+
+  @override
+  String get shellCreate => 'Crear';
+
+  @override
+  String get shellNewBoard => 'Nuevo tablero';
+
+  @override
+  String get shellNewBoardSubtitle => 'Empieza desde cero o usa una plantilla';
+
+  @override
+  String get shellSearchSubtitle => 'Busca un tablero o elemento por nombre';
+
+  @override
+  String get shellSearchHint => 'Buscar en todo';
+
+  @override
+  String get shellProfileTooltip => 'Perfil y configuración';
+
+  @override
+  String get shellSidebarCollapse => 'Contraer barra lateral';
+
+  @override
+  String get shellSidebarExpand => 'Expandir barra lateral';
+
+  @override
+  String get shellNoBoards => 'Aún no hay tableros';
+
+  @override
+  String get shellNavigation => 'Navegación principal';
+
+  @override
+  String get shortcutsTitle => 'Atajos de teclado';
+
+  @override
+  String get shortcutsSectionGeneral => 'General';
+
+  @override
+  String get shortcutsSectionTable => 'Tabla del tablero';
+
+  @override
+  String get shortcutsSearch => 'Buscar';
+
+  @override
+  String get shortcutsClose => 'Cerrar un panel o diálogo';
+
+  @override
+  String get shortcutsHelp => 'Mostrar atajos de teclado';
+
+  @override
+  String get shortcutsMoveCell => 'Moverse entre celdas';
+
+  @override
+  String get shortcutsEditCell => 'Editar la celda seleccionada';
+
+  @override
+  String get shortcutsOpenItem => 'Abrir el elemento seleccionado';
+
+  @override
+  String get shortcutsAddBelow => 'Añadir un elemento debajo';
+
+  @override
+  String get appMisconfiguredTitle => 'Esta compilación está mal configurada';
+
+  @override
+  String get appMisconfiguredBody =>
+      'Se compiló sin una dirección de API. Vuelve a compilar con\n--dart-define=API_BASE_URL=https://…';
+
+  @override
+  String get boardScreenTitleFallback => 'Tablero';
+
+  @override
+  String get boardScreenCancelSelection => 'Cancelar selección';
+
+  @override
+  String boardScreenSelectedCount(int count) {
+    return '$count seleccionados';
+  }
+
+  @override
+  String boardScreenSubtitle(String context, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos',
+      one: '1 elemento',
+    );
+    return '$context · $_temp0';
+  }
+
+  @override
+  String get boardScreenAddFavorite => 'Añadir a favoritos';
+
+  @override
+  String get boardScreenRemoveFavorite => 'Quitar de favoritos';
+
+  @override
+  String get boardScreenViews => 'Vistas';
+
+  @override
+  String get boardScreenOptions => 'Opciones del tablero';
+
+  @override
+  String boardScreenLiveSyncOffline(int seconds) {
+    return 'Sincronización en vivo no disponible: se actualiza cada $seconds s';
+  }
+
+  @override
+  String get boardScreenQuickFind => 'Búsqueda rápida';
+
+  @override
+  String get boardScreenClearQuickFind => 'Borrar búsqueda';
+
+  @override
+  String get boardScreenQuickFilters => 'Filtros rápidos';
+
+  @override
+  String get boardScreenFilters => 'Filtros';
+
+  @override
+  String get boardScreenSorted => 'Ordenado';
+
+  @override
+  String get boardScreenViewSaved => 'Vista guardada';
+
+  @override
+  String get boardScreenUnsaved => 'Cambios sin guardar';
+
+  @override
+  String get boardScreenSaveToView => 'Guardar en la vista';
+
+  @override
+  String get boardScreenDiscard => 'Descartar';
+
+  @override
+  String boardScreenArchiveItemsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '¿Archivar $count elementos?',
+      one: '¿Archivar 1 elemento?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boardScreenArchiveItemsBody =>
+      'Desaparecen del tablero y se pueden restaurar desde Elementos archivados.';
+
+  @override
+  String boardScreenDeleteItemsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '¿Eliminar $count elementos?',
+      one: '¿Eliminar 1 elemento?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boardScreenTrashBody =>
+      'Se mueven a la papelera y se eliminan definitivamente después de 30 días.';
+
+  @override
+  String boardScreenItemsUpdated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos actualizados',
+      one: '1 elemento actualizado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boardMenuAddGroup => 'Añadir grupo';
+
+  @override
+  String get boardMenuAddColumn => 'Añadir columna';
+
+  @override
+  String get boardMenuColumns => 'Columnas';
+
+  @override
+  String get boardMenuSort => 'Ordenar';
+
+  @override
+  String get boardMenuConditionalColors => 'Colores condicionales';
+
+  @override
+  String get boardMenuSelectItems => 'Seleccionar elementos';
+
+  @override
+  String get boardMenuMembers => 'Miembros del tablero';
+
+  @override
+  String get boardMenuDiscussion => 'Conversación del tablero';
+
+  @override
+  String get boardMenuActivity => 'Registro de actividad';
+
+  @override
+  String get boardMenuArchived => 'Elementos archivados';
+
+  @override
+  String get boardMenuRename => 'Renombrar tablero';
+
+  @override
+  String get boardMenuChangeType => 'Cambiar tipo de tablero';
+
+  @override
+  String get boardMenuDuplicate => 'Duplicar tablero';
+
+  @override
+  String get boardMenuSaveTemplate => 'Guardar como plantilla';
+
+  @override
+  String get boardMenuInfo => 'Información del tablero';
+
+  @override
+  String get boardMenuExport => 'Exportar a CSV';
+
+  @override
+  String get boardMenuArchive => 'Archivar tablero';
+
+  @override
+  String get boardMenuDelete => 'Eliminar tablero';
+
+  @override
+  String boardScreenInfoLine(String workspace, String type) {
+    return '$workspace · $type';
+  }
+
+  @override
+  String boardScreenGroupCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count grupos',
+      one: '1 grupo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boardScreenItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos',
+      one: '1 elemento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boardScreenColumnCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count columnas',
+      one: '1 columna',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boardScreenSubitemColumnCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count columnas de subelementos',
+      one: '1 columna de subelementos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boardScreenViewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vistas',
+      one: '1 vista',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boardScreenCsvCopied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'CSV copiado al portapapeles ($count filas)',
+      one: 'CSV copiado al portapapeles (1 fila)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boardScreenArchiveNamed(String name) {
+    return '¿Archivar «$name»?';
+  }
+
+  @override
+  String boardScreenDeleteNamed(String name) {
+    return '¿Eliminar «$name»?';
+  }
+
+  @override
+  String get boardScreenArchiveBoardBody =>
+      'El tablero desaparece de las listas. Sus datos se conservan y se puede restaurar en cualquier momento.';
+
+  @override
+  String boardScreenDeleteBoardBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'El tablero y sus $count elementos se mueven a la papelera y se eliminan definitivamente después de 30 días.',
+      one:
+          'El tablero y su elemento se mueven a la papelera y se eliminan definitivamente después de 30 días.',
+      zero:
+          'El tablero se mueve a la papelera y se elimina definitivamente después de 30 días.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boardScreenBoardType => 'Tipo de tablero';
+
+  @override
+  String get boardScreenNowMain =>
+      'El tablero ahora es visible para todos en la cuenta';
+
+  @override
+  String get boardScreenNowPrivate =>
+      'El tablero ahora es privado: solo para miembros';
+
+  @override
+  String get boardScreenNowShareable =>
+      'El tablero ahora se puede compartir: solo para miembros';
+
+  @override
+  String get boardScreenNewGroup => 'Nuevo grupo';
+
+  @override
+  String get boardScreenGroupName => 'Nombre del grupo';
+
+  @override
+  String get boardScreenWhichStatus => '¿Qué columna de estado?';
+
+  @override
+  String get boardScreenExpandGroup => 'Expandir grupo';
+
+  @override
+  String get boardScreenCollapseGroup => 'Contraer grupo';
+
+  @override
+  String get boardScreenRenameGroup => 'Renombrar grupo';
+
+  @override
+  String get boardScreenGroupOptions => 'Opciones del grupo';
+
+  @override
+  String get boardScreenChangeColor => 'Cambiar color';
+
+  @override
+  String get boardScreenDeleteGroup => 'Eliminar grupo';
+
+  @override
+  String get boardScreenDeleteGroupEmpty => 'Se eliminará el grupo.';
+
+  @override
+  String boardScreenDeleteGroupBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Esto elimina el grupo y sus $count elementos.',
+      one: 'Esto elimina el grupo y su elemento.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boardScreenGroupFiltered(int visible, int total) {
+    return '$visible de $total';
+  }
+
+  @override
+  String get boardScreenGroupColor => 'Color del grupo';
+
+  @override
+  String boardScreenUpdatesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count actualizaciones',
+      one: '1 actualización',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boardScreenNewSubitem => 'Nuevo subelemento';
+
+  @override
+  String get boardScreenSubitemName => 'Nombre del subelemento';
+
+  @override
+  String get boardScreenNewItem => 'Nuevo elemento';
+
+  @override
+  String get boardScreenOpenItem => 'Abrir elemento';
+
+  @override
+  String get boardScreenItemOptions => 'Opciones del elemento';
+
+  @override
+  String get boardScreenRenameItem => 'Renombrar elemento';
+
+  @override
+  String get boardScreenRenameSubitem => 'Renombrar subelemento';
+
+  @override
+  String get boardScreenAddSubitem => 'Añadir subelemento';
+
+  @override
+  String get boardScreenMoveToGroup => 'Mover a grupo';
+
+  @override
+  String get boardScreenMoveToBoard => 'Mover a tablero';
+
+  @override
+  String get boardScreenArchiveSubtitle =>
+      'Se oculta del tablero y se puede restaurar en cualquier momento';
+
+  @override
+  String boardScreenDeleteItemBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Se mueve a la papelera y se elimina definitivamente después de 30 días. Sus $count subelementos también.',
+      one:
+          'Se mueve a la papelera y se elimina definitivamente después de 30 días. Su subelemento también.',
+      zero:
+          'Se mueve a la papelera y se elimina definitivamente después de 30 días.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boardScreenNoOtherGroup => 'No hay otro grupo al que mover';
+
+  @override
+  String get boardScreenMoveTo => 'Mover a';
+
+  @override
+  String get boardScreenAddItem => 'Añadir elemento';
+
+  @override
+  String get boardScreenItemName => 'Nombre del elemento';
+
+  @override
+  String get gridItemColumn => 'Elemento';
+
+  @override
+  String gridResizeColumn(String column) {
+    return 'Cambiar tamaño de $column';
+  }
+
+  @override
+  String gridSelectRow(String name) {
+    return 'Seleccionar $name';
+  }
+
+  @override
+  String gridLabel(int rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      rows,
+      locale: localeName,
+      other: '$rows elementos',
+      one: '1 elemento',
+    );
+    return 'Tabla del tablero, $_temp0';
+  }
+
+  @override
+  String itemUpdateTimeEdited(String time) {
+    return '$time · editado';
+  }
+
+  @override
+  String get itemUpdateBookmark => 'Guardar';
+
+  @override
+  String get itemUpdateRemoveBookmark => 'Quitar de guardados';
+
+  @override
+  String get itemUpdateActions => 'Acciones de la actualización';
+
+  @override
+  String get itemUpdateEditTitle => 'Editar actualización';
+
+  @override
+  String get itemUpdateEditHint => 'Edita tu actualización…';
+
+  @override
+  String get itemUpdateDeleteTitle => '¿Eliminar esta actualización?';
+
+  @override
+  String itemUpdateDeleteBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'También se eliminarán sus $count respuestas.',
+      one: 'También se eliminará su respuesta.',
+      zero: 'Esta acción no se puede deshacer.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get itemUpdateLinkCopied => 'Enlace copiado';
+
+  @override
+  String get itemUpdateReact => 'Reaccionar';
+
+  @override
+  String get itemUpdateAddReaction => 'Añadir reacción';
+
+  @override
+  String get itemUpdateReply => 'Responder';
+
+  @override
+  String itemComposerReplyingTo(String name) {
+    return 'Respondiendo a $name';
+  }
+
+  @override
+  String get itemComposerCancelReply => 'Cancelar respuesta';
+
+  @override
+  String get itemComposerAttach => 'Adjuntar un archivo';
+
+  @override
+  String get itemComposerBold => 'Negrita';
+
+  @override
+  String get itemComposerItalic => 'Cursiva';
+
+  @override
+  String get itemComposerStrikethrough => 'Tachado';
+
+  @override
+  String get itemComposerCode => 'Código';
+
+  @override
+  String get itemComposerLink => 'Enlace';
+
+  @override
+  String get itemComposerBulletList => 'Lista con viñetas';
+
+  @override
+  String get itemComposerNumberedList => 'Lista numerada';
+
+  @override
+  String get itemComposerMentionEveryone => 'Todos en este tablero';
+
+  @override
+  String get itemComposerMentionEveryoneHint =>
+      'Notifica a todos los miembros de este tablero';
+
+  @override
+  String get homeSwitchAccount => 'Cambiar de cuenta';
+
+  @override
+  String get homeGoodMorning => 'Buenos días,';
+
+  @override
+  String get homeGoodAfternoon => 'Buenas tardes,';
+
+  @override
+  String get homeGoodEvening => 'Buenas noches,';
+
+  @override
+  String get homeYourAccounts => 'Tus cuentas';
+
+  @override
+  String get homeSetupTitle => 'Termina la configuración';
+
+  @override
+  String get homeSetupSubtitle =>
+      'Unos pasos para sacar el máximo partido a Dayflow';
+
+  @override
+  String get homeSetupCreateFirstBoard => 'Crea tu primer tablero';
+
+  @override
+  String get homeSetupCreateFirstBoardHint =>
+      'Todo gran proyecto empieza con un plan';
+
+  @override
+  String get homeSetupGetStartedBasics => 'Empieza con lo básico';
+
+  @override
+  String get homeSetupGetStartedBasicsHint =>
+      'Aprende a crear un flujo de trabajo';
+
+  @override
+  String get homeSetupUnlockFullExperience =>
+      'Desbloquea la experiencia completa';
+
+  @override
+  String get homeSetupUnlockFullExperienceHint =>
+      'Prueba Dayflow en tu ordenador';
+
+  @override
+  String get homeFavoritesEmptyTitle =>
+      'Marca con estrella los tableros que más usas';
+
+  @override
+  String get homeFavoritesEmptyBody =>
+      'Aparecerán aquí para acceder rápidamente';
+
+  @override
+  String get homeRecentlyVisited => 'Visitados recientemente';
+
+  @override
+  String get homeAddToFavorites => 'Añadir a favoritos';
+
+  @override
+  String get homeRemoveFromFavorites => 'Quitar de favoritos';
+
+  @override
+  String get myWorkHideDone => 'Ocultar elementos terminados';
+
+  @override
+  String get myWorkShowingDone => 'Mostrando elementos terminados';
+
+  @override
+  String get myWorkBoards => 'Tableros';
+
+  @override
+  String get myWorkBoardsFiltered => 'Tableros (filtrados)';
+
+  @override
+  String get myWorkOverdue => 'Vencidos';
+
+  @override
+  String get myWorkToday => 'Hoy';
+
+  @override
+  String get myWorkThisWeek => 'Esta semana';
+
+  @override
+  String get myWorkLater => 'Más adelante';
+
+  @override
+  String get myWorkNoDate => 'Sin fecha';
+
+  @override
+  String get myWorkDone => 'Terminados';
+
+  @override
+  String get myWorkVisibleBoards => 'Tableros visibles';
+
+  @override
+  String get myWorkEmptyFilteredTitle => 'No hay nada en los tableros visibles';
+
+  @override
+  String get myWorkEmptyFilteredBody =>
+      'Ajusta el filtro de tableros para ver más.';
+
+  @override
+  String get myWorkEmptyTitle => '¡Bien hecho!\nNo tienes elementos aquí.';
+
+  @override
+  String get myWorkEmptyBody =>
+      'Para que aparezcan elementos en Mi trabajo, necesitas una columna\nde Personas en los tableros correspondientes.';
+
+  @override
+  String myWorkEmptyCompletedBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Has completado $count elementos.\nPara que aparezcan elementos aquí, necesitas una columna\nde Personas en los tableros correspondientes.',
+      one:
+          'Has completado 1 elemento.\nPara que aparezcan elementos aquí, necesitas una columna\nde Personas en los tableros correspondientes.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationsAssigned(String actor, String item) {
+    return '$actor te asignó a \"$item\"';
+  }
+
+  @override
+  String notificationsMentioned(String actor, String item) {
+    return '$actor te mencionó en \"$item\"';
+  }
+
+  @override
+  String notificationsReplied(String actor) {
+    return '$actor respondió a tu actualización';
+  }
+
+  @override
+  String notificationsNewUpdate(String item) {
+    return 'Nueva actualización en \"$item\"';
+  }
+
+  @override
+  String notificationsBoardInvite(String actor, String board) {
+    return '$actor te invitó a \"$board\"';
+  }
+
+  @override
+  String notificationsAccountInvite(String actor) {
+    return '$actor te invitó a su cuenta';
+  }
+
+  @override
+  String get notificationsFilterAll => 'Todas';
+
+  @override
+  String get notificationsFilterUnread => 'No leídas';
+
+  @override
+  String get notificationsFilterMentioned => 'Me mencionaron';
+
+  @override
+  String get notificationsFilterAssigned => 'Asignadas a mí';
+
+  @override
+  String get notificationsSearchHint => 'Buscar notificaciones';
+
+  @override
+  String get notificationsStopSearching => 'Dejar de buscar';
+
+  @override
+  String get notificationsMarkAllRead => 'Marcar todo como leído';
+
+  @override
+  String get notificationsEmptyFilteredTitle => 'No hay coincidencias';
+
+  @override
+  String get notificationsEmptyTitle =>
+      '¡Preparados, listos, a recibir notificaciones!';
+
+  @override
+  String get notificationsEmptyFilteredBody =>
+      'Prueba con otro filtro u otro término de búsqueda.';
+
+  @override
+  String get notificationsEmptyBody =>
+      'Aquí recibirás una notificación cada vez\nque pase algo importante.';
+
+  @override
+  String get searchHint => 'Buscar tableros y elementos';
+
+  @override
+  String get searchMinChars => 'Escribe al menos dos caracteres';
+
+  @override
+  String searchNoMatches(String query) {
+    return 'No hay resultados para \"$query\"';
+  }
+
+  @override
+  String get searchBoards => 'Tableros';
+
+  @override
+  String get searchItems => 'Elementos';
+
+  @override
+  String get feedTitle => 'Feed de actualizaciones';
+
+  @override
+  String feedTitleWithCount(int count) {
+    return 'Feed de actualizaciones ($count)';
+  }
+
+  @override
+  String get feedShowEverything => 'Mostrar todo';
+
+  @override
+  String get feedBookmarksOnly => 'Solo guardados';
+
+  @override
+  String get feedFilterByBoard => 'Filtrar por tablero';
+
+  @override
+  String get feedNoBookmarks => 'Aún no hay guardados';
+
+  @override
+  String get feedNoUpdates => 'Aún no hay actualizaciones';
+
+  @override
+  String get feedNoBookmarksBody =>
+      'Guarda una actualización para encontrarla aquí más tarde.';
+
+  @override
+  String get feedNoUpdatesBody =>
+      'Aquí llegan las actualizaciones de todos los tableros.';
+
+  @override
+  String get feedAllBoards => 'Todos los tableros';
+
+  @override
+  String get membersTitle => 'Miembros';
+
+  @override
+  String get membersInvite => 'Invitar';
+
+  @override
+  String membersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count miembros',
+      one: '1 miembro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String membersActiveDeactivated(int active, int deactivated) {
+    return 'Activos: $active · Desactivados: $deactivated';
+  }
+
+  @override
+  String get membersPendingInvitations => 'Invitaciones pendientes';
+
+  @override
+  String get membersInviteTeammates => 'Invitar a compañeros';
+
+  @override
+  String membersInvitationSent(String email) {
+    return 'Invitación enviada a $email';
+  }
+
+  @override
+  String get membersInviteTitle => 'Invitar a un compañero';
+
+  @override
+  String get membersEmailLabel => 'Correo electrónico';
+
+  @override
+  String get membersSendInvitation => 'Enviar invitación';
+
+  @override
+  String get membersChangeRole => 'Cambiar rol';
+
+  @override
+  String get membersYouSuffix => '(tú)';
+
+  @override
+  String get membersDeactivatedBadge => 'Desactivado';
+
+  @override
+  String get membersOptions => 'Opciones del miembro';
+
+  @override
+  String get membersReactivate => 'Reactivar';
+
+  @override
+  String get membersDeactivate => 'Desactivar';
+
+  @override
+  String get membersRemoveFromAccount => 'Quitar de la cuenta';
+
+  @override
+  String membersRoleChanged(String name, String role) {
+    return '$name ahora es $role';
+  }
+
+  @override
+  String membersDeactivateTitle(String name) {
+    return '¿Desactivar a $name?';
+  }
+
+  @override
+  String get membersDeactivateBody =>
+      'No podrá iniciar sesión en esta cuenta hasta que se reactive. Sus elementos y actualizaciones se conservan.';
+
+  @override
+  String membersDeactivated(String name) {
+    return '$name desactivado';
+  }
+
+  @override
+  String membersReactivated(String name) {
+    return '$name reactivado';
+  }
+
+  @override
+  String membersRemoveTitle(String name) {
+    return '¿Quitar a $name?';
+  }
+
+  @override
+  String get membersRemoveBody =>
+      'Perderá el acceso a esta cuenta. Sus elementos y actualizaciones se conservan.';
+
+  @override
+  String membersRemoved(String name) {
+    return '$name eliminado de la cuenta';
+  }
+
+  @override
+  String membersInvitedAs(String role) {
+    return 'Invitado como $role · pendiente';
+  }
+
+  @override
+  String get membersCopyInviteLink => 'Copiar enlace de invitación';
+
+  @override
+  String get membersInviteLinkCopied => 'Enlace de invitación copiado';
+
+  @override
+  String get membersRevoke => 'Revocar';
+
+  @override
+  String get membersRoleAdmin => 'Administrador';
+
+  @override
+  String get membersRoleMember => 'Miembro';
+
+  @override
+  String get membersRoleViewer => 'Lector';
+
+  @override
+  String get membersRoleGuest => 'Invitado';
+
+  @override
+  String get membersRoleAdminBlurb => 'Acceso total, puede gestionar miembros';
+
+  @override
+  String get membersRoleMemberBlurb => 'Puede crear y editar tableros';
+
+  @override
+  String get membersRoleViewerBlurb => 'Acceso de solo lectura';
+
+  @override
+  String get membersRoleGuestBlurb =>
+      'Solo ve los tableros compartibles a los que se le añade';
+
+  @override
+  String get archiveTitle => 'Archivo y papelera';
+
+  @override
+  String get archiveTabArchive => 'Archivo';
+
+  @override
+  String get archiveTabTrash => 'Papelera';
+
+  @override
+  String archiveDeleteTitle(String name) {
+    return '¿Eliminar \"$name\" de forma permanente?';
+  }
+
+  @override
+  String get archiveDeleteBody => 'Esta acción no se puede deshacer.';
+
+  @override
+  String get archiveDeletePermanently => 'Eliminar permanentemente';
+
+  @override
+  String archiveRestored(String name) {
+    return 'Se restauró \"$name\"';
+  }
+
+  @override
+  String archiveDeleted(String name) {
+    return 'Se eliminó \"$name\" de forma permanente';
+  }
+
+  @override
+  String get archiveBoards => 'Tableros';
+
+  @override
+  String get archiveItems => 'Elementos';
+
+  @override
+  String get archiveStampArchived => 'Archivado';
+
+  @override
+  String get archiveStampDeleted => 'Eliminado';
+
+  @override
+  String get archiveStampArchivedJustNow => 'Archivado hace un momento';
+
+  @override
+  String get archiveStampDeletedJustNow => 'Eliminado hace un momento';
+
+  @override
+  String archiveStampArchivedAgo(String time) {
+    return 'Archivado hace $time';
+  }
+
+  @override
+  String archiveStampDeletedAgo(String time) {
+    return 'Eliminado hace $time';
+  }
+
+  @override
+  String get archiveStampArchivedYesterday => 'Archivado ayer';
+
+  @override
+  String get archiveStampDeletedYesterday => 'Eliminado ayer';
+
+  @override
+  String archiveStampArchivedOn(String date) {
+    return 'Archivado el $date';
+  }
+
+  @override
+  String archiveStampDeletedOn(String date) {
+    return 'Eliminado el $date';
+  }
+
+  @override
+  String get archivePurgedSoon => 'se eliminará pronto';
+
+  @override
+  String archivePurgedIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'se eliminará en $count días',
+      one: 'se eliminará en 1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get archivePrivateBoard => 'Tablero privado';
+
+  @override
+  String get archiveShareableBoard => 'Tablero compartible';
+
+  @override
+  String archiveBoardMeta(String workspace, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos',
+      one: '1 elemento',
+    );
+    return '$workspace · $_temp0';
+  }
+
+  @override
+  String archiveInParent(String name) {
+    return 'en $name';
+  }
+
+  @override
+  String get archiveTrashEmptyTitle => 'La papelera está vacía';
+
+  @override
+  String get archiveEmptyTitle => 'No hay nada en el archivo';
+
+  @override
+  String get archiveTrashEmptyBody =>
+      'Los tableros y elementos eliminados se quedan aquí 30 días\nantes de borrarse definitivamente.';
+
+  @override
+  String get archiveEmptyBody =>
+      'Los tableros y elementos archivados aparecen aquí,\nlistos para restaurarlos cuando los necesites.';
+
+  @override
+  String get activityTitle => 'Actividad';
+
+  @override
+  String get activityGroupAll => 'Todo';
+
+  @override
+  String get activityGroupItems => 'Elementos';
+
+  @override
+  String get activityGroupValues => 'Valores';
+
+  @override
+  String get activityGroupStructure => 'Estructura';
+
+  @override
+  String get activityGroupBoard => 'Tablero';
+
+  @override
+  String get activityPerson => 'Persona';
+
+  @override
+  String get activityFilterByPerson => 'Filtrar por persona';
+
+  @override
+  String get activityAnyone => 'Cualquiera';
+
+  @override
+  String get activityUndoTitle => '¿Deshacer este cambio?';
+
+  @override
+  String activityUndoBody(String change) {
+    return 'Esto revierte \"$change\". La acción de deshacer también queda registrada.';
+  }
+
+  @override
+  String get activityUndo => 'Deshacer';
+
+  @override
+  String get activityChangeUndone => 'Cambio deshecho';
+
+  @override
+  String get activityUndoneTag => 'Deshecho';
+
+  @override
+  String get activityLoading => 'Cargando…';
+
+  @override
+  String get activityLoadMore => 'Cargar más';
+
+  @override
+  String get activityBeginningOfLog => 'Inicio del registro';
+
+  @override
+  String get activityEmptyFilteredTitle => 'Nada coincide con este filtro';
+
+  @override
+  String get activityEmptyTitle => 'Aún no hay actividad';
+
+  @override
+  String get activityEmptyFilteredBody =>
+      'Prueba con otro grupo u otra persona.';
+
+  @override
+  String get activityEmptyBody =>
+      'Todos los cambios de este tablero se registran aquí,\ny los recientes se pueden deshacer.';
+
+  @override
+  String get activityLoadOlder => 'Cargar actividad anterior';
+
+  @override
+  String get activityValueYes => 'Sí';
+
+  @override
+  String get activityValueNo => 'No';
+
+  @override
+  String get activityValueChecked => 'Marcado';
+
+  @override
+  String get activityValueUnchecked => 'Sin marcar';
+
+  @override
+  String activityValueCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count valores',
+      one: '1 valor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activityValuePeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personas',
+      one: '1 persona',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activityValueTags(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count etiquetas',
+      one: '1 etiqueta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activityValueFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count archivos',
+      one: '1 archivo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activityItemCreated(String actor) {
+    return '$actor creó este elemento';
+  }
+
+  @override
+  String activitySubitemAdded(String actor) {
+    return '$actor añadió un subelemento';
+  }
+
+  @override
+  String activityItemRenamedTo(String actor, String name) {
+    return '$actor le cambió el nombre a \"$name\"';
+  }
+
+  @override
+  String activityItemMoved(String actor) {
+    return '$actor lo movió a otro grupo';
+  }
+
+  @override
+  String activityItemMovedToBoard(String actor) {
+    return '$actor lo movió a otro tablero';
+  }
+
+  @override
+  String activityItemDuplicated(String actor) {
+    return '$actor duplicó un elemento';
+  }
+
+  @override
+  String activityItemArchived(String actor) {
+    return '$actor lo archivó';
+  }
+
+  @override
+  String activityItemTrashed(String actor) {
+    return '$actor lo eliminó';
+  }
+
+  @override
+  String activityItemRestored(String actor) {
+    return '$actor lo restauró';
+  }
+
+  @override
+  String activityColumnValueChanged(String actor, String column) {
+    return '$actor cambió $column';
+  }
+
+  @override
+  String activityValueChanged(String actor) {
+    return '$actor cambió el valor de una columna';
+  }
+
+  @override
+  String activityBoardCreated(String actor) {
+    return '$actor creó el tablero';
+  }
+
+  @override
+  String activityBoardRenamed(String actor, String name) {
+    return '$actor cambió el nombre del tablero a \"$name\"';
+  }
+
+  @override
+  String activityBoardArchived(String actor) {
+    return '$actor archivó el tablero';
+  }
+
+  @override
+  String activityBoardTrashed(String actor) {
+    return '$actor eliminó el tablero';
+  }
+
+  @override
+  String activityBoardRestored(String actor) {
+    return '$actor restauró el tablero';
+  }
+
+  @override
+  String activityGroupCreated(String actor) {
+    return '$actor añadió un grupo';
+  }
+
+  @override
+  String activityGroupRenamed(String actor, String name) {
+    return '$actor cambió el nombre de un grupo a \"$name\"';
+  }
+
+  @override
+  String activityGroupDeleted(String actor) {
+    return '$actor eliminó un grupo';
+  }
+
+  @override
+  String activityColumnCreated(String actor, String name) {
+    return '$actor añadió la columna \"$name\"';
+  }
+
+  @override
+  String activityColumnRenamed(String actor, String name) {
+    return '$actor cambió el nombre de una columna a \"$name\"';
+  }
+
+  @override
+  String activityColumnMoved(String actor) {
+    return '$actor reordenó las columnas';
+  }
+
+  @override
+  String activityColumnDeleted(String actor, String name) {
+    return '$actor eliminó la columna \"$name\"';
+  }
+
+  @override
+  String activityMemberAdded(String actor) {
+    return '$actor añadió un miembro';
+  }
+
+  @override
+  String activityMemberRemoved(String actor) {
+    return '$actor quitó a un miembro';
+  }
+
+  @override
+  String activityUndone(String actor) {
+    return '$actor deshizo un cambio';
+  }
+
+  @override
+  String activityOther(String actor, String event) {
+    return '$actor $event';
+  }
+
+  @override
+  String activityFeedItemCreated(String actor, String item) {
+    return '$actor creó \"$item\"';
+  }
+
+  @override
+  String activityFeedSubitemAdded(String actor, String item) {
+    return '$actor añadió el subelemento \"$item\"';
+  }
+
+  @override
+  String activityFeedItemRenamed(String actor, String from, String to) {
+    return '$actor cambió el nombre de \"$from\" a \"$to\"';
+  }
+
+  @override
+  String activityFeedItemMoved(String actor, String item) {
+    return '$actor movió \"$item\" a otro grupo';
+  }
+
+  @override
+  String activityFeedItemArchived(String actor, String item) {
+    return '$actor archivó \"$item\"';
+  }
+
+  @override
+  String activityFeedItemTrashed(String actor, String item) {
+    return '$actor eliminó \"$item\"';
+  }
+
+  @override
+  String activityFeedItemRestored(String actor, String item) {
+    return '$actor restauró \"$item\"';
+  }
+
+  @override
+  String activityFeedItemDuplicated(String actor, String name) {
+    return '$actor duplicó \"$name\"';
+  }
+
+  @override
+  String activityFeedColumnValueChanged(
+    String actor,
+    String column,
+    String item,
+  ) {
+    return '$actor cambió $column en \"$item\"';
+  }
+
+  @override
+  String activityFeedValueChanged(String actor, String item) {
+    return '$actor cambió un valor en \"$item\"';
+  }
+
+  @override
+  String get itemRenameTitle => 'Cambiar nombre del elemento';
+
+  @override
+  String itemArchivedToast(String name) {
+    return 'Se archivó \"$name\"';
+  }
+
+  @override
+  String itemTrashedToast(String name) {
+    return 'Se movió \"$name\" a la papelera';
+  }
+
+  @override
+  String itemDeleteTitle(String name) {
+    return '¿Eliminar \"$name\"?';
+  }
+
+  @override
+  String itemDeleteBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'El elemento y sus $count subelementos se moverán a la papelera y se eliminarán definitivamente después de 30 días, a menos que los restaures.',
+      one:
+          'El elemento y su subelemento se moverán a la papelera y se eliminarán definitivamente después de 30 días, a menos que los restaures.',
+      zero:
+          'Se moverá a la papelera y se eliminará definitivamente después de 30 días, a menos que lo restaures.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String itemCreatedAgo(String time) {
+    return 'creado $time';
+  }
+
+  @override
+  String get itemTitleFallback => 'Elemento';
+
+  @override
+  String get itemOpenBoard => 'Abrir tablero';
+
+  @override
+  String get itemTabColumns => 'Columnas';
+
+  @override
+  String get itemTabUpdates => 'Actualizaciones';
+
+  @override
+  String itemTabUpdatesCount(int count) {
+    return 'Actualizaciones ($count)';
+  }
+
+  @override
+  String get itemTabFiles => 'Archivos';
+
+  @override
+  String itemTabSubitemsCount(int count) {
+    return 'Subelementos ($count)';
+  }
+
+  @override
+  String itemInParent(String name) {
+    return 'en $name';
+  }
+
+  @override
+  String get itemParentFallback => 'elemento principal';
+
+  @override
+  String itemSetColumn(String column) {
+    return 'Establecer $column';
+  }
+
+  @override
+  String get itemActivityUndone => 'deshecho';
+
+  @override
+  String get itemUpdatesEmptyTitle =>
+      'Escribe la primera actualización de este elemento';
+
+  @override
+  String get itemUpdatesEmptyBody =>
+      'Menciona a alguien o sube archivos para compartirlos\ncon tu equipo';
+
+  @override
+  String get itemWriteUpdateHint =>
+      'Escribe una actualización… (@nombre para mencionar)';
+
+  @override
+  String get itemWriteReplyHint => 'Escribe una respuesta…';
+
+  @override
+  String get itemFilesEmptyTitle => 'No hay archivos en este elemento';
+
+  @override
+  String get itemFilesEmptyBody =>
+      'Sube archivos para tener todo lo de este\nelemento en un solo lugar.';
+
+  @override
+  String get itemUploadFile => 'Subir archivo';
+
+  @override
+  String get itemDeleteFile => 'Eliminar archivo';
+
+  @override
+  String get itemSubitemsEmptyTitle => 'Aún no hay subelementos';
+
+  @override
+  String get itemSubitemsEmptyBody =>
+      'Divide este elemento en pasos más pequeños\nque puedas seguir uno a uno.';
+
+  @override
+  String get itemSubitemsEmptyReadOnly =>
+      'Este elemento no se ha dividido en pasos.';
+
+  @override
+  String get itemSubitemActions => 'Acciones del subelemento';
+
+  @override
+  String get itemAddSubitem => 'Añadir subelemento';
+
+  @override
+  String get itemSetShort => 'Establecer';
+}

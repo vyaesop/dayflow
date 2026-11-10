@@ -441,6 +441,23 @@ export class BoardAccessService {
     };
   }
 
+  /**
+   * Column ids, across every board the caller can see, whose cells they may
+   * not see — for SQL read paths spanning boards (cross-board query, search):
+   * bind as `not (column_id = any($hidden::uuid[]))`.
+   */
+  async hiddenColumnIdsInAccount(auth: AuthContext): Promise<string[]> {
+    if (auth.role === 'admin') return [];
+    const rows = await this.db
+      .selectDistinct({ boardId: columns.boardId })
+      .from(columns)
+      .innerJoin(boards, eq(boards.id, columns.boardId))
+      .where(and(sql`${columns.permissions} is not null`, eq(boards.accountId, auth.accountId), this.visibleTo(auth)));
+    if (rows.length === 0) return [];
+    const redactor = await this.redactorFor(auth, rows.map((r) => r.boardId));
+    return rows.flatMap((r) => [...redactor.hidden(r.boardId)]);
+  }
+
   /** Of `boardIds`, those the caller owns (directly or via a team). */
   private async managedBoards(auth: AuthContext, boardIds: string[]): Promise<Set<string>> {
     if (auth.role === 'admin') return new Set(boardIds);

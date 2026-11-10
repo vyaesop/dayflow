@@ -237,6 +237,16 @@ export class CreateItemDto {
   @ValidateIf((_, value) => value !== null)
   @IsUUID()
   afterItemId?: string | null;
+
+  @ApiPropertyOptional({
+    description:
+      'Initial cell values keyed by item-level column id (same shapes as PUT /items/:id/columns/:columnId). ' +
+      'Validated like cell writes, incl. status workflows and the required columns of an item type.',
+    example: { '<itemTypeColumnId>': { typeId: 'bug' } },
+  })
+  @IsOptional()
+  @IsObject()
+  values?: Record<string, unknown>;
 }
 
 export class CreateSubitemDto {
@@ -288,6 +298,15 @@ export class MoveToBoardDto {
   @ApiProperty({ description: 'Group on the destination board' })
   @IsUUID()
   groupId!: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Arriving status per destination status column ({columnId: labelId | null}); use it when the destination ' +
+      "workflow refuses the mapped status (422 workflow_transition_not_allowed lists the allowed labels)",
+  })
+  @IsOptional()
+  @IsObject()
+  statusLabels?: Record<string, string | null>;
 }
 
 export class SetCellValueDto {

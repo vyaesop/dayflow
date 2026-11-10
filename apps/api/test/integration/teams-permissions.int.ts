@@ -324,6 +324,22 @@ describe('column permissions', () => {
     expect(csv).not.toContain(String(SECRET));
     expect(expectStatus(await bob.call('GET', `/v1/boards/${boardId}/export.csv`), 200).body).toContain(String(SECRET));
 
+    // Paged items, cross-board query and full-text search strip / skip it too.
+    const secretText = expectStatus(await admin.call('POST', `/v1/boards/${boardId}/columns`, { type: 'text', title: 'Secret notes' }), 201).body;
+    expectStatus(await admin.call('PUT', `/v1/columns/${secretText.id}/permissions`, { permissions: { view: { userIds: [bob.userId] } } }), 200);
+    const word = `zebrafish${tag()}`;
+    expectStatus(await admin.call('PUT', `/v1/items/${item.id}/columns/${secretText.id}`, { value: { text: `the ${word} plan` } }), 200);
+    const paged = expectStatus(await alice.call('GET', `/v1/boards/${boardId}/items`), 200).body;
+    expect(paged.items.length).toBeGreaterThan(0);
+    expect(leaks(paged) || JSON.stringify(paged).includes(word)).toBe(false);
+    expect(leaks(expectStatus(await bob.call('GET', `/v1/boards/${boardId}/items`), 200).body)).toBe(true);
+    const cross = await alice.call('POST', '/v1/items/query', { boardIds: [boardId] });
+    expect(cross.status).toBeLessThan(300);
+    expect(leaks(cross.body)).toBe(false);
+    const found = expectStatus(await alice.call('GET', `/v1/search/full?q=${word}`), 200).body;
+    expect(found.items).toEqual([]);
+    expect(JSON.stringify(expectStatus(await bob.call('GET', `/v1/search/full?q=${word}`), 200).body)).toContain(item.id);
+
     // Duplicating returns the copy stripped too.
     const dup = expectStatus(await alice.call('POST', `/v1/items/${item.id}/duplicate`), 201).body;
     expect(leaks(dup)).toBe(false);

@@ -3,6 +3,7 @@ import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger'
 import { CurrentAuth } from '../../common/current-auth.decorator';
 import { JwtAuthGuard } from '../../common/jwt-auth.guard';
 import type { AuthContext } from '../../common/auth-context';
+import { FullSearchQueryDto } from '../query/dto/query.dto';
 import { SearchService } from './search.service';
 
 @ApiTags('search')
@@ -17,5 +18,14 @@ export class SearchController {
   @ApiQuery({ name: 'q', required: true, example: 'launch' })
   run(@CurrentAuth() auth: AuthContext, @Query('q') q = '') {
     return this.search.search(auth, q);
+  }
+
+  @Get('search/full')
+  @ApiOperation({
+    summary:
+      'Full-text search: boards, items (names and text cells), updates, files and people, ranked, with highlights',
+  })
+  full(@CurrentAuth() auth: AuthContext, @Query() dto: FullSearchQueryDto) {
+    return this.search.fullSearch(auth, dto);
   }
 }

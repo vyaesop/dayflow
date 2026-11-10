@@ -8,6 +8,9 @@ import '../../core/api/api_exception.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
+import '../../l10n/locale_controller.dart';
+import '../../ui/layout/adaptive.dart';
 import '../../ui/widgets/df_avatar.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
@@ -30,16 +33,38 @@ final accountDeletionProvider =
   );
 });
 
-const _personalStatuses = <({String? key, String label, IconData icon})>[
-  (key: null, label: 'No status', icon: Icons.remove_circle_outline_rounded),
-  (key: 'working_from_home', label: 'Working from home', icon: Icons.home_work_outlined),
-  (key: 'out_sick', label: 'Out sick', icon: Icons.sick_outlined),
-  (key: 'on_break', label: 'On a break', icon: Icons.coffee_outlined),
-  (key: 'out_of_office', label: 'Out of office', icon: Icons.luggage_outlined),
-  (key: 'working_outside', label: 'Working outside', icon: Icons.park_outlined),
-  (key: 'family_time', label: 'Family time', icon: Icons.family_restroom_rounded),
-  (key: 'do_not_disturb', label: 'Do not disturb', icon: Icons.do_not_disturb_on_outlined),
+/// Personal statuses in picker order; `key` is what `PATCH /me` stores.
+const _personalStatuses = <({String? key, IconData icon})>[
+  (key: null, icon: Icons.remove_circle_outline_rounded),
+  (key: 'working_from_home', icon: Icons.home_work_outlined),
+  (key: 'out_sick', icon: Icons.sick_outlined),
+  (key: 'on_break', icon: Icons.coffee_outlined),
+  (key: 'out_of_office', icon: Icons.luggage_outlined),
+  (key: 'working_outside', icon: Icons.park_outlined),
+  (key: 'family_time', icon: Icons.family_restroom_rounded),
+  (key: 'do_not_disturb', icon: Icons.do_not_disturb_on_outlined),
 ];
+
+String _personalStatusLabel(AppLocalizations l10n, String? key) => switch (key) {
+      'working_from_home' => l10n.settingsStatusWorkingFromHome,
+      'out_sick' => l10n.settingsStatusOutSick,
+      'on_break' => l10n.settingsStatusOnBreak,
+      'out_of_office' => l10n.settingsStatusOutOfOffice,
+      'working_outside' => l10n.settingsStatusWorkingOutside,
+      'family_time' => l10n.settingsStatusFamilyTime,
+      'do_not_disturb' => l10n.settingsStatusDoNotDisturb,
+      _ => l10n.settingsStatusNone,
+    };
+
+/// Display name of an account role ("admin" → "Admin"); unknown roles are
+/// shown as the server sent them.
+String accountRoleLabel(AppLocalizations l10n, String role) => switch (role) {
+      'admin' => l10n.settingsRoleAdmin,
+      'member' => l10n.settingsRoleMember,
+      'viewer' => l10n.settingsRoleViewer,
+      'guest' => l10n.settingsRoleGuest,
+      _ => role,
+    };
 
 /// Editable profile plus account info and the account switcher.
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -57,7 +82,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     try {
       final json = await ApiClient.instance.patch('/me', body: body);
       ref.read(authControllerProvider.notifier).updateMe(Me.fromJson(json));
-      if (mounted) showDfToast(context, 'Saved');
+      if (mounted) showDfToast(context, context.l10n.commonSaved);
     } on ApiException catch (e) {
       if (mounted) showDfToast(context, e.message, icon: Icons.error_outline_rounded);
     } finally {
@@ -66,7 +91,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Future<void> _editName(Me me) async {
-    final name = await promptForText(context, title: 'Your name', initial: me.fullName);
+    final name = await promptForText(context, title: context.l10n.settingsYourName, initial: me.fullName);
     if (name == null || name.isEmpty || name == me.fullName) return;
     await _patch({'fullName': name});
   }
@@ -83,7 +108,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         filename: file.name,
       );
       ref.read(authControllerProvider.notifier).updateMe(Me.fromJson(json));
-      if (mounted) showDfToast(context, 'Profile photo updated');
+      if (mounted) showDfToast(context, context.l10n.settingsPhotoUpdated);
     } on ApiException catch (e) {
       if (mounted) showDfToast(context, e.message, icon: Icons.error_outline_rounded);
     } finally {
@@ -94,23 +119,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   Future<void> _changePassword() async {
     final current = TextEditingController();
     final next = TextEditingController();
+    final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Change password', style: Theme.of(dialogContext).textTheme.titleMedium),
+        title: Text(l10n.settingsChangePassword, style: Theme.of(dialogContext).textTheme.titleMedium),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
-          DfTextField(controller: current, label: 'Current password', obscure: true, autofocus: true),
+          DfTextField(controller: current, label: l10n.settingsCurrentPassword, obscure: true, autofocus: true),
           const SizedBox(height: DfSpacing.sm),
-          DfTextField(controller: next, label: 'New password (8+ characters)', obscure: true),
+          DfTextField(controller: next, label: l10n.settingsNewPassword, obscure: true),
           const SizedBox(height: DfSpacing.xs),
           Text(
-            'Changing your password signs out your other sessions.',
+            l10n.settingsChangePasswordNote,
             style: Theme.of(dialogContext).textTheme.labelSmall,
           ),
         ]),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Change')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(l10n.commonCancel)),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(l10n.settingsChange)),
         ],
       ),
     );
@@ -124,7 +150,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         'currentPassword': current.text,
         'newPassword': next.text,
       });
-      if (mounted) showDfToast(context, 'Password changed');
+      if (mounted) showDfToast(context, l10n.settingsPasswordChanged);
     } on ApiException catch (e) {
       if (mounted) showDfToast(context, e.message, icon: Icons.error_outline_rounded);
     } finally {
@@ -134,11 +160,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Future<void> _sendFeedback() async {
-    final message = await promptForText(context, title: 'Send feedback', hint: "What's on your mind?");
+    final l10n = context.l10n;
+    final message = await promptForText(context, title: l10n.settingsSendFeedback, hint: l10n.settingsFeedbackHint);
     if (message == null || message.isEmpty) return;
     try {
       await ApiClient.instance.post('/me/feedback', body: {'message': message});
-      if (mounted) showDfToast(context, 'Your request was sent');
+      if (mounted) showDfToast(context, l10n.settingsFeedbackSent);
     } on ApiException catch (e) {
       if (mounted) showDfToast(context, e.message, icon: Icons.error_outline_rounded);
     }
@@ -157,20 +184,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Future<void> _scheduleAccountDeletion(Me me, int graceDays) async {
+    final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Delete ${me.account.name}?', style: Theme.of(dialogContext).textTheme.titleMedium),
+        title: Text(l10n.settingsDeleteAccountTitle(me.account.name), style: Theme.of(dialogContext).textTheme.titleMedium),
         content: Text(
-          'Everything in this account — boards, items, files, and members — will be permanently '
-          'deleted in $graceDays days. Until then any admin can cancel from this screen.',
+          l10n.settingsDeleteAccountBody(graceDays),
           style: Theme.of(dialogContext).textTheme.bodySmall,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Keep account')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(l10n.settingsKeepAccount)),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Schedule deletion', style: TextStyle(color: DfColors.danger)),
+            child: Text(l10n.settingsScheduleDeletion, style: const TextStyle(color: DfColors.danger)),
           ),
         ],
       ),
@@ -179,7 +206,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     try {
       await ApiClient.instance.post('/admin/account/deletion');
       ref.invalidate(accountDeletionProvider);
-      if (mounted) showDfToast(context, 'Deletion scheduled — cancel any time in the next $graceDays days');
+      if (mounted) showDfToast(context, l10n.settingsDeletionScheduled(graceDays));
     } on ApiException catch (e) {
       if (mounted) showDfToast(context, e.message, icon: Icons.error_outline_rounded);
     }
@@ -189,14 +216,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     try {
       await ApiClient.instance.delete('/admin/account/deletion');
       ref.invalidate(accountDeletionProvider);
-      if (mounted) showDfToast(context, 'Deletion cancelled — the account stays');
+      if (mounted) showDfToast(context, context.l10n.settingsDeletionCancelled);
     } on ApiException catch (e) {
       if (mounted) showDfToast(context, e.message, icon: Icons.error_outline_rounded);
     }
   }
 
   Future<void> _editStatus(Me me) async {
-    final picked = await showModalBottomSheet<({String? key, String label, IconData icon})>(
+    final picked = await showModalBottomSheet<({String? key, IconData icon})>(
       context: context,
       builder: (sheetContext) => SafeArea(
         child: ListView(
@@ -204,12 +231,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.all(DfSpacing.md),
-              child: Text('Set your status', style: Theme.of(sheetContext).textTheme.titleMedium),
+              child: Text(sheetContext.l10n.settingsSetStatus, style: Theme.of(sheetContext).textTheme.titleMedium),
             ),
             for (final status in _personalStatuses)
               ListTile(
                 leading: Icon(status.icon, color: DfColors.primary, size: 20),
-                title: Text(status.label),
+                title: Text(_personalStatusLabel(sheetContext.l10n, status.key)),
                 trailing: status.key == me.personalStatus
                     ? const Icon(Icons.check_rounded, color: DfColors.primary)
                     : null,
@@ -228,19 +255,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final auth = ref.watch(authControllerProvider);
     final me = auth is SignedIn ? auth.me : null;
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     if (me == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Settings'), leading: BackButton(onPressed: () => context.pop())),
+        appBar: AppBar(title: Text(l10n.navSettings), leading: BackButton(onPressed: () => context.pop())),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
 
-    final status = _personalStatuses.where((s) => s.key == me.personalStatus).firstOrNull;
-
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Settings'),
+        title: Text(l10n.navSettings),
         leading: BackButton(onPressed: () => context.pop()),
         actions: [
           if (_saving)
@@ -252,32 +278,37 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
         ],
       ),
-      body: ListView(
+      body: DfMaxWidth(
+        child: ListView(
         padding: const EdgeInsets.all(DfSpacing.md),
         children: [
           Center(
             child: Column(children: [
               // Tapping the avatar uploads a new photo (photos-from-device;
               // the design's selfie option needs a camera plugin).
-              GestureDetector(
-                onTap: _uploadAvatar,
-                child: Stack(children: [
-                  DfAvatar(name: me.fullName, seed: me.id, imageUrl: me.avatarUrl, size: 72),
-                  Positioned(
-                    right: 0,
-                    bottom: 0,
-                    child: Container(
-                      width: 24,
-                      height: 24,
-                      decoration: BoxDecoration(
-                        color: DfColors.primary,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Theme.of(context).scaffoldBackgroundColor, width: 2),
+              Semantics(
+                button: true,
+                label: l10n.settingsChangePhoto,
+                child: GestureDetector(
+                  onTap: _uploadAvatar,
+                  child: Stack(children: [
+                    DfAvatar(name: me.fullName, seed: me.id, imageUrl: me.avatarUrl, size: 72),
+                    Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: Container(
+                        width: 24,
+                        height: 24,
+                        decoration: BoxDecoration(
+                          color: DfColors.primary,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Theme.of(context).scaffoldBackgroundColor, width: 2),
+                        ),
+                        child: const Icon(Icons.photo_camera_rounded, size: 12, color: Colors.white),
                       ),
-                      child: const Icon(Icons.photo_camera_rounded, size: 12, color: Colors.white),
                     ),
-                  ),
-                ]),
+                  ]),
+                ),
               ),
               const SizedBox(height: DfSpacing.xs),
               Text(me.fullName, style: text.titleLarge),
@@ -285,26 +316,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ]),
           ),
           const SizedBox(height: DfSpacing.lg),
-          Text('Profile', style: text.labelMedium),
+          Text(l10n.settingsProfile, style: text.labelMedium),
           const SizedBox(height: DfSpacing.xs),
           DfCard(
             padding: EdgeInsets.zero,
             child: Column(children: [
-              _EditRow(label: 'Name', value: me.fullName, onTap: () => _editName(me)),
+              _EditRow(label: l10n.settingsName, value: me.fullName, onTap: () => _editName(me)),
               const Divider(height: 1),
               _EditRow(
-                label: 'Status',
-                value: status?.label ?? 'No status',
+                label: l10n.settingsStatus,
+                value: _personalStatusLabel(l10n, me.personalStatus),
                 onTap: () => _editStatus(me),
               ),
               const Divider(height: 1),
-              _EditRow(label: 'Email', value: me.email, onTap: null),
+              _EditRow(label: l10n.settingsEmail, value: me.email, onTap: null),
               const Divider(height: 1),
-              _EditRow(label: 'Password', value: 'Change', onTap: _changePassword),
+              _EditRow(label: l10n.settingsPassword, value: l10n.settingsChange, onTap: _changePassword),
             ]),
           ),
           const SizedBox(height: DfSpacing.md),
-          Text('Notifications', style: text.labelMedium),
+          Text(l10n.settingsNotificationsSection, style: text.labelMedium),
           const SizedBox(height: DfSpacing.xs),
           Consumer(builder: (context, ref, _) {
             final prefs = ref.watch(notificationPrefsProvider);
@@ -325,16 +356,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   SwitchListTile(
                     value: p.pushEnabled,
                     onChanged: (value) => _toggleNotificationPref(push: value),
-                    title: Text('Push notifications', style: text.titleSmall),
-                    subtitle: Text('Mentions, assignments and replies', style: text.bodySmall),
+                    title: Text(l10n.settingsPushNotifications, style: text.titleSmall),
+                    subtitle: Text(l10n.settingsPushNotificationsSubtitle, style: text.bodySmall),
                     dense: true,
                   ),
                   const Divider(height: 1),
                   SwitchListTile(
                     value: p.emailEnabled,
                     onChanged: (value) => _toggleNotificationPref(email: value),
-                    title: Text('Email notifications', style: text.titleSmall),
-                    subtitle: Text('A summary when you are away', style: text.bodySmall),
+                    title: Text(l10n.settingsEmailNotifications, style: text.titleSmall),
+                    subtitle: Text(l10n.settingsEmailNotificationsSubtitle, style: text.bodySmall),
                     dense: true,
                   ),
                 ]),
@@ -342,32 +373,36 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             );
           }),
           const SizedBox(height: DfSpacing.md),
-          Text('Support', style: text.labelMedium),
+          Text(l10n.settingsPreferences, style: text.labelMedium),
+          const SizedBox(height: DfSpacing.xs),
+          DfCard(padding: EdgeInsets.zero, child: const LanguageTile()),
+          const SizedBox(height: DfSpacing.md),
+          Text(l10n.settingsSupport, style: text.labelMedium),
           const SizedBox(height: DfSpacing.xs),
           DfCard(
             padding: EdgeInsets.zero,
-            child: _EditRow(label: 'Send feedback', value: '', onTap: _sendFeedback),
+            child: _EditRow(label: l10n.settingsSendFeedback, value: '', onTap: _sendFeedback),
           ),
           const SizedBox(height: DfSpacing.md),
-          Text('Account', style: text.labelMedium),
+          Text(l10n.settingsAccount, style: text.labelMedium),
           const SizedBox(height: DfSpacing.xs),
           DfCard(
             padding: EdgeInsets.zero,
             child: Column(children: [
-              _EditRow(label: 'Account', value: me.account.name, onTap: null),
+              _EditRow(label: l10n.settingsAccount, value: me.account.name, onTap: null),
               const Divider(height: 1),
-              _EditRow(label: 'Your role', value: me.account.role, onTap: null),
+              _EditRow(label: l10n.settingsYourRole, value: accountRoleLabel(l10n, me.account.role), onTap: null),
               const Divider(height: 1),
               _EditRow(
-                label: 'Members',
-                value: 'Manage',
+                label: l10n.settingsMembers,
+                value: l10n.settingsManage,
                 onTap: () => context.push('/members'),
               ),
             ]),
           ),
           if (me.accounts.length > 1) ...[
             const SizedBox(height: DfSpacing.md),
-            Text('Switch account', style: text.labelMedium),
+            Text(l10n.settingsSwitchAccount, style: text.labelMedium),
             const SizedBox(height: DfSpacing.xs),
             for (final account in me.accounts)
               Padding(
@@ -379,7 +414,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       : () async {
                           await ref.read(authControllerProvider.notifier).switchAccount(account.id);
                           ref.invalidate(memberDirectoryProvider);
-                          if (context.mounted) showDfToast(context, 'Switched to ${account.name}');
+                          if (context.mounted) showDfToast(context, l10n.settingsSwitchedTo(account.name));
                         },
                   child: Row(children: [
                     DfAvatar(name: account.name, seed: account.id, size: 36),
@@ -387,7 +422,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text(account.name, style: text.titleMedium),
-                        Text(account.role, style: text.labelSmall),
+                        Text(accountRoleLabel(l10n, account.role), style: text.labelSmall),
                       ]),
                     ),
                     if (account.id == me.account.id)
@@ -398,7 +433,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ],
           if (me.account.role == 'admin') ...[
             const SizedBox(height: DfSpacing.md),
-            Text('Danger zone', style: text.labelMedium),
+            Text(l10n.settingsDangerZone, style: text.labelMedium),
             const SizedBox(height: DfSpacing.xs),
             Consumer(builder: (context, ref, _) {
               final deletion = ref.watch(accountDeletionProvider);
@@ -409,8 +444,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ? DfCard(
                         padding: EdgeInsets.zero,
                         child: _EditRow(
-                          label: 'Delete this account',
-                          value: '${status.graceDays}-day grace period',
+                          label: l10n.settingsDeleteThisAccount,
+                          value: l10n.settingsGracePeriod(status.graceDays),
                           onTap: () => _scheduleAccountDeletion(me, status.graceDays),
                         ),
                       )
@@ -421,15 +456,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             const SizedBox(width: DfSpacing.xs),
                             Expanded(
                               child: Text(
-                                'This account will be permanently deleted on '
-                                '${MaterialLocalizations.of(context).formatMediumDate(status.scheduledAt!.toLocal())}.',
+                                l10n.settingsDeletionDate(DfFormat.date(context, status.scheduledAt!.toLocal())),
                                 style: text.titleSmall?.copyWith(color: DfColors.danger),
                               ),
                             ),
                           ]),
                           const SizedBox(height: DfSpacing.sm),
                           DfButton(
-                            label: 'Cancel deletion',
+                            label: l10n.settingsCancelDeletion,
                             variant: DfButtonVariant.tonal,
                             onPressed: _cancelAccountDeletion,
                           ),
@@ -440,12 +474,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ],
           const SizedBox(height: DfSpacing.lg),
           DfButton(
-            label: 'Log out',
+            label: l10n.settingsLogOut,
             variant: DfButtonVariant.danger,
             onPressed: () => ref.read(authControllerProvider.notifier).logout(),
           ),
         ],
-      ),
+      )),
     );
   }
 }

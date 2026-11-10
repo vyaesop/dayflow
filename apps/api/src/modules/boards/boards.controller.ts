@@ -1,10 +1,12 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
   Get,
   Header,
   Param,
+  ParseIntPipe,
   ParseUUIDPipe,
   Patch,
   Post,
@@ -20,7 +22,7 @@ import { JwtAuthGuard } from '../../common/jwt-auth.guard';
 import type { AuthContext } from '../../common/auth-context';
 import { BoardExportService } from './board-export.service';
 import { BoardMembersService } from './board-members.service';
-import { BoardsService } from './boards.service';
+import { BoardsService, type GetBoardOptions } from './boards.service';
 import { BoardWritesService } from './board-writes.service';
 import { ItemWritesService } from './item-writes.service';
 import {
@@ -75,9 +77,25 @@ export class BoardsController {
   }
 
   @Get('boards/:id')
-  @ApiOperation({ summary: 'Full board payload: columns, groups, items (with subitems), values, members, views' })
-  getBoard(@CurrentAuth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string) {
-    return this.boards.getBoard(auth, id);
+  @ApiOperation({
+    summary: 'Board payload: columns, groups, items (with subitems), values, members, views, item counts',
+    description:
+      'items=all (default) returns every item; items=none returns structure only (groups with empty item lists, ' +
+      'plus itemCount/groupItemCounts); items=auto returns items only when itemCount <= maxItems (default 1000). ' +
+      'itemsIncluded says which happened; page the rest with GET /boards/:id/items.',
+  })
+  @ApiQuery({ name: 'items', required: false, enum: ['all', 'none', 'auto'] })
+  @ApiQuery({ name: 'maxItems', required: false, description: 'Threshold for items=auto (default 1000)' })
+  getBoard(
+    @CurrentAuth() auth: AuthContext,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query('items') itemsMode?: string,
+    @Query('maxItems', new ParseIntPipe({ optional: true })) maxItems?: number,
+  ) {
+    if (itemsMode !== undefined && !['all', 'none', 'auto'].includes(itemsMode)) {
+      throw new BadRequestException('items must be all, none or auto');
+    }
+    return this.boards.getBoard(auth, id, { items: itemsMode as GetBoardOptions['items'], maxItems });
   }
 
   @Get('boards/:id/export.csv')

@@ -1,5 +1,5 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { and, asc, count, eq, inArray } from 'drizzle-orm';
+import { and, asc, count, eq, isNull } from 'drizzle-orm';
 import { Database, DRIZZLE } from '../../db/db.module';
 import { boardIsLive, itemIsLive } from '../../db/live';
 import {
@@ -22,6 +22,7 @@ import type { AuthContext } from '../../common/auth-context';
 import { BoardAccessService } from '../access/board-access.service';
 import { BoardContextService } from '../access/board-context.service';
 import { canEditColumn, hiddenColumnIdsFor, type ColumnViewer } from '../access/column-permissions';
+import { itemFields } from './item-loader';
 import { presentColumn, presentGroup, presentItem, type ColumnPayload, type GroupPayload } from './presenters';
 
 export interface ViewPayload {
@@ -70,6 +71,16 @@ export interface BoardPayload {
     /** Your teams, to evaluate team assignment client-side. */
     teamIds: string[];
   };
+  /** Live top-level items on the board, whether or not they are included. */
+  itemCount: number;
+  /** Live top-level items per group id. */
+  groupItemCounts: Record<string, number>;
+  /**
+   * False when the groups were returned without their items (`items=none`,
+   * or `items=auto` over the threshold); page them with
+   * `GET /boards/:id/items` instead.
+   */
+  itemsIncluded: boolean;
   /**
    * The board's event sequence, read before the rest of the snapshot: the
    * payload reflects every event up to `seq` (and possibly a few after).
@@ -78,6 +89,21 @@ export interface BoardPayload {
    */
   seq: number;
 }
+
+/**
+ * How much of the board `getBoard` returns:
+ * - `all` (default, the original payload): every item with values and subitems.
+ * - `none`: structure only — columns, groups (empty), views, members, counts.
+ * - `auto`: `all` when the board has at most `maxItems` items, else `none`.
+ *   Lets a client load small boards in one round trip and switch to paging
+ *   for large ones without knowing the size up front.
+ */
+export interface GetBoardOptions {
+  items?: 'all' | 'none' | 'auto';
+  maxItems?: number;
+}
+
+export const DEFAULT_AUTO_MAX_ITEMS = 1000;
 
 export function presentView(view: typeof boardViews.$inferSelect): ViewPayload {
   return {
@@ -102,7 +128,7 @@ export class BoardsService {
     private readonly ctx: BoardContextService,
   ) {}
 
-  async getBoard(auth: AuthContext, boardId: string): Promise<BoardPayload> {
+  async getBoard(auth: AuthContext, boardId: string, options: GetBoardOptions = {}): Promise<BoardPayload> {
     const [board] = await this.db
       .select({
         id: boards.id,
@@ -122,14 +148,26 @@ export class BoardsService {
       .limit(1);
     if (!board) throw new NotFoundException('Board not found');
 
+    const groupCounts = await this.db
+      .select({ groupId: items.groupId, n: count() })
+      .from(items)
+      .where(and(eq(items.boardId, boardId), isNull(items.parentItemId), itemIsLive()))
+      .groupBy(items.groupId);
+    const groupItemCounts = Object.fromEntries(groupCounts.map((g) => [g.groupId, Number(g.n)]));
+    const itemCount = groupCounts.reduce((sum, g) => sum + Number(g.n), 0);
+    const mode = options.items ?? 'all';
+    const includeItems = mode === 'all' || (mode === 'auto' && itemCount <= (options.maxItems ?? DEFAULT_AUTO_MAX_ITEMS));
+
     const [cols, groupRows, itemRows, memberRows, favorite, viewRows, access, teamRows] = await Promise.all([
       this.db.select().from(columns).where(eq(columns.boardId, boardId)).orderBy(asc(columns.position)),
       this.db.select().from(groups).where(eq(groups.boardId, boardId)).orderBy(asc(groups.position)),
-      this.db
-        .select()
-        .from(items)
-        .where(and(eq(items.boardId, boardId), itemIsLive()))
-        .orderBy(asc(items.position)),
+      includeItems
+        ? this.db
+            .select(itemFields)
+            .from(items)
+            .where(and(eq(items.boardId, boardId), itemIsLive()))
+            .orderBy(asc(items.position))
+        : Promise.resolve([]),
       this.db
         .select({
           userId: boardMembers.userId,
@@ -166,14 +204,23 @@ export class BoardsService {
       : hiddenColumnIdsFor(cols, { userId: auth.userId, teamIds: access.profile.teamIds, isManager: false });
     const viewer: ColumnViewer = { userId: auth.userId, teamIds: access.profile.teamIds, isManager: access.profile.isManager };
 
-    const itemIds = itemRows.map((i) => i.id);
+    // Joined rather than `inArray(itemIds)`: one bind parameter per item
+    // broke boards past 65,535 items (the Postgres protocol limit).
+    const liveOnBoard = and(eq(items.boardId, boardId), itemIsLive());
     const [valueRows, updateCounts] = await Promise.all([
-      itemIds.length ? this.db.select().from(columnValues).where(inArray(columnValues.itemId, itemIds)) : Promise.resolve([]),
-      itemIds.length
+      itemRows.length
+        ? this.db
+            .select({ itemId: columnValues.itemId, columnId: columnValues.columnId, value: columnValues.value })
+            .from(columnValues)
+            .innerJoin(items, eq(columnValues.itemId, items.id))
+            .where(liveOnBoard)
+        : Promise.resolve([]),
+      itemRows.length
         ? this.db
             .select({ itemId: updates.itemId, n: count() })
             .from(updates)
-            .where(inArray(updates.itemId, itemIds))
+            .innerJoin(items, eq(updates.itemId, items.id))
+            .where(liveOnBoard)
             .groupBy(updates.itemId)
         : Promise.resolve([] as Array<{ itemId: string | null; n: number }>),
     ]);
@@ -238,6 +285,9 @@ export class BoardsService {
         canPostUpdates: access.canPostUpdates,
         teamIds: access.profile.teamIds,
       },
+      itemCount,
+      groupItemCounts,
+      itemsIncluded: includeItems,
       seq: Number(board.seq),
     };
   }

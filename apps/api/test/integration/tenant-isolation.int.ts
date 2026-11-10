@@ -130,6 +130,10 @@ function fill(path: string, values: Record<string, string>): string {
 }
 
 function leaks(body: unknown): string | null {
+  // Search echoes the query string it was given; that is A's own input.
+  if (body && typeof body === 'object' && (body as { query?: unknown }).query === marker) {
+    body = { ...(body as Record<string, unknown>), query: null };
+  }
   const text = typeof body === 'string' ? body : JSON.stringify(body ?? '');
   if (text.includes(marker)) return 'marker';
   for (const [label, id] of bIds) if (text.includes(id)) return label;
@@ -194,6 +198,9 @@ describe('tenant isolation', () => {
     expect((await a.call('GET', `/v1/items/${item.id}/move-preview?boardId=${bIds.get('board')}`)).status).toBe(404);
     expect((await a.call('GET', `/v1/boards/${board.id}/export.csv?viewId=${bIds.get('view')}`)).status).toBe(404);
     expect((await a.call('GET', `/v1/boards/${board.id}/activity?itemId=${bIds.get('item')}`)).body.entries).toEqual([]);
+    const cross = await a.call('POST', '/v1/items/query', { boardIds: [bIds.get('board')], assigneeIds: [b.userId], q: 'Item' });
+    expect(cross.status).toBeLessThan(500);
+    expect(leaks(cross.body)).toBeNull();
     expect((await a.call('POST', `/v1/items/${item.id}/move-to-board`, { boardId: bIds.get('board'), groupId: bIds.get('group') })).status).toBe(404);
   });
 

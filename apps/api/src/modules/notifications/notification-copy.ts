@@ -9,6 +9,8 @@ interface CopyPayload {
   itemName?: string;
   accountName?: string;
   snippet?: string;
+  /** Automation notifications: the rendered message. */
+  message?: string;
 }
 
 export function describeNotification(
@@ -46,6 +48,13 @@ export function describeNotification(
         subject: `${actor} added you to ${payload.boardName ?? 'a board'}`,
         line: `${actor} added you to the board “${payload.boardName ?? 'a board'}”.`,
       };
+    case 'automation': {
+      const message = payload.message || `Update on “${item}”`;
+      return {
+        subject: message.length > 80 ? `${message.slice(0, 77)}…` : message,
+        line: `${message}${payload.boardName ? ` (automation on ${payload.boardName})` : ''}`,
+      };
+    }
     default:
       // Unknown types stay in-app only rather than sending a confusing email.
       return null;

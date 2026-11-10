@@ -40,8 +40,36 @@
     {
       "idx": 5,
       "version": "7",
-      "when": 1793559414714,
-      "tag": "0005_teams_permissions",
+      "when": 1793559447374,
+      "tag": "0005_automations",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794325011960,
+      "tag": "0006_agile",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1794325722678,
+      "tag": "0007_search_extensions",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1794325726120,
+      "tag": "0008_query_layer_indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1794336130489,
+      "tag": "0009_teams_permissions",
       "breakpoints": true
     }
   ]

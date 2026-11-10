@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import 'view_engine.dart';
 
 /// Footer under a group's items: one compact line per visible column that
@@ -16,8 +17,9 @@ class SummaryFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rows = <Widget>[];
+    final locale = context.localeTag;
     for (final column in columns) {
-      final summary = summarize(column, items);
+      final summary = summarize(column, items, locale: locale);
       if (summary == null) continue;
       rows.add(_SummaryRow(column: column, summary: summary));
     }
@@ -45,18 +47,7 @@ class _SummaryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme.labelSmall;
-    final Widget value = switch (summary) {
-      NumberSummary(:final formatted, :final mode) => Text(
-          '${_modeLabel(mode)} $formatted',
-          style: text?.copyWith(fontWeight: FontWeight.w600),
-        ),
-      RatingSummary(:final formatted) => Text(formatted, style: text?.copyWith(fontWeight: FontWeight.w600)),
-      CheckboxSummary(:final formatted) => Text(formatted, style: text?.copyWith(fontWeight: FontWeight.w600)),
-      PeopleSummary(:final distinct) =>
-        Text(distinct == 1 ? '1 person' : '$distinct people', style: text?.copyWith(fontWeight: FontWeight.w600)),
-      DateRangeSummary(:final formatted) => Text(formatted, style: text?.copyWith(fontWeight: FontWeight.w600)),
-      StatusSummary() => StatusBattery(column: column, summary: summary as StatusSummary),
-    };
+    final value = SummaryValue(column: column, summary: summary);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
@@ -72,11 +63,36 @@ class _SummaryRow extends StatelessWidget {
       ]),
     );
   }
+}
 
-  String _modeLabel(String mode) => switch (mode) {
-        'avg' => 'avg',
-        'min' => 'min',
-        'max' => 'max',
+/// The value half of a column summary ("Σ 1,240", "3/5", a status battery),
+/// shared by the phone footer and the desktop grid's footer cells.
+class SummaryValue extends StatelessWidget {
+  const SummaryValue({super.key, required this.column, required this.summary});
+
+  final BoardColumn column;
+  final ColumnSummary summary;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final strong = Theme.of(context).textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w600);
+    Text line(String value) => Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: strong);
+    return switch (summary) {
+      NumberSummary(:final formatted, :final mode) => line('${_modeLabel(l10n, mode)} $formatted'),
+      RatingSummary(:final formatted) => line(formatted),
+      CheckboxSummary(:final checked, :final total) =>
+        line('${DfFormat.number(context, checked)}/${DfFormat.number(context, total)}'),
+      PeopleSummary(:final distinct) => line(l10n.summaryFooterPeople(distinct)),
+      DateRangeSummary(:final formatted) => line(formatted),
+      StatusSummary() => StatusBattery(column: column, summary: summary as StatusSummary),
+    };
+  }
+
+  String _modeLabel(AppLocalizations l10n, String mode) => switch (mode) {
+        'avg' => l10n.summaryFooterAvg,
+        'min' => l10n.summaryFooterMin,
+        'max' => l10n.summaryFooterMax,
         'count' => '#',
         _ => 'Σ',
       };
@@ -98,12 +114,16 @@ class StatusBattery extends StatelessWidget {
         .where((e) => labels.any((l) => l.id == e.key && l.isDone))
         .fold<int>(0, (s, e) => s + e.value);
     final text = Theme.of(context).textTheme.labelSmall;
+    final l10n = context.l10n;
 
     return Tooltip(
       message: [
         for (final entry in summary.counts.entries)
-          '${labels.where((l) => l.id == entry.key).firstOrNull?.label ?? entry.key}: ${entry.value}',
-        if (unlabelled > 0) 'No status: $unlabelled',
+          l10n.summaryFooterStatusCount(
+            labels.where((l) => l.id == entry.key).firstOrNull?.label ?? entry.key,
+            entry.value,
+          ),
+        if (unlabelled > 0) l10n.summaryFooterNoStatus(unlabelled),
       ].join('\n'),
       child: Row(children: [
         Expanded(
@@ -129,7 +149,14 @@ class StatusBattery extends StatelessWidget {
           ),
         ),
         const SizedBox(width: DfSpacing.xs),
-        Text('$done/${summary.total} done', style: text?.copyWith(fontWeight: FontWeight.w600)),
+        Flexible(
+          child: Text(
+            l10n.summaryFooterDone(done, summary.total),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: text?.copyWith(fontWeight: FontWeight.w600),
+          ),
+        ),
       ]),
     );
   }

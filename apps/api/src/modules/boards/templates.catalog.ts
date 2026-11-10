@@ -5,6 +5,7 @@
  * `templates` table is reserved for account-authored custom templates, which
  * are not built yet.
  */
+import type { AgileBlueprint } from '../agile/agile-blueprint';
 
 export interface TemplateColumn {
   type: string;
@@ -35,6 +36,8 @@ export interface BoardTemplate {
   columns: TemplateColumn[];
   groups: TemplateGroup[];
   items: TemplateItem[];
+  /** Agile setup (workflows, item types, sprints, estimate field) by column title. */
+  agile?: AgileBlueprint;
 }
 
 const STATUS_DEFAULT = {
@@ -205,6 +208,125 @@ export const BOARD_TEMPLATES: BoardTemplate[] = [
     ],
   },
 ];
+
+// ------------------------------------------------------------------ agile
+
+const AGILE_STATUS = {
+  labels: [
+    { id: 'todo', label: 'To do', color: 'grey', isDone: false },
+    { id: 'in_progress', label: 'In progress', color: 'amber', isDone: false },
+    { id: 'in_review', label: 'In review', color: 'purple', isDone: false },
+    { id: 'done', label: 'Done', color: 'green', isDone: true },
+  ],
+};
+
+const AGILE_PRIORITY = {
+  labels: [
+    { id: 'critical', label: 'Critical', color: 'red', isDone: false },
+    { id: 'high', label: 'High', color: 'pink', isDone: false },
+    { id: 'medium', label: 'Medium', color: 'amber', isDone: false },
+    { id: 'low', label: 'Low', color: 'blue', isDone: false },
+  ],
+};
+
+const AGILE_ITEM_TYPES: NonNullable<AgileBlueprint['itemTypes']> = [
+  { id: 'epic', name: 'Epic', icon: 'epic', color: 'purple' },
+  { id: 'story', name: 'Story', icon: 'story', color: 'green' },
+  { id: 'task', name: 'Task', icon: 'task', color: 'blue' },
+  { id: 'bug', name: 'Bug', icon: 'bug', color: 'red', requiredColumns: ['Priority'] },
+  { id: 'subtask', name: 'Subtask', icon: 'subtask', color: 'teal' },
+];
+
+/**
+ * To do → In progress → In review → Done, with review sending work back,
+ * reopening from Done, and anything allowed back to To do. `startNeeds`
+ * lists columns that must be filled before work starts.
+ */
+function agileWorkflow(startNeeds: string[]): NonNullable<AgileBlueprint['workflows']>[number] {
+  return {
+    column: 'Status',
+    initialLabelIds: ['todo'],
+    doneLabelIds: ['done'],
+    transitions: [
+      { from: 'todo', to: ['in_progress'], conditions: startNeeds.length ? { requiredColumns: startNeeds } : undefined },
+      { from: 'in_progress', to: ['in_review'] },
+      { from: 'in_review', to: ['done', 'in_progress'] },
+      { from: 'done', to: ['in_progress'] },
+      { from: '*', to: ['todo'] },
+    ],
+  };
+}
+
+const AGILE_TEMPLATES: BoardTemplate[] = [
+  {
+    key: 'scrum',
+    name: 'Scrum',
+    description: 'Sprints, a ranked backlog, story points and a To do → Done workflow.',
+    icon: 'flag',
+    accentColor: 'indigo',
+    columns: [
+      { type: 'status', title: 'Status', settings: AGILE_STATUS },
+      { type: 'item_type', title: 'Type' },
+      { type: 'number', title: 'Story points', settings: { summary: 'sum' } },
+      { type: 'sprint', title: 'Sprint' },
+      { type: 'people', title: 'Assignee' },
+      { type: 'status', title: 'Priority', settings: AGILE_PRIORITY },
+    ],
+    groups: [
+      { title: 'Product backlog', color: 'blue' },
+      { title: 'Bugs', color: 'red' },
+    ],
+    items: [
+      { name: 'User can sign up with email', group: 0, cells: { Status: { labelId: 'todo' }, Type: { typeId: 'story' }, 'Story points': { number: 5 }, Priority: { labelId: 'high' } } },
+      { name: 'Password reset flow', group: 0, cells: { Status: { labelId: 'todo' }, Type: { typeId: 'story' }, 'Story points': { number: 3 }, Priority: { labelId: 'medium' } } },
+      { name: 'Set up CI pipeline', group: 0, cells: { Status: { labelId: 'todo' }, Type: { typeId: 'task' }, 'Story points': { number: 2 }, Priority: { labelId: 'medium' } } },
+      { name: 'Crash when uploading large files', group: 1, cells: { Status: { labelId: 'todo' }, Type: { typeId: 'bug' }, 'Story points': { number: 1 }, Priority: { labelId: 'critical' } } },
+    ],
+    agile: {
+      sprintsEnabled: true,
+      estimateColumn: 'Story points',
+      statusColumn: 'Status',
+      sprintColumn: 'Sprint',
+      itemTypeColumn: 'Type',
+      itemTypes: AGILE_ITEM_TYPES,
+      defaultItemTypeId: 'story',
+      workflows: [agileWorkflow(['Story points'])],
+    },
+  },
+  {
+    key: 'kanban',
+    name: 'Kanban',
+    description: 'Continuous flow through To do → In progress → In review → Done, with flow reports.',
+    icon: 'grid',
+    accentColor: 'teal',
+    columns: [
+      { type: 'status', title: 'Status', settings: AGILE_STATUS },
+      { type: 'item_type', title: 'Type' },
+      { type: 'number', title: 'Story points', settings: { summary: 'sum' } },
+      { type: 'people', title: 'Assignee' },
+      { type: 'status', title: 'Priority', settings: AGILE_PRIORITY },
+    ],
+    groups: [
+      { title: 'Work', color: 'teal' },
+      { title: 'Expedite', color: 'red' },
+    ],
+    items: [
+      { name: 'Refresh onboarding copy', group: 0, cells: { Status: { labelId: 'todo' }, Type: { typeId: 'task' }, Priority: { labelId: 'medium' } } },
+      { name: 'Checkout button misaligned on tablets', group: 1, cells: { Status: { labelId: 'todo' }, Type: { typeId: 'bug' }, Priority: { labelId: 'high' } } },
+    ],
+    agile: {
+      sprintsEnabled: false,
+      estimateColumn: 'Story points',
+      statusColumn: 'Status',
+      itemTypeColumn: 'Type',
+      itemTypes: AGILE_ITEM_TYPES,
+      defaultItemTypeId: 'task',
+      workflows: [agileWorkflow([])],
+    },
+  },
+];
+
+BOARD_TEMPLATES.push(...AGILE_TEMPLATES);
 
 export function findTemplate(key: string): BoardTemplate | undefined {
   return BOARD_TEMPLATES.find((t) => t.key === key);

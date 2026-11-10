@@ -14,7 +14,8 @@ import type { ColumnPayload, GroupPayload, ItemPayload } from '../boards/present
  * it in the mobile `BoardController`. Unknown types are ignored by clients.
  */
 export interface DomainEventPayloads {
-  'item.created': { groupId: string; item: ItemPayload };
+  /** `source` is set when the item already existed (restored from archive/trash, moved in from another board). */
+  'item.created': { groupId: string; item: ItemPayload; source?: 'restored' | 'moved_to_board' };
   'item.updated': {
     itemId: string;
     patch: { name?: string; updatedAt?: string; updatedByUserId?: string; version?: number };
@@ -64,6 +65,13 @@ export interface DomainEventPayloads {
   'file.added': { fileId: string; itemId: string | null; updateId: string | null; columnId: string | null; fileName: string };
   'file.removed': { fileId: string; itemId: string | null; updateId: string | null; columnId: string | null };
 
+  'automation.changed': {
+    automationId: string;
+    change: 'created' | 'updated' | 'deleted' | 'enabled' | 'disabled';
+    enabled: boolean;
+    disabledReason?: string | null;
+  };
+
   'account.invitation_created': { invitationId: string; email: string; role: string };
   'account.member_joined': { userId: string; role: string };
   'account.member_role_changed': { userId: string; role: string; previousRole: string };
@@ -103,6 +111,20 @@ export interface EventActor {
   accountId: string;
   userId: string | null;
   clientId?: string;
+  /**
+   * Set when an automation performs the write (the user is then the rule's
+   * creator). `record()` stamps it on the event payload as `via` — and on the
+   * activity rows the same transaction wrote — so clients can label the change
+   * and automations can carry the causation depth for loop protection.
+   */
+  via?: AutomationVia;
+}
+
+/** Attribution of a write made by an automation rule. */
+export interface AutomationVia {
+  automationId: string;
+  /** How many automation hops led to this write (1 = directly caused by a person or schedule). */
+  depth: number;
 }
 
 /** What a write path hands to `EventsService.record()`. */
