@@ -64,8 +64,9 @@ export class TeamsService {
     const rows = await this.db
       .select({
         team: teams,
-        memberCount: sql<number>`(select count(*)::int from ${teamMembers} tm where tm.team_id = ${teams.id})`,
-        myRole: sql<TeamRole | null>`(select tm.role from ${teamMembers} tm where tm.team_id = ${teams.id} and tm.user_id = ${auth.userId})`,
+        // Explicitly qualified: drizzle drops the table name in single-table selects.
+        memberCount: sql<number>`(select count(*)::int from ${teamMembers} tm where tm.team_id = "teams"."id")`,
+        myRole: sql<TeamRole | null>`(select tm.role from ${teamMembers} tm where tm.team_id = "teams"."id" and tm.user_id = ${auth.userId})`,
       })
       .from(teams)
       .where(eq(teams.accountId, auth.accountId))
