@@ -9,8 +9,9 @@ import '../../ui/widgets/df_avatar.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
 import '../../ui/widgets/df_text_field.dart';
+import '../../l10n/l10n.dart';
 import '../item/item_repository.dart';
-import 'view_engine.dart' show formatNumberCell;
+import 'view_engine.dart' show formatNumberCell, l10nOrEnglish;
 
 /// Result of an editor: the new cell value, or null to clear the cell.
 typedef CellValue = Map<String, dynamic>?;
@@ -29,27 +30,33 @@ final _emailPattern = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$');
 final _phonePattern = RegExp(r'^[+()\-\s\d]{3,32}$');
 
 /// Null when [raw] is empty (clear) or a plausible address ≤254 chars.
-String? validateEmail(String raw) {
+/// Messages come from [l10n] (English when omitted).
+String? validateEmail(String raw, {AppLocalizations? l10n}) {
   final value = raw.trim();
   if (value.isEmpty) return null;
-  if (value.length > 254) return 'Email is too long';
-  return _emailPattern.hasMatch(value) ? null : 'Enter a valid email address';
+  final t = l10nOrEnglish(l10n);
+  if (value.length > 254) return t.cellEmailTooLong;
+  return _emailPattern.hasMatch(value) ? null : t.cellEmailInvalid;
 }
 
 /// Null when [raw] is empty (clear) or matches the contract's phone shape.
-String? validatePhone(String raw) {
+/// Messages come from [l10n] (English when omitted).
+String? validatePhone(String raw, {AppLocalizations? l10n}) {
   final value = raw.trim();
   if (value.isEmpty) return null;
-  if (!_phonePattern.hasMatch(value)) return 'Enter a valid phone number';
-  return RegExp(r'\d').hasMatch(value) ? null : 'Enter a valid phone number';
+  final t = l10nOrEnglish(l10n);
+  if (!_phonePattern.hasMatch(value)) return t.cellPhoneInvalid;
+  return RegExp(r'\d').hasMatch(value) ? null : t.cellPhoneInvalid;
 }
 
 /// "Jan 3 – Mar 9"; falls back to the raw strings when they do not parse.
-String formatTimelineLabel(String from, String to) {
+/// [locale] (e.g. `context.localeTag`) localizes the month names.
+String formatTimelineLabel(String from, String to, {String? locale}) {
   final a = DateTime.tryParse(from);
   final b = DateTime.tryParse(to);
   if (a == null || b == null) return '$from – $to';
-  return '${DateFormat.MMMd().format(a)} – ${DateFormat.MMMd().format(b)}';
+  final f = DateFormat.MMMd(locale);
+  return '${f.format(a)} – ${f.format(b)}';
 }
 
 /// "★★★☆☆" — [rating] filled stars out of [max].
@@ -73,9 +80,10 @@ Future<CellEditResult> editCell({
   ItemRepository? files,
 }) async {
   final current = item.values[column.id] as Map<String, dynamic>?;
+  final l10n = context.l10n;
 
   if (column.isReadOnly) {
-    showDfToast(context, '${column.title} is set automatically', icon: Icons.info_outline_rounded);
+    showDfToast(context, l10n.cellReadOnly(column.title), icon: Icons.info_outline_rounded);
     return _dismissed;
   }
 
@@ -108,7 +116,7 @@ Future<CellEditResult> editCell({
         initialDate: initial ?? DateTime.now(),
         firstDate: DateTime(2000),
         lastDate: DateTime(2100),
-        helpText: 'Select ${column.title.toLowerCase()}',
+        helpText: l10n.cellSelectDate(column.title.toLowerCase()),
       );
       if (picked == null || !context.mounted) return _dismissed;
       final date = DateFormat('yyyy-MM-dd').format(picked);
@@ -116,7 +124,7 @@ Future<CellEditResult> editCell({
       // (and any time it already had) so the quick path stays one tap.
       final timeChoice = await _showSheet<_Choice<String?>>(
         context,
-        title: DateFormat.yMMMd().format(picked),
+        title: DfFormat.date(context, picked),
         builder: (context) => _DateTimeStep(initialTime: existingTime),
       );
       final time = timeChoice == null ? existingTime : timeChoice.value;
@@ -150,7 +158,7 @@ Future<CellEditResult> editCell({
         title: column.title,
         initial: current?['number']?.toString() ?? '',
         keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
-        validator: (raw) => raw.isEmpty || double.tryParse(raw) != null ? null : 'Enter a number',
+        validator: (raw) => raw.isEmpty || double.tryParse(raw) != null ? null : l10n.cellEnterNumber,
       );
       if (value == null) return _dismissed;
       if (value.isEmpty) return _set(null);
@@ -168,7 +176,7 @@ Future<CellEditResult> editCell({
           final uri = Uri.tryParse(raw);
           return uri != null && (uri.scheme == 'http' || uri.scheme == 'https') && uri.host.isNotEmpty
               ? null
-              : 'Enter a full http(s) URL';
+              : l10n.cellLinkInvalid;
         },
       );
       if (value == null) return _dismissed;
@@ -181,7 +189,7 @@ Future<CellEditResult> editCell({
         initial: current?['email'] as String? ?? '',
         hint: 'name@example.com',
         keyboardType: TextInputType.emailAddress,
-        validator: validateEmail,
+        validator: (raw) => validateEmail(raw, l10n: l10n),
       );
       if (value == null) return _dismissed;
       if (value.isEmpty) return _set(null);
@@ -205,7 +213,7 @@ Future<CellEditResult> editCell({
         context,
         title: column.title,
         initial: current?['address'] as String? ?? '',
-        hint: 'Address or place',
+        hint: l10n.cellLocationHint,
       );
       if (value == null) return _dismissed;
       return _set(value.isEmpty ? null : {'address': value});
@@ -214,7 +222,7 @@ Future<CellEditResult> editCell({
     case 'dropdown':
       final options = column.options;
       if (options.isEmpty) {
-        showDfToast(context, 'Add options to this column first', icon: Icons.info_outline_rounded);
+        showDfToast(context, l10n.cellAddOptionsFirst, icon: Icons.info_outline_rounded);
         return _dismissed;
       }
       final currentIds = ((current?['optionIds'] as List<dynamic>?) ?? const []).cast<String>();
@@ -244,7 +252,7 @@ Future<CellEditResult> editCell({
 
     case 'vote':
       if (meUserId == null) {
-        showDfToast(context, 'Sign in to vote', icon: Icons.info_outline_rounded);
+        showDfToast(context, l10n.cellSignInToVote, icon: Icons.info_outline_rounded);
         return _dismissed;
       }
       final ids = ((current?['userIds'] as List<dynamic>?) ?? const []).cast<String>().toList();
@@ -269,7 +277,7 @@ Future<CellEditResult> editCell({
 
     case 'files':
       if (files == null) {
-        showDfToast(context, 'Open the item to manage its files', icon: Icons.info_outline_rounded);
+        showDfToast(context, l10n.cellOpenItemForFiles, icon: Icons.info_outline_rounded);
         return _dismissed;
       }
       final session = _FilesSession(
@@ -283,7 +291,7 @@ Future<CellEditResult> editCell({
       return (changed: false, value: null, refresh: session.dirty);
 
     default:
-      showDfToast(context, '${column.title} cannot be edited yet', icon: Icons.info_outline_rounded);
+      showDfToast(context, l10n.cellNotEditable(column.title), icon: Icons.info_outline_rounded);
       return _dismissed;
   }
 }
@@ -333,30 +341,29 @@ Future<String?> promptForText(
   TextInputType? keyboardType,
   String? Function(String)? validator,
 }) {
-  final controller = TextEditingController(text: initial);
   return showDialog<String>(
     context: context,
     builder: (dialogContext) => _TextPromptDialog(
       title: title,
-      controller: controller,
+      initial: initial,
       hint: hint,
       keyboardType: keyboardType,
       validator: validator,
     ),
-  ).whenComplete(controller.dispose);
+  );
 }
 
 class _TextPromptDialog extends StatefulWidget {
   const _TextPromptDialog({
     required this.title,
-    required this.controller,
+    required this.initial,
     this.hint,
     this.keyboardType,
     this.validator,
   });
 
   final String title;
-  final TextEditingController controller;
+  final String initial;
   final String? hint;
   final TextInputType? keyboardType;
   final String? Function(String)? validator;
@@ -366,10 +373,19 @@ class _TextPromptDialog extends StatefulWidget {
 }
 
 class _TextPromptDialogState extends State<_TextPromptDialog> {
+  // Owned by the dialog so it outlives the route's exit animation (disposing
+  // it when the future completes broke rebuilds during the fade-out).
+  late final _controller = TextEditingController(text: widget.initial);
   String? _error;
 
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
   void _submit() {
-    final raw = widget.controller.text.trim();
+    final raw = _controller.text.trim();
     final error = widget.validator?.call(raw);
     if (error != null) {
       setState(() => _error = error);
@@ -383,7 +399,7 @@ class _TextPromptDialogState extends State<_TextPromptDialog> {
     return AlertDialog(
       title: Text(widget.title, style: Theme.of(context).textTheme.titleMedium),
       content: DfTextField(
-        controller: widget.controller,
+        controller: _controller,
         hint: widget.hint,
         autofocus: true,
         keyboardType: widget.keyboardType,
@@ -393,8 +409,8 @@ class _TextPromptDialogState extends State<_TextPromptDialog> {
         onSubmitted: (_) => _submit(),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-        TextButton(onPressed: _submit, child: const Text('Save')),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.commonCancel)),
+        TextButton(onPressed: _submit, child: Text(context.l10n.commonSave)),
       ],
     );
   }
@@ -412,9 +428,9 @@ class _SheetActions extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: DfSpacing.md),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        DfButton(label: 'Save', onPressed: onSave),
+        DfButton(label: context.l10n.commonSave, onPressed: onSave),
         const SizedBox(height: DfSpacing.xxs),
-        DfButton(label: 'Clear', variant: DfButtonVariant.text, onPressed: onClear),
+        DfButton(label: context.l10n.commonClear, variant: DfButtonVariant.text, onPressed: onClear),
       ]),
     );
   }
@@ -450,7 +466,7 @@ class _StatusPicker extends StatelessWidget {
           ),
         const Divider(height: DfSpacing.lg),
         DfButton(
-          label: 'Clear',
+          label: context.l10n.commonClear,
           variant: DfButtonVariant.text,
           onPressed: () => Navigator.pop(context, const _Choice<String?>(null)),
         ),
@@ -480,9 +496,9 @@ class _PeoplePickerState extends State<_PeoplePicker> {
           shrinkWrap: true,
           children: [
             if (widget.members.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(DfSpacing.md),
-                child: Text('No one has been added to this board yet.'),
+              Padding(
+                padding: const EdgeInsets.all(DfSpacing.md),
+                child: Text(context.l10n.cellNoBoardMembers),
               ),
             for (final member in widget.members)
               CheckboxListTile(
@@ -504,7 +520,7 @@ class _PeoplePickerState extends State<_PeoplePicker> {
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: DfSpacing.md, vertical: DfSpacing.xs),
         child: DfButton(
-          label: 'Done',
+          label: context.l10n.commonDone,
           onPressed: () => Navigator.pop(context, _Choice<List<String>>(_selected.toList())),
         ),
       ),
@@ -563,7 +579,7 @@ class _OptionPickerState extends State<_OptionPicker> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: DfSpacing.md, vertical: DfSpacing.xs),
           child: DfButton(
-            label: 'Done',
+            label: context.l10n.commonDone,
             onPressed: () => Navigator.pop(context, _Choice<List<String>>(_selected.toList())),
           ),
         ),
@@ -596,15 +612,16 @@ class _DateTimeStepState extends State<_DateTimeStep> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Column(mainAxisSize: MainAxisSize.min, children: [
       ListTile(
         leading: const Icon(Icons.schedule_rounded, color: DfColors.textSecondary),
-        title: Text(_time == null ? 'Add time' : 'Time: $_time'),
-        subtitle: _time == null ? const Text('Optional') : null,
+        title: Text(_time == null ? l10n.cellAddTime : l10n.cellTimeValue(_time!)),
+        subtitle: _time == null ? Text(l10n.cellOptional) : null,
         trailing: _time == null
             ? const Icon(Icons.chevron_right_rounded, color: DfColors.textTertiary)
             : IconButton(
-                tooltip: 'Remove time',
+                tooltip: l10n.cellRemoveTime,
                 icon: const Icon(Icons.close_rounded, size: 18, color: DfColors.textTertiary),
                 onPressed: () => setState(() => _time = null),
               ),
@@ -612,7 +629,7 @@ class _DateTimeStepState extends State<_DateTimeStep> {
       ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: DfSpacing.md, vertical: DfSpacing.xs),
-        child: DfButton(label: 'Save', onPressed: () => Navigator.pop(context, _Choice<String?>(_time))),
+        child: DfButton(label: l10n.commonSave, onPressed: () => Navigator.pop(context, _Choice<String?>(_time))),
       ),
     ]);
   }
@@ -643,7 +660,7 @@ class _LongTextEditorState extends State<_LongTextEditor> {
   void _save() {
     final text = _controller.text.trim();
     if (text.length > 20000) {
-      setState(() => _error = 'Keep it under 20 000 characters');
+      setState(() => _error = context.l10n.cellLongTextTooLong(20000));
       return;
     }
     Navigator.pop(context, _Choice<String>(text));
@@ -663,7 +680,11 @@ class _LongTextEditorState extends State<_LongTextEditor> {
           keyboardType: TextInputType.multiline,
           textCapitalization: TextCapitalization.sentences,
           style: Theme.of(context).textTheme.bodyLarge,
-          decoration: InputDecoration(hintText: 'Write something…', errorText: _error, alignLabelWithHint: true),
+          decoration: InputDecoration(
+            hintText: context.l10n.cellLongTextHint,
+            errorText: _error,
+            alignLabelWithHint: true,
+          ),
           onChanged: (_) => _error == null ? null : setState(() => _error = null),
         ),
       ),
@@ -702,9 +723,10 @@ class _PhoneEditorState extends State<_PhoneEditor> {
   void _save() {
     final phone = _phone.text.trim();
     final country = _country.text.trim().toUpperCase();
-    final phoneError = validatePhone(phone);
+    final l10n = context.l10n;
+    final phoneError = validatePhone(phone, l10n: l10n);
     final countryError =
-        country.isEmpty || RegExp(r'^[A-Z]{2}$').hasMatch(country) ? null : 'Use a 2-letter code (e.g. US)';
+        country.isEmpty || RegExp(r'^[A-Z]{2}$').hasMatch(country) ? null : l10n.cellCountryCodeInvalid;
     if (phoneError != null || countryError != null) {
       setState(() {
         _phoneError = phoneError;
@@ -729,7 +751,7 @@ class _PhoneEditorState extends State<_PhoneEditor> {
             width: 92,
             child: DfTextField(
               controller: _country,
-              label: 'Country',
+              label: context.l10n.cellCountry,
               hint: 'US',
               errorText: _countryError,
               textInputAction: TextInputAction.next,
@@ -740,7 +762,7 @@ class _PhoneEditorState extends State<_PhoneEditor> {
           Expanded(
             child: DfTextField(
               controller: _phone,
-              label: 'Phone',
+              label: context.l10n.cellPhone,
               hint: '+1 555 010 2030',
               autofocus: true,
               keyboardType: TextInputType.phone,
@@ -775,6 +797,7 @@ class _RatingPickerState extends State<_RatingPicker> {
   @override
   Widget build(BuildContext context) {
     final size = widget.max > 7 ? 30.0 : 36.0;
+    final l10n = context.l10n;
     return Column(mainAxisSize: MainAxisSize.min, children: [
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: DfSpacing.md),
@@ -783,7 +806,7 @@ class _RatingPickerState extends State<_RatingPicker> {
           children: [
             for (var i = 1; i <= widget.max; i++)
               IconButton(
-                tooltip: '$i of ${widget.max}',
+                tooltip: l10n.cellRatingOf(i, widget.max),
                 iconSize: size,
                 icon: Icon(
                   i <= widget.current ? Icons.star_rounded : Icons.star_outline_rounded,
@@ -798,12 +821,12 @@ class _RatingPickerState extends State<_RatingPicker> {
       Padding(
         padding: const EdgeInsets.all(DfSpacing.xs),
         child: Text(
-          widget.current == 0 ? 'Tap a star to rate' : '${widget.current} of ${widget.max} — tap again to clear',
+          widget.current == 0 ? l10n.cellRatingHint : l10n.cellRatingCurrent(widget.current, widget.max),
           style: Theme.of(context).textTheme.bodySmall,
         ),
       ),
       DfButton(
-        label: 'Clear',
+        label: l10n.commonClear,
         variant: DfButtonVariant.text,
         onPressed: () => Navigator.pop(context, const _Choice<int?>(null)),
       ),
@@ -832,7 +855,7 @@ class _TimelineEditorState extends State<_TimelineEditor> {
       initialDate: (start ? _from : (_to ?? _from)) ?? DateTime.now(),
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
-      helpText: start ? 'Select start' : 'Select end',
+      helpText: start ? context.l10n.cellTimelineSelectStart : context.l10n.cellTimelineSelectEnd,
     );
     if (picked == null || !mounted) return;
     setState(() {
@@ -851,11 +874,11 @@ class _TimelineEditorState extends State<_TimelineEditor> {
     final from = _from;
     final to = _to ?? from;
     if (from == null || to == null) {
-      setState(() => _error = 'Pick a start date');
+      setState(() => _error = context.l10n.cellTimelinePickStart);
       return;
     }
     if (to.isBefore(from)) {
-      setState(() => _error = 'End must be on or after start');
+      setState(() => _error = context.l10n.cellTimelineEndBeforeStart);
       return;
     }
     final f = DateFormat('yyyy-MM-dd');
@@ -865,19 +888,20 @@ class _TimelineEditorState extends State<_TimelineEditor> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     Widget row(String label, DateTime? value, bool start) => ListTile(
           leading: Icon(start ? Icons.play_arrow_rounded : Icons.stop_rounded, color: DfColors.textSecondary),
           title: Text(label),
           trailing: Text(
-            value == null ? 'Pick a date' : DateFormat.yMMMd().format(value),
+            value == null ? l10n.cellPickDate : DfFormat.date(context, value),
             style: text.bodyMedium?.copyWith(color: value == null ? DfColors.textTertiary : DfColors.primary),
           ),
           onTap: () => _pick(start: start),
         );
 
     return Column(mainAxisSize: MainAxisSize.min, children: [
-      row('Start', _from, true),
-      row('End', _to ?? _from, false),
+      row(l10n.cellTimelineStart, _from, true),
+      row(l10n.cellTimelineEnd, _to ?? _from, false),
       if (_error != null)
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: DfSpacing.md, vertical: DfSpacing.xxs),
@@ -993,7 +1017,7 @@ class _FilesEditorState extends State<_FilesEditor> {
             else if (files.isEmpty)
               Padding(
                 padding: const EdgeInsets.all(DfSpacing.md),
-                child: Text('No files yet.', style: text.bodySmall),
+                child: Text(context.l10n.cellNoFiles, style: text.bodySmall),
               ),
             for (final file in files)
               ListTile(
@@ -1001,7 +1025,7 @@ class _FilesEditorState extends State<_FilesEditor> {
                 title: Text(file.fileName, maxLines: 1, overflow: TextOverflow.ellipsis),
                 subtitle: Text(file.sizeLabel),
                 trailing: IconButton(
-                  tooltip: 'Remove',
+                  tooltip: context.l10n.commonRemove,
                   icon: const Icon(Icons.close_rounded, size: 18, color: DfColors.textTertiary),
                   onPressed: _busy ? null : () => _remove(file),
                 ),
@@ -1012,7 +1036,7 @@ class _FilesEditorState extends State<_FilesEditor> {
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: DfSpacing.md, vertical: DfSpacing.xs),
         child: DfButton(
-          label: 'Add file',
+          label: context.l10n.cellAddFile,
           variant: DfButtonVariant.tonal,
           icon: const Icon(Icons.attach_file_rounded, size: 20),
           loading: _busy,
@@ -1098,9 +1122,10 @@ Widget? cellChip(
       final date = raw != null ? DateTime.tryParse(raw) : null;
       if (date == null) return null;
       final time = value?['time'] as String?;
+      final day = DfFormat.shortDate(context, date);
       return _MetaChip(
         icon: Icons.event_rounded,
-        label: time == null ? DateFormat.MMMd().format(date) : '${DateFormat.MMMd().format(date)} $time',
+        label: time == null ? day : '$day $time',
       );
 
     case 'timeline':
@@ -1108,11 +1133,14 @@ Widget? cellChip(
       final to = value?['to'] as String?;
       if (from == null || to == null) return null;
       if (DateTime.tryParse(from) == null || DateTime.tryParse(to) == null) return null;
-      return _MetaChip(icon: Icons.date_range_rounded, label: formatTimelineLabel(from, to));
+      return _MetaChip(
+        icon: Icons.date_range_rounded,
+        label: formatTimelineLabel(from, to, locale: context.localeTag),
+      );
 
     case 'checkbox':
       if (value?['checked'] != true) return null;
-      return const _MetaChip(icon: Icons.check_box_rounded, label: 'Done');
+      return _MetaChip(icon: Icons.check_box_rounded, label: context.l10n.cellChecked);
 
     case 'text':
       final text = value?['text'] as String?;
@@ -1128,7 +1156,10 @@ Widget? cellChip(
     case 'number':
       final number = value?['number'];
       if (number is! num) return null;
-      return _MetaChip(icon: Icons.numbers_rounded, label: formatNumberCell(column, number));
+      return _MetaChip(
+        icon: Icons.numbers_rounded,
+        label: formatNumberCell(column, number, locale: context.localeTag),
+      );
 
     case 'link':
       final url = value?['url'] as String?;
@@ -1178,22 +1209,22 @@ Widget? cellChip(
     case 'vote':
       final ids = ((value?['userIds'] as List<dynamic>?) ?? const []).cast<String>();
       if (ids.isEmpty) return null;
-      return _MetaChip(icon: Icons.thumb_up_alt_outlined, label: '${ids.length}');
+      return _MetaChip(icon: Icons.thumb_up_alt_outlined, label: DfFormat.number(context, ids.length));
 
     case 'files':
       final ids = ((value?['fileIds'] as List<dynamic>?) ?? const []).cast<String>();
       if (ids.isEmpty) return null;
-      return _MetaChip(icon: Icons.attach_file_rounded, label: ids.length == 1 ? '1 file' : '${ids.length} files');
+      return _MetaChip(icon: Icons.attach_file_rounded, label: context.l10n.cellFileCount(ids.length));
 
     case 'item_id':
       if (item.serial <= 0) return null;
       return _MetaChip(icon: Icons.tag_rounded, label: '#${item.serial}', mono: true);
 
     case 'creation_log':
-      return _logChip(item.createdAt, item.createdByUserId, members, Icons.add_circle_outline_rounded);
+      return _logChip(context, item.createdAt, item.createdByUserId, members, Icons.add_circle_outline_rounded);
 
     case 'last_updated':
-      return _logChip(item.updatedAt, item.updatedByUserId, members, Icons.history_rounded);
+      return _logChip(context, item.updatedAt, item.updatedByUserId, members, Icons.history_rounded);
 
     case 'auto_number':
       if (autoNumber == null) return null;
@@ -1204,10 +1235,10 @@ Widget? cellChip(
   }
 }
 
-Widget? _logChip(DateTime? at, String? userId, List<BoardMember> members, IconData icon) {
+Widget? _logChip(BuildContext context, DateTime? at, String? userId, List<BoardMember> members, IconData icon) {
   if (at == null) return null;
-  final name = members.where((m) => m.userId == userId).firstOrNull?.fullName ?? 'Someone';
-  return _MetaChip(icon: icon, label: '${DateFormat.MMMd().format(at.toLocal())} · $name');
+  final name = members.where((m) => m.userId == userId).firstOrNull?.fullName ?? context.l10n.commonSomeone;
+  return _MetaChip(icon: icon, label: '${DfFormat.shortDate(context, at.toLocal())} · $name');
 }
 
 class _MetaChip extends StatelessWidget {

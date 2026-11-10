@@ -2,6 +2,7 @@ import { BadRequestException, ForbiddenException, Inject, Injectable, NotFoundEx
 import { and, asc, count, desc, eq, inArray, isNull, ne, or, type SQL } from 'drizzle-orm';
 import { Database, DRIZZLE } from '../../db/db.module';
 import { boardIsLive, itemIsLive } from '../../db/live';
+import { anyOf } from '../../db/sql-helpers';
 import {
   accountMembers,
   boardMembers,
@@ -24,6 +25,7 @@ import { presentColumn, presentItem, type ColumnPayload, type ItemPayload } from
 import { FilesService, type FilePayload } from '../files/files.service';
 import { EventsService } from '../events/events.service';
 import { NotifierService } from '../notifications/notifier.service';
+import { ItemQueryService } from '../query/item-query.service';
 import { docToPlainText, mentionsIn, normalizeStoredDoc, parseMarkdownLite, serializeDoc, type Doc } from './rich-text';
 
 /** Emoji the API accepts as reactions, in picker order. */
@@ -106,6 +108,7 @@ export class ItemsService {
     private readonly ctx: BoardContextService,
     private readonly activity: ActivityService,
     private readonly files: FilesService,
+    private readonly itemQuery: ItemQueryService,
     private readonly events: EventsService,
   ) {}
 
@@ -160,12 +163,12 @@ export class ItemsService {
 
     const subIds = subRows.map((s) => s.id);
     const [subValues, subUpdateCounts] = await Promise.all([
-      subIds.length ? this.db.select().from(columnValues).where(inArray(columnValues.itemId, subIds)) : Promise.resolve([]),
+      subIds.length ? this.db.select().from(columnValues).where(anyOf(columnValues.itemId, subIds)) : Promise.resolve([]),
       subIds.length
         ? this.db
             .select({ itemId: updates.itemId, n: count() })
             .from(updates)
-            .where(inArray(updates.itemId, subIds))
+            .where(anyOf(updates.itemId, subIds))
             .groupBy(updates.itemId)
         : Promise.resolve([] as Array<{ itemId: string | null; n: number }>),
     ]);
@@ -647,6 +650,10 @@ export class ItemsService {
   /**
    * My Work: items (and subitems) assigned to the caller through any `people`
    * column, grouped by due date relative to today.
+   *
+   * Built on the cross-board query (`ItemQueryService`), so assignment is
+   * found through the column_values GIN index instead of loading every people
+   * cell in the account, and no id list is ever bound one parameter per item.
    */
   async myWork(
     auth: AuthContext,
@@ -660,57 +667,7 @@ export class ItemsService {
     done: MyWorkItem[];
     doneCount: number;
   }> {
-    const peopleColumns = await this.db
-      .select({ id: columns.id, boardId: columns.boardId })
-      .from(columns)
-      .innerJoin(boards, eq(columns.boardId, boards.id))
-      .where(and(eq(boards.accountId, auth.accountId), eq(columns.type, 'people'), boardIsLive(), this.boardAccess.visibleTo(auth)));
-    if (peopleColumns.length === 0) return this.emptyMyWork();
-
-    const assignments = await this.db
-      .select({ itemId: columnValues.itemId, value: columnValues.value })
-      .from(columnValues)
-      .where(inArray(columnValues.columnId, peopleColumns.map((c) => c.id)));
-
-    const myItemIds = assignments
-      .filter((a) => {
-        const ids = (a.value as { userIds?: unknown })?.userIds;
-        return Array.isArray(ids) && ids.includes(auth.userId);
-      })
-      .map((a) => a.itemId);
-    if (myItemIds.length === 0) return this.emptyMyWork();
-
-    const rows = await this.db
-      .select({
-        id: items.id,
-        name: items.name,
-        parentItemId: items.parentItemId,
-        boardId: boards.id,
-        boardName: boards.name,
-        groupTitle: groups.title,
-        groupColor: groups.color,
-      })
-      .from(items)
-      .innerJoin(boards, eq(items.boardId, boards.id))
-      .innerJoin(groups, eq(items.groupId, groups.id))
-      .where(and(inArray(items.id, [...new Set(myItemIds)]), itemIsLive()))
-      .orderBy(asc(items.position));
-    if (rows.length === 0) return this.emptyMyWork();
-
-    const [allValues, boardColumns] = await Promise.all([
-      this.db.select().from(columnValues).where(inArray(columnValues.itemId, rows.map((r) => r.id))),
-      this.db
-        .select({ id: columns.id, boardId: columns.boardId, type: columns.type, scope: columns.scope, settings: columns.settings })
-        .from(columns)
-        .where(inArray(columns.boardId, [...new Set(rows.map((r) => r.boardId))])),
-    ]);
-
-    const valuesByItem = new Map<string, Map<string, unknown>>();
-    for (const v of allValues) {
-      const bag = valuesByItem.get(v.itemId) ?? new Map<string, unknown>();
-      bag.set(v.columnId, v.value);
-      valuesByItem.set(v.itemId, bag);
-    }
+    const rows = await this.itemQuery.all(auth, { assigneeIds: [auth.userId], sort: 'date' });
 
     const buckets = this.emptyMyWork();
     const today = startOfDay(new Date());
@@ -718,19 +675,8 @@ export class ItemsService {
     weekEnd.setDate(weekEnd.getDate() + 7);
 
     for (const row of rows) {
-      const values = valuesByItem.get(row.id) ?? new Map<string, unknown>();
-      const scope = row.parentItemId ? 'subitems' : 'items';
-      const cols = boardColumns.filter((c) => c.boardId === row.boardId && c.scope === scope);
-
-      const dateColumn = cols.find((c) => c.type === 'date');
-      const rawDate = dateColumn ? (values.get(dateColumn.id) as { date?: string } | undefined)?.date : undefined;
-
-      const statusColumn = cols.find((c) => c.type === 'status');
-      const statusValue = statusColumn ? (values.get(statusColumn.id) as { labelId?: string } | undefined) : undefined;
-      const labels =
-        (statusColumn?.settings as { labels?: Array<{ id: string; label: string; color: string; isDone: boolean }> })?.labels ?? [];
-      const label = labels.find((l) => l.id === statusValue?.labelId);
-
+      const rawDate = row.date ?? undefined;
+      const label = row.status;
       const entry: MyWorkItem = {
         id: row.id,
         name: row.name,
@@ -738,7 +684,7 @@ export class ItemsService {
         boardName: row.boardName,
         groupTitle: row.groupTitle,
         groupColor: row.groupColor,
-        isSubitem: !!row.parentItemId,
+        isSubitem: row.isSubitem,
         date: rawDate ?? null,
         status: label ? { label: label.label, color: label.color, isDone: label.isDone } : null,
       };

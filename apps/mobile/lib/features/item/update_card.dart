@@ -7,6 +7,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/motion.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_avatar.dart';
 import '../../ui/widgets/df_misc.dart';
 import 'item_repository.dart';
@@ -14,7 +15,12 @@ import 'rich_composer.dart';
 import 'rich_text.dart';
 
 /// Compact relative timestamp: "just now", "4h", "yesterday", "12 Mar".
-String relativeTime(DateTime time) {
+///
+/// With a [context] this is [DfFormat.relativeShort] (localized); without one
+/// it falls back to the legacy English output for callers that have no
+/// BuildContext. Prefer `DfFormat.relativeShort` in new code.
+String relativeTime(DateTime time, [BuildContext? context]) {
+  if (context != null) return DfFormat.relativeShort(context, time);
   final delta = DateTime.now().difference(time);
   if (delta.inMinutes < 1) return 'just now';
   if (delta.inMinutes < 60) return '${delta.inMinutes}m';
@@ -87,6 +93,7 @@ class _UpdateCardState extends ConsumerState<UpdateCard> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     final update = widget.update;
 
     return Padding(
@@ -100,8 +107,7 @@ class _UpdateCardState extends ConsumerState<UpdateCard> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(update.authorName, style: text.titleSmall),
                 Text(
-                  '${relativeTime(update.createdAt)}${update.isEdited ? ' · edited' : ''}'
-                  '${widget.context2 != null ? ' · ${widget.context2}' : ''}',
+                  '${_stamp(context, update)}${widget.context2 != null ? ' · ${widget.context2}' : ''}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: text.labelSmall,
@@ -115,7 +121,7 @@ class _UpdateCardState extends ConsumerState<UpdateCard> {
                 size: 18,
                 color: _bookmarked ? DfColors.primary : DfColors.textTertiary,
               ),
-              tooltip: _bookmarked ? 'Remove bookmark' : 'Bookmark',
+              tooltip: _bookmarked ? l10n.itemUpdateRemoveBookmark : l10n.itemUpdateBookmark,
               onPressed: _toggleBookmark,
             ),
             if (widget.canModify) _UpdateMenu(update: update, onChanged: widget.onChanged),
@@ -148,6 +154,12 @@ class _UpdateCardState extends ConsumerState<UpdateCard> {
   }
 }
 
+/// "5m", or "5m · edited" once the update was edited.
+String _stamp(BuildContext context, ItemUpdate update) {
+  final time = DfFormat.relativeShort(context, update.createdAt);
+  return update.isEdited ? context.l10n.itemUpdateTimeEdited(time) : time;
+}
+
 class _ReplyTile extends StatelessWidget {
   const _ReplyTile({super.key, required this.reply, required this.canModify, required this.onChanged});
 
@@ -167,7 +179,7 @@ class _ReplyTile extends StatelessWidget {
             TextSpan(children: [
               TextSpan(text: reply.authorName, style: text.titleSmall),
               TextSpan(
-                text: '  ${relativeTime(reply.createdAt)}${reply.isEdited ? ' · edited' : ''}',
+                text: '  ${_stamp(context, reply)}',
                 style: text.labelSmall,
               ),
             ]),
@@ -205,12 +217,16 @@ class _UpdateMenu extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => PopupMenuButton<String>(
         icon: const Icon(Icons.more_horiz_rounded, size: 18, color: DfColors.textTertiary),
+        tooltip: context.l10n.itemUpdateActions,
         onSelected: (action) => action == 'edit'
             ? editUpdateInSheet(context, ref, update, onChanged: onChanged)
             : deleteUpdateWithConfirm(context, ref, update, onChanged: onChanged),
-        itemBuilder: (context) => const [
-          PopupMenuItem(value: 'edit', child: Text('Edit')),
-          PopupMenuItem(value: 'delete', child: Text('Delete', style: TextStyle(color: DfColors.danger))),
+        itemBuilder: (context) => [
+          PopupMenuItem(value: 'edit', child: Text(context.l10n.commonEdit)),
+          PopupMenuItem(
+            value: 'delete',
+            child: Text(context.l10n.commonDelete, style: const TextStyle(color: DfColors.danger)),
+          ),
         ],
       );
 }
@@ -225,6 +241,7 @@ Future<void> editUpdateInSheet(
   required VoidCallback onChanged,
 }) async {
   final repo = ref.read(itemRepositoryProvider);
+  final l10n = context.l10n;
   final initial = update.markdown ?? update.body;
   await showModalBottomSheet<void>(
     context: context,
@@ -236,17 +253,18 @@ Future<void> editUpdateInSheet(
         Padding(
           padding: const EdgeInsets.fromLTRB(DfSpacing.md, DfSpacing.md, DfSpacing.xs, 0),
           child: Row(children: [
-            Expanded(child: Text('Edit update', style: Theme.of(sheetContext).textTheme.titleMedium)),
+            Expanded(child: Text(l10n.itemUpdateEditTitle, style: Theme.of(sheetContext).textTheme.titleMedium)),
             IconButton(
               visualDensity: VisualDensity.compact,
               icon: const Icon(Icons.close_rounded, size: 20),
+              tooltip: l10n.commonClose,
               onPressed: () => Navigator.pop(sheetContext),
             ),
           ]),
         ),
         RichComposer(
           initialText: initial,
-          hintText: 'Edit your update…',
+          hintText: l10n.itemUpdateEditHint,
           autofocus: true,
           onSubmit: (markdown, attachments) async {
             if (markdown != initial) await repo.editUpdate(update.id, markdown);
@@ -271,19 +289,20 @@ Future<void> deleteUpdateWithConfirm(
   required VoidCallback onChanged,
 }) async {
   final replies = update.replies.length;
+  final l10n = context.l10n;
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      title: Text('Delete this update?', style: Theme.of(dialogContext).textTheme.titleMedium),
+      title: Text(l10n.itemUpdateDeleteTitle, style: Theme.of(dialogContext).textTheme.titleMedium),
       content: Text(
-        replies == 0 ? 'This cannot be undone.' : 'Its $replies repl${replies == 1 ? 'y' : 'ies'} will be deleted too.',
+        l10n.itemUpdateDeleteBody(replies),
         style: Theme.of(dialogContext).textTheme.bodyMedium,
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(l10n.commonCancel)),
         TextButton(
           onPressed: () => Navigator.pop(dialogContext, true),
-          child: const Text('Delete', style: TextStyle(color: DfColors.danger)),
+          child: Text(l10n.commonDelete, style: const TextStyle(color: DfColors.danger)),
         ),
       ],
     ),
@@ -308,7 +327,7 @@ class UpdateAttachments extends StatelessWidget {
 
   Future<void> _copyLink(BuildContext context, AppFile file) async {
     await Clipboard.setData(ClipboardData(text: file.url));
-    if (context.mounted) showDfToast(context, 'Link copied', icon: Icons.link_rounded);
+    if (context.mounted) showDfToast(context, context.l10n.itemUpdateLinkCopied, icon: Icons.link_rounded);
   }
 
   void _openImage(BuildContext context, AppFile file) {
@@ -337,7 +356,7 @@ class UpdateAttachments extends StatelessWidget {
             child: SafeArea(
               child: IconButton.filledTonal(
                 icon: const Icon(Icons.close_rounded),
-                tooltip: 'Close',
+                tooltip: context.l10n.commonClose,
                 onPressed: () => Navigator.pop(dialogContext),
               ),
             ),
@@ -500,7 +519,7 @@ class _ReactionsRowState extends ConsumerState<ReactionsRow> with SingleTickerPr
         child: Padding(
           padding: const EdgeInsets.all(DfSpacing.md),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('React', style: Theme.of(sheetContext).textTheme.titleMedium),
+            Text(context.l10n.itemUpdateReact, style: Theme.of(sheetContext).textTheme.titleMedium),
             const SizedBox(height: DfSpacing.sm),
             Wrap(spacing: DfSpacing.xs, runSpacing: DfSpacing.xs, children: [
               for (final e in reactionEmojis)
@@ -548,7 +567,7 @@ class _ReactionsRowState extends ConsumerState<ReactionsRow> with SingleTickerPr
           active: reaction.reactedByMe,
           onTap: () => _toggle(reaction.emoji),
         ),
-      _ReactionPill(icon: Icons.add_reaction_outlined, tooltip: 'Add reaction', onTap: _pick),
+      _ReactionPill(icon: Icons.add_reaction_outlined, tooltip: context.l10n.itemUpdateAddReaction, onTap: _pick),
       if (widget.onReply != null)
         InkWell(
           onTap: widget.onReply,
@@ -558,7 +577,7 @@ class _ReactionsRowState extends ConsumerState<ReactionsRow> with SingleTickerPr
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               const Icon(Icons.reply_rounded, size: 16, color: DfColors.textSecondary),
               const SizedBox(width: 4),
-              Text('Reply', style: text.labelMedium),
+              Text(context.l10n.itemUpdateReply, style: text.labelMedium),
             ]),
           ),
         ),

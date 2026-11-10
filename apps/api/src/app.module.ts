@@ -10,8 +10,10 @@ import { DbModule } from './db/db.module';
 import { AccessModule } from './modules/access/access.module';
 import { ActivityModule } from './modules/activity/activity.module';
 import { AdminModule } from './modules/admin/admin.module';
+import { AgileModule } from './modules/agile/agile.module';
 import { ArchiveModule } from './modules/archive/archive.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { AutomationsModule } from './modules/automations/automations.module';
 import { BoardsModule } from './modules/boards/boards.module';
 import { EventsModule } from './modules/events/events.module';
 import { FilesModule } from './modules/files/files.module';
@@ -22,6 +24,7 @@ import { MailModule } from './modules/mail/mail.module';
 import { MaintenanceModule } from './modules/maintenance/maintenance.module';
 import { MembersModule } from './modules/members/members.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
+import { QueryModule } from './modules/query/query.module';
 import { ObservabilityModule } from './modules/observability/observability.module';
 import { RealtimeModule } from './modules/realtime/realtime.module';
 import { SearchModule } from './modules/search/search.module';
@@ -55,15 +58,18 @@ import { ViewsModule } from './modules/views/views.module';
     BoardsModule,
     ViewsModule,
     ActivityModule,
+    AgileModule,
     ArchiveModule,
     ItemsModule,
     FilesModule,
     HomeModule,
     SearchModule,
+    QueryModule,
     NotificationsModule,
     AdminModule,
     HealthModule,
     MaintenanceModule,
+    AutomationsModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

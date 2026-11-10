@@ -6,19 +6,34 @@ import 'package:go_router/go_router.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_avatar.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
 import '../../ui/widgets/df_text_field.dart';
+import '../../ui/layout/adaptive.dart';
 import 'members_providers.dart';
 
 /// Account roles offered for invites and role changes, in display order.
-const memberRoles = <({String key, String label, String blurb})>[
-  (key: 'admin', label: 'Admin', blurb: 'Full access, can manage members'),
-  (key: 'member', label: 'Member', blurb: 'Can create and edit boards'),
-  (key: 'viewer', label: 'Viewer', blurb: 'Read-only access'),
-  (key: 'guest', label: 'Guest', blurb: "Only sees shareable boards they're added to"),
-];
+const memberRoleKeys = ['admin', 'member', 'viewer', 'guest'];
+
+/// Display name of an account role; unknown roles pass through unchanged.
+String memberRoleLabel(AppLocalizations l10n, String role) => switch (role) {
+      'admin' => l10n.membersRoleAdmin,
+      'member' => l10n.membersRoleMember,
+      'viewer' => l10n.membersRoleViewer,
+      'guest' => l10n.membersRoleGuest,
+      _ => role,
+    };
+
+/// One-line description of what an account role can do.
+String memberRoleBlurb(AppLocalizations l10n, String role) => switch (role) {
+      'admin' => l10n.membersRoleAdminBlurb,
+      'member' => l10n.membersRoleMemberBlurb,
+      'viewer' => l10n.membersRoleViewerBlurb,
+      'guest' => l10n.membersRoleGuestBlurb,
+      _ => '',
+    };
 
 /// Active members first (in server order), deactivated ones last.
 List<AccountMember> sortMembers(List<AccountMember> members) => [
@@ -37,21 +52,22 @@ class MembersScreen extends ConsumerWidget {
     final state = ref.watch(memberDirectoryProvider);
     final isAdmin = ref.watch(canManageMembersProvider);
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Members'),
+        title: Text(l10n.membersTitle),
         leading: BackButton(onPressed: () => context.pop()),
         actions: [
           if (isAdmin)
             IconButton(
               icon: const Icon(Icons.person_add_alt_rounded),
-              tooltip: 'Invite',
+              tooltip: l10n.membersInvite,
               onPressed: () => _showInviteSheet(context, ref),
             ),
         ],
       ),
-      body: state.when(
+      body: DfMaxWidth(child: state.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(
           child: Padding(
@@ -62,7 +78,7 @@ class MembersScreen extends ConsumerWidget {
               Text('$error', textAlign: TextAlign.center, style: text.bodySmall),
               const SizedBox(height: DfSpacing.md),
               DfButton(
-                label: 'Try again',
+                label: l10n.commonTryAgain,
                 variant: DfButtonVariant.tonal,
                 expand: false,
                 onPressed: () => ref.invalidate(memberDirectoryProvider),
@@ -83,22 +99,22 @@ class MembersScreen extends ConsumerWidget {
               children: [
                 Text(
                   deactivated == 0
-                      ? '${members.length} member(s)'
-                      : '${members.length - deactivated} active · $deactivated deactivated',
+                      ? l10n.membersCount(members.length)
+                      : l10n.membersActiveDeactivated(members.length - deactivated, deactivated),
                   style: text.labelMedium,
                 ),
                 const SizedBox(height: DfSpacing.xs),
                 for (final member in members) _MemberTile(member: member, canManage: isAdmin),
                 if (directory.invitations.isNotEmpty) ...[
                   const SizedBox(height: DfSpacing.md),
-                  Text('Pending invitations', style: text.labelMedium),
+                  Text(l10n.membersPendingInvitations, style: text.labelMedium),
                   const SizedBox(height: DfSpacing.xs),
                   for (final invite in directory.invitations) _InviteTile(invite: invite),
                 ],
                 if (isAdmin) ...[
                   const SizedBox(height: DfSpacing.md),
                   DfButton(
-                    label: 'Invite teammates',
+                    label: l10n.membersInviteTeammates,
                     variant: DfButtonVariant.tonal,
                     icon: const Icon(Icons.person_add_alt_rounded, size: 20),
                     onPressed: () => _showInviteSheet(context, ref),
@@ -108,7 +124,7 @@ class MembersScreen extends ConsumerWidget {
             ),
           );
         },
-      ),
+      )),
     );
   }
 
@@ -124,7 +140,7 @@ class MembersScreen extends ConsumerWidget {
   }
 }
 
-/// Radio list of [memberRoles]; used by the invite sheet and the role picker.
+/// Radio list of [memberRoleKeys]; used by the invite sheet and the role picker.
 class _RoleRadios extends StatelessWidget {
   const _RoleRadios({required this.value, required this.onChanged});
 
@@ -134,17 +150,18 @@ class _RoleRadios extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return RadioGroup<String>(
       groupValue: value,
       onChanged: (next) {
         if (next != null) onChanged(next);
       },
       child: Column(children: [
-        for (final role in memberRoles)
+        for (final role in memberRoleKeys)
           RadioListTile<String>(
-            value: role.key,
-            title: Text(role.label, style: text.titleSmall),
-            subtitle: Text(role.blurb, style: text.bodySmall),
+            value: role,
+            title: Text(memberRoleLabel(l10n, role), style: text.titleSmall),
+            subtitle: Text(memberRoleBlurb(l10n, role), style: text.bodySmall),
             contentPadding: EdgeInsets.zero,
             dense: true,
           ),
@@ -185,7 +202,7 @@ class _InviteSheetState extends ConsumerState<_InviteSheet> {
       ref.invalidate(memberDirectoryProvider);
       if (!mounted) return;
       Navigator.pop(context);
-      showDfToast(context, 'Invitation sent to ${invite.email}');
+      showDfToast(context, context.l10n.membersInvitationSent(invite.email));
     } on ApiException catch (e) {
       setState(() {
         _error = e.message;
@@ -197,6 +214,7 @@ class _InviteSheetState extends ConsumerState<_InviteSheet> {
   @override
   Widget build(BuildContext context) {
     final valid = _emailRegex.hasMatch(_email.text.trim());
+    final l10n = context.l10n;
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(DfSpacing.md),
@@ -205,12 +223,12 @@ class _InviteSheetState extends ConsumerState<_InviteSheet> {
           const SizedBox(height: DfSpacing.md),
           Align(
             alignment: Alignment.centerLeft,
-            child: Text('Invite a teammate', style: Theme.of(context).textTheme.titleMedium),
+            child: Text(l10n.membersInviteTitle, style: Theme.of(context).textTheme.titleMedium),
           ),
           const SizedBox(height: DfSpacing.sm),
           DfTextField(
             controller: _email,
-            label: 'Email address',
+            label: l10n.membersEmailLabel,
             keyboardType: TextInputType.emailAddress,
             autofocus: true,
             errorText: _error,
@@ -220,7 +238,7 @@ class _InviteSheetState extends ConsumerState<_InviteSheet> {
           _RoleRadios(value: _role, onChanged: (role) => setState(() => _role = role)),
           const SizedBox(height: DfSpacing.xs),
           DfButton(
-            label: 'Send invitation',
+            label: l10n.membersSendInvitation,
             loading: _sending,
             onPressed: valid ? _send : null,
           ),
@@ -254,7 +272,7 @@ class _RoleSheetState extends State<_RoleSheet> {
           const SizedBox(height: DfSpacing.md),
           Align(
             alignment: Alignment.centerLeft,
-            child: Text('Change role', style: text.titleMedium),
+            child: Text(context.l10n.membersChangeRole, style: text.titleMedium),
           ),
           Align(
             alignment: Alignment.centerLeft,
@@ -264,7 +282,7 @@ class _RoleSheetState extends State<_RoleSheet> {
           _RoleRadios(value: _role, onChanged: (role) => setState(() => _role = role)),
           const SizedBox(height: DfSpacing.xs),
           DfButton(
-            label: 'Save',
+            label: context.l10n.commonSave,
             onPressed: _role == widget.member.role ? null : () => Navigator.pop(context, _role),
           ),
         ]),
@@ -297,6 +315,7 @@ class _MemberTile extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final dim = _inactive ? 0.5 : 1.0;
+    final l10n = context.l10n;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: DfSpacing.xs),
@@ -324,7 +343,7 @@ class _MemberTile extends ConsumerWidget {
                   if (member.isYou)
                     Padding(
                       padding: const EdgeInsets.only(left: DfSpacing.xxs),
-                      child: Text('(you)', style: text.labelSmall),
+                      child: Text(l10n.membersYouSuffix, style: text.labelSmall),
                     ),
                 ]),
                 Text(member.email, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.bodySmall),
@@ -335,7 +354,7 @@ class _MemberTile extends ConsumerWidget {
             Opacity(
               opacity: dim,
               child: DfStatusPill(
-                label: member.role,
+                label: memberRoleLabel(l10n, member.role),
                 colorToken: switch (member.role) {
                   'admin' => 'indigo',
                   'member' => 'blue',
@@ -355,7 +374,7 @@ class _MemberTile extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(color: isDark ? DfColors.borderDark : DfColors.border),
                   ),
-                  child: Text('Deactivated', style: text.labelSmall),
+                  child: Text(l10n.membersDeactivatedBadge, style: text.labelSmall),
                 ),
               ),
           ]),
@@ -364,17 +383,17 @@ class _MemberTile extends ConsumerWidget {
           if (canManage && !member.isYou)
             PopupMenuButton<_MemberAction>(
               icon: const Icon(Icons.more_vert_rounded, size: 20),
-              tooltip: 'Member options',
+              tooltip: l10n.membersOptions,
               onSelected: (action) => _handle(context, ref, action),
               itemBuilder: (context) => [
-                const PopupMenuItem(value: _MemberAction.changeRole, child: Text('Change role')),
+                PopupMenuItem(value: _MemberAction.changeRole, child: Text(l10n.membersChangeRole)),
                 if (_inactive)
-                  const PopupMenuItem(value: _MemberAction.reactivate, child: Text('Reactivate'))
+                  PopupMenuItem(value: _MemberAction.reactivate, child: Text(l10n.membersReactivate))
                 else
-                  const PopupMenuItem(value: _MemberAction.deactivate, child: Text('Deactivate')),
-                const PopupMenuItem(
+                  PopupMenuItem(value: _MemberAction.deactivate, child: Text(l10n.membersDeactivate)),
+                PopupMenuItem(
                   value: _MemberAction.remove,
-                  child: Text('Remove from account', style: TextStyle(color: DfColors.danger)),
+                  child: Text(l10n.membersRemoveFromAccount, style: const TextStyle(color: DfColors.danger)),
                 ),
               ],
             ),
@@ -385,6 +404,7 @@ class _MemberTile extends ConsumerWidget {
 
   Future<void> _handle(BuildContext context, WidgetRef ref, _MemberAction action) async {
     final repo = ref.read(membersRepositoryProvider);
+    final l10n = context.l10n;
     switch (action) {
       case _MemberAction.changeRole:
         final role = await showModalBottomSheet<String>(
@@ -395,35 +415,33 @@ class _MemberTile extends ConsumerWidget {
         );
         if (role == null || !context.mounted) return;
         if (await _run(context, () => repo.changeRole(userId: member.userId, role: role)) && context.mounted) {
-          final label = memberRoles.where((r) => r.key == role).firstOrNull?.label ?? role;
-          showDfToast(context, '${member.fullName} is now $label');
+          showDfToast(context, l10n.membersRoleChanged(member.fullName, memberRoleLabel(l10n, role)));
         }
       case _MemberAction.deactivate:
         final confirmed = await _confirm(
           context,
-          title: 'Deactivate ${member.fullName}?',
-          body: "They won't be able to sign in to this account until reactivated. "
-              'Their items and updates stay.',
-          action: 'Deactivate',
+          title: l10n.membersDeactivateTitle(member.fullName),
+          body: l10n.membersDeactivateBody,
+          action: l10n.membersDeactivate,
         );
         if (!confirmed || !context.mounted) return;
         if (await _run(context, () => repo.deactivate(member.userId)) && context.mounted) {
-          showDfToast(context, '${member.fullName} deactivated');
+          showDfToast(context, l10n.membersDeactivated(member.fullName));
         }
       case _MemberAction.reactivate:
         if (await _run(context, () => repo.reactivate(member.userId)) && context.mounted) {
-          showDfToast(context, '${member.fullName} reactivated');
+          showDfToast(context, l10n.membersReactivated(member.fullName));
         }
       case _MemberAction.remove:
         final confirmed = await _confirm(
           context,
-          title: 'Remove ${member.fullName}?',
-          body: 'They lose access to this account. Their items and updates stay.',
-          action: 'Remove',
+          title: l10n.membersRemoveTitle(member.fullName),
+          body: l10n.membersRemoveBody,
+          action: l10n.commonRemove,
         );
         if (!confirmed || !context.mounted) return;
         if (await _run(context, () => repo.remove(member.userId)) && context.mounted) {
-          showDfToast(context, '${member.fullName} removed');
+          showDfToast(context, l10n.membersRemoved(member.fullName));
         }
     }
     ref.invalidate(memberDirectoryProvider);
@@ -441,7 +459,7 @@ class _MemberTile extends ConsumerWidget {
         title: Text(title, style: Theme.of(dialogContext).textTheme.titleMedium),
         content: Text(body, style: Theme.of(dialogContext).textTheme.bodyMedium),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(context.l10n.commonCancel)),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             child: Text(action, style: const TextStyle(color: DfColors.danger)),
@@ -461,6 +479,7 @@ class _InviteTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.only(bottom: DfSpacing.xs),
       child: DfCard(
@@ -479,7 +498,7 @@ class _InviteTile extends ConsumerWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(invite.email, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.titleMedium),
-              Text('Invited as ${invite.role} · pending', style: text.bodySmall),
+              Text(l10n.membersInvitedAs(memberRoleLabel(l10n, invite.role)), style: text.bodySmall),
             ]),
           ),
           // Without a mail provider configured the link is the only way in, so
@@ -487,15 +506,15 @@ class _InviteTile extends ConsumerWidget {
           if (invite.devLink != null)
             IconButton(
               icon: const Icon(Icons.copy_rounded, size: 18),
-              tooltip: 'Copy invite link',
+              tooltip: l10n.membersCopyInviteLink,
               onPressed: () async {
                 await Clipboard.setData(ClipboardData(text: invite.devLink!));
-                if (context.mounted) showDfToast(context, 'Invite link copied');
+                if (context.mounted) showDfToast(context, l10n.membersInviteLinkCopied);
               },
             ),
           IconButton(
             icon: const Icon(Icons.close_rounded, size: 18, color: DfColors.danger),
-            tooltip: 'Revoke',
+            tooltip: l10n.membersRevoke,
             onPressed: () async {
               await _run(context, () => ref.read(membersRepositoryProvider).revokeInvite(invite.id));
               ref.invalidate(memberDirectoryProvider);

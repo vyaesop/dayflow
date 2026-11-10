@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_avatar.dart';
 import '../../ui/widgets/df_misc.dart';
 import 'signup_flow_state.dart';
@@ -43,16 +43,17 @@ class _AccountPickerScreenState extends ConsumerState<AccountPickerScreen> {
   Widget build(BuildContext context) {
     final flow = ref.watch(signupFlowProvider);
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(leading: BackButton(onPressed: () => context.pop())),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: DfSpacing.xl, vertical: DfSpacing.md),
           children: [
-            Text('Choose an account to log in', textAlign: TextAlign.center, style: text.headlineSmall),
+            Text(l10n.authAccountPickerTitle, textAlign: TextAlign.center, style: text.headlineSmall),
             const SizedBox(height: DfSpacing.xs),
             Text(
-              "We've found several accounts linked to\n${flow.email}",
+              l10n.authAccountPickerSubtitle(flow.email),
               textAlign: TextAlign.center,
               style: text.bodySmall,
             ),
@@ -67,7 +68,8 @@ class _AccountPickerScreenState extends ConsumerState<AccountPickerScreen> {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(account.slug, style: text.titleMedium),
                       if (account.lastUsedAt != null)
-                        Text('Last used: ${_relative(account.lastUsedAt!)}', style: text.bodySmall),
+                        Text(l10n.authAccountLastUsed(DfFormat.relative(context, account.lastUsedAt!)),
+                            style: text.bodySmall),
                     ]),
                   ),
                   if (_selectingId == account.id)
@@ -82,14 +84,5 @@ class _AccountPickerScreenState extends ConsumerState<AccountPickerScreen> {
         ),
       ),
     );
-  }
-
-  String _relative(DateTime time) {
-    final delta = DateTime.now().difference(time);
-    if (delta.inMinutes < 1) return 'just now';
-    if (delta.inMinutes < 60) return '${delta.inMinutes} minutes ago';
-    if (delta.inHours < 24) return '${delta.inHours} hours ago';
-    if (delta.inDays < 2) return 'yesterday';
-    return DateFormat.yMMMd().format(time);
   }
 }

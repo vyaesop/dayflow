@@ -30,12 +30,14 @@ import '../features/onboarding/notifications_screen.dart';
 import '../features/onboarding/onboarding_wizard_screen.dart';
 import '../features/search/search_screen.dart';
 import '../features/settings/settings_screen.dart';
+import '../features/shell/app_shell.dart';
 import '../features/shell/home_shell.dart';
 import '../features/support/support_screen.dart';
 import '../features/splash/splash_screen.dart';
 import '../features/welcome/welcome_screen.dart';
 
 final _rootKey = GlobalKey<NavigatorState>();
+final _shellKey = GlobalKey<NavigatorState>(debugLabel: 'shell');
 
 /// Bridges Riverpod auth (and pending-invite) state into go_router's refresh
 /// mechanism.
@@ -101,110 +103,107 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/onboarding/done', builder: (context, state) => const OnboardingDoneScreen()),
 
-      // Full-screen routes, pushed above the tab shell.
-      GoRoute(
-        path: '/boards/:id/kanban',
-        parentNavigatorKey: _rootKey,
-        builder: (context, state) => KanbanScreen(
-          boardId: state.pathParameters['id']!,
-          viewId: state.uri.queryParameters['viewId'],
-        ),
-      ),
-      GoRoute(
-        path: '/boards/:id/calendar',
-        parentNavigatorKey: _rootKey,
-        builder: (context, state) => CalendarScreen(
-          boardId: state.pathParameters['id']!,
-          viewId: state.uri.queryParameters['viewId'],
-        ),
-      ),
-      GoRoute(
-        path: '/boards/:id/dashboard',
-        parentNavigatorKey: _rootKey,
-        builder: (context, state) => DashboardScreen(
-          boardId: state.pathParameters['id']!,
-          viewId: state.uri.queryParameters['viewId'],
-        ),
-      ),
-      GoRoute(
-        path: '/boards/:id/activity',
-        parentNavigatorKey: _rootKey,
-        builder: (context, state) => BoardActivityScreen(boardId: state.pathParameters['id']!),
-      ),
-      GoRoute(
-        path: '/boards/:id/discussion',
-        parentNavigatorKey: _rootKey,
-        builder: (context, state) => BoardDiscussionScreen(boardId: state.pathParameters['id']!),
-      ),
-      GoRoute(
-        path: '/archive',
-        parentNavigatorKey: _rootKey,
-        builder: (context, state) => ArchiveScreen(
-          boardId: state.uri.queryParameters['boardId'],
-          initialTab: int.tryParse(state.uri.queryParameters['tab'] ?? '0') ?? 0,
-        ),
-      ),
       GoRoute(
         path: '/invite/:token',
         parentNavigatorKey: _rootKey,
         builder: (context, state) => InviteAcceptScreen(token: state.pathParameters['token']!),
       ),
-      GoRoute(
-        path: '/support',
-        parentNavigatorKey: _rootKey,
-        builder: (context, state) => const SupportScreen(),
-      ),
-      GoRoute(
-        path: '/feed',
-        parentNavigatorKey: _rootKey,
-        builder: (context, state) => const UpdateFeedScreen(),
-      ),
-      GoRoute(
-        path: '/boards/:id',
-        parentNavigatorKey: _rootKey,
-        builder: (context, state) => BoardScreen(boardId: state.pathParameters['id']!),
-      ),
-      GoRoute(
-        path: '/items/:id',
-        parentNavigatorKey: _rootKey,
-        builder: (context, state) => ItemDetailScreen(itemId: state.pathParameters['id']!),
-      ),
-      GoRoute(
-        path: '/boards-new',
-        parentNavigatorKey: _rootKey,
-        builder: (context, state) => const CreateBoardScreen(),
-      ),
-      GoRoute(
-        path: '/search',
-        parentNavigatorKey: _rootKey,
-        builder: (context, state) => const SearchScreen(),
-      ),
-      GoRoute(
-        path: '/members',
-        parentNavigatorKey: _rootKey,
-        builder: (context, state) => const MembersScreen(),
-      ),
-      GoRoute(
-        path: '/settings',
-        parentNavigatorKey: _rootKey,
-        builder: (context, state) => const SettingsScreen(),
-      ),
 
-      StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) => HomeShell(navigationShell: navigationShell),
-        branches: [
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/home', builder: (context, state) => const HomeScreen()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/my-work', builder: (context, state) => const MyWorkScreen()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/notifications', builder: (context, state) => const NotificationsScreen()),
-          ]),
-          StatefulShellBranch(routes: [
-            GoRoute(path: '/more', builder: (context, state) => const MoreScreen()),
-          ]),
+      // Every signed-in page sits in the adaptive shell: on phones it adds
+      // nothing (tabs bring their own bottom bar), on tablets a navigation
+      // rail, on desktop the sidebar + top bar. Paths are unchanged.
+      ShellRoute(
+        navigatorKey: _shellKey,
+        builder: (context, state, child) => AdaptiveAppShell(location: state.uri.path, child: child),
+        routes: [
+          // Pushed above the tab shell: full-screen on phones, inside the
+          // rail/sidebar chrome on wider windows.
+          GoRoute(
+            path: '/boards/:id/kanban',
+            builder: (context, state) => KanbanScreen(
+              boardId: state.pathParameters['id']!,
+              viewId: state.uri.queryParameters['viewId'],
+            ),
+          ),
+          GoRoute(
+            path: '/boards/:id/calendar',
+            builder: (context, state) => CalendarScreen(
+              boardId: state.pathParameters['id']!,
+              viewId: state.uri.queryParameters['viewId'],
+            ),
+          ),
+          GoRoute(
+            path: '/boards/:id/dashboard',
+            builder: (context, state) => DashboardScreen(
+              boardId: state.pathParameters['id']!,
+              viewId: state.uri.queryParameters['viewId'],
+            ),
+          ),
+          GoRoute(
+            path: '/boards/:id/activity',
+            builder: (context, state) => BoardActivityScreen(boardId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: '/boards/:id/discussion',
+            builder: (context, state) => BoardDiscussionScreen(boardId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: '/archive',
+            builder: (context, state) => ArchiveScreen(
+              boardId: state.uri.queryParameters['boardId'],
+              initialTab: int.tryParse(state.uri.queryParameters['tab'] ?? '0') ?? 0,
+            ),
+          ),
+          GoRoute(
+            path: '/support',
+            builder: (context, state) => const SupportScreen(),
+          ),
+          GoRoute(
+            path: '/feed',
+            builder: (context, state) => const UpdateFeedScreen(),
+          ),
+          GoRoute(
+            path: '/boards/:id',
+            builder: (context, state) => BoardScreen(boardId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: '/items/:id',
+            builder: (context, state) => ItemDetailScreen(itemId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: '/boards-new',
+            builder: (context, state) => const CreateBoardScreen(),
+          ),
+          GoRoute(
+            path: '/search',
+            builder: (context, state) => const SearchScreen(),
+          ),
+          GoRoute(
+            path: '/members',
+            builder: (context, state) => const MembersScreen(),
+          ),
+          GoRoute(
+            path: '/settings',
+            builder: (context, state) => const SettingsScreen(),
+          ),
+
+          StatefulShellRoute.indexedStack(
+            builder: (context, state, navigationShell) => HomeShell(navigationShell: navigationShell),
+            branches: [
+              StatefulShellBranch(routes: [
+                GoRoute(path: '/home', builder: (context, state) => const HomeScreen()),
+              ]),
+              StatefulShellBranch(routes: [
+                GoRoute(path: '/my-work', builder: (context, state) => const MyWorkScreen()),
+              ]),
+              StatefulShellBranch(routes: [
+                GoRoute(path: '/notifications', builder: (context, state) => const NotificationsScreen()),
+              ]),
+              StatefulShellBranch(routes: [
+                GoRoute(path: '/more', builder: (context, state) => const MoreScreen()),
+              ]),
+            ],
+          ),
         ],
       ),
     ],

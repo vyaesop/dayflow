@@ -15,6 +15,8 @@ import {
 } from '../../db/schema';
 import type { AuthContext } from '../../common/auth-context';
 import { BoardContextService, type ItemRow } from '../access/board-context.service';
+import { AgileHooksService } from '../agile/agile-hooks.service';
+import type { TransitionMode } from '../agile/workflow.service';
 import { EventsService } from '../events/events.service';
 import type { EventInput } from '../events/event-types';
 import { NotifierService } from '../notifications/notifier.service';
@@ -48,6 +50,7 @@ export class ItemWritesService {
     private readonly events: EventsService,
     private readonly notifier: NotifierService,
     private readonly ctx: BoardContextService,
+    private readonly agile: AgileHooksService,
   ) {}
 
   private record(tx: Executor, auth: AuthContext, input: EventInput): Promise<unknown> {
@@ -59,7 +62,7 @@ export class ItemWritesService {
   async createItem(
     auth: AuthContext,
     boardId: string,
-    dto: { groupId: string; name: string; afterItemId?: string | null },
+    dto: { groupId: string; name: string; afterItemId?: string | null; values?: Record<string, unknown> },
   ): Promise<ItemPayload> {
     await this.ctx.writableBoard(auth, boardId);
     const [group] = await this.db
@@ -68,6 +71,7 @@ export class ItemWritesService {
       .where(and(eq(groups.id, dto.groupId), eq(groups.boardId, boardId)))
       .limit(1);
     if (!group) throw new NotFoundException('Group not found on this board');
+    const initialCells = await this.initialCellColumns(boardId, dto.values);
 
     const payload = await this.events.transaction(async (tx) => {
       const ordered = await this.siblings(tx, { groupId: dto.groupId, parentItemId: null });
@@ -94,7 +98,11 @@ export class ItemWritesService {
         event: 'item_created',
         payload: { name: row.name, groupId: dto.groupId },
       });
-      const created = presentItem(row, {}, 0);
+      // Initial values go through the normal cell write (validation,
+      // workflow entry, item-type required columns), then the agile defaults.
+      for (const { column, raw } of initialCells) await this.writeCell(tx, auth, row, column, raw);
+      const filled = (await this.agile.onItemCreated(tx, auth, row)) || initialCells.length > 0;
+      const created = filled ? await this.loadItemPayload(row.id, tx) : presentItem(row, {}, 0);
       await this.record(tx, auth, { type: 'item.created', boardId, itemId: row.id, payload: { groupId: dto.groupId, item: created } });
       return created;
     });
@@ -137,7 +145,7 @@ export class ItemWritesService {
       });
       // The parent's own fields are untouched, so its version stays put.
       await tx.update(items).set({ updatedAt: new Date(), updatedByUserId: auth.userId }).where(eq(items.id, parent.id));
-      const created = presentItem(row, {}, 0);
+      const created = (await this.agile.onItemCreated(tx, auth, row)) ? await this.loadItemPayload(row.id, tx) : presentItem(row, {}, 0);
       await this.record(tx, auth, {
         type: 'item.created',
         boardId: parent.boardId,
@@ -270,7 +278,7 @@ export class ItemWritesService {
     const payload = await this.events.transaction(async (tx) => {
       await this.restoreRows(tx, auth, [item]);
       const restored = await this.loadItemPayload(itemId, tx);
-      await this.record(tx, auth, { type: 'item.created', boardId: item.boardId, itemId, payload: { groupId: item.groupId, item: restored } });
+      await this.record(tx, auth, { type: 'item.created', boardId: item.boardId, itemId, payload: { groupId: item.groupId, item: restored, source: 'restored' } });
       return restored;
     });
     await this.touchBoard(item.boardId);
@@ -534,7 +542,11 @@ export class ItemWritesService {
    * Moves an item (with its subitems, updates, files and activity) to another
    * board, translating cell values through the column mapping.
    */
-  async moveToBoard(auth: AuthContext, itemId: string, dto: { boardId: string; groupId: string }) {
+  async moveToBoard(
+    auth: AuthContext,
+    itemId: string,
+    dto: { boardId: string; groupId: string; statusLabels?: Record<string, string | null> },
+  ) {
     const item = await this.ctx.writableItem(auth, itemId);
     if (item.parentItemId) throw new BadRequestException('Move the parent item instead');
     const target = await this.ctx.writableBoard(auth, dto.boardId);
@@ -573,7 +585,7 @@ export class ItemWritesService {
       const movingIds = [item.id, ...subitemRows.map((s) => s.id)];
       const valueRows = await tx.select().from(columnValues).where(inArray(columnValues.itemId, movingIds));
       await tx.delete(columnValues).where(inArray(columnValues.itemId, movingIds));
-      const translated = valueRows.flatMap((v) => {
+      const mapped = valueRows.flatMap((v) => {
         const mapping = plan.mapping.find((m) => m.sourceColumnId === v.columnId);
         const source = sourceById.get(v.columnId);
         if (!mapping?.targetColumnId || !source) return [];
@@ -581,7 +593,18 @@ export class ItemWritesService {
         const value = remapCellValue(source.type, v.value as Record<string, unknown> | null, source.settings, targetColumn.settings);
         return value ? [{ itemId: v.itemId, columnId: targetColumn.id, value, updatedByUserId: auth.userId }] : [];
       });
+      // Sprint/type/workflow rules of the target board (may refuse with 422).
+      const translated = await this.agile.onMoveToBoard(tx, auth, {
+        parentItemId: item.id,
+        movingIds,
+        sourceBoardId: item.boardId,
+        targetBoardId: target.id,
+        targetColumns: targetCols,
+        values: mapped,
+        statusLabels: dto.statusLabels,
+      });
       if (translated.length) await tx.insert(columnValues).values(translated);
+      await this.agile.recordArrivalStatuses(tx, auth, target.id, targetById, translated);
 
       // New serials on the target board, keeping the parent before its subitems.
       const ordered = await this.siblings(tx, { groupId: dto.groupId, parentItemId: null });
@@ -647,11 +670,89 @@ export class ItemWritesService {
         payload: { itemId: item.id, reason: 'moved_to_board' },
       });
       const moved = await this.loadItemPayload(item.id, tx);
-      await this.record(tx, auth, { type: 'item.created', boardId: target.id, itemId: item.id, payload: { groupId: dto.groupId, item: moved } });
+      await this.record(tx, auth, { type: 'item.created', boardId: target.id, itemId: item.id, payload: { groupId: dto.groupId, item: moved, source: 'moved_to_board' } });
     });
 
     await Promise.all([this.touchBoard(item.boardId), this.touchBoard(target.id)]);
     return { itemId: item.id, boardId: target.id };
+  }
+
+  // ------------------------------------------------------- programmatic writes
+
+  /**
+   * Writes many cells on one board inside the caller's transaction, through
+   * the same path as a user's cell edit (validation, workflow enforcement,
+   * status history, sprint/type rules, activity log, version bump, assignee
+   * notifications) and records their `cell.changed` events. The entry point
+   * for system writers: sprint completion, automations, importers. Use
+   * `mode: 'automation'` for writes without a human actor (assignee/owner
+   * workflow conditions are skipped; transitions still apply).
+   */
+  async writeCellsInTx(
+    tx: Executor,
+    auth: AuthContext,
+    boardId: string,
+    writes: Array<{ itemId: string; columnId: string; value: unknown }>,
+    options: { mode?: TransitionMode } = {},
+  ): Promise<Array<{ itemId: string; columnId: string; value: Record<string, unknown> | null; version: number }>> {
+    if (writes.length === 0) return [];
+    const itemIds = [...new Set(writes.map((w) => w.itemId))];
+    const columnIds = [...new Set(writes.map((w) => w.columnId))];
+    const [itemRows, columnRows] = await Promise.all([
+      tx.select().from(items).where(and(eq(items.boardId, boardId), inArray(items.id, itemIds))),
+      tx.select().from(columns).where(and(eq(columns.boardId, boardId), inArray(columns.id, columnIds))),
+    ]);
+    const itemById = new Map(itemRows.map((r) => [r.id, r]));
+    const columnById = new Map(columnRows.map((c) => [c.id, c]));
+    const pending: EventInput[] = [];
+    const out = [];
+    for (const write of writes) {
+      const item = itemById.get(write.itemId);
+      const column = columnById.get(write.columnId);
+      if (!item) throw new NotFoundException('Some items are not on this board');
+      if (!column) throw new NotFoundException('Column not found on this board');
+      const written = await this.writeCell(tx, auth, item, column, write.value, undefined, options.mode);
+      await this.notifyNewAssignees(tx, auth, {
+        boardId,
+        itemId: item.id,
+        itemName: item.name,
+        columnType: column.type,
+        previous: written.previous,
+        next: written.value,
+      });
+      pending.push({
+        type: 'cell.changed',
+        boardId,
+        itemId: item.id,
+        payload: {
+          itemId: item.id,
+          columnId: column.id,
+          columnType: column.type,
+          value: written.value,
+          previous: written.previous,
+          version: written.version,
+        },
+      });
+      out.push({ itemId: item.id, columnId: column.id, value: written.value, version: written.version });
+    }
+    // Item rows are locked above; the board row (seq) only after, as everywhere.
+    await this.events.recordAll(tx, auth, pending);
+    return out;
+  }
+
+  /**
+   * Resolves `values` of a create request to columns of the board's item
+   * scope, ordered so item-type cells are written last (their required
+   * columns must already be in place) and statuses just before them.
+   */
+  private async initialCellColumns(boardId: string, values: Record<string, unknown> | undefined) {
+    const ids = Object.keys(values ?? {});
+    if (!ids.length) return [];
+    const rows = await this.db.select().from(columns).where(and(eq(columns.boardId, boardId), inArray(columns.id, ids)));
+    if (rows.length !== ids.length) throw new NotFoundException('Some value columns are not on this board');
+    if (rows.some((c) => c.scope !== 'items')) throw new BadRequestException('Item values must use item-level columns');
+    const order = (type: string) => (type === 'item_type' ? 2 : type === 'status' ? 1 : 0);
+    return rows.sort((a, b) => order(a.type) - order(b.type)).map((column) => ({ column, raw: values![column.id] }));
   }
 
   // -------------------------------------------------------------------- shared
@@ -939,6 +1040,7 @@ export class ItemWritesService {
     column: typeof columns.$inferSelect,
     raw: unknown,
     expectedVersion?: number,
+    mode?: TransitionMode,
   ): Promise<{ previous: Record<string, unknown> | null; value: Record<string, unknown> | null; updatedAt: Date; version: number }> {
     const normalized = normalizeColumnValue(column.type, (column.settings ?? {}) as ColumnSettings, raw);
     if (column.type === 'files' && normalized) {
@@ -975,6 +1077,14 @@ export class ItemWritesService {
           set: { value: normalized, updatedByUserId: auth.userId, updatedAt: new Date() },
         });
     }
+    // Workflow enforcement, status history, item-type and sprint rules.
+    await this.agile.onCellWritten(exec, auth, {
+      item,
+      column,
+      previous: (previous?.value ?? null) as Record<string, unknown> | null,
+      value: normalized,
+      mode,
+    });
     await exec.insert(activityLog).values({
       boardId: item.boardId,
       itemId: item.id,
