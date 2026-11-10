@@ -1,8 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, count, desc, eq, inArray, isNotNull, isNull, or } from 'drizzle-orm';
+import { and, count, desc, eq, isNotNull, isNull, or } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { Database, DRIZZLE } from '../../db/db.module';
 import { boards, groups, items, workspaces } from '../../db/schema';
+import { anyOf } from '../../db/sql-helpers';
 import type { AuthContext } from '../../common/auth-context';
 import { BoardAccessService } from '../access/board-access.service';
 
@@ -83,7 +84,7 @@ export class ArchiveService {
       ? await this.db
           .select({ boardId: items.boardId, n: count() })
           .from(items)
-          .where(and(inArray(items.boardId, boardIds), isNull(items.parentItemId)))
+          .where(and(anyOf(items.boardId, boardIds), isNull(items.parentItemId)))
           .groupBy(items.boardId)
       : [];
     const countByBoard = new Map(counts.map((c) => [c.boardId, Number(c.n)]));

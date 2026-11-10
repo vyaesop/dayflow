@@ -24,6 +24,7 @@ import { MailModule } from './modules/mail/mail.module';
 import { MaintenanceModule } from './modules/maintenance/maintenance.module';
 import { MembersModule } from './modules/members/members.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
+import { QueryModule } from './modules/query/query.module';
 import { ObservabilityModule } from './modules/observability/observability.module';
 import { RealtimeModule } from './modules/realtime/realtime.module';
 import { SearchModule } from './modules/search/search.module';
@@ -63,6 +64,7 @@ import { ViewsModule } from './modules/views/views.module';
     FilesModule,
     HomeModule,
     SearchModule,
+    QueryModule,
     NotificationsModule,
     AdminModule,
     HealthModule,

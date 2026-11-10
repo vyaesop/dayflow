@@ -4,6 +4,7 @@ import 'package:dayflow/core/api/client_identity.dart';
 import 'package:dayflow/core/models/models.dart';
 import 'package:dayflow/core/realtime/realtime_client.dart';
 import 'package:dayflow/features/board/board_controller.dart';
+import 'package:dayflow/features/board/board_paging.dart';
 import 'package:dayflow/features/board/board_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -206,6 +207,13 @@ class _FakeRepository extends BoardRepository {
   Future<BoardDetail> fetch(String boardId) async {
     fetches += 1;
     return fetches == 1 ? _board(version: 3) : (nextBoard ?? _board(version: 3));
+  }
+
+  /// The controller loads through `items=auto`; a small board comes back whole.
+  @override
+  Future<BoardLoad> fetchAuto(String boardId, {int maxItems = pagedBoardThreshold}) async {
+    final board = await fetch(boardId);
+    return BoardLoad(board: board, itemsIncluded: true, itemCount: board.itemCount, groupItemCounts: const {});
   }
 
   @override

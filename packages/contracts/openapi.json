@@ -414,6 +414,7 @@
     },
     "/v1/boards/{id}": {
       "get": {
+        "description": "items=all (default) returns every item; items=none returns structure only (groups with empty item lists, plus itemCount/groupItemCounts); items=auto returns items only when itemCount <= maxItems (default 1000). itemsIncluded says which happened; page the rest with GET /boards/:id/items.",
         "operationId": "BoardsController_getBoard",
         "parameters": [
           {
@@ -422,6 +423,28 @@
             "in": "path",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "items",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "all",
+                "none",
+                "auto"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "maxItems",
+            "required": false,
+            "in": "query",
+            "description": "Threshold for items=auto (default 1000)",
+            "schema": {
+              "type": "number"
             }
           }
         ],
@@ -435,7 +458,7 @@
             "bearer": []
           }
         ],
-        "summary": "Full board payload: columns, groups, items (with subitems), values, members, views",
+        "summary": "Board payload: columns, groups, items (with subitems), values, members, views, item counts",
         "tags": [
           "boards"
         ]
@@ -1123,6 +1146,84 @@
         "summary": "Create an item in a group",
         "tags": [
           "boards"
+        ]
+      },
+      "get": {
+        "operationId": "QueryController_pageItems",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "viewId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "filters",
+            "required": false,
+            "in": "query",
+            "description": "JSON {conjunction, rules}",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "JSON [{field, direction}]",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "groupId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "1..500, default 100",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Page a board's items through a view's (or inline) filters and sort, with per-group totals",
+        "tags": [
+          "query"
         ]
       }
     },
@@ -4409,6 +4510,75 @@
         ]
       }
     },
+    "/v1/boards/{id}/items/query": {
+      "post": {
+        "operationId": "QueryController_queryItems",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BoardItemsQueryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Same as GET /boards/:id/items with the query in the body (no URL length limit)",
+        "tags": [
+          "query"
+        ]
+      }
+    },
+    "/v1/items/query": {
+      "post": {
+        "operationId": "QueryController_crossBoard",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrossBoardQueryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Items across every board the caller can see: by name, assignee, done, date range, board/workspace; keyset-paged",
+        "tags": [
+          "query"
+        ]
+      }
+    },
     "/v1/home/overview": {
       "get": {
         "operationId": "HomeController_overview",
@@ -4453,6 +4623,102 @@
           }
         ],
         "summary": "Search boards and items by name (min 2 characters)",
+        "tags": [
+          "search"
+        ]
+      }
+    },
+    "/v1/search/full": {
+      "get": {
+        "operationId": "SearchController_full",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Search text; websearch syntax (\"quoted phrase\", -exclude, or)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "types",
+            "required": false,
+            "in": "query",
+            "description": "Comma-separated subset of boards, items, cells, updates, files, people",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "boardIds",
+            "required": false,
+            "in": "query",
+            "description": "Comma-separated board ids",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "workspaceIds",
+            "required": false,
+            "in": "query",
+            "description": "Comma-separated workspace ids",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "boardTypes",
+            "required": false,
+            "in": "query",
+            "description": "Comma-separated board types: main, shareable, private",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "includeArchived",
+            "required": false,
+            "in": "query",
+            "description": "Include archived boards and items (never trashed ones)",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Per result type, 1..50 (default 10)",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Full-text search: boards, items (names and text cells), updates, files and people, ranked, with highlights",
         "tags": [
           "search"
         ]
@@ -6076,6 +6342,112 @@
         "required": [
           "emoji"
         ]
+      },
+      "BoardItemsQueryDto": {
+        "type": "object",
+        "properties": {
+          "viewId": {
+            "type": "string",
+            "description": "Saved view whose filters/sort apply"
+          },
+          "filters": {
+            "type": "object",
+            "description": "Overrides the view's filters: {conjunction: \"and\"|\"or\", rules: [...]}"
+          },
+          "sort": {
+            "description": "Overrides the view's sort: [{field, direction}]",
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "groupId": {
+            "type": "string",
+            "description": "Only this group"
+          },
+          "limit": {
+            "type": "number",
+            "description": "1..500, default 100"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "nextCursor from the previous page"
+          }
+        }
+      },
+      "CrossBoardQueryDto": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "Case-insensitive substring of the item name"
+          },
+          "assigneeIds": {
+            "description": "User ids (or \"me\"); matches items where any people column has one of them",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "done": {
+            "type": "boolean",
+            "description": "true: primary status is a done label; false: it is not"
+          },
+          "dateFrom": {
+            "type": "string",
+            "example": "2026-11-01",
+            "description": "Primary date column on or after (inclusive)"
+          },
+          "dateTo": {
+            "type": "string",
+            "example": "2026-11-30",
+            "description": "Primary date column on or before (inclusive)"
+          },
+          "boardIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "workspaceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "includeSubitems": {
+            "type": "boolean",
+            "description": "Default true"
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "date",
+              "name",
+              "created_at",
+              "updated_at"
+            ],
+            "description": "Default date (missing dates last)"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ]
+          },
+          "limit": {
+            "type": "number",
+            "description": "1..500, default 100"
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "withTotal": {
+            "type": "boolean",
+            "description": "Count every match (first page only)"
+          }
+        }
       }
     }
   }
