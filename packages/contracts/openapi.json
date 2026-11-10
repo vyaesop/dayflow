@@ -2295,6 +2295,67 @@
         ]
       }
     },
+    "/v1/files/uploads": {
+      "post": {
+        "description": "Returns a presigned PUT URL and an uploadToken. PUT the bytes with the returned headers, then call POST /files/uploads/finalize. 404 when the server stores files itself — use multipart POST /files instead.",
+        "operationId": "FilesController_createDirectUpload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DirectUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start a direct-to-bucket upload (S3 storage only)",
+        "tags": [
+          "files"
+        ]
+      }
+    },
+    "/v1/files/uploads/finalize": {
+      "post": {
+        "operationId": "FilesController_finalizeDirectUpload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinalizeUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Verify a direct upload (size and type) and attach it",
+        "tags": [
+          "files"
+        ]
+      }
+    },
     "/v1/files/{id}/content": {
       "get": {
         "operationId": "FilesController_content",
@@ -2313,7 +2374,7 @@
             "description": ""
           }
         },
-        "summary": "File bytes (unauthenticated, unguessable-id access)",
+        "summary": "File bytes (unauthenticated, unguessable-id access); may redirect to object storage",
         "tags": [
           "files"
         ]
@@ -2665,6 +2726,1292 @@
         "summary": "Undo a change from the last 7 days",
         "tags": [
           "activity"
+        ]
+      }
+    },
+    "/v1/boards/{id}/agile": {
+      "get": {
+        "operationId": "AgileController_getSettings",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Agile settings: scrum mode, estimate/status/sprint/type columns, item types, workflows",
+        "tags": [
+          "agile"
+        ]
+      },
+      "patch": {
+        "operationId": "AgileController_updateSettings",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAgileSettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change agile settings (board owners)",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/boards/{id}/agile/items": {
+      "get": {
+        "operationId": "AgileController_itemsInfo",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Per-item agile facts: type, sprint, rank, estimate, status, fix versions, missing required columns",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/boards/{id}/agile/backfill-history": {
+      "post": {
+        "operationId": "AgileController_backfill",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Import older status changes from the activity log into the status history (board owners, idempotent)",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/boards/{id}/backlog": {
+      "get": {
+        "operationId": "AgileController_backlog",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Scrum backlog: open sprints with their ranked items, then the ranked backlog",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/boards/{id}/backlog/rank": {
+      "post": {
+        "operationId": "AgileController_rank",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RankItemsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Re-rank items (as a block) in the board-wide backlog ranking",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/columns/{id}/workflow": {
+      "get": {
+        "operationId": "AgileController_getWorkflow",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A status column's workflow (null when it has none) and labels",
+        "tags": [
+          "agile"
+        ]
+      },
+      "put": {
+        "operationId": "AgileController_setWorkflow",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetWorkflowDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set a status column workflow: transitions, conditions, initial/done labels (board owners)",
+        "tags": [
+          "agile"
+        ]
+      },
+      "delete": {
+        "operationId": "AgileController_deleteWorkflow",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove a status column workflow (board owners)",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/items/{id}/transitions": {
+      "get": {
+        "operationId": "AgileController_transitions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "columnId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Allowed next status labels for the caller, per workflow status column",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/items/{id}/status-history": {
+      "get": {
+        "operationId": "AgileController_statusHistory",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "columnId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Status changes of an item, newest first",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/boards/{id}/sprints": {
+      "get": {
+        "operationId": "AgileController_listSprints",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "includeClosed",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sprints of a board with item/point totals (closed ones with includeClosed=true)",
+        "tags": [
+          "agile"
+        ]
+      },
+      "post": {
+        "operationId": "AgileController_createSprint",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSprintDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a planned sprint",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/sprints/{id}": {
+      "get": {
+        "operationId": "AgileController_getSprint",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One sprint with totals and capacity",
+        "tags": [
+          "agile"
+        ]
+      },
+      "patch": {
+        "operationId": "AgileController_updateSprint",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSprintDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Edit a sprint (name, goal, dates, capacity)",
+        "tags": [
+          "agile"
+        ]
+      },
+      "delete": {
+        "operationId": "AgileController_deleteSprint",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a planned sprint (its items return to the backlog)",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/sprints/{id}/start": {
+      "post": {
+        "operationId": "AgileController_startSprint",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartSprintDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start a planned sprint (one active per board; 409 sprint_already_active)",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/sprints/{id}/complete": {
+      "post": {
+        "operationId": "AgileController_completeSprint",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteSprintDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Complete the active sprint; unfinished items go to the backlog, a planned sprint or a new one",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/sprints/{id}/items": {
+      "post": {
+        "operationId": "AgileController_addSprintItems",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemIdsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Put items into the sprint",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/sprints/{id}/items/remove": {
+      "post": {
+        "operationId": "AgileController_removeSprintItems",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemIdsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Take items out of the sprint (back to the backlog)",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/sprints/{id}/burndown": {
+      "get": {
+        "operationId": "AgileController_burndown",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "unit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "points",
+                "count"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Burndown/burnup series (scope, completed, remaining, ideal per day) with scope changes",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/boards/{id}/releases": {
+      "get": {
+        "operationId": "AgileController_listReleases",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Versions of a board with progress",
+        "tags": [
+          "agile"
+        ]
+      },
+      "post": {
+        "operationId": "AgileController_createRelease",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateReleaseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a version",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/releases/{id}": {
+      "patch": {
+        "operationId": "AgileController_updateRelease",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateReleaseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Edit a version",
+        "tags": [
+          "agile"
+        ]
+      },
+      "delete": {
+        "operationId": "AgileController_deleteRelease",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a version (items lose that fix version)",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/releases/{id}/items": {
+      "post": {
+        "operationId": "AgileController_addReleaseItems",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemIdsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add the version as a fix version of items",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/releases/{id}/items/remove": {
+      "post": {
+        "operationId": "AgileController_removeReleaseItems",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemIdsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove the version from items",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/releases/{id}/notes": {
+      "get": {
+        "operationId": "AgileController_notes",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Release notes: items grouped by type with status, plus Markdown",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/releases/{id}/release": {
+      "post": {
+        "operationId": "AgileController_release",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReleaseVersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mark released (422 release_has_unresolved_items unless told what to do with them)",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/releases/{id}/unrelease": {
+      "post": {
+        "operationId": "AgileController_unrelease",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mark a version unreleased again",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/items/{id}/fix-versions": {
+      "put": {
+        "operationId": "AgileController_setFixVersions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetFixVersionsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Replace an item's fix versions",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/boards/{id}/reports/velocity": {
+      "get": {
+        "operationId": "AgileController_velocity",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "unit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "points",
+                "count"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Committed vs completed per closed sprint",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/boards/{id}/reports/cumulative-flow": {
+      "get": {
+        "operationId": "AgileController_cumulativeFlow",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-10-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-10-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "columnId",
+            "required": false,
+            "in": "query",
+            "description": "Status column (default: the board's report status column)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Items per status label at the end of each day",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/boards/{id}/reports/cycle-time": {
+      "get": {
+        "operationId": "AgileController_cycleTime",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-10-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-10-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "columnId",
+            "required": false,
+            "in": "query",
+            "description": "Status column (default: the board's report status column)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cycle and lead time distribution and percentiles of items finished in the range",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/boards/{id}/reports/created-vs-resolved": {
+      "get": {
+        "operationId": "AgileController_createdVsResolved",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-10-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-10-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "columnId",
+            "required": false,
+            "in": "query",
+            "description": "Status column (default: the board's report status column)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Items created vs resolved per day",
+        "tags": [
+          "agile"
         ]
       }
     },
@@ -3176,7 +4523,22 @@
             "description": ""
           }
         },
-        "summary": "Health check (unauthenticated)",
+        "summary": "Liveness check (unauthenticated)",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/readyz": {
+      "get": {
+        "operationId": "HealthController_ready",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Readiness check: database reachable and not shutting down (unauthenticated)",
         "tags": [
           "health"
         ]
@@ -3578,6 +4940,15 @@
             "type": "object",
             "nullable": true,
             "description": "Place after this item; null puts it first; omit to append"
+          },
+          "values": {
+            "type": "object",
+            "description": "Initial cell values keyed by item-level column id (same shapes as PUT /items/:id/columns/:columnId). Validated like cell writes, incl. status workflows and the required columns of an item type.",
+            "example": {
+              "<itemTypeColumnId>": {
+                "typeId": "bug"
+              }
+            }
           }
         },
         "required": [
@@ -3682,6 +5053,10 @@
           "groupId": {
             "type": "string",
             "description": "Group on the destination board"
+          },
+          "statusLabels": {
+            "type": "object",
+            "description": "Arriving status per destination status column ({columnId: labelId | null}); use it when the destination workflow refuses the mapped status (422 workflow_transition_not_allowed lists the allowed labels)"
           }
         },
         "required": [
@@ -3735,7 +5110,9 @@
               "item_id",
               "creation_log",
               "last_updated",
-              "auto_number"
+              "auto_number",
+              "sprint",
+              "item_type"
             ]
           },
           "title": {
@@ -3901,6 +5278,51 @@
           "message"
         ]
       },
+      "DirectUploadDto": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "description": "Attach to this item"
+          },
+          "updateId": {
+            "type": "string",
+            "description": "Attach to this update"
+          },
+          "columnId": {
+            "type": "string",
+            "description": "With itemId: put the file in this Files column cell"
+          },
+          "fileName": {
+            "type": "string",
+            "example": "spec.pdf"
+          },
+          "mimeType": {
+            "type": "string",
+            "example": "application/pdf"
+          },
+          "sizeBytes": {
+            "type": "number",
+            "description": "Exact byte size; verified against the bucket on finalize"
+          }
+        },
+        "required": [
+          "fileName",
+          "mimeType",
+          "sizeBytes"
+        ]
+      },
+      "FinalizeUploadDto": {
+        "type": "object",
+        "properties": {
+          "uploadToken": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "uploadToken"
+        ]
+      },
       "InviteMemberDto": {
         "type": "object",
         "properties": {
@@ -3950,6 +5372,292 @@
         },
         "required": [
           "role"
+        ]
+      },
+      "UpdateAgileSettingsDto": {
+        "type": "object",
+        "properties": {
+          "sprintsEnabled": {
+            "type": "boolean",
+            "description": "Scrum mode: sprints + backlog (creates a Sprint column when the board has none)"
+          },
+          "estimateColumnId": {
+            "type": "object",
+            "nullable": true,
+            "description": "Number column used as the estimate (story points)"
+          },
+          "statusColumnId": {
+            "type": "object",
+            "nullable": true,
+            "description": "Status column reports measure (default: first status column)"
+          },
+          "itemTypes": {
+            "description": "Item types [{id, name, icon, color, requiredColumnIds}] (replaces the list; creates a Type column when the board has none)",
+            "example": [
+              {
+                "id": "bug",
+                "name": "Bug",
+                "icon": "bug",
+                "color": "red",
+                "requiredColumnIds": []
+              }
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "defaultItemTypeId": {
+            "type": "object",
+            "nullable": true,
+            "description": "Type given to new items created without one"
+          }
+        }
+      },
+      "RankItemsDto": {
+        "type": "object",
+        "properties": {
+          "itemIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "afterItemId": {
+            "type": "object",
+            "nullable": true,
+            "description": "Place after this item; null = top of the backlog ranking"
+          },
+          "beforeItemId": {
+            "type": "string",
+            "description": "Place before this item (when afterItemId is omitted)"
+          }
+        },
+        "required": [
+          "itemIds"
+        ]
+      },
+      "SetWorkflowDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "default": true
+          },
+          "initialLabelIds": {
+            "description": "Labels an item may start at (new items get the first). Empty = any",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "doneLabelIds": {
+            "description": "Labels that count as done (default: labels marked isDone)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "allowClear": {
+            "type": "boolean",
+            "default": false,
+            "description": "Whether a set status may be cleared"
+          },
+          "transitions": {
+            "description": "Rules [{from: labelId | \"*\", to: [labelId] | [\"*\"], conditions?: {onlyAssignees?, assigneeColumnId?, onlyBoardOwners?, requiredColumnIds?}}]",
+            "example": [
+              {
+                "from": "todo",
+                "to": [
+                  "in_progress"
+                ],
+                "conditions": {
+                  "requiredColumnIds": [
+                    "<storyPointsColumnId>"
+                  ]
+                }
+              },
+              {
+                "from": "*",
+                "to": [
+                  "todo"
+                ]
+              }
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "transitions"
+        ]
+      },
+      "CreateSprintDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Sprint 4",
+            "description": "Defaults to \"Sprint N\""
+          },
+          "goal": {
+            "type": "string"
+          },
+          "startDate": {
+            "type": "string",
+            "example": "2026-11-02"
+          },
+          "endDate": {
+            "type": "string",
+            "example": "2026-11-13"
+          },
+          "capacityPoints": {
+            "type": "number",
+            "description": "Planned capacity in story points"
+          }
+        }
+      },
+      "UpdateSprintDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "goal": {
+            "type": "object",
+            "nullable": true
+          },
+          "startDate": {
+            "type": "object",
+            "nullable": true
+          },
+          "endDate": {
+            "type": "object",
+            "nullable": true
+          },
+          "capacityPoints": {
+            "type": "object",
+            "nullable": true
+          }
+        }
+      },
+      "StartSprintDto": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "description": "Defaults to the stored start date, else today"
+          },
+          "endDate": {
+            "type": "string",
+            "description": "Required unless already set on the sprint"
+          }
+        }
+      },
+      "CompleteSprintDto": {
+        "type": "object",
+        "properties": {
+          "moveOpenItemsTo": {
+            "type": "string",
+            "description": "Where unfinished items go: 'backlog', 'new_sprint' (creates the next sprint) or a planned sprint's id",
+            "example": "backlog"
+          }
+        },
+        "required": [
+          "moveOpenItemsTo"
+        ]
+      },
+      "ItemIdsDto": {
+        "type": "object",
+        "properties": {
+          "itemIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "itemIds"
+        ]
+      },
+      "CreateReleaseDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "v1.2.0"
+          },
+          "description": {
+            "type": "string"
+          },
+          "startDate": {
+            "type": "string"
+          },
+          "releaseDate": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateReleaseDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "object",
+            "nullable": true
+          },
+          "startDate": {
+            "type": "object",
+            "nullable": true
+          },
+          "releaseDate": {
+            "type": "object",
+            "nullable": true
+          }
+        }
+      },
+      "ReleaseVersionDto": {
+        "type": "object",
+        "properties": {
+          "releaseDate": {
+            "type": "string",
+            "description": "Defaults to the planned release date, else today"
+          },
+          "unresolved": {
+            "type": "string",
+            "enum": [
+              "move",
+              "remove",
+              "keep"
+            ],
+            "description": "What to do with unresolved items: move them to `moveToReleaseId`, remove the fix version, or keep them. Required when the version has unresolved items (422 release_has_unresolved_items otherwise)."
+          },
+          "moveToReleaseId": {
+            "type": "string"
+          }
+        }
+      },
+      "SetFixVersionsDto": {
+        "type": "object",
+        "properties": {
+          "releaseIds": {
+            "description": "Replaces the item's fix versions",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "releaseIds"
         ]
       },
       "AddUpdateDto": {
