@@ -87,6 +87,16 @@ export class EventsService {
    */
   async record<T extends DomainEventType>(tx: Executor, actor: EventActor, input: EventInput<T>): Promise<DomainEvent<T>> {
     const boardId = input.boardId ?? null;
+    const via = actor.via ? { automationId: actor.via.automationId, depth: actor.via.depth } : undefined;
+    const payload = via ? { ...(input.payload as object), via } : (input.payload ?? {});
+    if (via && boardId) {
+      // Activity rows written earlier in this transaction get the same
+      // attribution (`created_at` defaults to now(), the transaction start).
+      await tx.execute(sql`
+        update activity_log set payload = payload || jsonb_build_object('via', ${JSON.stringify(via)}::jsonb)
+        where board_id = ${boardId} and created_at = now()
+          and actor_user_id is not distinct from ${actor.userId} and not (payload ? 'via')`);
+    }
     const res = await tx.execute(sql`
       with b as (
         update ${boards} set event_seq = event_seq + 1 where id = ${boardId} returning event_seq
@@ -94,7 +104,7 @@ export class EventsService {
         insert into ${domainEvents} (account_id, board_id, item_id, seq, type, payload, actor_user_id, origin_client_id)
         values (
           ${actor.accountId}, ${boardId}, ${input.itemId ?? null}, (select event_seq from b), ${input.type},
-          ${JSON.stringify(input.payload ?? {})}::jsonb, ${actor.userId}, ${actor.clientId ?? null}
+          ${JSON.stringify(payload)}::jsonb, ${actor.userId}, ${actor.clientId ?? null}
         )
         returning *
       )

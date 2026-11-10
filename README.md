@@ -265,8 +265,10 @@ Also outstanding:
   `android/key.properties` (see `apps/mobile/android/RELEASE_SIGNING.md`) and
   falls back to the debug key with a warning; a real keystore, icon set and
   splash art are still needed before a store submission.
-- **Coach-marks tour, i18n, automations, workdocs, audio notes, document
-  scan.** Not started (several are deferred to v1.1 in the plan).
+- **Coach-marks tour, i18n, workdocs, audio notes, document scan.** Not
+  started (several are deferred to v1.1 in the plan).
+- **Automations UI.** The engine and API are done (see *Automations* below
+  and `docs/api/automations.md`); the Flutter screens are not built yet.
 
 Recently closed out (all verified by the e2e suite or manual probes): invite
 deep links (`dayflow:///invite/<token>` registered on both platforms, hosted
@@ -369,6 +371,33 @@ cell write and returned by `PATCH /v1/items/:id` and `PUT
 /v1/items/:id/columns/:columnId`. Both accept `expectedVersion`; a mismatch
 answers 409 with `{code:'stale_version', item}` (the item as it is now).
 Writes without it stay last-writer-wins.
+
+## Automations
+
+Per-board rules — "When X, if Y, then Z" — live in `modules/automations`
+(tables `automation_rules`, `automation_runs`; API in
+`docs/api/automations.md`). They are built entirely on the event backbone:
+
+- **Dispatch.** The `automations.dispatch` subscriber matches each item,
+  cell, move, archive and update event against the board's enabled rules
+  and enqueues one `automations.run` job per (event, rule). Date-arrives
+  rules get an `automations.date` job at their fire time (rescheduled when
+  the date changes — stale jobs notice and do nothing); recurring rules
+  chain `automations.recurring` jobs, with a 15-minute sweep as safety net.
+- **Runs.** A run first claims `automation_runs (rule_id, trigger_key)`, so
+  retries and duplicate jobs never act twice, and a crashed run resumes after
+  its last finished action. It then re-checks the creator's authority and
+  the rule's config against the board (disabling the rule when either broke),
+  the per-board rate limit (`AUTOMATIONS_MAX_RUNS_PER_MINUTE`, default 120)
+  and the conditions (the saved-view filter engine).
+- **Actions** call the ordinary write services as the rule's creator with an
+  `AuthContext` carrying `via: {automationId, depth}`. `EventsService.record`
+  stamps `via` on the event payload and on the activity rows the same
+  transaction wrote, so automation changes look like any other change plus a
+  label. Events of depth ≥ 3 stop the chain (`stopped / loop`).
+- **Maintenance.** The `automations.maintain` subscriber revalidates rules
+  when columns, labels or groups are deleted, or board/account membership
+  changes, and disables what no longer fits.
 
 ## Board types
 
