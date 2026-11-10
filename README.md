@@ -80,6 +80,11 @@ flutter run --dart-define=API_BASE_URL=https://api.example.com
   reuse detection — a replayed refresh token revokes the family
 - Multiple accounts per email, account picker at login, in-app account switcher
 - Session restore on cold start; single-flight refresh on 401
+- Identity & security (API, see `docs/api/security.md`): per-account SSO (OIDC
+  and SAML 2.0) with DNS-verified domains, JIT provisioning and enforcement;
+  SCIM 2.0 provisioning; TOTP 2FA with recovery codes and a require-2FA
+  policy; session list/revoke; password policy (history, optional HIBP);
+  IP allowlists; an append-only, exportable security audit log
 
 **Onboarding**
 - Three persona questions (`I'm here for…`, `I want to manage…`, `I mainly work on…`)

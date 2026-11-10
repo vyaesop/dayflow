@@ -1,6 +1,7 @@
-import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
+import { CanActivate, ExecutionContext, Injectable, Optional, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import type { Request } from 'express';
+import { SessionGate } from '../modules/security/session-gate.service';
 import { AccessTokenPayload, AuthContext, parseClientId } from './auth-context';
 
 export interface AuthedRequest extends Request {
@@ -9,7 +10,11 @@ export interface AuthedRequest extends Request {
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
-  constructor(private readonly jwt: JwtService) {}
+  constructor(
+    private readonly jwt: JwtService,
+    // Session revocation, membership status, current role and IP allowlist (global SecurityModule).
+    @Optional() private readonly gate?: SessionGate,
+  ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AuthedRequest>();
@@ -25,10 +30,13 @@ export class JwtAuthGuard implements CanActivate {
         accountId: payload.acc,
         role: payload.role,
         clientId: parseClientId(request.headers['x-client-id']),
+        sessionId: payload.sid,
+        actorType: 'user',
       };
-      return true;
     } catch {
       throw new UnauthorizedException('Invalid or expired token');
     }
+    await this.gate?.check(request);
+    return true;
   }
 }

@@ -10,3 +10,4 @@ export * from './search';
 export * from './events';
 export * from './automations';
 export * from './agile';
+export * from './security';

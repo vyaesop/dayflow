@@ -90,6 +90,33 @@ const envSchema = z
     JOBS_WORKER: z.enum(['inline', 'off']).default('inline'),
     /** Idle poll interval of the job worker; LISTEN/NOTIFY wakes it sooner when available. */
     JOBS_POLL_MS: z.coerce.number().int().min(50).max(60_000).default(1_000),
+    // --- Identity & security (see docs/api/identity-security.md) ---
+    /** AES-256-GCM key for secrets at rest (SSO client credentials, TOTP seeds). 32 bytes base64/hex, or ≥ 32 chars. */
+    APP_ENCRYPTION_KEY: unsetIfBlank(z.string().optional()),
+    /** The previous key during a rotation; only used to decrypt. */
+    APP_ENCRYPTION_KEY_PREVIOUS: unsetIfBlank(z.string().optional()),
+    /** Audit log rows older than this are purged by the daily retention job. */
+    AUDIT_RETENTION_DAYS: unsetIfBlank(z.coerce.number().int().min(1).max(3650).default(365)),
+    PASSWORD_MIN_LENGTH: unsetIfBlank(z.coerce.number().int().min(8).max(128).default(8)),
+    /** A new password may not equal the current one or any of the last N. 0 disables. */
+    PASSWORD_HISTORY_COUNT: unsetIfBlank(z.coerce.number().int().min(0).max(24).default(5)),
+    /** Check new passwords against Have I Been Pwned (k-anonymity range API; fail-open). */
+    PASSWORD_BREACH_CHECK: flag,
+    HIBP_API_URL: unsetIfBlank(z.string().url().default('https://api.pwnedpasswords.com')),
+    /**
+     * Express `trust proxy`: unset = the socket address is the client IP. Set
+     * to `true`, a hop count, or a comma list of subnets/`loopback` behind a
+     * load balancer, or IP allowlists will see the proxy's address.
+     */
+    TRUST_PROXY: unsetIfBlank(z.string().optional()),
+    /** Web return URLs an SSO login may hand off to (comma list, exact prefix match). `dayflow://sso/callback` is always allowed. */
+    SSO_RETURN_URLS: z.string().default(''),
+    /** Clock skew tolerated when validating id_tokens and SAML assertions. */
+    SSO_CLOCK_SKEW_SEC: unsetIfBlank(z.coerce.number().int().min(0).max(600).default(120)),
+    /** DNS servers (`host[:port]`, comma list) for domain verification; default = system resolver. */
+    SSO_DNS_SERVERS: unsetIfBlank(z.string().optional()),
+    /** Issuer label shown in authenticator apps. */
+    MFA_ISSUER: z.string().default('Dayflow'),
   })
   .superRefine((env, ctx) => {
     if (env.STORAGE_DRIVER === 's3' && !env.S3_BUCKET) {

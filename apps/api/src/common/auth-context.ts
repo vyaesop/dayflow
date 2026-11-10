@@ -9,6 +9,13 @@ export interface AuthContext {
    * the same user.
    */
   clientId?: string;
+  /** Login session (`sid` claim, = refresh-token family) — absent for API tokens and pre-session tokens. */
+  sessionId?: string;
+  /** Who is acting, for the audit log (default `user`). */
+  actorType?: 'user' | 'token' | 'scim' | 'system';
+  /** Client address and user agent, stamped by the guard for audit entries. */
+  ip?: string;
+  userAgent?: string;
 }
 
 /** Client ids are opaque, short and printable; anything else is ignored. */
@@ -24,6 +31,8 @@ export interface AccessTokenPayload {
   acc: string;
   role: AuthContext['role'];
   typ: 'access';
+  /** Session id (see AuthContext.sessionId). */
+  sid?: string;
 }
 
 export interface SignupTokenPayload {
@@ -34,4 +43,18 @@ export interface SignupTokenPayload {
 export interface SelectTokenPayload {
   sub: string;
   typ: 'select';
+  /** How the user authenticated (`password`, `otp`); sessions opened from this token record it. */
+  amr?: string;
+  /** Whether a second factor was verified. */
+  mfa?: boolean;
+}
+
+/** Between a correct password and the second factor (or its first-time setup). */
+export interface MfaChallengePayload {
+  sub: string;
+  typ: 'mfa';
+  /** `verify` = enter a TOTP/recovery code; `setup` = the account requires 2FA and the user must enroll first. */
+  purpose: 'verify' | 'setup';
+  /** Account the login is for, when already known. */
+  acc?: string;
 }

@@ -147,7 +147,66 @@
             "description": ""
           }
         },
-        "summary": "Log in with email + password",
+        "summary": "Log in with email + password; may answer 2fa_required with a challenge token",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/login/2fa": {
+      "post": {
+        "operationId": "AuthController_secondFactor",
+        "parameters": [
+          {
+            "name": "user-agent",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MfaLoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Second login step: TOTP or recovery code for a 2fa challenge (or the first code of a required setup)",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/login/2fa/setup": {
+      "post": {
+        "operationId": "AuthController_secondFactorSetup",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MfaChallengeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "When an account requires 2FA and the user has none: start setup with the challenge token",
         "tags": [
           "auth"
         ]
@@ -240,7 +299,7 @@
             "description": ""
           }
         },
-        "summary": "Revoke a refresh token",
+        "summary": "Sign out: revokes the refresh token and its session",
         "tags": [
           "auth"
         ]
@@ -309,7 +368,7 @@
             "bearer": []
           }
         ],
-        "summary": "Change password (revokes all other sessions)",
+        "summary": "Change password (signs out every other session; password policy applies)",
         "tags": [
           "auth"
         ]
@@ -5626,6 +5685,757 @@
         ]
       }
     },
+    "/v1/admin/audit-log": {
+      "get": {
+        "operationId": "SecurityController_listAudit",
+        "parameters": [
+          {
+            "name": "actorUserId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "required": false,
+            "in": "query",
+            "description": "Comma list of action names; a trailing * matches a prefix (auth.*)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "ISO date-time, inclusive",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "ISO date-time, inclusive",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "nextCursor from the previous page",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maximum": 200,
+              "default": 50,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Security audit log, newest first, keyset-paginated (admins only)",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/admin/audit-log/export.csv": {
+      "get": {
+        "operationId": "SecurityController_exportAudit",
+        "parameters": [
+          {
+            "name": "actorUserId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "required": false,
+            "in": "query",
+            "description": "Comma list of action names; a trailing * matches a prefix (auth.*)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "ISO date-time, inclusive",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "ISO date-time, inclusive",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "nextCursor from the previous page",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maximum": 200,
+              "default": 50,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "CSV export of the audit log with the same filters (admins only, max 100k rows)",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/admin/security/policy": {
+      "get": {
+        "operationId": "SecurityController_getPolicy",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Account security policy: require-2FA and IP allowlist (admins only)",
+        "tags": [
+          "security"
+        ]
+      },
+      "put": {
+        "operationId": "SecurityController_updatePolicy",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSecurityPolicyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update the security policy; refuses an allowlist that excludes your own address (admins only)",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/me/sessions": {
+      "get": {
+        "operationId": "SecurityController_listSessions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "My active sessions across devices (current one flagged)",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/me/sessions/{id}": {
+      "delete": {
+        "operationId": "SecurityController_revokeSession",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sign out one of my sessions",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/me/sessions/revoke-others": {
+      "post": {
+        "operationId": "SecurityController_revokeOthers",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sign out every session except this one",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/admin/members/{userId}/sessions/revoke": {
+      "post": {
+        "operationId": "SecurityController_adminRevoke",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sign a member out of this account on every device (admins only)",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/me/2fa": {
+      "get": {
+        "operationId": "SecurityController_mfaStatus",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Two-factor status",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/me/2fa/enroll": {
+      "post": {
+        "operationId": "SecurityController_enroll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start TOTP setup: returns the secret and an otpauth:// URI for a QR code",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/me/2fa/enable": {
+      "post": {
+        "operationId": "SecurityController_enable",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MfaCodeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Confirm setup with a code; returns 10 one-time recovery codes (shown once)",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/me/2fa/disable": {
+      "post": {
+        "operationId": "SecurityController_disable",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisableMfaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Turn 2FA off; needs the current password or a TOTP/recovery code",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/me/2fa/recovery-codes": {
+      "post": {
+        "operationId": "SecurityController_regenerate",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MfaCodeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Replace the recovery codes (needs a current TOTP or recovery code)",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/auth/sso/start": {
+      "post": {
+        "operationId": "SsoLoginController_start",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SsoStartDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Look up SSO for an email; when its domain uses SSO, returns the IdP URL to open",
+        "tags": [
+          "sso"
+        ]
+      }
+    },
+    "/v1/auth/sso/oidc/callback": {
+      "get": {
+        "operationId": "SsoLoginController_oidcCallback",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "OIDC redirect URI (browser). Redirects to the app return URL with ?code=… or ?error=…",
+        "tags": [
+          "sso"
+        ]
+      }
+    },
+    "/v1/auth/sso/saml/{accountId}/acs": {
+      "post": {
+        "operationId": "SsoLoginController_samlAcs",
+        "parameters": [
+          {
+            "name": "accountId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": ""
+          }
+        },
+        "summary": "SAML Assertion Consumer Service (HTTP-POST binding)",
+        "tags": [
+          "sso"
+        ]
+      }
+    },
+    "/v1/auth/sso/saml/{accountId}/metadata": {
+      "get": {
+        "operationId": "SsoLoginController_metadata",
+        "parameters": [
+          {
+            "name": "accountId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "SAML service-provider metadata for configuring the IdP",
+        "tags": [
+          "sso"
+        ]
+      }
+    },
+    "/v1/auth/sso/exchange": {
+      "post": {
+        "operationId": "SsoLoginController_exchange",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SsoExchangeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Trade the one-time SSO code for a session (access + refresh tokens)",
+        "tags": [
+          "sso"
+        ]
+      }
+    },
+    "/v1/admin/sso": {
+      "get": {
+        "operationId": "SsoAdminController_view",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "SSO configuration, SP endpoints and domains (admins only; secrets are never returned)",
+        "tags": [
+          "sso"
+        ]
+      },
+      "put": {
+        "operationId": "SsoAdminController_upsert",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertSsoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create or update the SSO connection (admins only)",
+        "tags": [
+          "sso"
+        ]
+      },
+      "delete": {
+        "operationId": "SsoAdminController_remove",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove the SSO connection (admins only)",
+        "tags": [
+          "sso"
+        ]
+      }
+    },
+    "/v1/admin/sso/domains": {
+      "post": {
+        "operationId": "SsoAdminController_addDomain",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddDomainDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Claim an email domain; returns the DNS TXT record to publish (admins only)",
+        "tags": [
+          "sso"
+        ]
+      }
+    },
+    "/v1/admin/sso/domains/{id}/verify": {
+      "post": {
+        "operationId": "SsoAdminController_verifyDomain",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Check the DNS TXT record and mark the domain verified (admins only)",
+        "tags": [
+          "sso"
+        ]
+      }
+    },
+    "/v1/admin/sso/domains/{id}": {
+      "delete": {
+        "operationId": "SsoAdminController_removeDomain",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove a domain claim (admins only)",
+        "tags": [
+          "sso"
+        ]
+      }
+    },
+    "/v1/admin/scim/token": {
+      "get": {
+        "operationId": "ScimAdminController_status",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "SCIM base URL and whether a token is active (admins only)",
+        "tags": [
+          "scim"
+        ]
+      },
+      "post": {
+        "operationId": "ScimAdminController_rotate",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create or rotate the SCIM bearer token; the raw token is returned once (admins only)",
+        "tags": [
+          "scim"
+        ]
+      },
+      "delete": {
+        "operationId": "ScimAdminController_revoke",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Revoke the SCIM token (admins only)",
+        "tags": [
+          "scim"
+        ]
+      }
+    },
     "/v1/automations/recipes": {
       "get": {
         "operationId": "AutomationsController_recipes",
@@ -6128,6 +6938,36 @@
         "required": [
           "email",
           "password"
+        ]
+      },
+      "MfaLoginDto": {
+        "type": "object",
+        "properties": {
+          "challengeToken": {
+            "type": "string",
+            "description": "challengeToken from a 2fa_required / 2fa_setup_required answer"
+          },
+          "code": {
+            "type": "string",
+            "description": "6-digit TOTP code, or a recovery code (xxxxx-xxxxx)",
+            "example": "123456"
+          }
+        },
+        "required": [
+          "challengeToken",
+          "code"
+        ]
+      },
+      "MfaChallengeDto": {
+        "type": "object",
+        "properties": {
+          "challengeToken": {
+            "type": "string",
+            "description": "challengeToken from a 2fa_required / 2fa_setup_required answer"
+          }
+        },
+        "required": [
+          "challengeToken"
         ]
       },
       "GoogleLoginDto": {
@@ -7577,6 +8417,160 @@
             "description": "Count every match (first page only)"
           }
         }
+      },
+      "UpdateSecurityPolicyDto": {
+        "type": "object",
+        "properties": {
+          "require2fa": {
+            "type": "boolean",
+            "description": "Require a TOTP second factor for password logins into this account"
+          },
+          "ipAllowlist": {
+            "description": "CIDR blocks or addresses (IPv4/IPv6); [] removes the restriction",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "MfaCodeDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "6-digit TOTP code (or a recovery code where accepted)"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "DisableMfaDto": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "description": "Current password"
+          },
+          "code": {
+            "type": "string",
+            "description": "A TOTP or recovery code"
+          }
+        }
+      },
+      "SsoStartDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "ann@acme.com"
+          },
+          "returnTo": {
+            "type": "string",
+            "description": "Where the browser lands afterwards: dayflow://sso/callback (default) or an allowed web URL"
+          },
+          "clientChallenge": {
+            "type": "string",
+            "description": "base64url(SHA-256(codeVerifier)); when sent, /exchange requires the verifier"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "SsoExchangeDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The one-time code from the return URL"
+          },
+          "codeVerifier": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "UpsertSsoDto": {
+        "type": "object",
+        "properties": {
+          "protocol": {
+            "type": "string",
+            "enum": [
+              "oidc",
+              "saml"
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "enforce": {
+            "type": "boolean",
+            "description": "Refuse password/OTP/Google logins for members (admins keep OTP break-glass)"
+          },
+          "jitProvisioning": {
+            "type": "boolean"
+          },
+          "defaultRole": {
+            "type": "string",
+            "enum": [
+              "member",
+              "viewer",
+              "guest"
+            ]
+          },
+          "oidcIssuer": {
+            "type": "string",
+            "example": "https://login.acme.com"
+          },
+          "oidcClientId": {
+            "type": "string"
+          },
+          "oidcClientSecret": {
+            "type": "string",
+            "description": "Write-only; omitted = keep the stored secret"
+          },
+          "oidcScopes": {
+            "type": "string",
+            "example": "openid email profile"
+          },
+          "samlMetadataUrl": {
+            "type": "string"
+          },
+          "samlMetadataXml": {
+            "type": "string"
+          },
+          "samlIdpEntityId": {
+            "type": "string"
+          },
+          "samlSsoUrl": {
+            "type": "string"
+          },
+          "samlCertificates": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "protocol"
+        ]
+      },
+      "AddDomainDto": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "example": "acme.com"
+          }
+        },
+        "required": [
+          "domain"
+        ]
       }
     }
   }
