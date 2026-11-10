@@ -36,6 +36,13 @@
       "when": 1793554121544,
       "tag": "0004_event_backbone",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1793559414714,
+      "tag": "0005_teams_permissions",
+      "breakpoints": true
     }
   ]
 }

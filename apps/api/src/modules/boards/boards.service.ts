@@ -1,16 +1,18 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { and, asc, count, desc, eq, inArray } from 'drizzle-orm';
+import { and, asc, count, eq, inArray } from 'drizzle-orm';
 import { Database, DRIZZLE } from '../../db/db.module';
 import { boardIsLive, itemIsLive } from '../../db/live';
 import {
   boardFavorites,
   boardMembers,
   boards,
+  boardTeamMembers,
   boardViews,
   columns,
   columnValues,
   items,
   recentVisits,
+  teams,
   updates,
   userProfiles,
   workspaces,
@@ -19,6 +21,7 @@ import {
 import type { AuthContext } from '../../common/auth-context';
 import { BoardAccessService } from '../access/board-access.service';
 import { BoardContextService } from '../access/board-context.service';
+import { canEditColumn, hiddenColumnIdsFor, type ColumnViewer } from '../access/column-permissions';
 import { presentColumn, presentGroup, presentItem, type ColumnPayload, type GroupPayload } from './presenters';
 
 export interface ViewPayload {
@@ -44,8 +47,29 @@ export interface BoardPayload {
   columns: ColumnPayload[];
   groups: GroupPayload[];
   members: Array<{ userId: string; fullName: string; avatarUrl: string | null; role: string }>;
+  /** Teams on the board, each granting its members (at least) `role`. */
+  teams: Array<{ teamId: string; name: string; color: string; avatarUrl: string | null; role: string }>;
   views: ViewPayload[];
-  me: { userId: string; canEdit: boolean; canManage: boolean };
+  folderId: string | null;
+  /** What non-owner members may change: edit_everything | edit_content | edit_assigned_rows | view_only. */
+  permissionMode: string;
+  /** People column deciding "assigned" under edit_assigned_rows (null = any People column). */
+  assignedColumnId: string | null;
+  me: {
+    userId: string;
+    /** Effective board role (highest of direct and team roles; admins = owner). */
+    role: string | null;
+    /** Can edit items at all (under edit_assigned_rows: the assigned ones). */
+    canEdit: boolean;
+    canManage: boolean;
+    canEditStructure: boolean;
+    canCreateItems: boolean;
+    /** False under edit_assigned_rows for non-owners: an item is editable when assigned to you or one of `teamIds`. */
+    canEditAllItems: boolean;
+    canPostUpdates: boolean;
+    /** Your teams, to evaluate team assignment client-side. */
+    teamIds: string[];
+  };
   /**
    * The board's event sequence, read before the rest of the snapshot: the
    * payload reflects every event up to `seq` (and possibly a few after).
@@ -87,6 +111,9 @@ export class BoardsService {
         type: boards.type,
         workspaceId: boards.workspaceId,
         workspaceName: workspaces.name,
+        folderId: boards.folderId,
+        permissionMode: boards.permissionMode,
+        assignedColumnId: boards.assignedColumnId,
         seq: boards.eventSeq,
       })
       .from(boards)
@@ -95,7 +122,7 @@ export class BoardsService {
       .limit(1);
     if (!board) throw new NotFoundException('Board not found');
 
-    const [cols, groupRows, itemRows, memberRows, favorite, viewRows, canEdit, canManage] = await Promise.all([
+    const [cols, groupRows, itemRows, memberRows, favorite, viewRows, access, teamRows] = await Promise.all([
       this.db.select().from(columns).where(eq(columns.boardId, boardId)).orderBy(asc(columns.position)),
       this.db.select().from(groups).where(eq(groups.boardId, boardId)).orderBy(asc(groups.position)),
       this.db
@@ -119,9 +146,25 @@ export class BoardsService {
         .where(and(eq(boardFavorites.boardId, boardId), eq(boardFavorites.userId, auth.userId)))
         .limit(1),
       this.db.select().from(boardViews).where(eq(boardViews.boardId, boardId)).orderBy(asc(boardViews.position)),
-      this.ctx.canEdit(auth, boardId),
-      this.ctx.isBoardManager(auth, boardId),
+      this.boardAccess.capabilities(auth, boardId),
+      this.db
+        .select({
+          teamId: boardTeamMembers.teamId,
+          name: teams.name,
+          color: teams.color,
+          avatarUrl: teams.avatarUrl,
+          role: boardTeamMembers.role,
+        })
+        .from(boardTeamMembers)
+        .innerJoin(teams, eq(teams.id, boardTeamMembers.teamId))
+        .where(eq(boardTeamMembers.boardId, boardId))
+        .orderBy(asc(teams.name)),
     ]);
+    // Column view permissions: hidden columns are left out and their cells stripped.
+    const hidden = access.profile.isManager
+      ? new Set<string>()
+      : hiddenColumnIdsFor(cols, { userId: auth.userId, teamIds: access.profile.teamIds, isManager: false });
+    const viewer: ColumnViewer = { userId: auth.userId, teamIds: access.profile.teamIds, isManager: access.profile.isManager };
 
     const itemIds = itemRows.map((i) => i.id);
     const [valueRows, updateCounts] = await Promise.all([
@@ -137,6 +180,7 @@ export class BoardsService {
 
     const valuesByItem = new Map<string, Record<string, unknown>>();
     for (const v of valueRows) {
+      if (hidden.has(v.columnId)) continue;
       const bag = valuesByItem.get(v.itemId) ?? {};
       bag[v.columnId] = v.value;
       valuesByItem.set(v.itemId, bag);
@@ -168,7 +212,9 @@ export class BoardsService {
       type: board.type,
       workspace: { id: board.workspaceId, name: board.workspaceName },
       isFavorite: favorite.length > 0,
-      columns: cols.map(presentColumn),
+      columns: cols
+        .filter((c) => !hidden.has(c.id))
+        .map((c) => ({ ...presentColumn(c), canEdit: access.canEditItems && canEditColumn(c.permissions, viewer) })),
       groups: groupRows.map((g) =>
         presentGroup(
           g,
@@ -176,8 +222,22 @@ export class BoardsService {
         ),
       ),
       members: memberRows,
+      teams: teamRows,
       views: viewRows.map(presentView),
-      me: { userId: auth.userId, canEdit, canManage },
+      folderId: board.folderId,
+      permissionMode: board.permissionMode,
+      assignedColumnId: board.assignedColumnId,
+      me: {
+        userId: auth.userId,
+        role: access.profile.role,
+        canEdit: access.canEditItems,
+        canManage: access.canManage,
+        canEditStructure: access.canEditStructure,
+        canCreateItems: access.canCreateItems,
+        canEditAllItems: access.canEditAllItems,
+        canPostUpdates: access.canPostUpdates,
+        teamIds: access.profile.teamIds,
+      },
       seq: Number(board.seq),
     };
   }
@@ -205,41 +265,12 @@ export class BoardsService {
     return { isFavorite: true };
   }
 
-  async listWorkspaces(auth: AuthContext) {
-    const wsRows = await this.db
-      .select()
-      .from(workspaces)
-      .where(eq(workspaces.accountId, auth.accountId))
-      .orderBy(asc(workspaces.createdAt));
-    const boardRows = await this.db
-      .select({
-        id: boards.id,
-        name: boards.name,
-        workspaceId: boards.workspaceId,
-        type: boards.type,
-        updatedAt: boards.updatedAt,
-      })
-      .from(boards)
-      .where(and(eq(boards.accountId, auth.accountId), boardIsLive(), this.boardAccess.visibleTo(auth)))
-      .orderBy(desc(boards.updatedAt));
-    const favRows = await this.db
-      .select({ boardId: boardFavorites.boardId })
-      .from(boardFavorites)
-      .where(eq(boardFavorites.userId, auth.userId));
-    const favs = new Set(favRows.map((f) => f.boardId));
-
-    return wsRows.map((ws) => ({
-      id: ws.id,
-      name: ws.name,
-      boards: boardRows
-        .filter((b) => b.workspaceId === ws.id)
-        .map((b) => ({
-          id: b.id,
-          name: b.name,
-          type: b.type,
-          updatedAt: b.updatedAt.toISOString(),
-          isFavorite: favs.has(b.id),
-        })),
-    }));
+  /** Names of the account's teams by id — for rendering team assignments (CSV export). */
+  async teamNames(auth: AuthContext): Promise<Record<string, string>> {
+    const rows = await this.db
+      .select({ id: teams.id, name: teams.name })
+      .from(teams)
+      .where(eq(teams.accountId, auth.accountId));
+    return Object.fromEntries(rows.map((t) => [t.id, t.name]));
   }
 }

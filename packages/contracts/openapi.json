@@ -315,54 +315,6 @@
         ]
       }
     },
-    "/v1/workspaces": {
-      "get": {
-        "operationId": "BoardsController_listWorkspaces",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Workspaces with their boards",
-        "tags": [
-          "boards"
-        ]
-      },
-      "post": {
-        "operationId": "BoardsController_createWorkspace",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateWorkspaceDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Create a workspace",
-        "tags": [
-          "boards"
-        ]
-      }
-    },
     "/v1/templates": {
       "get": {
         "operationId": "BoardsController_listTemplates",
@@ -472,7 +424,7 @@
             "bearer": []
           }
         ],
-        "summary": "Rename a board, change its description or its type",
+        "summary": "Rename a board or change its description; owners/admins also its type, permissionMode and assignedColumnId",
         "tags": [
           "boards"
         ]
@@ -818,7 +770,7 @@
             "bearer": []
           }
         ],
-        "summary": "Board members with roles, plus whether the caller can manage them",
+        "summary": "Board members and teams with roles, plus whether the caller can manage them",
         "tags": [
           "boards"
         ]
@@ -938,6 +890,127 @@
           }
         ],
         "summary": "Remove someone from a board (owners/admins; anyone may remove themselves)",
+        "tags": [
+          "boards"
+        ]
+      }
+    },
+    "/v1/boards/{id}/teams": {
+      "post": {
+        "operationId": "BoardsController_addBoardTeam",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddBoardTeamDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a team to a board with a role, or change its role (board owners and admins)",
+        "tags": [
+          "boards"
+        ]
+      }
+    },
+    "/v1/boards/{id}/teams/{teamId}": {
+      "patch": {
+        "operationId": "BoardsController_changeBoardTeamRole",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "teamId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeBoardMemberRoleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change a team's role on a board (board owners and admins)",
+        "tags": [
+          "boards"
+        ]
+      },
+      "delete": {
+        "operationId": "BoardsController_removeBoardTeam",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "teamId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove a team from a board (board owners and admins)",
         "tags": [
           "boards"
         ]
@@ -1680,6 +1753,45 @@
         ]
       }
     },
+    "/v1/columns/{id}/permissions": {
+      "put": {
+        "operationId": "BoardsController_setColumnPermissions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetColumnPermissionsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Restrict who can edit / see a column (board owners and admins); null lifts every restriction",
+        "tags": [
+          "boards"
+        ]
+      }
+    },
     "/v1/columns/{id}/move": {
       "post": {
         "operationId": "BoardsController_moveColumn",
@@ -2295,6 +2407,67 @@
         ]
       }
     },
+    "/v1/files/uploads": {
+      "post": {
+        "description": "Returns a presigned PUT URL and an uploadToken. PUT the bytes with the returned headers, then call POST /files/uploads/finalize. 404 when the server stores files itself — use multipart POST /files instead.",
+        "operationId": "FilesController_createDirectUpload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DirectUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start a direct-to-bucket upload (S3 storage only)",
+        "tags": [
+          "files"
+        ]
+      }
+    },
+    "/v1/files/uploads/finalize": {
+      "post": {
+        "operationId": "FilesController_finalizeDirectUpload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinalizeUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Verify a direct upload (size and type) and attach it",
+        "tags": [
+          "files"
+        ]
+      }
+    },
     "/v1/files/{id}/content": {
       "get": {
         "operationId": "FilesController_content",
@@ -2313,7 +2486,7 @@
             "description": ""
           }
         },
-        "summary": "File bytes (unauthenticated, unguessable-id access)",
+        "summary": "File bytes (unauthenticated, unguessable-id access); may redirect to object storage",
         "tags": [
           "files"
         ]
@@ -2549,6 +2722,710 @@
         "summary": "Reactivate a deactivated member (admins only)",
         "tags": [
           "members"
+        ]
+      }
+    },
+    "/v1/teams": {
+      "get": {
+        "operationId": "TeamsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Teams of the account (guests: only their own), with member counts and your role",
+        "tags": [
+          "teams"
+        ]
+      },
+      "post": {
+        "operationId": "TeamsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTeamDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a team (account admins)",
+        "tags": [
+          "teams"
+        ]
+      }
+    },
+    "/v1/teams/{id}": {
+      "get": {
+        "operationId": "TeamsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A team with its members",
+        "tags": [
+          "teams"
+        ]
+      },
+      "patch": {
+        "operationId": "TeamsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTeamDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rename a team or change its description, color or avatar (team owners and admins)",
+        "tags": [
+          "teams"
+        ]
+      },
+      "delete": {
+        "operationId": "TeamsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a team (account admins); its board memberships go with it",
+        "tags": [
+          "teams"
+        ]
+      }
+    },
+    "/v1/teams/{id}/members": {
+      "post": {
+        "operationId": "TeamsController_addMembers",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddTeamMembersDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add people to a team, or set their team role (team owners and admins)",
+        "tags": [
+          "teams"
+        ]
+      }
+    },
+    "/v1/teams/{id}/members/{userId}": {
+      "patch": {
+        "operationId": "TeamsController_changeMemberRole",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeTeamMemberRoleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change someone's team role (team owners and admins)",
+        "tags": [
+          "teams"
+        ]
+      },
+      "delete": {
+        "operationId": "TeamsController_removeMember",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove someone from a team (team owners and admins; anyone may leave)",
+        "tags": [
+          "teams"
+        ]
+      }
+    },
+    "/v1/workspaces": {
+      "get": {
+        "operationId": "WorkspacesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Workspaces you can see, with their folders and visible boards",
+        "tags": [
+          "workspaces"
+        ]
+      },
+      "post": {
+        "operationId": "WorkspacesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWorkspaceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a workspace (you become its owner)",
+        "tags": [
+          "workspaces"
+        ]
+      }
+    },
+    "/v1/workspaces/{id}": {
+      "get": {
+        "operationId": "WorkspacesController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One workspace with folders, visible boards and (for members) its members",
+        "tags": [
+          "workspaces"
+        ]
+      },
+      "patch": {
+        "operationId": "WorkspacesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWorkspaceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rename a workspace, change its description or open/closed kind (workspace owners, admins)",
+        "tags": [
+          "workspaces"
+        ]
+      },
+      "delete": {
+        "operationId": "WorkspacesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "moveBoardsTo",
+            "required": false,
+            "in": "query",
+            "description": "Workspace that receives the boards",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a workspace (workspace owners, admins); 409 workspace_not_empty unless moveBoardsTo is given",
+        "tags": [
+          "workspaces"
+        ]
+      }
+    },
+    "/v1/workspaces/{id}/members": {
+      "get": {
+        "operationId": "WorkspacesController_members",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Workspace members (anyone who can see the workspace)",
+        "tags": [
+          "workspaces"
+        ]
+      },
+      "post": {
+        "operationId": "WorkspacesController_addMembers",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddWorkspaceMembersDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add people to a workspace, or set their role (workspace owners, admins)",
+        "tags": [
+          "workspaces"
+        ]
+      }
+    },
+    "/v1/workspaces/{id}/members/{userId}": {
+      "patch": {
+        "operationId": "WorkspacesController_changeMemberRole",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeWorkspaceMemberRoleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change someone's workspace role (workspace owners, admins)",
+        "tags": [
+          "workspaces"
+        ]
+      },
+      "delete": {
+        "operationId": "WorkspacesController_removeMember",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove someone from a workspace (owners, admins; anyone may leave)",
+        "tags": [
+          "workspaces"
+        ]
+      }
+    },
+    "/v1/workspaces/{id}/folders": {
+      "post": {
+        "operationId": "WorkspacesController_createFolder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFolderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a folder (or a sub-folder, one level deep) in a workspace",
+        "tags": [
+          "workspaces"
+        ]
+      }
+    },
+    "/v1/folders/{id}": {
+      "patch": {
+        "operationId": "WorkspacesController_updateFolder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateFolderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rename, recolor, re-parent or reorder a folder",
+        "tags": [
+          "workspaces"
+        ]
+      },
+      "delete": {
+        "operationId": "WorkspacesController_deleteFolder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a folder; its boards and sub-folders move up one level",
+        "tags": [
+          "workspaces"
+        ]
+      }
+    },
+    "/v1/boards/{id}/move": {
+      "post": {
+        "operationId": "WorkspacesController_moveBoard",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveBoardDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Move a board to another workspace and/or folder (board owners, admins)",
+        "tags": [
+          "workspaces"
         ]
       }
     },
@@ -3176,7 +4053,22 @@
             "description": ""
           }
         },
-        "summary": "Health check (unauthenticated)",
+        "summary": "Liveness check (unauthenticated)",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/readyz": {
+      "get": {
+        "operationId": "HealthController_ready",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Readiness check: database reachable and not shutting down (unauthenticated)",
         "tags": [
           "health"
         ]
@@ -3361,18 +4253,6 @@
           "newPassword"
         ]
       },
-      "CreateWorkspaceDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "example": "Marketing"
-          }
-        },
-        "required": [
-          "name"
-        ]
-      },
       "CreateBoardDto": {
         "type": "object",
         "properties": {
@@ -3383,6 +4263,10 @@
           "workspaceId": {
             "type": "string",
             "description": "Defaults to the oldest workspace in the account"
+          },
+          "folderId": {
+            "type": "string",
+            "description": "A folder of that workspace; defaults to the workspace root"
           },
           "description": {
             "type": "string"
@@ -3421,6 +4305,21 @@
               "private"
             ],
             "description": "Changing visibility takes a board owner or an account admin"
+          },
+          "permissionMode": {
+            "type": "string",
+            "enum": [
+              "edit_everything",
+              "edit_content",
+              "edit_assigned_rows",
+              "view_only"
+            ],
+            "description": "What non-owner members may change (board owners and admins only)"
+          },
+          "assignedColumnId": {
+            "type": "object",
+            "nullable": true,
+            "description": "People column that decides \"assigned\" for edit_assigned_rows; null = any People column"
           }
         }
       },
@@ -3503,6 +4402,27 @@
         },
         "required": [
           "role"
+        ]
+      },
+      "AddBoardTeamDto": {
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "string",
+            "description": "A team of this account"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "member",
+              "viewer"
+            ],
+            "default": "member"
+          }
+        },
+        "required": [
+          "teamId"
         ]
       },
       "CreateGroupDto": {
@@ -3775,6 +4695,25 @@
           }
         }
       },
+      "SetColumnPermissionsDto": {
+        "type": "object",
+        "properties": {
+          "permissions": {
+            "type": "object",
+            "nullable": true,
+            "example": {
+              "edit": {
+                "userIds": [],
+                "teamIds": [
+                  "8f0c…"
+                ]
+              },
+              "view": null
+            },
+            "description": "`edit` / `view`: `{userIds, teamIds}` allowed besides board owners and admins, or null for no restriction. Omit or null to lift all."
+          }
+        }
+      },
       "MoveColumnDto": {
         "type": "object",
         "properties": {
@@ -3901,6 +4840,51 @@
           "message"
         ]
       },
+      "DirectUploadDto": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "description": "Attach to this item"
+          },
+          "updateId": {
+            "type": "string",
+            "description": "Attach to this update"
+          },
+          "columnId": {
+            "type": "string",
+            "description": "With itemId: put the file in this Files column cell"
+          },
+          "fileName": {
+            "type": "string",
+            "example": "spec.pdf"
+          },
+          "mimeType": {
+            "type": "string",
+            "example": "application/pdf"
+          },
+          "sizeBytes": {
+            "type": "number",
+            "description": "Exact byte size; verified against the bucket on finalize"
+          }
+        },
+        "required": [
+          "fileName",
+          "mimeType",
+          "sizeBytes"
+        ]
+      },
+      "FinalizeUploadDto": {
+        "type": "object",
+        "properties": {
+          "uploadToken": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "uploadToken"
+        ]
+      },
       "InviteMemberDto": {
         "type": "object",
         "properties": {
@@ -3951,6 +4935,272 @@
         "required": [
           "role"
         ]
+      },
+      "CreateTeamDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Design"
+          },
+          "description": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string",
+            "enum": [
+              "blue",
+              "purple",
+              "green",
+              "pink",
+              "amber",
+              "red",
+              "teal",
+              "indigo",
+              "grey"
+            ],
+            "default": "blue"
+          },
+          "avatarUrl": {
+            "type": "object",
+            "nullable": true,
+            "description": "/v1/files/<id>/content of an uploaded image, or an https URL"
+          },
+          "memberIds": {
+            "description": "Initial members (active account members)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateTeamDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "object",
+            "nullable": true
+          },
+          "color": {
+            "type": "string",
+            "enum": [
+              "blue",
+              "purple",
+              "green",
+              "pink",
+              "amber",
+              "red",
+              "teal",
+              "indigo",
+              "grey"
+            ]
+          },
+          "avatarUrl": {
+            "type": "object",
+            "nullable": true
+          }
+        }
+      },
+      "AddTeamMembersDto": {
+        "type": "object",
+        "properties": {
+          "userIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "member"
+            ],
+            "default": "member"
+          }
+        },
+        "required": [
+          "userIds"
+        ]
+      },
+      "ChangeTeamMemberRoleDto": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "member"
+            ]
+          }
+        },
+        "required": [
+          "role"
+        ]
+      },
+      "CreateWorkspaceDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Marketing"
+          },
+          "description": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "open",
+              "closed"
+            ],
+            "default": "open",
+            "description": "closed: only workspace members see its main boards"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateWorkspaceDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "object",
+            "nullable": true
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "open",
+              "closed"
+            ]
+          }
+        }
+      },
+      "AddWorkspaceMembersDto": {
+        "type": "object",
+        "properties": {
+          "userIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "member"
+            ],
+            "default": "member"
+          }
+        },
+        "required": [
+          "userIds"
+        ]
+      },
+      "ChangeWorkspaceMemberRoleDto": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "member"
+            ]
+          }
+        },
+        "required": [
+          "role"
+        ]
+      },
+      "CreateFolderDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Q3 launches"
+          },
+          "color": {
+            "type": "string",
+            "enum": [
+              "blue",
+              "purple",
+              "green",
+              "pink",
+              "amber",
+              "red",
+              "teal",
+              "indigo",
+              "grey"
+            ],
+            "default": "grey"
+          },
+          "parentFolderId": {
+            "type": "object",
+            "nullable": true,
+            "description": "A top-level folder of the same workspace (one level of nesting)"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateFolderDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string",
+            "enum": [
+              "blue",
+              "purple",
+              "green",
+              "pink",
+              "amber",
+              "red",
+              "teal",
+              "indigo",
+              "grey"
+            ]
+          },
+          "parentFolderId": {
+            "type": "object",
+            "nullable": true,
+            "description": "null moves the folder to the top level"
+          },
+          "position": {
+            "type": "number",
+            "description": "Sort key among folders"
+          }
+        }
+      },
+      "MoveBoardDto": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "string",
+            "description": "Target workspace (defaults to the current one)"
+          },
+          "folderId": {
+            "type": "object",
+            "nullable": true,
+            "description": "Folder in the target workspace; null = workspace root"
+          }
+        }
       },
       "AddUpdateDto": {
         "type": "object",

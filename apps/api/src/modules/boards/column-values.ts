@@ -147,14 +147,26 @@ export function normalizeColumnValue(
     }
 
     case 'people': {
+      // `{userIds: [...], teamIds?: [...]}` — people and/or teams. `teamIds`
+      // is only stored when non-empty, so person-only cells keep their shape.
       const value = asRecord(raw, 'people');
+      for (const key of Object.keys(value)) {
+        if (key !== 'userIds' && key !== 'teamIds') throw new BadRequestException(`Unknown people field "${key}"`);
+      }
       const userIds = asStringArray(value.userIds ?? [], 'userIds');
       for (const id of userIds) {
         if (!UUID.test(id)) throw new BadRequestException(`"${id}" is not a valid user id`);
       }
+      const teamIds = asStringArray(value.teamIds ?? [], 'teamIds');
+      for (const id of teamIds) {
+        if (!UUID.test(id)) throw new BadRequestException(`"${id}" is not a valid team id`);
+      }
+      if (userIds.length + teamIds.length > 200) throw new BadRequestException('A people cell may assign at most 200 people and teams');
       // De-duplicate while preserving assignment order.
       const unique = [...new Set(userIds)];
-      return unique.length ? { userIds: unique } : null;
+      const uniqueTeams = [...new Set(teamIds)];
+      if (!unique.length && !uniqueTeams.length) return null;
+      return uniqueTeams.length ? { userIds: unique, teamIds: uniqueTeams } : { userIds: unique };
     }
 
     case 'date': {
@@ -413,6 +425,13 @@ function normalizeOptions(raw: unknown): DropdownOption[] {
 export function assignedUserIds(columnType: string, value: Record<string, unknown> | null): string[] {
   if (columnType !== 'people' || !value) return [];
   const ids = value.userIds;
+  return Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : [];
+}
+
+/** The team ids a People value assigns (`teamIds`), for notification fan-out and access checks. */
+export function assignedTeamIds(columnType: string, value: Record<string, unknown> | null): string[] {
+  if (columnType !== 'people' || !value) return [];
+  const ids = value.teamIds;
   return Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : [];
 }
 

@@ -69,6 +69,17 @@ export interface DomainEventPayloads {
   'account.member_role_changed': { userId: string; role: string; previousRole: string };
   'account.member_status_changed': { userId: string; status: string };
   'account.member_removed': { userId: string };
+
+  'account.team_created': { teamId: string; name: string };
+  'account.team_updated': { teamId: string; patch: { name?: string; description?: string | null; color?: string; avatarUrl?: string | null } };
+  'account.team_deleted': { teamId: string; name: string };
+  'account.team_members_changed': { teamId: string; userId: string; role: string | null; change: 'added' | 'role_changed' | 'removed' };
+
+  'account.workspace_changed': {
+    workspaceId: string;
+    change: 'created' | 'updated' | 'deleted' | 'members_changed' | 'folders_changed' | 'board_moved';
+    boardId?: string;
+  };
 }
 
 export type DomainEventType = keyof DomainEventPayloads;

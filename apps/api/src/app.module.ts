@@ -25,8 +25,10 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 import { ObservabilityModule } from './modules/observability/observability.module';
 import { RealtimeModule } from './modules/realtime/realtime.module';
 import { SearchModule } from './modules/search/search.module';
+import { TeamsModule } from './modules/teams/teams.module';
 import { UsersModule } from './modules/users/users.module';
 import { ViewsModule } from './modules/views/views.module';
+import { WorkspacesModule } from './modules/workspaces/workspaces.module';
 
 @Module({
   imports: [
@@ -52,6 +54,8 @@ import { ViewsModule } from './modules/views/views.module';
     AuthModule,
     UsersModule,
     MembersModule,
+    TeamsModule,
+    WorkspacesModule,
     BoardsModule,
     ViewsModule,
     ActivityModule,

@@ -11,15 +11,18 @@ import {
   files,
   groups,
   items,
+  teamMembers,
+  teams,
   updates,
 } from '../../db/schema';
 import type { AuthContext } from '../../common/auth-context';
+import { BoardAccessService } from '../access/board-access.service';
 import { BoardContextService, type ItemRow } from '../access/board-context.service';
 import { EventsService } from '../events/events.service';
 import type { EventInput } from '../events/event-types';
 import { NotifierService } from '../notifications/notifier.service';
 import { planColumnMapping, remapCellValue } from './board-transfer';
-import { assignedUserIds, defaultSettingsFor, normalizeColumnValue, type ColumnSettings } from './column-values';
+import { assignedTeamIds, assignedUserIds, defaultSettingsFor, normalizeColumnValue, type ColumnSettings } from './column-values';
 import { bumpVersion, itemVersionGuard, StaleVersionError, staleVersionConflict } from './concurrency';
 import { neighboursFor, needsRebalance, positionAtEnd, positionBetween, rebalanced } from './positioning';
 import { presentItem, type ItemPayload } from './presenters';
@@ -48,6 +51,7 @@ export class ItemWritesService {
     private readonly events: EventsService,
     private readonly notifier: NotifierService,
     private readonly ctx: BoardContextService,
+    private readonly boardAccess: BoardAccessService,
   ) {}
 
   private record(tx: Executor, auth: AuthContext, input: EventInput): Promise<unknown> {
@@ -61,7 +65,7 @@ export class ItemWritesService {
     boardId: string,
     dto: { groupId: string; name: string; afterItemId?: string | null },
   ): Promise<ItemPayload> {
-    await this.ctx.writableBoard(auth, boardId);
+    await this.ctx.writableBoard(auth, boardId, { action: 'create_item' });
     const [group] = await this.db
       .select({ id: groups.id })
       .from(groups)
@@ -158,7 +162,7 @@ export class ItemWritesService {
   /** Renames an item; with `expectedVersion`, only if nobody changed it since (409 otherwise). */
   async renameItem(auth: AuthContext, itemId: string, name: string, expectedVersion?: number) {
     const item = await this.ctx.writableItem(auth, itemId);
-    const updated = await this.guardVersion(itemId, () =>
+    const updated = await this.guardVersion(auth, itemId, () =>
       this.events.transaction(async (tx) => {
         const [row] = await tx
           .update(items)
@@ -256,7 +260,7 @@ export class ItemWritesService {
   /** Restores from the archive or the trash, subitems included. */
   async restoreItem(auth: AuthContext, itemId: string): Promise<ItemPayload> {
     const item = await this.ctx.writableItem(auth, itemId, { includeInactive: true });
-    if (!item.archivedAt && !item.trashedAt) return this.loadItemPayload(itemId);
+    if (!item.archivedAt && !item.trashedAt) return this.redacted(auth, item.boardId, await this.loadItemPayload(itemId));
     if (item.parentItemId) {
       const [parent] = await this.db
         .select({ archivedAt: items.archivedAt, trashedAt: items.trashedAt })
@@ -274,7 +278,7 @@ export class ItemWritesService {
       return restored;
     });
     await this.touchBoard(item.boardId);
-    return payload;
+    return this.redacted(auth, item.boardId, payload);
   }
 
   /** Hard delete from the trash — board owners and account admins only. */
@@ -294,6 +298,8 @@ export class ItemWritesService {
   /** Copies an item, its cell values and its subitems directly below the original. */
   async duplicateItem(auth: AuthContext, itemId: string): Promise<ItemPayload> {
     const item = await this.ctx.writableItem(auth, itemId);
+    // A top-level copy is a new item on the board.
+    if (!item.parentItemId) await this.boardAccess.assertWrite(auth, item.boardId, 'create_item');
     const payload = await this.events.transaction(async (tx) => {
       const copyId = await this.duplicateRow(tx, auth, item);
       const copy = await this.loadItemPayload(copyId, tx);
@@ -301,7 +307,7 @@ export class ItemWritesService {
       return copy;
     });
     await this.touchBoard(item.boardId);
-    return payload;
+    return this.redacted(auth, item.boardId, payload);
   }
 
   // --------------------------------------------------------------------- cells
@@ -313,19 +319,14 @@ export class ItemWritesService {
    * applies to the item version the client last saw (409 otherwise).
    */
   async setCellValue(auth: AuthContext, itemId: string, columnId: string, raw: unknown, expectedVersion?: number) {
-    const item = await this.ctx.writableItem(auth, itemId);
-    const [column] = await this.db
-      .select()
-      .from(columns)
-      .where(and(eq(columns.id, columnId), eq(columns.boardId, item.boardId)))
-      .limit(1);
-    if (!column) throw new NotFoundException('Column not found on this board');
+    // Item editable (permission mode) and column editable (column permissions).
+    const { item, column } = await this.ctx.writableCell(auth, itemId, columnId);
     const expectedScope = item.parentItemId ? 'subitems' : 'items';
     if (column.scope !== expectedScope) {
       throw new BadRequestException(`That column belongs to the board's ${column.scope}, not its ${expectedScope}`);
     }
 
-    const result = await this.guardVersion(itemId, () =>
+    const result = await this.guardVersion(auth, itemId, () =>
       this.events.transaction(async (tx) => {
         const written = await this.writeCell(tx, auth, item, column, raw, expectedVersion);
         await this.notifyNewAssignees(tx, auth, {
@@ -351,7 +352,8 @@ export class ItemWritesService {
     boardId: string,
     dto: { itemIds: string[]; action: BatchAction; groupId?: string; columnId?: string; value?: unknown },
   ): Promise<{ affected: number; items?: ItemPayload[] }> {
-    await this.ctx.writableBoard(auth, boardId);
+    // Role/mode gate first; every row (and the column) is checked below.
+    await this.ctx.writableBoard(auth, boardId, { action: 'precheck' });
     const ids = [...new Set(dto.itemIds)];
     const rows = await this.db
       .select({
@@ -369,6 +371,11 @@ export class ItemWritesService {
       .where(and(eq(items.boardId, boardId), inArray(items.id, ids)))
       .orderBy(asc(items.position));
     if (rows.length !== ids.length) throw new NotFoundException('Some items are not on this board');
+    const profile = await this.boardAccess.profile(auth, boardId);
+    await this.boardAccess.assertItemsEditable(auth, boardId, ids, profile);
+    if (dto.action === 'duplicate' && rows.some((r) => !r.parentItemId)) {
+      await this.boardAccess.assertWrite(auth, boardId, 'create_item', { profile });
+    }
 
     const live = rows.filter((r) => !r.archivedAt && !r.trashedAt);
 
@@ -398,6 +405,7 @@ export class ItemWritesService {
           .where(and(eq(columns.id, dto.columnId), eq(columns.boardId, boardId)))
           .limit(1);
         if (!column) throw new NotFoundException('Column not found on this board');
+        await this.ctx.assertColumnEditable(auth, column, profile);
         break;
     }
 
@@ -498,7 +506,8 @@ export class ItemWritesService {
     const affected = dto.action === 'duplicate' || dto.action === 'restore' ? produced.length : rows.length;
     if (produced.length) {
       const payloads = await Promise.all(produced.map((id) => this.loadItemPayload(id)));
-      return { affected, items: payloads };
+      const redactor = await this.boardAccess.redactorFor(auth, [boardId]);
+      return { affected, items: payloads.map((p) => redactor.item(boardId, p)) };
     }
     return { affected };
   }
@@ -537,7 +546,7 @@ export class ItemWritesService {
   async moveToBoard(auth: AuthContext, itemId: string, dto: { boardId: string; groupId: string }) {
     const item = await this.ctx.writableItem(auth, itemId);
     if (item.parentItemId) throw new BadRequestException('Move the parent item instead');
-    const target = await this.ctx.writableBoard(auth, dto.boardId);
+    const target = await this.ctx.writableBoard(auth, dto.boardId, { action: 'create_item' });
     if (target.id === item.boardId) throw new BadRequestException('The item is already on that board');
     const [group] = await this.db
       .select({ id: groups.id })
@@ -692,13 +701,23 @@ export class ItemWritesService {
    * Runs a versioned write; when it lost the race, answers 409 with the item
    * as it stands now (read after the failed transaction rolled back).
    */
-  private async guardVersion<T>(itemId: string, write: () => Promise<T>): Promise<T> {
+  private async guardVersion<T>(auth: AuthContext, itemId: string, write: () => Promise<T>): Promise<T> {
     try {
       return await write();
     } catch (err) {
-      if (err instanceof StaleVersionError) throw staleVersionConflict(await this.loadItemPayload(itemId));
+      if (err instanceof StaleVersionError) {
+        const current = await this.loadItemPayload(itemId);
+        const [row] = await this.db.select({ boardId: items.boardId }).from(items).where(eq(items.id, itemId)).limit(1);
+        throw staleVersionConflict(row ? await this.redacted(auth, row.boardId, current) : current);
+      }
       throw err;
     }
+  }
+
+  /** An item payload as the caller may see it (column view permissions applied). */
+  private async redacted(auth: AuthContext, boardId: string, payload: ItemPayload): Promise<ItemPayload> {
+    const redactor = await this.boardAccess.redactorFor(auth, [boardId]);
+    return redactor.item(boardId, payload);
   }
 
   /** `cell.changed` plus the `item.updated` stamp older clients use to refresh "last updated". */
@@ -941,6 +960,14 @@ export class ItemWritesService {
     expectedVersion?: number,
   ): Promise<{ previous: Record<string, unknown> | null; value: Record<string, unknown> | null; updatedAt: Date; version: number }> {
     const normalized = normalizeColumnValue(column.type, (column.settings ?? {}) as ColumnSettings, raw);
+    const teamIds = assignedTeamIds(column.type, normalized);
+    if (teamIds.length) {
+      const found = await exec
+        .select({ id: teams.id })
+        .from(teams)
+        .where(and(eq(teams.accountId, auth.accountId), inArray(teams.id, teamIds)));
+      if (found.length !== teamIds.length) throw new BadRequestException('People cells may only reference teams of this account');
+    }
     if (column.type === 'files' && normalized) {
       const ids = normalized.fileIds as string[];
       const owned = await exec
@@ -995,6 +1022,17 @@ export class ItemWritesService {
     await this.db.update(boards).set({ updatedAt: new Date() }).where(eq(boards.id, boardId));
   }
 
+  /** User ids of the members of `teamIds` (teams of the caller's account). */
+  private async teamMemberIds(exec: Executor, auth: AuthContext, teamIds: string[]): Promise<string[]> {
+    if (teamIds.length === 0) return [];
+    const rows = await exec
+      .select({ userId: teamMembers.userId })
+      .from(teamMembers)
+      .innerJoin(teams, eq(teams.id, teamMembers.teamId))
+      .where(and(inArray(teamMembers.teamId, teamIds), eq(teams.accountId, auth.accountId)));
+    return [...new Set(rows.map((r) => r.userId))];
+  }
+
   /** Notifies people newly added to a people cell (never the actor themselves), in the write's transaction. */
   private async notifyNewAssignees(
     exec: Executor,
@@ -1008,8 +1046,18 @@ export class ItemWritesService {
       next: Record<string, unknown> | null;
     },
   ): Promise<void> {
-    const was = new Set(assignedUserIds(ctx.columnType, ctx.previous));
-    const added = assignedUserIds(ctx.columnType, ctx.next).filter((id) => !was.has(id) && id !== auth.userId);
+    // People newly assigned directly, plus members of newly assigned teams —
+    // minus anyone who was already assigned either way. One notification each.
+    const wasTeams = new Set(assignedTeamIds(ctx.columnType, ctx.previous));
+    const newTeams = assignedTeamIds(ctx.columnType, ctx.next).filter((id) => !wasTeams.has(id));
+    const [previousViaTeams, nextViaTeams] = await Promise.all([
+      this.teamMemberIds(exec, auth, [...wasTeams]),
+      this.teamMemberIds(exec, auth, newTeams),
+    ]);
+    const was = new Set([...assignedUserIds(ctx.columnType, ctx.previous), ...previousViaTeams]);
+    const added = [...new Set([...assignedUserIds(ctx.columnType, ctx.next), ...nextViaTeams])].filter(
+      (id) => !was.has(id) && id !== auth.userId,
+    );
     if (added.length === 0) return;
 
     const members = await exec

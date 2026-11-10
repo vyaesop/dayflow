@@ -32,7 +32,6 @@ import {
   CreateGroupDto,
   CreateItemDto,
   CreateSubitemDto,
-  CreateWorkspaceDto,
   DuplicateBoardDto,
   MoveColumnDto,
   MoveGroupDto,
@@ -41,6 +40,8 @@ import {
   RenameItemDto,
   SaveAsTemplateDto,
   SetCellValueDto,
+  SetColumnPermissionsDto,
+  AddBoardTeamDto,
   UpdateBoardDto,
   UpdateColumnDto,
   UpdateGroupDto,
@@ -60,12 +61,6 @@ export class BoardsController {
   ) {}
 
   // --------------------------------------------------------------------- read
-
-  @Get('workspaces')
-  @ApiOperation({ summary: 'Workspaces with their boards' })
-  listWorkspaces(@CurrentAuth() auth: AuthContext) {
-    return this.boards.listWorkspaces(auth);
-  }
 
   @Get('templates')
   @ApiOperation({ summary: 'Board template gallery: built-in templates followed by this account\'s own' })
@@ -115,12 +110,6 @@ export class BoardsController {
 
   // --------------------------------------------------------- workspaces/boards
 
-  @Post('workspaces')
-  @ApiOperation({ summary: 'Create a workspace' })
-  createWorkspace(@CurrentAuth() auth: AuthContext, @Body() dto: CreateWorkspaceDto) {
-    return this.writes.createWorkspace(auth, dto.name);
-  }
-
   @Post('boards')
   @ApiOperation({ summary: 'Create a board, optionally from a template' })
   createBoard(@CurrentAuth() auth: AuthContext, @Body() dto: CreateBoardDto) {
@@ -128,7 +117,9 @@ export class BoardsController {
   }
 
   @Patch('boards/:id')
-  @ApiOperation({ summary: 'Rename a board, change its description or its type' })
+  @ApiOperation({
+    summary: 'Rename a board or change its description; owners/admins also its type, permissionMode and assignedColumnId',
+  })
   updateBoard(@CurrentAuth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateBoardDto) {
     return this.writes.updateBoard(auth, id, dto);
   }
@@ -172,7 +163,7 @@ export class BoardsController {
   // ------------------------------------------------------------ board members
 
   @Get('boards/:id/members')
-  @ApiOperation({ summary: 'Board members with roles, plus whether the caller can manage them' })
+  @ApiOperation({ summary: 'Board members and teams with roles, plus whether the caller can manage them' })
   listBoardMembers(@CurrentAuth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string) {
     return this.members.list(auth, id);
   }
@@ -202,6 +193,33 @@ export class BoardsController {
     @Param('userId', ParseUUIDPipe) userId: string,
   ) {
     return this.members.remove(auth, id, userId);
+  }
+
+  @Post('boards/:id/teams')
+  @ApiOperation({ summary: 'Add a team to a board with a role, or change its role (board owners and admins)' })
+  addBoardTeam(@CurrentAuth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Body() dto: AddBoardTeamDto) {
+    return this.members.addTeam(auth, id, dto.teamId, dto.role ?? 'member');
+  }
+
+  @Patch('boards/:id/teams/:teamId')
+  @ApiOperation({ summary: "Change a team's role on a board (board owners and admins)" })
+  changeBoardTeamRole(
+    @CurrentAuth() auth: AuthContext,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('teamId', ParseUUIDPipe) teamId: string,
+    @Body() dto: ChangeBoardMemberRoleDto,
+  ) {
+    return this.members.addTeam(auth, id, teamId, dto.role, { mustExist: true });
+  }
+
+  @Delete('boards/:id/teams/:teamId')
+  @ApiOperation({ summary: 'Remove a team from a board (board owners and admins)' })
+  removeBoardTeam(
+    @CurrentAuth() auth: AuthContext,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('teamId', ParseUUIDPipe) teamId: string,
+  ) {
+    return this.members.removeTeam(auth, id, teamId);
   }
 
   // ------------------------------------------------------------------- groups
@@ -332,6 +350,18 @@ export class BoardsController {
   @ApiOperation({ summary: 'Rename a column or change its settings/width' })
   updateColumn(@CurrentAuth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateColumnDto) {
     return this.writes.updateColumn(auth, id, dto);
+  }
+
+  @Put('columns/:id/permissions')
+  @ApiOperation({
+    summary: 'Restrict who can edit / see a column (board owners and admins); null lifts every restriction',
+  })
+  setColumnPermissions(
+    @CurrentAuth() auth: AuthContext,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: SetColumnPermissionsDto,
+  ) {
+    return this.writes.setColumnPermissions(auth, id, dto.permissions ?? null);
   }
 
   @Post('columns/:id/move')

@@ -15,6 +15,7 @@ import {
   MinLength,
   ValidateIf,
 } from 'class-validator';
+import { PERMISSION_MODES } from '../../access/permissions';
 import { ALL_COLUMN_TYPES } from '../column-values';
 
 const GROUP_COLORS = ['blue', 'purple', 'green', 'pink', 'amber', 'red', 'teal', 'indigo'];
@@ -22,14 +23,6 @@ const BOARD_TYPES = ['main', 'shareable', 'private'] as const;
 const COLUMN_SCOPES = ['items', 'subitems'] as const;
 const DUPLICATE_MODES = ['structure', 'items', 'items_and_updates'] as const;
 const BATCH_ACTIONS = ['archive', 'trash', 'restore', 'duplicate', 'move', 'set_cell', 'delete_permanent'] as const;
-
-export class CreateWorkspaceDto {
-  @ApiProperty({ example: 'Marketing' })
-  @IsString()
-  @MinLength(1)
-  @MaxLength(120)
-  name!: string;
-}
 
 export class CreateBoardDto {
   @ApiProperty({ example: 'Campaign tracker' })
@@ -42,6 +35,11 @@ export class CreateBoardDto {
   @IsOptional()
   @IsUUID()
   workspaceId?: string;
+
+  @ApiPropertyOptional({ description: 'A folder of that workspace; defaults to the workspace root' })
+  @IsOptional()
+  @IsUUID()
+  folderId?: string;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -82,6 +80,23 @@ export class UpdateBoardDto {
   @IsOptional()
   @IsIn(BOARD_TYPES)
   type?: (typeof BOARD_TYPES)[number];
+
+  @ApiPropertyOptional({
+    enum: PERMISSION_MODES,
+    description: 'What non-owner members may change (board owners and admins only)',
+  })
+  @IsOptional()
+  @IsIn(PERMISSION_MODES)
+  permissionMode?: (typeof PERMISSION_MODES)[number];
+
+  @ApiPropertyOptional({
+    nullable: true,
+    description: 'People column that decides "assigned" for edit_assigned_rows; null = any People column',
+  })
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null)
+  @IsUUID()
+  assignedColumnId?: string | null;
 }
 
 export class DuplicateBoardDto {
@@ -137,6 +152,30 @@ export class ChangeBoardMemberRoleDto {
   @ApiProperty({ enum: BOARD_MEMBER_ROLES })
   @IsIn(BOARD_MEMBER_ROLES)
   role!: (typeof BOARD_MEMBER_ROLES)[number];
+}
+
+export class AddBoardTeamDto {
+  @ApiProperty({ description: 'A team of this account' })
+  @IsUUID()
+  teamId!: string;
+
+  @ApiPropertyOptional({ enum: BOARD_MEMBER_ROLES, default: 'member' })
+  @IsOptional()
+  @IsIn(BOARD_MEMBER_ROLES)
+  role?: (typeof BOARD_MEMBER_ROLES)[number];
+}
+
+export class SetColumnPermissionsDto {
+  @ApiPropertyOptional({
+    nullable: true,
+    example: { edit: { userIds: [], teamIds: ['8f0c…'] }, view: null },
+    description:
+      '`edit` / `view`: `{userIds, teamIds}` allowed besides board owners and admins, or null for no restriction. Omit or null to lift all.',
+  })
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null)
+  @IsObject()
+  permissions?: Record<string, unknown> | null;
 }
 
 export class CreateGroupDto {
