@@ -17,7 +17,7 @@ export interface TestIdp {
 }
 
 export async function createTestIdp(entityId = 'https://idp.test/saml', ssoUrl = 'https://idp.test/sso'): Promise<TestIdp> {
-  const pems = await generate([{ name: 'commonName', value: 'test-idp' }], { keySize: 2048, days: 2, algorithm: 'sha256' });
+  const pems = await generate([{ name: 'commonName', value: 'test-idp' }], { keySize: 2048, notAfterDate: new Date(Date.now() + 2 * 86_400_000), algorithm: 'sha256' });
   const certBody = pems.cert.replace(/-----(BEGIN|END) CERTIFICATE-----|\s+/g, '');
   const metadataXml = `<?xml version="1.0"?>
 <md:EntityDescriptor xmlns:md="urn:oasis:names:tc:SAML:2.0:metadata" xmlns:ds="http://www.w3.org/2000/09/xmldsig#" entityID="${entityId}">

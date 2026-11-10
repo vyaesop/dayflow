@@ -46,7 +46,7 @@ export function parseIdpMetadata(xml: string): IdpMetadata {
   }).parseFromString(xml, 'text/xml');
   if (errors.length || !doc?.documentElement) throw new SamlValidationError('metadata_invalid', 'Metadata is not well-formed XML');
   const select = xpath.useNamespaces({ md: MD, ds: DS });
-  const entity = select('//md:EntityDescriptor[md:IDPSSODescriptor][1]', doc as unknown as Node)[0] as Element | undefined;
+  const entity = (select('//md:EntityDescriptor[md:IDPSSODescriptor][1]', doc as unknown as Node) as Node[])[0] as Element | undefined;
   if (!entity) throw new SamlValidationError('metadata_invalid', 'No IdP EntityDescriptor found');
   const entityId = entity.getAttribute('entityID') ?? '';
   const sso = select(`md:IDPSSODescriptor/md:SingleSignOnService[@Binding='${REDIRECT_BINDING}']`, entity) as Element[];

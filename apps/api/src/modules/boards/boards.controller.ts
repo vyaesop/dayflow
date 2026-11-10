@@ -20,6 +20,7 @@ import type { Response } from 'express';
 import { CurrentAuth } from '../../common/current-auth.decorator';
 import { JwtAuthGuard } from '../../common/jwt-auth.guard';
 import type { AuthContext } from '../../common/auth-context';
+import { AuditService } from '../security/audit.service';
 import { BoardExportService } from './board-export.service';
 import { BoardMembersService } from './board-members.service';
 import { BoardsService, type GetBoardOptions } from './boards.service';
@@ -59,6 +60,7 @@ export class BoardsController {
     private readonly itemWrites: ItemWritesService,
     private readonly exporter: BoardExportService,
     private readonly members: BoardMembersService,
+    private readonly audit: AuditService,
   ) {}
 
   // --------------------------------------------------------------------- read
@@ -114,6 +116,7 @@ export class BoardsController {
     @Query('viewId', new ParseUUIDPipe({ optional: true })) viewId?: string,
   ) {
     const { fileName, csv } = await this.exporter.toCsv(auth, id, viewId);
+    await this.audit.record(auth, { action: 'export.board_csv', targetType: 'board', targetId: id, metadata: { viewId: viewId ?? null, fileName } });
     res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
     res.send(csv);
   }

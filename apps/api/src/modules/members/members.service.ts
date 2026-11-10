@@ -22,6 +22,8 @@ import type { Env } from '../../config/env';
 import { MailService } from '../mail/mail.service';
 import { EventsService } from '../events/events.service';
 import { NotifierService } from '../notifications/notifier.service';
+import { AuditService } from '../security/audit.service';
+import { SessionRegistry } from '../security/session-registry.service';
 
 const INVITE_TTL_DAYS = 14;
 
@@ -62,6 +64,8 @@ export class MembersService {
     private readonly notifier: NotifierService,
     private readonly events: EventsService,
     config: ConfigService<Env, true>,
+    private readonly audit: AuditService,
+    private readonly sessions: SessionRegistry,
   ) {
     // Like the OTP echo, dev links (which carry the raw invite token) must
     // never appear in production responses.
@@ -228,6 +232,8 @@ export class MembersService {
       );
     }
 
+    await this.audit.record(auth, { action: 'member.invited', targetType: 'invitation', targetId: invitation.id, metadata: { email: normalized, role } });
+
     return {
       id: invitation.id,
       email: invitation.email,
@@ -336,6 +342,7 @@ export class MembersService {
         type: 'account.member_role_changed',
         payload: { userId, role, previousRole: before.role },
       });
+      await this.audit.record(auth, { action: 'member.role_changed', targetType: 'user', targetId: userId, metadata: { role, previousRole: before.role } }, tx);
       return row;
     });
 
@@ -383,8 +390,15 @@ export class MembersService {
         .where(and(eq(accountMembers.accountId, auth.accountId), eq(accountMembers.userId, userId)))
         .returning();
       await this.events.record(tx, auth, { type: 'account.member_status_changed', payload: { userId, status } });
+      await this.audit.record(
+        auth,
+        { action: status === 'deactivated' ? 'member.deactivated' : 'member.reactivated', targetType: 'user', targetId: userId },
+        tx,
+      );
       return row;
     });
+    // A deactivated member is signed out of this account everywhere.
+    if (status === 'deactivated') await this.sessions.revokeForUser(userId, { accountId: auth.accountId, reason: 'deactivated' });
 
     const [profile] = await this.db
       .select({ fullName: userProfiles.fullName, avatarUrl: userProfiles.avatarUrl, email: users.email })
@@ -434,7 +448,9 @@ export class MembersService {
         .returning({ id: accountMembers.id });
       if (deleted.length === 0) throw new NotFoundException('Member not found');
       await this.events.record(tx, auth, { type: 'account.member_removed', payload: { userId } });
+      await this.audit.record(auth, { action: 'member.removed', targetType: 'user', targetId: userId }, tx);
     });
+    await this.sessions.revokeForUser(userId, { accountId: auth.accountId, reason: 'removed' });
     return { ok: true };
   }
 

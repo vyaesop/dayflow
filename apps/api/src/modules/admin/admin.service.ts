@@ -3,6 +3,7 @@ import { eq } from 'drizzle-orm';
 import { Database, DRIZZLE } from '../../db/db.module';
 import { accounts } from '../../db/schema';
 import type { AuthContext } from '../../common/auth-context';
+import { AuditService } from '../security/audit.service';
 
 export const DELETION_GRACE_DAYS = 30;
 
@@ -19,7 +20,10 @@ export interface DeletionStatus {
  */
 @Injectable()
 export class AdminService {
-  constructor(@Inject(DRIZZLE) private readonly db: Database) {}
+  constructor(
+    @Inject(DRIZZLE) private readonly db: Database,
+    private readonly audit: AuditService,
+  ) {}
 
   async deletionStatus(auth: AuthContext): Promise<DeletionStatus> {
     this.assertAdmin(auth);
@@ -44,6 +48,7 @@ export class AdminService {
       .where(eq(accounts.id, auth.accountId))
       .returning({ id: accounts.id });
     if (updated.length === 0) throw new NotFoundException('Account not found');
+    await this.audit.record(auth, { action: 'account.deletion_scheduled', targetType: 'account', targetId: auth.accountId, metadata: { scheduledAt: scheduledAt.toISOString() } });
     return { scheduledAt: scheduledAt.toISOString(), graceDays: DELETION_GRACE_DAYS };
   }
 
@@ -55,6 +60,7 @@ export class AdminService {
       .where(eq(accounts.id, auth.accountId))
       .returning({ id: accounts.id });
     if (updated.length === 0) throw new NotFoundException('Account not found');
+    await this.audit.record(auth, { action: 'account.deletion_cancelled', targetType: 'account', targetId: auth.accountId });
     return { scheduledAt: null, graceDays: DELETION_GRACE_DAYS };
   }
 

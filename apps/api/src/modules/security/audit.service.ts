@@ -127,7 +127,7 @@ export class AuditService implements OnModuleInit {
   }
 
   onModuleInit(): void {
-    this.jobs.register('security.audit_retention', () => this.purgeExpired(), { maxAttempts: 3, backoffMs: 60_000 });
+    this.jobs.register('security.audit_retention', async () => void (await this.purgeExpired()), { maxAttempts: 3, backoffMs: 60_000 });
     this.jobs.schedule('security.audit_retention', { dailyAtUtc: '04:50' });
   }
 

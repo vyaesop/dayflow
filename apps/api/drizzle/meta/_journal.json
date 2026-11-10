@@ -64,6 +64,13 @@
       "when": 1794325726120,
       "tag": "0008_query_layer_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1794336262609,
+      "tag": "0009_identity_security",
+      "breakpoints": true
     }
   ]
 }

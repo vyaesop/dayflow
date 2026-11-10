@@ -261,7 +261,7 @@ export class SsoConfigService {
 
     await this.db
       .insert(ssoConnections)
-      .values({ accountId: auth.accountId, ...(values as typeof ssoConnections.$inferInsert) })
+      .values({ ...(values as typeof ssoConnections.$inferInsert), accountId: auth.accountId })
       .onConflictDoUpdate({ target: ssoConnections.accountId, set: values });
 
     await this.audit.record(auth, {
