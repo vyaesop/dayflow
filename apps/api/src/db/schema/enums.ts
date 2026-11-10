@@ -39,6 +39,8 @@ export const notificationType = pgEnum('notification_type', [
   'reply',
   'board_invite',
   'account_invite',
+  // Sent by an automation's notify action.
+  'automation',
 ]);
 export const activityEvent = pgEnum('activity_event', [
   'item_created',

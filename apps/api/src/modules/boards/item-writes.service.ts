@@ -270,7 +270,7 @@ export class ItemWritesService {
     const payload = await this.events.transaction(async (tx) => {
       await this.restoreRows(tx, auth, [item]);
       const restored = await this.loadItemPayload(itemId, tx);
-      await this.record(tx, auth, { type: 'item.created', boardId: item.boardId, itemId, payload: { groupId: item.groupId, item: restored } });
+      await this.record(tx, auth, { type: 'item.created', boardId: item.boardId, itemId, payload: { groupId: item.groupId, item: restored, source: 'restored' } });
       return restored;
     });
     await this.touchBoard(item.boardId);
@@ -647,7 +647,7 @@ export class ItemWritesService {
         payload: { itemId: item.id, reason: 'moved_to_board' },
       });
       const moved = await this.loadItemPayload(item.id, tx);
-      await this.record(tx, auth, { type: 'item.created', boardId: target.id, itemId: item.id, payload: { groupId: dto.groupId, item: moved } });
+      await this.record(tx, auth, { type: 'item.created', boardId: target.id, itemId: item.id, payload: { groupId: dto.groupId, item: moved, source: 'moved_to_board' } });
     });
 
     await Promise.all([this.touchBoard(item.boardId), this.touchBoard(target.id)]);
