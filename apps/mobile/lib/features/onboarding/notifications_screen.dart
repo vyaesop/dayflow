@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_button.dart';
 
 /// Post-signup notification permission ask (permission wiring lands with FCM).
@@ -11,6 +12,7 @@ class NotificationsAskScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -20,18 +22,18 @@ class NotificationsAskScreen extends StatelessWidget {
             const _MentionIllustration(),
             const Spacer(),
             Text(
-              "Allow notifications to know when you're mentioned",
+              l10n.onboardingNotificationsTitle,
               textAlign: TextAlign.center,
               style: text.headlineSmall,
             ),
             const SizedBox(height: DfSpacing.xs),
             Text(
-              'You can pause or turn them off anytime',
+              l10n.onboardingNotificationsSubtitle,
               textAlign: TextAlign.center,
               style: text.bodySmall,
             ),
             const Spacer(),
-            DfButton(label: 'Continue', onPressed: () => context.go('/onboarding/done')),
+            DfButton(label: l10n.commonContinue, onPressed: () => context.go('/onboarding/done')),
             const SizedBox(height: DfSpacing.xl),
           ]),
         ),

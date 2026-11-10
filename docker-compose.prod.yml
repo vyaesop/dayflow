@@ -1,0 +1,85 @@
+# Example long-running production stack: Postgres, a one-shot migration, the
+# API and the background worker — all from one image. See DEPLOY.md.
+#
+#   cp apps/api/.env.example .env.prod   # then fill in secrets
+#   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+#
+# (The plain docker-compose.yml is the local-development database only.)
+
+x-api-image: &api-image
+  build:
+    context: .
+    dockerfile: apps/api/Dockerfile
+  image: dayflow-api:latest
+  init: true # a real PID 1 reaps zombies and forwards SIGTERM
+  env_file: .env.prod
+  environment: &api-env
+    NODE_ENV: production
+    # Direct (non-pooled) connection: the worker's LISTEN/NOTIFY needs a
+    # session-level connection, which a transaction pooler cannot provide.
+    DATABASE_URL: postgres://dayflow:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/dayflow
+    DIRECT_DATABASE_URL: postgres://dayflow:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/dayflow
+    DB_LIVE_URL: ''
+    LOG_FORMAT: json
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: dayflow
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: dayflow
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U dayflow -d dayflow']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    # Not published: only the api/worker containers talk to it.
+
+  migrate:
+    <<: *api-image
+    command: ['node', 'apps/api/dist-scripts/migrate.js']
+    restart: 'no'
+    healthcheck:
+      disable: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    <<: *api-image
+    restart: unless-stopped
+    environment:
+      <<: *api-env
+      PORT: '4000'
+      # Readiness flips to 503 for 5s before the listener closes; then up to
+      # 25s for in-flight requests before the process gives up.
+      SHUTDOWN_DRAIN_DELAY_MS: '5000'
+      SHUTDOWN_TIMEOUT_MS: '25000'
+    stop_grace_period: 35s
+    ports:
+      - '4000:4000'
+    volumes:
+      - uploads:/data/uploads # only used with STORAGE_DRIVER=local
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    <<: *api-image
+    # The worker entrypoint (src/worker.ts) owns the job queue and outbox relay.
+    command: ['npm', 'run', 'worker', '-w', '@dayflow/api']
+    restart: unless-stopped
+    stop_grace_period: 35s
+    healthcheck:
+      disable: true # no HTTP listener
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:
+  uploads:

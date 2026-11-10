@@ -51,34 +51,37 @@ class DfWordmark extends StatelessWidget {
       children: [
         DfLogoMark(size: markSize),
         const SizedBox(width: DfSpacing.xs),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'dayflow',
-              style: TextStyle(
-                fontFamily: 'Inter',
-                fontSize: fontSize,
-                fontWeight: FontWeight.w800,
-                fontVariations: const [FontVariation('wght', 800)],
-                letterSpacing: -0.6,
-                height: 1.05,
-                color: isDark ? DfColors.textPrimaryDark : DfColors.textPrimary,
-              ),
-            ),
-            if (subtitle != null)
+        // Flexible so a long (or large-text) subtitle wraps instead of overflowing.
+        Flexible(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
               Text(
-                subtitle!,
+                'dayflow',
                 style: TextStyle(
                   fontFamily: 'Inter',
-                  fontSize: fontSize * 0.44,
-                  fontWeight: FontWeight.w500,
-                  fontVariations: const [FontVariation('wght', 500)],
-                  color: isDark ? DfColors.textSecondaryDark : DfColors.textSecondary,
+                  fontSize: fontSize,
+                  fontWeight: FontWeight.w800,
+                  fontVariations: const [FontVariation('wght', 800)],
+                  letterSpacing: -0.6,
+                  height: 1.05,
+                  color: isDark ? DfColors.textPrimaryDark : DfColors.textPrimary,
                 ),
               ),
-          ],
+              if (subtitle != null)
+                Text(
+                  subtitle!,
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: fontSize * 0.44,
+                    fontWeight: FontWeight.w500,
+                    fontVariations: const [FontVariation('wght', 500)],
+                    color: isDark ? DfColors.textSecondaryDark : DfColors.textSecondary,
+                  ),
+                ),
+            ],
+          ),
         ),
       ],
     );

@@ -2,7 +2,6 @@ import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
-import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { validateEnv, type Env } from './config/env';
 import { HttpExceptionFilter } from './common/http-exception.filter';
@@ -13,7 +12,9 @@ import { ActivityModule } from './modules/activity/activity.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { ArchiveModule } from './modules/archive/archive.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { AutomationsModule } from './modules/automations/automations.module';
 import { BoardsModule } from './modules/boards/boards.module';
+import { EventsModule } from './modules/events/events.module';
 import { FilesModule } from './modules/files/files.module';
 import { HealthModule } from './modules/health/health.module';
 import { HomeModule } from './modules/home/home.module';
@@ -23,14 +24,11 @@ import { MaintenanceModule } from './modules/maintenance/maintenance.module';
 import { MembersModule } from './modules/members/members.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { QueryModule } from './modules/query/query.module';
+import { ObservabilityModule } from './modules/observability/observability.module';
 import { RealtimeModule } from './modules/realtime/realtime.module';
 import { SearchModule } from './modules/search/search.module';
 import { UsersModule } from './modules/users/users.module';
 import { ViewsModule } from './modules/views/views.module';
-
-// Crons need a long-running process; on serverless the module is skipped and
-// the @Cron methods stay inert (housekeeping then falls to platform crons).
-const serverless = !!process.env.VERCEL || !!process.env.AWS_LAMBDA_FUNCTION_NAME;
 
 @Module({
   imports: [
@@ -47,8 +45,9 @@ const serverless = !!process.env.VERCEL || !!process.env.AWS_LAMBDA_FUNCTION_NAM
       // The integration suite signs up dozens of users from one IP; never honoured in production.
       skipIf: () => process.env.THROTTLE_DISABLED === 'true' && process.env.NODE_ENV !== 'production',
     }),
-    ...(serverless ? [] : [ScheduleModule.forRoot()]),
     DbModule,
+    ObservabilityModule,
+    EventsModule,
     AccessModule,
     RealtimeModule,
     MailModule,
@@ -68,6 +67,7 @@ const serverless = !!process.env.VERCEL || !!process.env.AWS_LAMBDA_FUNCTION_NAM
     AdminModule,
     HealthModule,
     MaintenanceModule,
+    AutomationsModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

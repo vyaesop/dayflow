@@ -6,12 +6,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { and, asc, count, eq } from 'drizzle-orm';
-import { Database, DRIZZLE } from '../../db/db.module';
+import { Database, DRIZZLE, type Executor } from '../../db/db.module';
 import { accountMembers, boardMembers, boards, userProfiles, users } from '../../db/schema';
 import type { AuthContext } from '../../common/auth-context';
 import { BoardAccessService } from '../access/board-access.service';
 import { NotifierService } from '../notifications/notifier.service';
-import { RealtimeGateway } from '../realtime/realtime.gateway';
+import { EventsService } from '../events/events.service';
 
 export type BoardMemberRole = 'owner' | 'member' | 'viewer';
 
@@ -44,7 +44,7 @@ export class BoardMembersService {
     @Inject(DRIZZLE) private readonly db: Database,
     private readonly boardAccess: BoardAccessService,
     private readonly notifier: NotifierService,
-    private readonly realtime: RealtimeGateway,
+    private readonly events: EventsService,
   ) {}
 
   async list(auth: AuthContext, boardId: string): Promise<BoardMemberList> {
@@ -73,27 +73,31 @@ export class BoardMembersService {
     }
     this.assertRoleAllowed(role, target.accountRole, board.type);
 
-    const inserted = await this.db
-      .insert(boardMembers)
-      .values({ boardId, userId, role })
-      .onConflictDoUpdate({ target: [boardMembers.boardId, boardMembers.userId], set: { role } })
-      .returning({ createdAt: boardMembers.createdAt });
+    await this.events.transaction(async (tx) => {
+      const inserted = await tx
+        .insert(boardMembers)
+        .values({ boardId, userId, role })
+        .onConflictDoUpdate({ target: [boardMembers.boardId, boardMembers.userId], set: { role } })
+        .returning({ createdAt: boardMembers.createdAt });
 
-    // Only a genuinely new addition notifies — role tweaks don't re-ping.
-    const isNew = inserted[0] && Date.now() - inserted[0].createdAt.getTime() < 5_000;
-    if (isNew && userId !== auth.userId) {
-      await this.notifier.dispatch([
-        {
-          accountId: auth.accountId,
-          userId,
-          type: 'board_invite',
-          actorUserId: auth.userId,
-          payload: { boardId, boardName: board.name },
-        },
-      ]);
-    }
-
-    this.emitMembersChanged(auth, boardId);
+      // Only a genuinely new addition notifies — role tweaks don't re-ping.
+      const isNew = inserted[0] && Date.now() - inserted[0].createdAt.getTime() < 5_000;
+      if (isNew && userId !== auth.userId) {
+        await this.notifier.dispatch(
+          [
+            {
+              accountId: auth.accountId,
+              userId,
+              type: 'board_invite',
+              actorUserId: auth.userId,
+              payload: { boardId, boardName: board.name },
+            },
+          ],
+          { tx },
+        );
+      }
+      await this.recordMembersChanged(tx, auth, boardId, { userId, role, change: isNew ? 'added' : 'role_changed' });
+    });
     return this.list(auth, boardId);
   }
 
@@ -121,12 +125,13 @@ export class BoardMembersService {
       await this.assertNotLastOwner(boardId);
     }
 
-    await this.db
-      .update(boardMembers)
-      .set({ role })
-      .where(and(eq(boardMembers.boardId, boardId), eq(boardMembers.userId, userId)));
-
-    this.emitMembersChanged(auth, boardId);
+    await this.events.transaction(async (tx) => {
+      await tx
+        .update(boardMembers)
+        .set({ role })
+        .where(and(eq(boardMembers.boardId, boardId), eq(boardMembers.userId, userId)));
+      await this.recordMembersChanged(tx, auth, boardId, { userId, role, change: 'role_changed' });
+    });
     return this.list(auth, boardId);
   }
 
@@ -148,11 +153,12 @@ export class BoardMembersService {
       await this.assertNotLastOwner(boardId);
     }
 
-    await this.db
-      .delete(boardMembers)
-      .where(and(eq(boardMembers.boardId, boardId), eq(boardMembers.userId, userId)));
-
-    this.emitMembersChanged(auth, boardId);
+    await this.events.transaction(async (tx) => {
+      await tx
+        .delete(boardMembers)
+        .where(and(eq(boardMembers.boardId, boardId), eq(boardMembers.userId, userId)));
+      await this.recordMembersChanged(tx, auth, boardId, { userId, role: existing.role, change: 'removed' });
+    });
     // Leaving a restricted board can end your own visibility of it.
     if (userId === auth.userId) return { members: [], canManage: false };
     return this.list(auth, boardId);
@@ -222,12 +228,18 @@ export class BoardMembersService {
     }
   }
 
-  private emitMembersChanged(auth: AuthContext, boardId: string): void {
+  private async recordMembersChanged(
+    tx: Executor,
+    auth: AuthContext,
+    boardId: string,
+    member: { userId: string; role: string; change: 'added' | 'role_changed' | 'removed' },
+  ): Promise<void> {
     // Other viewers refetch on board.updated; someone who just lost access
     // gets a 404 from that refetch and falls back gracefully.
-    this.realtime.publish(
-      { type: 'board.updated', boardId, patch: { membersChanged: true } },
-      { accountId: auth.accountId, exceptUserId: auth.userId },
-    );
+    await this.events.record(tx, auth, {
+      type: 'board.updated',
+      boardId,
+      payload: { patch: { membersChanged: true, member } },
+    });
   }
 }

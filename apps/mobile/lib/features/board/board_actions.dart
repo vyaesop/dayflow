@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
 import '../../ui/widgets/df_text_field.dart';
@@ -42,11 +43,15 @@ Future<T?> _showSheet<T>(BuildContext context, Widget child) => showModalBottomS
 // ------------------------------------------------------------- duplicate board
 
 /// Copy modes offered by `POST /boards/:id/duplicate`, in display order.
-const duplicateModes = <({String key, String label, String blurb})>[
-  (key: 'structure', label: 'Structure only', blurb: 'Columns, groups and views — no items'),
-  (key: 'items', label: 'Structure and items', blurb: 'Everything above plus every item and subitem'),
-  (key: 'items_and_updates', label: 'Structure, items and updates', blurb: 'Also copies each item\'s conversation'),
-];
+List<({String key, String label, String blurb})> duplicateModes(AppLocalizations l10n) => [
+      (key: 'structure', label: l10n.boardDuplicateModeStructure, blurb: l10n.boardDuplicateModeStructureBlurb),
+      (key: 'items', label: l10n.boardDuplicateModeItems, blurb: l10n.boardDuplicateModeItemsBlurb),
+      (
+        key: 'items_and_updates',
+        label: l10n.boardDuplicateModeItemsAndUpdates,
+        blurb: l10n.boardDuplicateModeItemsAndUpdatesBlurb,
+      ),
+    ];
 
 /// Asks for a name and copy mode, duplicates [board], and opens the copy.
 Future<void> showDuplicateBoardSheet(BuildContext context, WidgetRef ref, BoardDetail board) async {
@@ -55,7 +60,7 @@ Future<void> showDuplicateBoardSheet(BuildContext context, WidgetRef ref, BoardD
   final copy = result as ({String id, String name});
   ref.invalidate(workspacesProvider);
   ref.invalidate(homeOverviewProvider);
-  showDfToast(context, 'Duplicated as "${copy.name}"');
+  showDfToast(context, context.l10n.boardDuplicatedAs(copy.name));
   context.push('/boards/${copy.id}');
 }
 
@@ -69,7 +74,7 @@ class _DuplicateBoardSheet extends ConsumerStatefulWidget {
 }
 
 class _DuplicateBoardSheetState extends ConsumerState<_DuplicateBoardSheet> {
-  late final _name = TextEditingController(text: '${widget.board.name} (copy)');
+  late final _name = TextEditingController(text: context.l10n.boardDuplicateCopyName(widget.board.name));
   String _mode = 'items';
   bool _busy = false;
 
@@ -94,26 +99,27 @@ class _DuplicateBoardSheetState extends ConsumerState<_DuplicateBoardSheet> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return _SheetFrame(
-      title: 'Duplicate board',
+      title: l10n.boardDuplicateTitle,
       subtitle: widget.board.name,
       scrollable: true,
       children: [
         DfTextField(
           controller: _name,
-          label: 'Name',
+          label: l10n.boardFieldName,
           autofocus: true,
           textInputAction: TextInputAction.done,
           onChanged: (_) => setState(() {}),
           onSubmitted: (_) => _busy ? null : _submit(),
         ),
         const SizedBox(height: DfSpacing.sm),
-        Text('What to copy', style: text.labelMedium),
+        Text(l10n.boardDuplicateWhatToCopy, style: text.labelMedium),
         RadioGroup<String>(
           groupValue: _mode,
           onChanged: (value) => setState(() => _mode = value ?? 'items'),
           child: Column(children: [
-            for (final mode in duplicateModes)
+            for (final mode in duplicateModes(l10n))
               RadioListTile<String>(
                 value: mode.key,
                 title: Text(mode.label, style: text.titleSmall),
@@ -125,7 +131,7 @@ class _DuplicateBoardSheetState extends ConsumerState<_DuplicateBoardSheet> {
         ),
         const SizedBox(height: DfSpacing.xs),
         DfButton(
-          label: 'Duplicate',
+          label: l10n.commonDuplicate,
           loading: _busy,
           onPressed: _name.text.trim().isEmpty ? null : _submit,
         ),
@@ -141,7 +147,7 @@ Future<void> showSaveAsTemplateSheet(BuildContext context, WidgetRef ref, BoardD
   final result = await _showSheet<Object>(context, _SaveAsTemplateSheet(board: board));
   if (result == null || !context.mounted || _toastIfFailed(context, result)) return;
   ref.invalidate(templatesProvider);
-  showDfToast(context, 'Saved as template');
+  showDfToast(context, context.l10n.boardSavedAsTemplate);
 }
 
 class _SaveAsTemplateSheet extends ConsumerStatefulWidget {
@@ -188,14 +194,15 @@ class _SaveAsTemplateSheetState extends ConsumerState<_SaveAsTemplateSheet> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final itemCount = widget.board.itemCount;
+    final l10n = context.l10n;
     return _SheetFrame(
-      title: 'Save as template',
-      subtitle: 'Anyone in your account can start a board from it',
+      title: l10n.boardSaveAsTemplateTitle,
+      subtitle: l10n.boardSaveAsTemplateSubtitle,
       scrollable: true,
       children: [
         DfTextField(
           controller: _name,
-          label: 'Template name',
+          label: l10n.boardTemplateNameLabel,
           autofocus: true,
           textInputAction: TextInputAction.next,
           onChanged: (_) => setState(() {}),
@@ -206,17 +213,15 @@ class _SaveAsTemplateSheetState extends ConsumerState<_SaveAsTemplateSheet> {
           minLines: 2,
           maxLines: 4,
           style: text.bodyLarge,
-          decoration: const InputDecoration(labelText: 'Description (optional)', alignLabelWithHint: true),
+          decoration: InputDecoration(labelText: l10n.boardTemplateDescriptionLabel, alignLabelWithHint: true),
         ),
         const SizedBox(height: DfSpacing.xs),
         SwitchListTile.adaptive(
           value: _includeItems,
           onChanged: (value) => setState(() => _includeItems = value),
-          title: Text('Include items', style: text.titleSmall),
+          title: Text(l10n.boardTemplateIncludeItems, style: text.titleSmall),
           subtitle: Text(
-            itemCount == 0
-                ? 'This board has no items yet'
-                : 'Copies $itemCount item${itemCount == 1 ? '' : 's'} as sample rows (no subitems or updates)',
+            itemCount == 0 ? l10n.boardTemplateNoItems : l10n.boardTemplateCopiesItems(itemCount),
             style: text.bodySmall,
           ),
           contentPadding: EdgeInsets.zero,
@@ -224,7 +229,7 @@ class _SaveAsTemplateSheetState extends ConsumerState<_SaveAsTemplateSheet> {
         ),
         const SizedBox(height: DfSpacing.xs),
         DfButton(
-          label: 'Save template',
+          label: l10n.boardSaveTemplateButton,
           loading: _busy,
           onPressed: _name.text.trim().isEmpty ? null : _submit,
         ),
@@ -248,7 +253,7 @@ Future<bool> showMoveItemToBoardFlow(
 
   final result = await _showSheet<Object>(context, _MovePreviewSheet(item: item, target: target));
   if (!context.mounted || result == null || _toastIfFailed(context, result)) return false;
-  showDfToast(context, 'Moved to ${target.name}');
+  showDfToast(context, context.l10n.boardMovedTo(target.name));
   return true;
 }
 
@@ -276,10 +281,11 @@ class _PickBoardSheetState extends ConsumerState<_PickBoardSheet> {
     final workspaces = ref.watch(workspacesProvider);
     final text = Theme.of(context).textTheme;
     final query = _query.text.trim().toLowerCase();
+    final l10n = context.l10n;
 
     return _SheetFrame(
-      title: 'Move to another board',
-      subtitle: '"${widget.item.name}"',
+      title: l10n.boardMoveToAnotherBoard,
+      subtitle: l10n.boardQuotedName(widget.item.name),
       children: [
         TextField(
           controller: _query,
@@ -287,12 +293,13 @@ class _PickBoardSheetState extends ConsumerState<_PickBoardSheet> {
           onChanged: (_) => setState(() {}),
           style: text.bodyLarge,
           decoration: InputDecoration(
-            hintText: 'Search boards',
+            hintText: l10n.boardSearchBoards,
             prefixIcon: const Icon(Icons.search_rounded, size: 20),
             suffixIcon: query.isEmpty
                 ? null
                 : IconButton(
                     icon: const Icon(Icons.close_rounded, size: 18),
+                    tooltip: l10n.commonClear,
                     onPressed: () => setState(_query.clear),
                   ),
           ),
@@ -310,7 +317,7 @@ class _PickBoardSheetState extends ConsumerState<_PickBoardSheet> {
                 Text('$error', textAlign: TextAlign.center, style: text.bodySmall),
                 const SizedBox(height: DfSpacing.sm),
                 DfButton(
-                  label: 'Try again',
+                  label: l10n.commonTryAgain,
                   variant: DfButtonVariant.tonal,
                   expand: false,
                   onPressed: () => ref.invalidate(workspacesProvider),
@@ -333,7 +340,7 @@ class _PickBoardSheetState extends ConsumerState<_PickBoardSheet> {
                 return Padding(
                   padding: const EdgeInsets.all(DfSpacing.xl),
                   child: Text(
-                    query.isEmpty ? 'There is no other board to move this item to.' : 'No boards match "$query".',
+                    query.isEmpty ? l10n.boardMoveNoOtherBoard : l10n.boardMoveNoBoardsMatch(query),
                     textAlign: TextAlign.center,
                     style: text.bodySmall,
                   ),
@@ -430,10 +437,11 @@ class _MovePreviewSheetState extends ConsumerState<_MovePreviewSheet> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final preview = _preview;
+    final l10n = context.l10n;
 
     return _SheetFrame(
-      title: 'Move to ${widget.target.name}',
-      subtitle: '"${widget.item.name}"',
+      title: l10n.boardMoveToTitle(widget.target.name),
+      subtitle: l10n.boardQuotedName(widget.item.name),
       children: [
         if (_error != null)
           Padding(
@@ -444,7 +452,7 @@ class _MovePreviewSheetState extends ConsumerState<_MovePreviewSheet> {
               Text(_error!, textAlign: TextAlign.center, style: text.bodySmall),
               const SizedBox(height: DfSpacing.sm),
               DfButton(
-                label: 'Try again',
+                label: l10n.commonTryAgain,
                 variant: DfButtonVariant.tonal,
                 expand: false,
                 onPressed: _loadPreview,
@@ -461,11 +469,11 @@ class _MovePreviewSheetState extends ConsumerState<_MovePreviewSheet> {
             child: ListView(
               shrinkWrap: true,
               children: [
-                Text('Group', style: text.labelMedium),
+                Text(l10n.boardMoveGroup, style: text.labelMedium),
                 if (preview.groups.isEmpty)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: DfSpacing.xs),
-                    child: Text('That board has no groups yet.', style: text.bodySmall),
+                    child: Text(l10n.boardMoveTargetNoGroups, style: text.bodySmall),
                   )
                 else
                   RadioGroup<String>(
@@ -492,10 +500,10 @@ class _MovePreviewSheetState extends ConsumerState<_MovePreviewSheet> {
                     ]),
                   ),
                 const SizedBox(height: DfSpacing.sm),
-                Text('What moves', style: text.labelMedium),
+                Text(l10n.boardMoveWhatMoves, style: text.labelMedium),
                 const SizedBox(height: DfSpacing.xxs),
                 if (preview.mapping.isEmpty)
-                  Text('The item name moves; it has no column values to carry over.', style: text.bodySmall),
+                  Text(l10n.boardMoveNoValues, style: text.bodySmall),
                 for (final mapping in preview.mapping.where((m) => !m.isDropped))
                   _MappingRow(
                     icon: Icons.check_rounded,
@@ -508,8 +516,8 @@ class _MovePreviewSheetState extends ConsumerState<_MovePreviewSheet> {
                   _MappingRow(
                     icon: Icons.warning_amber_rounded,
                     color: DfColors.statusAmber,
-                    label: '${dropped.sourceTitle} will be lost',
-                    subtitle: 'No matching ${_typeLabel(dropped.sourceType)} column on ${widget.target.name}',
+                    label: l10n.boardMoveColumnLost(dropped.sourceTitle),
+                    subtitle: l10n.boardMoveNoMatchingColumn(_typeLabel(l10n, dropped.sourceType), widget.target.name),
                   ),
                 if (preview.subitemCount > 0)
                   Padding(
@@ -518,25 +526,18 @@ class _MovePreviewSheetState extends ConsumerState<_MovePreviewSheet> {
                       const Icon(Icons.subdirectory_arrow_right_rounded, size: 16, color: DfColors.textSecondary),
                       const SizedBox(width: DfSpacing.xs),
                       Expanded(
-                        child: Text(
-                          '${preview.subitemCount} subitem${preview.subitemCount == 1 ? '' : 's'} move along and '
-                          "map to the target board's subitem columns.",
-                          style: text.bodySmall,
-                        ),
+                        child: Text(l10n.boardMoveSubitems(preview.subitemCount), style: text.bodySmall),
                       ),
                     ]),
                   ),
                 const SizedBox(height: DfSpacing.xs),
-                Text(
-                  'Updates, files and activity travel with the item.',
-                  style: text.labelSmall,
-                ),
+                Text(l10n.boardMoveTravels, style: text.labelSmall),
               ],
             ),
           ),
           const SizedBox(height: DfSpacing.sm),
           DfButton(
-            label: 'Move',
+            label: l10n.boardMove,
             loading: _moving,
             onPressed: _groupId == null ? null : _move,
           ),
@@ -546,12 +547,29 @@ class _MovePreviewSheetState extends ConsumerState<_MovePreviewSheet> {
   }
 }
 
-String _typeLabel(String type) => switch (type) {
-      'long_text' => 'long text',
-      'item_id' => 'item ID',
-      'creation_log' => 'creation log',
-      'last_updated' => 'last updated',
-      'auto_number' => 'auto number',
+/// Lower-case column type name for use inside a sentence.
+String _typeLabel(AppLocalizations l10n, String type) => switch (type) {
+      'status' => l10n.boardColumnTypeStatus,
+      'people' => l10n.boardColumnTypePeople,
+      'date' => l10n.boardColumnTypeDate,
+      'timeline' => l10n.boardColumnTypeTimeline,
+      'text' => l10n.boardColumnTypeText,
+      'long_text' => l10n.boardColumnTypeLongText,
+      'number' => l10n.boardColumnTypeNumber,
+      'checkbox' => l10n.boardColumnTypeCheckbox,
+      'dropdown' => l10n.boardColumnTypeDropdown,
+      'tags' => l10n.boardColumnTypeTags,
+      'link' => l10n.boardColumnTypeLink,
+      'email' => l10n.boardColumnTypeEmail,
+      'phone' => l10n.boardColumnTypePhone,
+      'location' => l10n.boardColumnTypeLocation,
+      'files' => l10n.boardColumnTypeFiles,
+      'rating' => l10n.boardColumnTypeRating,
+      'vote' => l10n.boardColumnTypeVote,
+      'item_id' => l10n.boardColumnTypeItemId,
+      'creation_log' => l10n.boardColumnTypeCreationLog,
+      'last_updated' => l10n.boardColumnTypeLastUpdated,
+      'auto_number' => l10n.boardColumnTypeAutoNumber,
       _ => type,
     };
 

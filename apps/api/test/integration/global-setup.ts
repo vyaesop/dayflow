@@ -96,6 +96,9 @@ export default async function setup(project: TestProject): Promise<() => Promise
       THROTTLE_DISABLED: 'true',
       UPLOAD_DIR: join(workDir, 'uploads'),
       PUBLIC_BASE_URL: `http://127.0.0.1:${apiPort}`,
+      // Drain endpoint auth and a snappy job worker (see events.int.ts).
+      CRON_SECRET: 'integration-cron-secret-0123456789',
+      JOBS_POLL_MS: '200',
       ...(process.env.INT_API_ENV ? JSON.parse(process.env.INT_API_ENV) : {}),
     },
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -109,7 +112,7 @@ export default async function setup(project: TestProject): Promise<() => Promise
 
   const apiUrl = `http://127.0.0.1:${apiPort}`;
   try {
-    await waitForHealth(apiUrl, child, 90_000);
+    await waitForHealth(apiUrl, child, Number(process.env.INT_STARTUP_TIMEOUT_MS ?? 180_000));
   } catch (err) {
     child.kill();
     await pg.stop();
@@ -124,7 +127,6 @@ export default async function setup(project: TestProject): Promise<() => Promise
     child.kill();
     await new Promise((r) => setTimeout(r, 300));
     await pg.stop();
-    // Windows keeps the data dir locked for a moment after postmaster exits.
-    rmSync(workDir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
+    rmSync(workDir, { recursive: true, force: true });
   };
 }

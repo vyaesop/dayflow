@@ -1,24 +1,55 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
-import { Cron } from '@nestjs/schedule';
-import { and, isNull, lt, or } from 'drizzle-orm';
+import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { and, eq, isNull, lt, or } from 'drizzle-orm';
 import { Database, DRIZZLE } from '../../db/db.module';
-import { accounts, boards, invitations, items, otpCodes, otpThrottle, refreshTokens } from '../../db/schema';
+import {
+  accounts,
+  boardPresence,
+  boards,
+  domainEvents,
+  invitations,
+  items,
+  jobs,
+  otpCodes,
+  otpThrottle,
+  refreshTokens,
+} from '../../db/schema';
+import { JobsService } from '../events/jobs.service';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+/** How long the outbox keeps events (realtime resume and late subscribers read from it). */
+export const EVENT_RETENTION_DAYS = 30;
+
 /**
- * Housekeeping that needs a long-running process (no-op on serverless, where
- * the ScheduleModule is not registered): purges dead auth artifacts so tables
- * don't grow without bound, and executes account deletions whose 30-day
- * grace period has ended.
+ * Housekeeping, run as recurring jobs on the Postgres queue so it happens on
+ * long-running hosts (in-process worker) and on serverless (the cron-driven
+ * drain endpoint) alike: purges dead auth artifacts and old outbox/queue rows
+ * so tables don't grow without bound, empties the trash, and executes account
+ * deletions whose 30-day grace period has ended. Every task is idempotent, so
+ * an occurrence that runs twice (at-least-once delivery) is harmless.
  */
 @Injectable()
-export class MaintenanceService {
+export class MaintenanceService implements OnModuleInit {
   private readonly logger = new Logger(MaintenanceService.name);
 
-  constructor(@Inject(DRIZZLE) private readonly db: Database) {}
+  constructor(
+    @Inject(DRIZZLE) private readonly db: Database,
+    private readonly jobs: JobsService,
+  ) {}
 
-  @Cron('10 4 * * *') // daily, 04:10 server time
+  onModuleInit(): void {
+    const recurring: Array<[string, string, () => Promise<void>]> = [
+      ['maintenance.purge_auth', '04:10', () => this.purgeAuthArtifacts()],
+      ['maintenance.purge_trash', '04:20', () => this.purgeTrash()],
+      ['maintenance.account_deletions', '04:30', () => this.processDueAccountDeletions()],
+      ['maintenance.purge_outbox', '04:40', () => this.purgeOutbox()],
+    ];
+    for (const [queue, at, task] of recurring) {
+      this.jobs.register(queue, () => task(), { maxAttempts: 3, backoffMs: 60_000 });
+      this.jobs.schedule(queue, { dailyAtUtc: at });
+    }
+  }
+
   async purgeAuthArtifacts(): Promise<void> {
     const now = Date.now();
     const [tokens, otps, ledgers, invites] = await Promise.all([
@@ -55,7 +86,6 @@ export class MaintenanceService {
     );
   }
 
-  @Cron('20 4 * * *') // daily, 04:20 server time
   async purgeTrash(): Promise<void> {
     // Trash keeps rows 30 days; after that boards and items are gone for good.
     const cutoff = new Date(Date.now() - 30 * DAY_MS);
@@ -66,7 +96,6 @@ export class MaintenanceService {
     this.logger.log(`Purged ${gone.length} boards and ${orphans.length} items from the trash`);
   }
 
-  @Cron('30 4 * * *') // daily, 04:30 server time
   async processDueAccountDeletions(): Promise<void> {
     // Everything account-scoped cascades from the accounts row.
     const deleted = await this.db
@@ -76,5 +105,31 @@ export class MaintenanceService {
     for (const account of deleted) {
       this.logger.warn(`Deleted account ${account.id} ("${account.name}") after its grace period`);
     }
+  }
+
+  /** Old outbox events, finished jobs and presence rows left behind by crashed instances. */
+  async purgeOutbox(): Promise<void> {
+    const now = Date.now();
+    const [events, done, dead, presence] = await Promise.all([
+      this.db
+        .delete(domainEvents)
+        .where(lt(domainEvents.createdAt, new Date(now - EVENT_RETENTION_DAYS * DAY_MS)))
+        .returning({ id: domainEvents.id }),
+      this.db
+        .delete(jobs)
+        .where(and(eq(jobs.status, 'done'), lt(jobs.updatedAt, new Date(now - 7 * DAY_MS))))
+        .returning({ id: jobs.id }),
+      this.db
+        .delete(jobs)
+        .where(and(eq(jobs.status, 'dead'), lt(jobs.updatedAt, new Date(now - 30 * DAY_MS))))
+        .returning({ id: jobs.id }),
+      this.db
+        .delete(boardPresence)
+        .where(lt(boardPresence.lastSeenAt, new Date(now - DAY_MS)))
+        .returning({ id: boardPresence.connectionId }),
+    ]);
+    this.logger.log(
+      `Purged ${events.length} domain events, ${done.length} finished and ${dead.length} dead jobs, ${presence.length} stale presence rows`,
+    );
   }
 }

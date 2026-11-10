@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 
 /// Text field with the design's inside-the-border floating label.
 class DfTextField extends StatefulWidget {
@@ -66,7 +67,7 @@ class _DfTextFieldState extends State<DfTextField> {
                   size: 20,
                   color: DfColors.textTertiary,
                 ),
-                tooltip: _obscured ? 'Show password' : 'Hide password',
+                tooltip: _obscured ? context.l10n.widgetShowPassword : context.l10n.widgetHidePassword,
               )
             : null,
       ),

@@ -57,6 +57,13 @@ export interface BoardPayload {
    * `GET /boards/:id/items` instead.
    */
   itemsIncluded: boolean;
+  /**
+   * The board's event sequence, read before the rest of the snapshot: the
+   * payload reflects every event up to `seq` (and possibly a few after).
+   * Subscribe to realtime with `sinceSeq: seq` to receive everything after
+   * it; re-applying an event the snapshot already contains is harmless.
+   */
+  seq: number;
 }
 
 /**
@@ -106,6 +113,7 @@ export class BoardsService {
         type: boards.type,
         workspaceId: boards.workspaceId,
         workspaceName: workspaces.name,
+        seq: boards.eventSeq,
       })
       .from(boards)
       .innerJoin(workspaces, eq(boards.workspaceId, workspaces.id))
@@ -220,6 +228,7 @@ export class BoardsService {
       itemCount,
       groupItemCounts,
       itemsIncluded: includeItems,
+      seq: Number(board.seq),
     };
   }
 

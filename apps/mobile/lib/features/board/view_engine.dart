@@ -6,14 +6,35 @@
 /// export and the mobile table agree on what a view shows.
 library;
 
+import 'dart:ui' show Locale;
+
 import 'package:intl/intl.dart';
 
 import '../../core/models/models.dart';
+import '../../l10n/l10n.dart';
+
+/// [l10n], or the English strings when a caller has no localizations at hand
+/// (unit tests, pure helpers).
+AppLocalizations l10nOrEnglish(AppLocalizations? l10n) => l10n ?? lookupAppLocalizations(const Locale('en'));
 
 // ---------- Config ----------
 
 /// Colour tokens a conditional colour rule may use.
 const viewColorPalette = ['blue', 'purple', 'green', 'pink', 'amber', 'red', 'teal', 'indigo', 'grey'];
+
+/// Display name of a colour token ("green" → "Green" / "Verde" / "绿色").
+String colorTokenLabel(AppLocalizations l10n, String token) => switch (token) {
+      'blue' => l10n.cellColorBlue,
+      'purple' => l10n.cellColorPurple,
+      'green' => l10n.cellColorGreen,
+      'pink' => l10n.cellColorPink,
+      'amber' => l10n.cellColorAmber,
+      'red' => l10n.cellColorRed,
+      'teal' => l10n.cellColorTeal,
+      'indigo' => l10n.cellColorIndigo,
+      'grey' || 'gray' => l10n.cellColorGrey,
+      _ => token,
+    };
 
 class FilterRule {
   const FilterRule({required this.id, required this.field, required this.operator, this.value});
@@ -278,28 +299,33 @@ List<String> operatorsFor(FieldKind kind) => switch (kind) {
 /// Operators that take no value.
 bool operatorNeedsValue(String op) => !const {'is_empty', 'is_not_empty', 'is_checked', 'is_not_checked'}.contains(op);
 
-String operatorLabel(String op) => switch (op) {
-      'contains' => 'contains',
-      'not_contains' => 'does not contain',
-      'is' => 'is',
-      'is_not' => 'is not',
-      'is_any_of' => 'is any of',
-      'is_none_of' => 'is none of',
-      'is_empty' => 'is empty',
-      'is_not_empty' => 'is not empty',
-      'is_before' => 'is before',
-      'is_after' => 'is after',
-      'is_between' => 'is between',
-      'eq' => '=',
-      'neq' => '≠',
-      'gt' => '>',
-      'gte' => '≥',
-      'lt' => '<',
-      'lte' => '≤',
-      'is_checked' => 'is checked',
-      'is_not_checked' => 'is not checked',
-      _ => op.replaceAll('_', ' '),
-    };
+/// Display label of a filter operator. Pass [l10n] from widgets; without it
+/// the English label is returned.
+String operatorLabel(String op, {AppLocalizations? l10n}) {
+  final t = l10nOrEnglish(l10n);
+  return switch (op) {
+    'contains' => t.filterOpContains,
+    'not_contains' => t.filterOpNotContains,
+    'is' => t.filterOpIs,
+    'is_not' => t.filterOpIsNot,
+    'is_any_of' => t.filterOpIsAnyOf,
+    'is_none_of' => t.filterOpIsNoneOf,
+    'is_empty' => t.filterOpIsEmpty,
+    'is_not_empty' => t.filterOpIsNotEmpty,
+    'is_before' => t.filterOpIsBefore,
+    'is_after' => t.filterOpIsAfter,
+    'is_between' => t.filterOpIsBetween,
+    'eq' => '=',
+    'neq' => '≠',
+    'gt' => '>',
+    'gte' => '≥',
+    'lt' => '<',
+    'lte' => '≤',
+    'is_checked' => t.filterOpIsChecked,
+    'is_not_checked' => t.filterOpIsNotChecked,
+    _ => op.replaceAll('_', ' '),
+  };
+}
 
 // ---------- Dates ----------
 
@@ -317,20 +343,25 @@ const datePresets = [
   'future',
 ];
 
-String datePresetLabel(String preset) => switch (preset) {
-      'today' => 'Today',
-      'yesterday' => 'Yesterday',
-      'tomorrow' => 'Tomorrow',
-      'this_week' => 'This week',
-      'last_week' => 'Last week',
-      'next_week' => 'Next week',
-      'this_month' => 'This month',
-      'last_month' => 'Last month',
-      'next_month' => 'Next month',
-      'past' => 'In the past',
-      'future' => 'In the future',
-      _ => preset,
-    };
+/// Display label of a date preset. Pass [l10n] from widgets; without it the
+/// English label is returned.
+String datePresetLabel(String preset, {AppLocalizations? l10n}) {
+  final t = l10nOrEnglish(l10n);
+  return switch (preset) {
+    'today' => t.datePresetToday,
+    'yesterday' => t.datePresetYesterday,
+    'tomorrow' => t.datePresetTomorrow,
+    'this_week' => t.datePresetThisWeek,
+    'last_week' => t.datePresetLastWeek,
+    'next_week' => t.datePresetNextWeek,
+    'this_month' => t.datePresetThisMonth,
+    'last_month' => t.datePresetLastMonth,
+    'next_month' => t.datePresetNextMonth,
+    'past' => t.datePresetPast,
+    'future' => t.datePresetFuture,
+    _ => preset,
+  };
+}
 
 /// Formats a local calendar day as `YYYY-MM-DD`.
 String formatYmd(DateTime d) =>
@@ -852,7 +883,9 @@ class DateRangeSummary extends ColumnSummary {
 
 /// Footer summary for [column] over [items], or null when the type has no
 /// summary, `settings.summary` is `none`, or there is nothing to summarise.
-ColumnSummary? summarize(BoardColumn column, List<BoardItem> items) {
+/// [locale] (an `intl` locale tag, e.g. `context.localeTag`) drives the
+/// number and date formatting of `formatted`; null uses the `intl` default.
+ColumnSummary? summarize(BoardColumn column, List<BoardItem> items, {String? locale}) {
   if (column.settings['summary'] == 'none') return null;
   switch (column.type) {
     case 'number':
@@ -866,14 +899,20 @@ ColumnSummary? summarize(BoardColumn column, List<BoardItem> items) {
         'count' => values.length,
         _ => values.fold<num>(0, (s, v) => s + v),
       };
-      final formatted = mode == 'count' ? NumberFormat.decimalPattern().format(value) : formatNumberCell(column, value);
+      final formatted = mode == 'count'
+          ? NumberFormat.decimalPattern(locale).format(value)
+          : formatNumberCell(column, value, locale: locale);
       return NumberSummary(value: value, mode: mode == 'count' ? 'count' : _numberMode(mode), formatted: formatted);
 
     case 'rating':
       final values = [for (final i in items) ?_asNum(_cell(i, column.id)?['rating'])];
       if (values.isEmpty) return null;
       final average = values.fold<num>(0, (s, v) => s + v) / values.length;
-      return RatingSummary(average: average, formatted: '★ ${average.toStringAsFixed(1)}');
+      final averageLabel = (NumberFormat.decimalPattern(locale)
+            ..minimumFractionDigits = 1
+            ..maximumFractionDigits = 1)
+          .format(average);
+      return RatingSummary(average: average, formatted: '★ $averageLabel');
 
     case 'status':
       if (items.isEmpty) return null;
@@ -900,7 +939,7 @@ ColumnSummary? summarize(BoardColumn column, List<BoardItem> items) {
 
     case 'date':
       final dates = [for (final i in items) ?_dateOf(i, column)]..sort();
-      return dates.isEmpty ? null : _dateRange(dates.first, dates.last);
+      return dates.isEmpty ? null : _dateRange(dates.first, dates.last, locale);
 
     case 'timeline':
       final froms = <String>[];
@@ -917,7 +956,7 @@ ColumnSummary? summarize(BoardColumn column, List<BoardItem> items) {
       tos.sort();
       final from = froms.isEmpty ? tos.first : froms.first;
       final to = tos.isEmpty ? froms.last : tos.last;
-      return _dateRange(from, to);
+      return _dateRange(from, to, locale);
 
     default:
       return null;
@@ -926,10 +965,10 @@ ColumnSummary? summarize(BoardColumn column, List<BoardItem> items) {
 
 String _numberMode(String mode) => const {'sum', 'avg', 'min', 'max'}.contains(mode) ? mode : 'sum';
 
-DateRangeSummary _dateRange(String from, String to) {
+DateRangeSummary _dateRange(String from, String to, String? locale) {
   String label(String ymd) {
     final parsed = DateTime.tryParse(ymd);
-    return parsed == null ? ymd : DateFormat.MMMd().format(parsed);
+    return parsed == null ? ymd : DateFormat.MMMd(locale).format(parsed);
   }
   return DateRangeSummary(from: from, to: to, formatted: from == to ? label(from) : '${label(from)} – ${label(to)}');
 }
@@ -937,10 +976,12 @@ DateRangeSummary _dateRange(String from, String to) {
 /// Formats a number cell per the column's `unit`, `unitPosition` and
 /// `decimals` settings. Without `decimals`, integers print without a fraction
 /// and other values with up to two decimals. A one-character suffix unit
-/// (`%`, `h`) is glued to the number; longer units get a space.
-String formatNumberCell(BoardColumn column, num value) {
+/// (`%`, `h`) is glued to the number; longer units get a space. [locale]
+/// (e.g. `context.localeTag`) picks the grouping and decimal separators; null
+/// uses the `intl` default.
+String formatNumberCell(BoardColumn column, num value, {String? locale}) {
   final decimals = _asNum(column.settings['decimals'])?.toInt();
-  final format = NumberFormat.decimalPattern();
+  final format = NumberFormat.decimalPattern(locale);
   if (decimals != null) {
     format.minimumFractionDigits = decimals.clamp(0, 6);
     format.maximumFractionDigits = decimals.clamp(0, 6);

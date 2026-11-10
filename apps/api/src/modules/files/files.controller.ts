@@ -12,14 +12,13 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiProperty, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import { IsOptional, IsUUID } from 'class-validator';
+import { IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 import type { Response } from 'express';
 import { CurrentAuth } from '../../common/current-auth.decorator';
 import { JwtAuthGuard } from '../../common/jwt-auth.guard';
 import type { AuthContext } from '../../common/auth-context';
-import { planServing } from './files.policy';
 import { FilesService, MAX_UPLOAD_BYTES } from './files.service';
 
 export class UploadTargetDto {
@@ -37,6 +36,33 @@ export class UploadTargetDto {
   @IsOptional()
   @IsUUID()
   columnId?: string;
+}
+
+export class DirectUploadDto extends UploadTargetDto {
+  @ApiProperty({ example: 'spec.pdf' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(255)
+  fileName!: string;
+
+  @ApiProperty({ example: 'application/pdf' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(255)
+  mimeType!: string;
+
+  @ApiProperty({ description: 'Exact byte size; verified against the bucket on finalize' })
+  @IsInt()
+  @Min(1)
+  @Max(MAX_UPLOAD_BYTES)
+  sizeBytes!: number;
+}
+
+export class FinalizeUploadDto {
+  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  uploadToken!: string;
 }
 
 @ApiTags('files')
@@ -88,23 +114,53 @@ export class FilesController {
     return this.files.remove(auth, id);
   }
 
+  @Post('files/uploads')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  @ApiOperation({
+    summary: 'Start a direct-to-bucket upload (S3 storage only)',
+    description:
+      'Returns a presigned PUT URL and an uploadToken. PUT the bytes with the returned headers, then call ' +
+      'POST /files/uploads/finalize. 404 when the server stores files itself — use multipart POST /files instead.',
+  })
+  createDirectUpload(@CurrentAuth() auth: AuthContext, @Body() body: DirectUploadDto) {
+    return this.files.createDirectUpload(auth, body);
+  }
+
+  @Post('files/uploads/finalize')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Verify a direct upload (size and type) and attach it' })
+  finalizeDirectUpload(@CurrentAuth() auth: AuthContext, @Body() body: FinalizeUploadDto) {
+    return this.files.finalizeDirectUpload(auth, body.uploadToken);
+  }
+
   /**
    * Serves file bytes. Unauthenticated by design: image widgets cannot attach
-   * a bearer token, so access control is the unguessable UUID (dev-grade;
-   * production swaps this for presigned object-storage URLs).
+   * a bearer token, so access control is the unguessable UUID.
    *
-   * Content is never trusted: only allowlisted image types render inline,
-   * everything else downloads as an opaque attachment (see files.policy.ts).
+   * Local storage streams the bytes; S3 storage answers with a 302 to a
+   * presigned GET that expires in minutes and whose response headers are
+   * fixed by the same policy. Content is never trusted: only allowlisted
+   * image types render inline, everything else downloads as an opaque
+   * attachment (see files.policy.ts).
    */
   @Get('files/:id/content')
-  @ApiOperation({ summary: 'File bytes (unauthenticated, unguessable-id access)' })
+  @ApiOperation({ summary: 'File bytes (unauthenticated, unguessable-id access); may redirect to object storage' })
   async content(@Param('id', ParseUUIDPipe) id: string, @Res() res: Response) {
-    const { stream, mimeType, fileName } = await this.files.openStream(id);
-    const plan = planServing(mimeType);
-    res.setHeader('Content-Type', plan.contentType);
-    res.setHeader('Content-Disposition', `${plan.disposition}; filename="${encodeURIComponent(fileName)}"`);
+    const content = await this.files.content(id);
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Cache-Control', 'private, max-age=3600');
-    stream.pipe(res);
+    if (content.kind === 'redirect') {
+      // The redirect itself must not outlive the presigned URL it points at.
+      res.setHeader('Cache-Control', 'private, no-store');
+      res.redirect(302, content.url);
+      return;
+    }
+    res.setHeader('Content-Type', content.headers.contentType);
+    res.setHeader('Content-Disposition', content.headers.contentDisposition);
+    res.setHeader('Cache-Control', content.headers.cacheControl);
+    content.stream.on('error', () => res.destroy());
+    content.stream.pipe(res);
   }
 }

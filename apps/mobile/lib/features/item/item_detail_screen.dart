@@ -9,9 +9,11 @@ import '../../core/auth/auth_controller.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/motion.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_avatar.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
+import '../activity/activity_text.dart';
 import '../board/board_controller.dart';
 import '../board/cell_editors.dart';
 import '../members/members_providers.dart';
@@ -41,15 +43,31 @@ void _toastError(BuildContext context, ApiException e) {
 
 /// Item card: Columns / Updates / Files tabs, plus Subitems for top-level items.
 class ItemDetailScreen extends ConsumerStatefulWidget {
-  const ItemDetailScreen({super.key, required this.itemId});
+  const ItemDetailScreen({super.key, required this.itemId, this.onClose});
 
   final String itemId;
+
+  /// Set when the card is embedded as a side panel (wide board layout): the
+  /// leading button closes the panel instead of popping a route.
+  final VoidCallback? onClose;
 
   @override
   ConsumerState<ItemDetailScreen> createState() => _ItemDetailScreenState();
 }
 
 class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
+  bool get _embedded => widget.onClose != null;
+
+  void _close() {
+    if (_embedded) {
+      widget.onClose!();
+    } else if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/home');
+    }
+  }
+
   void _reload() {
     ref.invalidate(itemDetailProvider(widget.itemId));
     ref.invalidate(itemFilesProvider(widget.itemId));
@@ -58,7 +76,7 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
   void _reloadBoard(ItemDetail item) => ref.invalidate(boardControllerProvider(item.boardId));
 
   Future<void> _rename(ItemDetail item) async {
-    final name = await promptForText(context, title: 'Rename item', initial: item.name);
+    final name = await promptForText(context, title: context.l10n.itemRenameTitle, initial: item.name);
     if (name == null || name.isEmpty || name == item.name) return;
     try {
       await ref.read(boardRepositoryProvider).renameItem(item.id, name);
@@ -74,30 +92,28 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
       await ref.read(boardRepositoryProvider).archiveItem(item.id);
       _reloadBoard(item);
       if (!mounted) return;
-      showDfToast(context, 'Archived "${item.name}"', icon: Icons.archive_outlined);
-      context.pop();
+      showDfToast(context, context.l10n.itemArchivedToast(item.name), icon: Icons.archive_outlined);
+      _close();
     } on ApiException catch (e) {
       if (mounted) _toastError(context, e);
     }
   }
 
   Future<void> _trash(ItemDetail item) async {
+    final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Delete "${item.name}"?', style: Theme.of(dialogContext).textTheme.titleMedium),
+        title: Text(l10n.itemDeleteTitle(item.name), style: Theme.of(dialogContext).textTheme.titleMedium),
         content: Text(
-          item.subitems.isEmpty
-              ? 'It moves to the trash and is deleted for good after 30 days unless you restore it.'
-              : 'It and its ${item.subitems.length} subitem${item.subitems.length == 1 ? '' : 's'} move to the '
-                  'trash and are deleted for good after 30 days unless you restore them.',
+          l10n.itemDeleteBody(item.subitems.length),
           style: Theme.of(dialogContext).textTheme.bodyMedium,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(l10n.commonCancel)),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Delete', style: TextStyle(color: DfColors.danger)),
+            child: Text(l10n.commonDelete, style: const TextStyle(color: DfColors.danger)),
           ),
         ],
       ),
@@ -107,8 +123,8 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
       await ref.read(boardRepositoryProvider).trashItem(item.id);
       _reloadBoard(item);
       if (!mounted) return;
-      showDfToast(context, 'Moved "${item.name}" to the trash', icon: Icons.delete_outline_rounded);
-      context.pop();
+      showDfToast(context, context.l10n.itemTrashedToast(item.name), icon: Icons.delete_outline_rounded);
+      _close();
     } on ApiException catch (e) {
       if (mounted) _toastError(context, e);
     }
@@ -117,7 +133,9 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
   String _metaLine(ItemDetail item) {
     final parts = <String>[];
     if (item.serial > 0) parts.add('#${item.serial}');
-    if (item.createdAt != null) parts.add('created ${relativeTime(item.createdAt!)}');
+    if (item.createdAt != null) {
+      parts.add(context.l10n.itemCreatedAgo(DfFormat.relativeShort(context, item.createdAt!)));
+    }
     if (item.groupTitle.isNotEmpty) parts.add(item.groupTitle);
     return parts.isEmpty ? item.boardName : parts.join(' · ');
   }
@@ -128,16 +146,24 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
     final item = state.valueOrNull;
     final text = Theme.of(context).textTheme;
     final showSubitems = item != null && !item.isSubitem;
+    final l10n = context.l10n;
 
     return DefaultTabController(
       length: showSubitems ? 4 : 3,
       child: Scaffold(
         appBar: AppBar(
-          leading: BackButton(onPressed: () => context.pop()),
+          leading: _embedded
+              ? IconButton(
+                  key: const ValueKey('item-panel-close'),
+                  icon: const Icon(Icons.close_rounded),
+                  tooltip: l10n.commonClose,
+                  onPressed: _close,
+                )
+              : BackButton(onPressed: _close),
           centerTitle: false,
           titleSpacing: 0,
           title: item == null
-              ? const Text('Item')
+              ? Text(l10n.itemTitleFallback)
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -148,23 +174,27 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
                 ),
           actions: [
             if (item != null) ...[
-              IconButton(
-                icon: const Icon(Icons.dashboard_outlined),
-                tooltip: 'Open board',
-                onPressed: () => context.pushReplacement('/boards/${item.boardId}'),
-              ),
+              if (!_embedded)
+                IconButton(
+                  icon: const Icon(Icons.dashboard_outlined),
+                  tooltip: l10n.itemOpenBoard,
+                  onPressed: () => context.pushReplacement('/boards/${item.boardId}'),
+                ),
               if (item.canEdit)
                 PopupMenuButton<String>(
-                  tooltip: 'More',
+                  tooltip: l10n.commonMore,
                   onSelected: (action) => switch (action) {
                     'rename' => _rename(item),
                     'archive' => _archive(item),
                     _ => _trash(item),
                   },
-                  itemBuilder: (context) => const [
-                    PopupMenuItem(value: 'rename', child: Text('Rename')),
-                    PopupMenuItem(value: 'archive', child: Text('Archive')),
-                    PopupMenuItem(value: 'trash', child: Text('Delete', style: TextStyle(color: DfColors.danger))),
+                  itemBuilder: (context) => [
+                    PopupMenuItem(value: 'rename', child: Text(l10n.commonRename)),
+                    PopupMenuItem(value: 'archive', child: Text(l10n.commonArchive)),
+                    PopupMenuItem(
+                      value: 'trash',
+                      child: Text(l10n.commonDelete, style: const TextStyle(color: DfColors.danger)),
+                    ),
                   ],
                 ),
             ],
@@ -175,10 +205,10 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
             isScrollable: showSubitems,
             tabAlignment: showSubitems ? TabAlignment.start : null,
             tabs: [
-              const Tab(text: 'Columns'),
-              Tab(text: item == null ? 'Updates' : 'Updates (${item.updates.length})'),
-              const Tab(text: 'Files'),
-              if (showSubitems) Tab(text: 'Subitems (${item.subitems.length})'),
+              Tab(text: l10n.itemTabColumns),
+              Tab(text: item == null ? l10n.itemTabUpdates : l10n.itemTabUpdatesCount(item.updates.length)),
+              Tab(text: l10n.itemTabFiles),
+              if (showSubitems) Tab(text: l10n.itemTabSubitemsCount(item.subitems.length)),
             ],
           ),
         ),
@@ -192,7 +222,7 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
                 const SizedBox(height: DfSpacing.sm),
                 Text('$error', textAlign: TextAlign.center, style: text.bodySmall),
                 const SizedBox(height: DfSpacing.md),
-                DfButton(label: 'Try again', variant: DfButtonVariant.tonal, expand: false, onPressed: _reload),
+                DfButton(label: l10n.commonTryAgain, variant: DfButtonVariant.tonal, expand: false, onPressed: _reload),
               ]),
             ),
           ),
@@ -236,7 +266,7 @@ class _ParentBreadcrumb extends StatelessWidget {
             const SizedBox(width: DfSpacing.xs),
             Expanded(
               child: Text(
-                'in ${item.parentName ?? 'parent item'}',
+                context.l10n.itemInParent(item.parentName ?? context.l10n.itemParentFallback),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: text.labelMedium?.copyWith(color: DfColors.primary),
@@ -320,7 +350,7 @@ class _ColumnsTab extends ConsumerWidget {
                       alignment: Alignment.centerLeft,
                       child: cellChip(context, column, boardItem, members) ??
                           Text(
-                            editable ? 'Set ${column.title.toLowerCase()}' : '—',
+                            editable ? context.l10n.itemSetColumn(column.title.toLowerCase()) : '—',
                             style: text.bodySmall?.copyWith(color: DfColors.textTertiary),
                           ),
                     ),
@@ -336,7 +366,7 @@ class _ColumnsTab extends ConsumerWidget {
         const SizedBox(height: DfSpacing.md),
         // Activity lives under Columns, as secondary context.
         if (item.activity.isNotEmpty) ...[
-          Text('Activity', style: text.labelMedium),
+          Text(context.l10n.activityTitle, style: text.labelMedium),
           const SizedBox(height: DfSpacing.xs),
           for (final entry in item.activity.take(15)) _ActivityRow(entry: entry),
         ],
@@ -355,6 +385,7 @@ class _ActivityRow extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final undone = entry.isUndone;
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.only(bottom: DfSpacing.sm),
       child: Row(children: [
@@ -367,10 +398,14 @@ class _ActivityRow extends StatelessWidget {
         const SizedBox(width: DfSpacing.xs),
         Expanded(
           child: Text.rich(
-            TextSpan(children: [
-              TextSpan(text: entry.actorName ?? 'Someone', style: text.titleSmall),
-              TextSpan(text: ' ${entry.description}', style: text.bodySmall),
-            ]),
+            TextSpan(
+              children: activityActorSpans(
+                (actor) => activityDescription(l10n, entry, actor),
+                entry.actorName ?? l10n.commonSomeone,
+                actorStyle: text.titleSmall,
+                style: text.bodySmall,
+              ),
+            ),
             style: undone ? const TextStyle(decoration: TextDecoration.lineThrough) : null,
           ),
         ),
@@ -382,11 +417,11 @@ class _ActivityRow extends StatelessWidget {
               color: isDark ? DfColors.surfaceAltDark : DfColors.surfaceAlt,
               borderRadius: BorderRadius.circular(DfRadius.sm),
             ),
-            child: Text('undone', style: text.labelSmall?.copyWith(color: DfColors.textTertiary)),
+            child: Text(l10n.itemActivityUndone, style: text.labelSmall?.copyWith(color: DfColors.textTertiary)),
           ),
         ],
         const SizedBox(width: DfSpacing.xs),
-        Text(relativeTime(entry.createdAt), style: text.labelSmall),
+        Text(DfFormat.relativeShort(context, entry.createdAt), style: text.labelSmall),
       ]),
     );
   }
@@ -435,6 +470,7 @@ class _UpdatesTabState extends ConsumerState<_UpdatesTab> {
     final updates = widget.item.updates;
     final canEdit = widget.item.canEdit;
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     bool canModify(ItemUpdate u) => u.authorId == me?.id || me?.account.role == 'admin';
 
@@ -447,10 +483,10 @@ class _UpdatesTabState extends ConsumerState<_UpdatesTab> {
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
                     const Icon(Icons.forum_outlined, size: 32, color: DfColors.textTertiary),
                     const SizedBox(height: DfSpacing.xs),
-                    Text('Write the first update in this item', style: text.titleMedium),
+                    Text(l10n.itemUpdatesEmptyTitle, style: text.titleMedium),
                     const SizedBox(height: DfSpacing.xxs),
                     Text(
-                      'Mention someone or upload files to share\nwith your team',
+                      l10n.itemUpdatesEmptyBody,
                       textAlign: TextAlign.center,
                       style: text.bodySmall,
                     ),
@@ -493,7 +529,7 @@ class _UpdatesTabState extends ConsumerState<_UpdatesTab> {
           top: false,
           child: RichComposer(
             focusNode: _composerFocus,
-            hintText: _replyTo == null ? 'Write an update… (@name to mention)' : 'Write a reply…',
+            hintText: _replyTo == null ? l10n.itemWriteUpdateHint : l10n.itemWriteReplyHint,
             replyingTo: _replyTo?.authorName,
             onCancelReply: () => setState(() => _replyTo = null),
             onSubmit: _post,
@@ -538,6 +574,7 @@ class _FilesTabState extends ConsumerState<_FilesTab> {
     final state = ref.watch(itemFilesProvider(widget.item.id));
     final text = Theme.of(context).textTheme;
     final canEdit = widget.item.canEdit;
+    final l10n = context.l10n;
 
     return state.when(
       loading: () => const Center(child: CircularProgressIndicator()),
@@ -551,10 +588,10 @@ class _FilesTabState extends ConsumerState<_FilesTab> {
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
                       const Icon(Icons.folder_open_rounded, size: 32, color: DfColors.textTertiary),
                       const SizedBox(height: DfSpacing.xs),
-                      Text('There are no files in this item', style: text.titleMedium),
+                      Text(l10n.itemFilesEmptyTitle, style: text.titleMedium),
                       const SizedBox(height: DfSpacing.xxs),
                       Text(
-                        'Upload files to keep everything for this\nitem in one place.',
+                        l10n.itemFilesEmptyBody,
                         textAlign: TextAlign.center,
                         style: text.bodySmall,
                       ),
@@ -603,7 +640,7 @@ class _FilesTabState extends ConsumerState<_FilesTab> {
             child: Padding(
               padding: const EdgeInsets.all(DfSpacing.md),
               child: DfButton(
-                label: 'Upload file',
+                label: l10n.itemUploadFile,
                 icon: const Icon(Icons.upload_file_rounded, size: 20),
                 loading: _uploading,
                 onPressed: _upload,
@@ -663,7 +700,7 @@ class _FileTile extends StatelessWidget {
               IconButton(
                 visualDensity: VisualDensity.compact,
                 icon: const Icon(Icons.delete_outline_rounded, size: 16, color: DfColors.textTertiary),
-                tooltip: 'Delete file',
+                tooltip: context.l10n.itemDeleteFile,
                 onPressed: onDelete,
               ),
           ]),
@@ -745,26 +782,27 @@ class _SubitemsTabState extends ConsumerState<_SubitemsTab> {
     try {
       await ref.read(boardRepositoryProvider).archiveItem(sub.id);
       _refresh();
-      if (mounted) showDfToast(context, 'Archived "${sub.name}"', icon: Icons.archive_outlined);
+      if (mounted) showDfToast(context, context.l10n.itemArchivedToast(sub.name), icon: Icons.archive_outlined);
     } on ApiException catch (e) {
       if (mounted) _toastError(context, e);
     }
   }
 
   Future<void> _trash(BoardItem sub) async {
+    final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Delete "${sub.name}"?', style: Theme.of(dialogContext).textTheme.titleMedium),
+        title: Text(l10n.itemDeleteTitle(sub.name), style: Theme.of(dialogContext).textTheme.titleMedium),
         content: Text(
-          'It moves to the trash and is deleted for good after 30 days unless you restore it.',
+          l10n.itemDeleteBody(0),
           style: Theme.of(dialogContext).textTheme.bodyMedium,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(l10n.commonCancel)),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Delete', style: TextStyle(color: DfColors.danger)),
+            child: Text(l10n.commonDelete, style: const TextStyle(color: DfColors.danger)),
           ),
         ],
       ),
@@ -773,7 +811,7 @@ class _SubitemsTabState extends ConsumerState<_SubitemsTab> {
     try {
       await ref.read(boardRepositoryProvider).trashItem(sub.id);
       _refresh();
-      if (mounted) showDfToast(context, 'Moved "${sub.name}" to the trash', icon: Icons.delete_outline_rounded);
+      if (mounted) showDfToast(context, context.l10n.itemTrashedToast(sub.name), icon: Icons.delete_outline_rounded);
     } on ApiException catch (e) {
       if (mounted) _toastError(context, e);
     }
@@ -786,6 +824,7 @@ class _SubitemsTabState extends ConsumerState<_SubitemsTab> {
     final members = ref.watch(assignableMembersProvider).valueOrNull ?? const <BoardMember>[];
     final columns = item.subitemColumns;
     final canEdit = item.canEdit;
+    final l10n = context.l10n;
 
     return Column(children: [
       Expanded(
@@ -796,12 +835,10 @@ class _SubitemsTabState extends ConsumerState<_SubitemsTab> {
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
                     const Icon(Icons.account_tree_outlined, size: 32, color: DfColors.textTertiary),
                     const SizedBox(height: DfSpacing.xs),
-                    Text('No subitems yet', style: text.titleMedium),
+                    Text(l10n.itemSubitemsEmptyTitle, style: text.titleMedium),
                     const SizedBox(height: DfSpacing.xxs),
                     Text(
-                      canEdit
-                          ? 'Break this item into smaller steps\nyou can track one by one.'
-                          : 'This item has not been broken into steps.',
+                      canEdit ? l10n.itemSubitemsEmptyBody : l10n.itemSubitemsEmptyReadOnly,
                       textAlign: TextAlign.center,
                       style: text.bodySmall,
                     ),
@@ -846,12 +883,13 @@ class _SubitemsTabState extends ConsumerState<_SubitemsTab> {
                             if (canEdit)
                               PopupMenuButton<String>(
                                 icon: const Icon(Icons.more_horiz_rounded, size: 18, color: DfColors.textTertiary),
+                                tooltip: l10n.itemSubitemActions,
                                 onSelected: (action) => action == 'archive' ? _archive(sub) : _trash(sub),
-                                itemBuilder: (context) => const [
-                                  PopupMenuItem(value: 'archive', child: Text('Archive')),
+                                itemBuilder: (context) => [
+                                  PopupMenuItem(value: 'archive', child: Text(l10n.commonArchive)),
                                   PopupMenuItem(
                                     value: 'trash',
-                                    child: Text('Delete', style: TextStyle(color: DfColors.danger)),
+                                    child: Text(l10n.commonDelete, style: const TextStyle(color: DfColors.danger)),
                                   ),
                                 ],
                               )
@@ -891,13 +929,13 @@ class _SubitemsTabState extends ConsumerState<_SubitemsTab> {
                   focusNode: _nameFocus,
                   textInputAction: TextInputAction.done,
                   onSubmitted: (_) => _add(),
-                  decoration: const InputDecoration(hintText: 'Add subitem'),
+                  decoration: InputDecoration(hintText: l10n.itemAddSubitem),
                 ),
               ),
               const SizedBox(width: DfSpacing.xs),
               IconButton.filled(
                 onPressed: _adding ? null : _add,
-                tooltip: 'Add subitem',
+                tooltip: l10n.itemAddSubitem,
                 icon: _adding
                     ? const SizedBox(
                         width: 18,
@@ -939,7 +977,7 @@ class _SubitemChip extends StatelessWidget {
                   color: isDark ? DfColors.surfaceAltDark : DfColors.surfaceAlt,
                   borderRadius: BorderRadius.circular(DfRadius.sm),
                 ),
-                child: Text(onTap == null ? '—' : 'Set', style: text.labelSmall),
+                child: Text(onTap == null ? '—' : context.l10n.itemSetShort, style: text.labelSmall),
               ),
         ]),
       ),

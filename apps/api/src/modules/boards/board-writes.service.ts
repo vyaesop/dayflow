@@ -1,7 +1,7 @@
 import { BadRequestException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { and, asc, count, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
-import { Database, DRIZZLE } from '../../db/db.module';
+import { Database, DRIZZLE, type Executor } from '../../db/db.module';
 import { boardIsLive, itemIsLive } from '../../db/live';
 import {
   activityLog,
@@ -19,7 +19,7 @@ import {
 import type { AuthContext } from '../../common/auth-context';
 import { BoardAccessService } from '../access/board-access.service';
 import { BoardContextService } from '../access/board-context.service';
-import { RealtimeGateway, type BoardEvent } from '../realtime/realtime.gateway';
+import { EventsService } from '../events/events.service';
 import {
   ALL_COLUMN_TYPES,
   defaultSettingsFor,
@@ -57,19 +57,18 @@ export interface TemplateSummary {
  * Board-, group- and column-level writes: create (from built-in or account
  * templates), rename, archive/trash/restore, duplicate, save as template.
  * Item-level writes live in ItemWritesService.
+ *
+ * Each write records its domain events in the same transaction as the
+ * change (see EventsService); realtime fan-out is driven from those.
  */
 @Injectable()
 export class BoardWritesService {
   constructor(
     @Inject(DRIZZLE) private readonly db: Database,
-    private readonly realtime: RealtimeGateway,
+    private readonly events: EventsService,
     private readonly boardAccess: BoardAccessService,
     private readonly ctx: BoardContextService,
   ) {}
-
-  private emit(auth: AuthContext, event: BoardEvent): void {
-    this.realtime.publish(event, { accountId: auth.accountId, exceptUserId: auth.userId });
-  }
 
   // ---------------------------------------------------------------- workspaces
 
@@ -97,7 +96,7 @@ export class BoardWritesService {
     const template = await this.resolveTemplate(auth, templateKey);
     if (!template) throw new BadRequestException(`Unknown template "${templateKey}"`);
 
-    return this.db.transaction(async (tx) => {
+    return this.events.transaction(async (tx) => {
       const [board] = await tx
         .insert(boards)
         .values({
@@ -128,6 +127,7 @@ export class BoardWritesService {
         event: 'board_created',
         payload: { name: board.name, template: templateKey },
       });
+      await this.events.record(tx, auth, { type: 'board.created', boardId: board.id, payload: { name: board.name, workspaceId } });
 
       return { id: board.id, name: board.name, workspaceId };
     });
@@ -150,28 +150,34 @@ export class BoardWritesService {
     if (dto.description !== undefined) patch.description = dto.description.trim() || null;
     if (dto.type !== undefined) patch.type = dto.type;
 
-    const [updated] = await this.db.update(boards).set(patch).where(eq(boards.id, boardId)).returning();
-    if (dto.name !== undefined && updated.name !== board.name) {
-      await this.db.insert(activityLog).values({
-        boardId,
-        actorUserId: auth.userId,
-        event: 'board_renamed',
-        payload: { from: board.name, to: updated.name },
-      });
-    }
-    this.emit(auth, { type: 'board.updated', boardId, patch: dto });
+    const updated = await this.events.transaction(async (tx) => {
+      const [row] = await tx.update(boards).set(patch).where(eq(boards.id, boardId)).returning();
+      if (dto.name !== undefined && row.name !== board.name) {
+        await tx.insert(activityLog).values({
+          boardId,
+          actorUserId: auth.userId,
+          event: 'board_renamed',
+          payload: { from: board.name, to: row.name },
+        });
+      }
+      await this.events.record(tx, auth, { type: 'board.updated', boardId, payload: { patch: { ...dto } } });
+      return row;
+    });
     return { id: updated.id, name: updated.name, description: updated.description, type: updated.type };
   }
 
   /** Archive: hidden from lists, kept indefinitely, restorable. */
   async archiveBoard(auth: AuthContext, boardId: string) {
     const board = await this.ctx.writableBoard(auth, boardId);
-    await this.db.update(boards).set({ archivedAt: new Date() }).where(eq(boards.id, boardId));
-    await this.db.insert(activityLog).values({
-      boardId,
-      actorUserId: auth.userId,
-      event: 'board_archived',
-      payload: { name: board.name },
+    await this.events.transaction(async (tx) => {
+      await tx.update(boards).set({ archivedAt: new Date() }).where(eq(boards.id, boardId));
+      await tx.insert(activityLog).values({
+        boardId,
+        actorUserId: auth.userId,
+        event: 'board_archived',
+        payload: { name: board.name },
+      });
+      await this.events.record(tx, auth, { type: 'board.archived', boardId, payload: { name: board.name } });
     });
     return { ok: true as const };
   }
@@ -180,12 +186,15 @@ export class BoardWritesService {
   async trashBoard(auth: AuthContext, boardId: string) {
     const board = await this.ctx.writableBoard(auth, boardId, { includeInactive: true });
     if (board.trashedAt) return { ok: true as const };
-    await this.db.update(boards).set({ trashedAt: new Date() }).where(eq(boards.id, boardId));
-    await this.db.insert(activityLog).values({
-      boardId,
-      actorUserId: auth.userId,
-      event: 'board_trashed',
-      payload: { name: board.name },
+    await this.events.transaction(async (tx) => {
+      await tx.update(boards).set({ trashedAt: new Date() }).where(eq(boards.id, boardId));
+      await tx.insert(activityLog).values({
+        boardId,
+        actorUserId: auth.userId,
+        event: 'board_trashed',
+        payload: { name: board.name },
+      });
+      await this.events.record(tx, auth, { type: 'board.trashed', boardId, payload: { name: board.name } });
     });
     return { ok: true as const };
   }
@@ -193,15 +202,18 @@ export class BoardWritesService {
   async restoreBoard(auth: AuthContext, boardId: string) {
     const board = await this.ctx.writableBoard(auth, boardId, { includeInactive: true });
     if (!board.archivedAt && !board.trashedAt) return { ok: true as const };
-    await this.db
-      .update(boards)
-      .set({ archivedAt: null, trashedAt: null, updatedAt: new Date() })
-      .where(eq(boards.id, boardId));
-    await this.db.insert(activityLog).values({
-      boardId,
-      actorUserId: auth.userId,
-      event: 'board_restored',
-      payload: { name: board.name, from: board.trashedAt ? 'trash' : 'archive' },
+    await this.events.transaction(async (tx) => {
+      await tx
+        .update(boards)
+        .set({ archivedAt: null, trashedAt: null, updatedAt: new Date() })
+        .where(eq(boards.id, boardId));
+      await tx.insert(activityLog).values({
+        boardId,
+        actorUserId: auth.userId,
+        event: 'board_restored',
+        payload: { name: board.name, from: board.trashedAt ? 'trash' : 'archive' },
+      });
+      await this.events.record(tx, auth, { type: 'board.restored', boardId, payload: { name: board.name } });
     });
     return { ok: true as const };
   }
@@ -213,7 +225,11 @@ export class BoardWritesService {
     if (!(await this.ctx.isBoardManager(auth, boardId))) {
       throw new ForbiddenException('Only board owners can permanently delete a board');
     }
-    await this.db.delete(boards).where(eq(boards.id, boardId));
+    await this.events.transaction(async (tx) => {
+      // Recorded first: the event takes the board's last seq, then the row goes.
+      await this.events.record(tx, auth, { type: 'board.deleted', boardId, payload: { name: board.name } });
+      await tx.delete(boards).where(eq(boards.id, boardId));
+    });
     return { ok: true as const };
   }
 
@@ -238,7 +254,7 @@ export class BoardWritesService {
       this.db.select().from(boardViews).where(eq(boardViews.boardId, boardId)).orderBy(asc(boardViews.position)),
     ]);
 
-    return this.db.transaction(async (tx) => {
+    return this.events.transaction(async (tx) => {
       const [copy] = await tx
         .insert(boards)
         .values({
@@ -395,6 +411,11 @@ export class BoardWritesService {
         actorUserId: auth.userId,
         event: 'board_created',
         payload: { name: copy.name, duplicatedFrom: boardId, mode: dto.mode },
+      });
+      await this.events.record(tx, auth, {
+        type: 'board.created',
+        boardId: copy.id,
+        payload: { name: copy.name, workspaceId, duplicatedFrom: boardId },
       });
       return { id: copy.id, name: copy.name, workspaceId };
     });
@@ -557,20 +578,21 @@ export class BoardWritesService {
       throw new BadRequestException(`color must be one of: ${GROUP_COLORS.join(', ')}`);
     }
 
-    const [group] = await this.db
-      .insert(groups)
-      .values({ boardId, title: dto.title.trim(), color, position: positionAtEnd(existing.map((g) => g.position)) })
-      .returning();
-
-    await this.db.insert(activityLog).values({
-      boardId,
-      actorUserId: auth.userId,
-      event: 'group_created',
-      payload: { groupId: group.id, title: group.title },
+    return this.events.transaction(async (tx) => {
+      const [group] = await tx
+        .insert(groups)
+        .values({ boardId, title: dto.title.trim(), color, position: positionAtEnd(existing.map((g) => g.position)) })
+        .returning();
+      await tx.insert(activityLog).values({
+        boardId,
+        actorUserId: auth.userId,
+        event: 'group_created',
+        payload: { groupId: group.id, title: group.title },
+      });
+      const payload = presentGroup(group);
+      await this.events.record(tx, auth, { type: 'group.created', boardId, payload: { group: payload } });
+      return payload;
     });
-    const payload = presentGroup(group);
-    this.emit(auth, { type: 'group.created', boardId, group: payload });
-    return payload;
   }
 
   async updateGroup(auth: AuthContext, groupId: string, dto: { title?: string; color?: string; collapsed?: boolean }) {
@@ -585,16 +607,19 @@ export class BoardWritesService {
     if (dto.collapsed !== undefined) patch.collapsed = dto.collapsed;
     if (Object.keys(patch).length === 0) return presentGroup(group);
 
-    const [updated] = await this.db.update(groups).set(patch).where(eq(groups.id, groupId)).returning();
-    if (dto.title !== undefined && updated.title !== group.title) {
-      await this.db.insert(activityLog).values({
-        boardId: group.boardId,
-        actorUserId: auth.userId,
-        event: 'group_renamed',
-        payload: { groupId, from: group.title, to: updated.title },
-      });
-    }
-    this.emit(auth, { type: 'group.updated', boardId: group.boardId, groupId, patch: dto });
+    const updated = await this.events.transaction(async (tx) => {
+      const [row] = await tx.update(groups).set(patch).where(eq(groups.id, groupId)).returning();
+      if (dto.title !== undefined && row.title !== group.title) {
+        await tx.insert(activityLog).values({
+          boardId: group.boardId,
+          actorUserId: auth.userId,
+          event: 'group_renamed',
+          payload: { groupId, from: group.title, to: row.title },
+        });
+      }
+      await this.events.record(tx, auth, { type: 'group.updated', boardId: group.boardId, payload: { groupId, patch: { ...dto } } });
+      return row;
+    });
     return presentGroup(updated);
   }
 
@@ -606,14 +631,16 @@ export class BoardWritesService {
       throw new BadRequestException('A board must keep at least one group');
     }
 
-    await this.db.delete(groups).where(eq(groups.id, groupId));
-    await this.db.insert(activityLog).values({
-      boardId: group.boardId,
-      actorUserId: auth.userId,
-      event: 'group_deleted',
-      payload: { groupId, title: group.title },
+    await this.events.transaction(async (tx) => {
+      await tx.delete(groups).where(eq(groups.id, groupId));
+      await tx.insert(activityLog).values({
+        boardId: group.boardId,
+        actorUserId: auth.userId,
+        event: 'group_deleted',
+        payload: { groupId, title: group.title },
+      });
+      await this.events.record(tx, auth, { type: 'group.deleted', boardId: group.boardId, payload: { groupId } });
     });
-    this.emit(auth, { type: 'group.deleted', boardId: group.boardId, groupId });
     return { ok: true as const };
   }
 
@@ -629,12 +656,14 @@ export class BoardWritesService {
     }
 
     const { before, after } = neighboursFor(ordered, afterGroupId, groupId);
-    if (needsRebalance(before, after)) {
-      await this.rebalance(groups, eq(groups.boardId, group.boardId), groupId, afterGroupId);
-    } else {
-      await this.db.update(groups).set({ position: positionBetween(before, after) }).where(eq(groups.id, groupId));
-    }
-    this.emit(auth, { type: 'board.updated', boardId: group.boardId, patch: { groupMoved: groupId } });
+    await this.events.transaction(async (tx) => {
+      if (needsRebalance(before, after)) {
+        await this.rebalance(tx, groups, eq(groups.boardId, group.boardId), groupId, afterGroupId);
+      } else {
+        await tx.update(groups).set({ position: positionBetween(before, after) }).where(eq(groups.id, groupId));
+      }
+      await this.events.record(tx, auth, { type: 'board.updated', boardId: group.boardId, payload: { patch: { groupMoved: groupId } } });
+    });
     return { ok: true as const };
   }
 
@@ -656,27 +685,28 @@ export class BoardWritesService {
       .where(and(eq(columns.boardId, boardId), eq(columns.scope, scope)));
 
     const settings = dto.settings ? normalizeColumnSettings(dto.type, dto.settings) : defaultSettingsFor(dto.type);
-    const [column] = await this.db
-      .insert(columns)
-      .values({
+    return this.events.transaction(async (tx) => {
+      const [column] = await tx
+        .insert(columns)
+        .values({
+          boardId,
+          type: dto.type as (typeof ALL_COLUMN_TYPES)[number],
+          scope,
+          title: dto.title.trim(),
+          settings,
+          position: positionAtEnd(existing.map((c) => c.position)),
+        })
+        .returning();
+      await tx.insert(activityLog).values({
         boardId,
-        type: dto.type as (typeof ALL_COLUMN_TYPES)[number],
-        scope,
-        title: dto.title.trim(),
-        settings,
-        position: positionAtEnd(existing.map((c) => c.position)),
-      })
-      .returning();
-
-    await this.db.insert(activityLog).values({
-      boardId,
-      actorUserId: auth.userId,
-      event: 'column_created',
-      payload: { columnId: column.id, type: column.type, title: column.title, scope },
+        actorUserId: auth.userId,
+        event: 'column_created',
+        payload: { columnId: column.id, type: column.type, title: column.title, scope },
+      });
+      const payload = presentColumn(column);
+      await this.events.record(tx, auth, { type: 'column.created', boardId, payload: { column: payload } });
+      return payload;
     });
-    const payload = presentColumn(column);
-    this.emit(auth, { type: 'column.created', boardId, column: payload });
-    return payload;
   }
 
   async updateColumn(
@@ -691,16 +721,19 @@ export class BoardWritesService {
     if (dto.width !== undefined) patch.width = dto.width;
     if (Object.keys(patch).length === 0) return presentColumn(column);
 
-    const [updated] = await this.db.update(columns).set(patch).where(eq(columns.id, columnId)).returning();
-    if (dto.title !== undefined && updated.title !== column.title) {
-      await this.db.insert(activityLog).values({
-        boardId: column.boardId,
-        actorUserId: auth.userId,
-        event: 'column_renamed',
-        payload: { columnId, from: column.title, to: updated.title },
-      });
-    }
-    this.emit(auth, { type: 'column.updated', boardId: column.boardId, columnId, patch: dto });
+    const updated = await this.events.transaction(async (tx) => {
+      const [row] = await tx.update(columns).set(patch).where(eq(columns.id, columnId)).returning();
+      if (dto.title !== undefined && row.title !== column.title) {
+        await tx.insert(activityLog).values({
+          boardId: column.boardId,
+          actorUserId: auth.userId,
+          event: 'column_renamed',
+          payload: { columnId, from: column.title, to: row.title },
+        });
+      }
+      await this.events.record(tx, auth, { type: 'column.updated', boardId: column.boardId, payload: { columnId, patch: { ...dto } } });
+      return row;
+    });
     return presentColumn(updated);
   }
 
@@ -716,31 +749,35 @@ export class BoardWritesService {
     }
 
     const { before, after } = neighboursFor(ordered, afterColumnId, columnId);
-    if (needsRebalance(before, after)) {
-      await this.rebalance(columns, and(eq(columns.boardId, column.boardId), eq(columns.scope, column.scope))!, columnId, afterColumnId);
-    } else {
-      await this.db.update(columns).set({ position: positionBetween(before, after) }).where(eq(columns.id, columnId));
-    }
-    await this.db.insert(activityLog).values({
-      boardId: column.boardId,
-      actorUserId: auth.userId,
-      event: 'column_moved',
-      payload: { columnId, title: column.title, afterColumnId },
+    await this.events.transaction(async (tx) => {
+      if (needsRebalance(before, after)) {
+        await this.rebalance(tx, columns, and(eq(columns.boardId, column.boardId), eq(columns.scope, column.scope))!, columnId, afterColumnId);
+      } else {
+        await tx.update(columns).set({ position: positionBetween(before, after) }).where(eq(columns.id, columnId));
+      }
+      await tx.insert(activityLog).values({
+        boardId: column.boardId,
+        actorUserId: auth.userId,
+        event: 'column_moved',
+        payload: { columnId, title: column.title, afterColumnId },
+      });
+      await this.events.record(tx, auth, { type: 'column.moved', boardId: column.boardId, payload: { columnId } });
     });
-    this.emit(auth, { type: 'column.moved', boardId: column.boardId, columnId });
     return { ok: true as const };
   }
 
   async deleteColumn(auth: AuthContext, columnId: string) {
     const column = await this.ctx.writableColumn(auth, columnId);
-    await this.db.delete(columns).where(eq(columns.id, columnId));
-    await this.db.insert(activityLog).values({
-      boardId: column.boardId,
-      actorUserId: auth.userId,
-      event: 'column_deleted',
-      payload: { columnId, title: column.title, type: column.type },
+    await this.events.transaction(async (tx) => {
+      await tx.delete(columns).where(eq(columns.id, columnId));
+      await tx.insert(activityLog).values({
+        boardId: column.boardId,
+        actorUserId: auth.userId,
+        event: 'column_deleted',
+        payload: { columnId, title: column.title, type: column.type },
+      });
+      await this.events.record(tx, auth, { type: 'column.deleted', boardId: column.boardId, payload: { columnId } });
     });
-    this.emit(auth, { type: 'column.deleted', boardId: column.boardId, columnId });
     return { ok: true as const };
   }
 
@@ -838,21 +875,20 @@ export class BoardWritesService {
    * `afterId`. Only runs when midpoints have exhausted float precision.
    */
   private async rebalance(
+    exec: Executor,
     table: typeof groups | typeof columns,
     scope: ReturnType<typeof eq>,
     movedId: string,
     afterId: string | null,
   ): Promise<void> {
-    const ordered = await this.db.select({ id: table.id }).from(table).where(scope).orderBy(asc(table.position));
+    const ordered = await exec.select({ id: table.id }).from(table).where(scope).orderBy(asc(table.position));
     const ids = ordered.map((r) => r.id).filter((id) => id !== movedId);
     const insertAt = afterId === null ? 0 : ids.indexOf(afterId) + 1;
     ids.splice(insertAt, 0, movedId);
     const positions = rebalanced(ids.length);
-    await this.db.transaction(async (tx) => {
-      for (const [index, id] of ids.entries()) {
-        await tx.update(table).set({ position: positions[index] }).where(eq(table.id, id));
-      }
-    });
+    for (const [index, id] of ids.entries()) {
+      await exec.update(table).set({ position: positions[index] }).where(eq(table.id, id));
+    }
   }
 
   private async defaultWorkspaceId(auth: AuthContext): Promise<string> {

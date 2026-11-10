@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,10 +10,14 @@ import '../../core/models/models.dart';
 import '../../core/realtime/realtime_client.dart';
 import '../../core/theme/motion.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
+import '../../ui/layout/adaptive.dart';
+import '../../ui/layout/keyboard.dart';
 import '../../ui/widgets/df_avatar.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
 import '../home/home_providers.dart';
+import '../item/item_detail_screen.dart';
 import '../item/item_repository.dart';
 import '../members/members_providers.dart';
 import 'batch_bar.dart';
@@ -21,16 +26,20 @@ import 'board_controller.dart';
 import 'board_filters.dart';
 import 'board_members_sheet.dart';
 import 'board_paging.dart';
+import 'board_repository.dart';
 import 'cell_editors.dart';
 import 'columns_sheet.dart';
 import 'conditional_colors_sheet.dart';
 import 'create_board_screen.dart' show boardTypeOptions;
 import 'filter_builder_sheet.dart';
+import 'presence_avatars.dart';
 import 'sort_sheet.dart';
 import 'subitem_rows.dart';
 import 'summary_footer.dart';
 import 'view_engine.dart';
 import 'view_sheets.dart';
+
+part 'board_grid.dart';
 
 const _groupColors = ['blue', 'purple', 'green', 'pink', 'amber', 'red', 'teal', 'indigo'];
 
@@ -43,6 +52,10 @@ const pendingItemId = '__pending__';
 /// through [ControllerTableActions]; tests pass a fake.
 abstract class BoardTableActions {
   Future<void> addItem({required String groupId, required String name});
+
+  /// Creates an item placed directly below [afterItemId] (Ctrl/Cmd+Enter in
+  /// the grid).
+  Future<void> addItemAfter({required String groupId, required String afterItemId, required String name});
   Future<BoardItem?> addSubitem({required String parentItemId, required String name});
   Future<void> renameItem(String itemId, String name);
   Future<void> duplicateItem(String itemId);
@@ -55,17 +68,44 @@ abstract class BoardTableActions {
   Future<void> recolorGroup(String groupId, String color);
   Future<void> deleteGroup(String groupId);
   Future<void> toggleCollapsed(String groupId);
+
+  /// Persists a column width dragged in the grid header (`PATCH /columns/:id`).
+  Future<void> resizeColumn(String columnId, double width);
   Future<void> refresh();
 }
 
 class ControllerTableActions implements BoardTableActions {
-  const ControllerTableActions(this.controller);
+  const ControllerTableActions(this.controller, {this.repository, this.readBoard});
 
   final BoardController controller;
+
+  /// For writes the controller has no method for (column width).
+  final BoardRepository? repository;
+
+  /// The controller's current board, to find the row [addItemAfter] created.
+  final BoardDetail? Function()? readBoard;
 
   @override
   Future<void> addItem({required String groupId, required String name}) =>
       controller.addItem(groupId: groupId, name: name);
+
+  /// Appends through the controller (so the optimistic row appears at once),
+  /// then moves the new row under [afterItemId].
+  @override
+  Future<void> addItemAfter({required String groupId, required String afterItemId, required String name}) async {
+    Set<String> idsIn(BoardDetail? board) => {
+          for (final g in board?.groups ?? const <BoardGroup>[])
+            if (g.id == groupId)
+              for (final i in g.items) i.id,
+        };
+    final read = readBoard;
+    final before = idsIn(read?.call());
+    await controller.addItem(groupId: groupId, name: name);
+    if (read == null) return;
+    final created = idsIn(read()).difference(before)..remove(pendingItemId);
+    if (created.length != 1) return;
+    await controller.moveItem(itemId: created.single, groupId: groupId, afterItemId: afterItemId);
+  }
   @override
   Future<BoardItem?> addSubitem({required String parentItemId, required String name}) =>
       controller.addSubitem(parentItemId: parentItemId, name: name);
@@ -93,6 +133,12 @@ class ControllerTableActions implements BoardTableActions {
   Future<void> deleteGroup(String groupId) => controller.deleteGroup(groupId);
   @override
   Future<void> toggleCollapsed(String groupId) => controller.toggleCollapsed(groupId);
+  @override
+  Future<void> resizeColumn(String columnId, double width) async {
+    // The API stores whole pixels, at least 60.
+    await repository?.updateColumn(columnId, width: width.round().clamp(60, 2000));
+  }
+
   @override
   Future<void> refresh() => controller.refresh();
 }
@@ -133,6 +179,9 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
   Set<String>? _selected;
   bool _batchBusy = false;
 
+  /// Item shown in the right-hand panel (expanded windows only).
+  String? _panelItemId;
+
   String get boardId => widget.boardId;
 
   @override
@@ -161,6 +210,11 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
     final meUserId = auth is SignedIn ? auth.me.id : null;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final selecting = _selected != null;
+    final l10n = context.l10n;
+    // On desktop-width windows items open beside the grid instead of over it.
+    final usePanel = DfWindowSize.of(context).isExpanded;
+    final panelItemId = usePanel ? _panelItemId : null;
+    final canPop = GoRouter.maybeOf(context)?.canPop() ?? Navigator.of(context).canPop();
 
     final board = state.value;
     final view = board == null ? null : resolveActiveView(board, activeViewId);
@@ -169,19 +223,23 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
     final dirty = working != null && !viewConfigsEqual(working, stored);
     final ruleCount = config.filters?.rules.length ?? 0;
 
-    return Scaffold(
+    final scaffold = Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         leading: selecting
             ? IconButton(
                 icon: const Icon(Icons.close_rounded),
-                tooltip: 'Cancel selection',
+                tooltip: l10n.boardScreenCancelSelection,
                 onPressed: () => setState(() => _selected = null),
               )
-            : BackButton(onPressed: () => context.pop()),
+            // Reached from the sidebar there is nothing to go back to.
+            : canPop
+                ? BackButton(onPressed: () => context.pop())
+                : null,
+        titleSpacing: selecting || canPop ? 0 : DfSpacing.md,
         centerTitle: false,
-        titleSpacing: 0,
         title: selecting
-            ? Text('${_selected!.length} selected')
+            ? Text(l10n.boardScreenSelectedCount(_selected!.length))
             : state.maybeWhen(
                 data: (board) => GestureDetector(
                   onTap: board.canEdit ? () => _renameBoard(context, controller, board) : null,
@@ -201,7 +259,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
                         ],
                         Flexible(
                           child: Text(
-                            '${view?.name ?? board.workspaceName} · ${board.itemCount} items',
+                            l10n.boardScreenSubtitle(view?.name ?? board.workspaceName, board.itemCount),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: Theme.of(context).textTheme.labelSmall,
@@ -211,7 +269,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
                     ],
                   ),
                 ),
-                orElse: () => const Text('Board'),
+                orElse: () => Text(l10n.boardScreenTitleFallback),
               ),
         actions: [
           if (selecting && board != null)
@@ -219,17 +277,18 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
               onPressed: () => setState(
                 () => _selected = visibleItemIds(board, config, filter, meUserId: meUserId).toSet(),
               ),
-              child: const Text('Select all'),
+              child: Text(l10n.commonSelectAll),
             )
           else
             ...state.maybeWhen(
               data: (board) => [
+                PresenceAvatars(viewers: board.viewers, meUserId: meUserId),
                 IconButton(
                   icon: Icon(
                     board.isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
                     color: board.isFavorite ? DfColors.accentAmber : null,
                   ),
-                  tooltip: board.isFavorite ? 'Remove from favorites' : 'Add to favorites',
+                  tooltip: board.isFavorite ? l10n.boardScreenRemoveFavorite : l10n.boardScreenAddFavorite,
                   onPressed: () => _guard(context, () async {
                     await controller.toggleFavorite();
                     ref.invalidate(homeOverviewProvider);
@@ -238,7 +297,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
                 ),
                 IconButton(
                   icon: Icon(viewTypeIcon(view?.type ?? 'table')),
-                  tooltip: 'Views',
+                  tooltip: l10n.boardScreenViews,
                   onPressed: () => showViewSwitcherSheet(
                     context,
                     ref,
@@ -249,8 +308,9 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
                 ),
                 PopupMenuButton<String>(
                   icon: const Icon(Icons.more_vert_rounded),
+                  tooltip: l10n.boardScreenOptions,
                   onSelected: (action) => _onBoardAction(context, action, board, controller, view, config),
-                  itemBuilder: (context) => _boardMenuItems(board),
+                  itemBuilder: (context) => _boardMenuItems(context.l10n, board),
                 ),
               ],
               orElse: () => const <Widget>[],
@@ -278,7 +338,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
                       const SizedBox(width: DfSpacing.xxs),
                       Expanded(
                         child: Text(
-                          'Live sync unavailable — refreshing every ${BoardController.pollInterval.inSeconds}s',
+                          l10n.boardScreenLiveSyncOffline(BoardController.pollInterval.inSeconds),
                           style: Theme.of(context).textTheme.labelSmall,
                         ),
                       ),
@@ -315,8 +375,8 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
                         onChanged: (value) => ref.read(boardFilterProvider(boardId).notifier).state =
                             filter.copyWith(query: value.trim()),
                         style: Theme.of(context).textTheme.bodyMedium,
-                        decoration: const InputDecoration(
-                          hintText: 'Quick find',
+                        decoration: InputDecoration(
+                          hintText: l10n.boardScreenQuickFind,
                           filled: false,
                           isDense: true,
                           border: InputBorder.none,
@@ -330,6 +390,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
                       IconButton(
                         visualDensity: VisualDensity.compact,
                         icon: const Icon(Icons.close_rounded, size: 16),
+                        tooltip: l10n.boardScreenClearQuickFind,
                         onPressed: () {
                           _quickFind.clear();
                           ref.read(boardFilterProvider(boardId).notifier).state = filter.copyWith(query: '');
@@ -347,7 +408,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
                       ? DfColors.primary
                       : DfColors.textSecondary,
                 ),
-                tooltip: 'Quick filters',
+                tooltip: l10n.boardScreenQuickFilters,
                 onPressed: () async {
                   final members = await _assignable(board);
                   if (!context.mounted) return;
@@ -370,7 +431,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
                     color: ruleCount > 0 ? DfColors.primary : DfColors.textSecondary,
                   ),
                 ),
-                tooltip: 'Filters',
+                tooltip: l10n.boardScreenFilters,
                 onPressed: () => _editFilters(context, board, config),
               ),
             ]),
@@ -382,7 +443,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
                 if (config.hasSort)
                   _Pill(
                     icon: Icons.swap_vert_rounded,
-                    label: 'Sorted',
+                    label: l10n.boardScreenSorted,
                     onTap: () => _editSort(context, board, config),
                   ),
                 if (dirty)
@@ -391,7 +452,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
                     onSave: () => _guard(context, () async {
                       await controller.updateViewConfig(view!.id, config.toJson());
                       ref.read(workingViewConfigProvider(boardId).notifier).state = null;
-                      if (context.mounted) showDfToast(context, 'View saved');
+                      if (context.mounted) showDfToast(context, context.l10n.boardScreenViewSaved);
                     }),
                     onDiscard: () => ref.read(workingViewConfigProvider(boardId).notifier).state = null,
                   ),
@@ -402,10 +463,16 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
               onRefresh: controller.refresh,
               child: BoardTableBody(
                 board: board,
-                actions: ControllerTableActions(controller),
+                actions: ControllerTableActions(
+                  controller,
+                  repository: ref.read(boardRepositoryProvider),
+                  readBoard: () => ref.read(boardControllerProvider(boardId)).valueOrNull,
+                ),
                 config: config,
                 quickFilter: filter,
                 meUserId: meUserId,
+                openItemId: panelItemId,
+                onOpenItem: usePanel ? (item) => setState(() => _panelItemId = item.id) : null,
                 selectedIds: _selected,
                 onToggleSelected: (id) => setState(() {
                   final next = {..._selected ?? const <String>{}};
@@ -432,23 +499,46 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
               onArchive: () async {
                 final confirmed = await _confirm(
                   context,
-                  title: 'Archive ${_selected!.length} item(s)?',
-                  message: 'They disappear from the board and can be restored from Archived items.',
-                  confirmLabel: 'Archive',
+                  title: l10n.boardScreenArchiveItemsTitle(_selected!.length),
+                  message: l10n.boardScreenArchiveItemsBody,
+                  confirmLabel: l10n.commonArchive,
                 );
                 if (confirmed && context.mounted) await _runBatch(context, controller, action: 'archive');
               },
               onDelete: () async {
                 final confirmed = await _confirm(
                   context,
-                  title: 'Delete ${_selected!.length} item(s)?',
-                  message: 'They move to the trash and are deleted for good after 30 days.',
+                  title: l10n.boardScreenDeleteItemsTitle(_selected!.length),
+                  message: l10n.boardScreenTrashBody,
                   destructive: true,
                 );
                 if (confirmed && context.mounted) await _runBatch(context, controller, action: 'trash');
               },
             )
           : null,
+    );
+
+    if (!usePanel) return scaffold;
+    // Esc closes the item panel; with no panel open it falls through (e.g. to
+    // close a dialog or leave a text field).
+    return CallbackShortcuts(
+      bindings: {
+        if (panelItemId != null)
+          const SingleActivator(LogicalKeyboardKey.escape): () => setState(() => _panelItemId = null),
+      },
+      child: DfSidePanelLayout(
+        panel: panelItemId == null
+            ? null
+            : FocusTraversalGroup(
+                key: ValueKey('item-panel:$panelItemId'),
+                child: ItemDetailScreen(
+                  key: ValueKey('item-panel-screen:$panelItemId'),
+                  itemId: panelItemId,
+                  onClose: () => setState(() => _panelItemId = null),
+                ),
+              ),
+        child: scaffold,
+      ),
     );
   }
 
@@ -457,37 +547,37 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
 
   // -------------------------------------------------------------- board menu
 
-  List<PopupMenuEntry<String>> _boardMenuItems(BoardDetail board) => [
+  List<PopupMenuEntry<String>> _boardMenuItems(AppLocalizations l10n, BoardDetail board) => [
         if (board.canEdit) ...[
-          const PopupMenuItem(value: 'group', child: Text('Add group')),
-          const PopupMenuItem(value: 'column', child: Text('Add column')),
+          PopupMenuItem(value: 'group', child: Text(l10n.boardMenuAddGroup)),
+          PopupMenuItem(value: 'column', child: Text(l10n.boardMenuAddColumn)),
         ],
-        const PopupMenuItem(value: 'columns', child: Text('Columns')),
-        const PopupMenuItem(value: 'views', child: Text('Views')),
-        const PopupMenuItem(value: 'sort', child: Text('Sort')),
-        const PopupMenuItem(value: 'filters', child: Text('Filters')),
-        const PopupMenuItem(value: 'colors', child: Text('Conditional colors')),
-        if (board.canEdit) const PopupMenuItem(value: 'select', child: Text('Select items')),
+        PopupMenuItem(value: 'columns', child: Text(l10n.boardMenuColumns)),
+        PopupMenuItem(value: 'views', child: Text(l10n.boardScreenViews)),
+        PopupMenuItem(value: 'sort', child: Text(l10n.boardMenuSort)),
+        PopupMenuItem(value: 'filters', child: Text(l10n.boardScreenFilters)),
+        PopupMenuItem(value: 'colors', child: Text(l10n.boardMenuConditionalColors)),
+        if (board.canEdit) PopupMenuItem(value: 'select', child: Text(l10n.boardMenuSelectItems)),
         const PopupMenuDivider(),
-        const PopupMenuItem(value: 'members', child: Text('Board members')),
-        const PopupMenuItem(value: 'discussion', child: Text('Board discussion')),
-        const PopupMenuItem(value: 'activity', child: Text('Activity log')),
-        const PopupMenuItem(value: 'archived', child: Text('Archived items')),
+        PopupMenuItem(value: 'members', child: Text(l10n.boardMenuMembers)),
+        PopupMenuItem(value: 'discussion', child: Text(l10n.boardMenuDiscussion)),
+        PopupMenuItem(value: 'activity', child: Text(l10n.boardMenuActivity)),
+        PopupMenuItem(value: 'archived', child: Text(l10n.boardMenuArchived)),
         const PopupMenuDivider(),
-        if (board.canEdit) const PopupMenuItem(value: 'rename', child: Text('Rename board')),
-        if (board.canManage) const PopupMenuItem(value: 'type', child: Text('Change board type')),
+        if (board.canEdit) PopupMenuItem(value: 'rename', child: Text(l10n.boardMenuRename)),
+        if (board.canManage) PopupMenuItem(value: 'type', child: Text(l10n.boardMenuChangeType)),
         if (board.canEdit) ...[
-          const PopupMenuItem(value: 'duplicate', child: Text('Duplicate board')),
-          const PopupMenuItem(value: 'template', child: Text('Save as template')),
+          PopupMenuItem(value: 'duplicate', child: Text(l10n.boardMenuDuplicate)),
+          PopupMenuItem(value: 'template', child: Text(l10n.boardMenuSaveTemplate)),
         ],
-        const PopupMenuItem(value: 'info', child: Text('Board info')),
-        const PopupMenuItem(value: 'export', child: Text('Export to CSV')),
+        PopupMenuItem(value: 'info', child: Text(l10n.boardMenuInfo)),
+        PopupMenuItem(value: 'export', child: Text(l10n.boardMenuExport)),
         if (board.canEdit) ...[
           const PopupMenuDivider(),
-          const PopupMenuItem(value: 'archive', child: Text('Archive board')),
-          const PopupMenuItem(
+          PopupMenuItem(value: 'archive', child: Text(l10n.boardMenuArchive)),
+          PopupMenuItem(
             value: 'delete',
-            child: Text('Delete board', style: TextStyle(color: DfColors.danger)),
+            child: Text(l10n.boardMenuDelete, style: const TextStyle(color: DfColors.danger)),
           ),
         ],
       ];
@@ -576,6 +666,9 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
   }
 
   Future<void> _showBoardInfo(BuildContext context, BoardDetail board) async {
+    final l10n = context.l10n;
+    final typeLabel =
+        boardTypeOptions(l10n).where((o) => o.key == board.type).map((o) => o.label).firstOrNull ?? board.type;
     await showModalBottomSheet<void>(
       context: context,
       builder: (sheetContext) => SafeArea(
@@ -589,10 +682,14 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
               const SizedBox(height: DfSpacing.sm),
             ],
             Text(
-              '${board.workspaceName} · ${board.type} board\n'
-              '${board.groups.length} groups · ${board.itemCount} items · ${board.itemColumns.length} columns'
-              '${board.subitemColumns.isEmpty ? '' : ' · ${board.subitemColumns.length} subitem columns'}'
-              ' · ${board.views.length} view${board.views.length == 1 ? '' : 's'}',
+              '${l10n.boardScreenInfoLine(board.workspaceName, typeLabel)}\n'
+              '${[
+                l10n.boardScreenGroupCount(board.groups.length),
+                l10n.boardScreenItemCount(board.itemCount),
+                l10n.boardScreenColumnCount(board.itemColumns.length),
+                if (board.subitemColumns.isNotEmpty) l10n.boardScreenSubitemColumnCount(board.subitemColumns.length),
+                l10n.boardScreenViewCount(board.views.length),
+              ].join(' · ')}',
               style: Theme.of(sheetContext).textTheme.bodySmall,
             ),
             if (board.members.isNotEmpty) ...[
@@ -622,7 +719,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
       final csv = await ref.read(boardRepositoryProvider).exportCsv(board.id, viewId: view?.id);
       await Clipboard.setData(ClipboardData(text: csv));
       if (context.mounted) {
-        showDfToast(context, 'CSV copied to clipboard (${csv.split('\n').length - 1} rows)');
+        showDfToast(context, context.l10n.boardScreenCsvCopied(csv.split('\n').length - 1));
       }
     });
   }
@@ -630,9 +727,9 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
   Future<void> _archiveBoard(BuildContext context, BoardDetail board) async {
     final confirmed = await _confirm(
       context,
-      title: 'Archive "${board.name}"?',
-      message: 'The board disappears from lists. Its data is kept and it can be restored any time.',
-      confirmLabel: 'Archive',
+      title: context.l10n.boardScreenArchiveNamed(board.name),
+      message: context.l10n.boardScreenArchiveBoardBody,
+      confirmLabel: context.l10n.commonArchive,
     );
     if (!confirmed || !context.mounted) return;
     await _guard(context, () async {
@@ -646,8 +743,8 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
   Future<void> _deleteBoard(BuildContext context, BoardDetail board) async {
     final confirmed = await _confirm(
       context,
-      title: 'Delete "${board.name}"?',
-      message: 'The board and its ${board.itemCount} items move to the trash and are deleted for good after 30 days.',
+      title: context.l10n.boardScreenDeleteNamed(board.name),
+      message: context.l10n.boardScreenDeleteBoardBody(board.itemCount),
       destructive: true,
     );
     if (!confirmed || !context.mounted) return;
@@ -660,7 +757,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
   }
 
   Future<void> _renameBoard(BuildContext context, BoardController controller, BoardDetail board) async {
-    final name = await promptForText(context, title: 'Rename board', initial: board.name);
+    final name = await promptForText(context, title: context.l10n.boardMenuRename, initial: board.name);
     if (name == null || name.isEmpty || name == board.name || !context.mounted) return;
     await _guard(context, () => controller.renameBoard(name));
   }
@@ -672,9 +769,9 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
         child: ListView(shrinkWrap: true, children: [
           Padding(
             padding: const EdgeInsets.all(DfSpacing.md),
-            child: Text('Board type', style: Theme.of(sheetContext).textTheme.titleMedium),
+            child: Text(sheetContext.l10n.boardScreenBoardType, style: Theme.of(sheetContext).textTheme.titleMedium),
           ),
-          for (final option in boardTypeOptions)
+          for (final option in boardTypeOptions(sheetContext.l10n))
             ListTile(
               leading: Icon(option.icon, size: 20, color: DfColors.primary),
               title: Text(option.label),
@@ -695,16 +792,18 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
       if (context.mounted) {
         showDfToast(
           context,
-          picked == 'main'
-              ? 'Board is now visible to everyone in the account'
-              : 'Board is now ${picked == 'private' ? 'private' : 'shareable'} — members only',
+          switch (picked) {
+            'main' => context.l10n.boardScreenNowMain,
+            'private' => context.l10n.boardScreenNowPrivate,
+            _ => context.l10n.boardScreenNowShareable,
+          },
         );
       }
     });
   }
 
   Future<void> _addGroup(BuildContext context, BoardController controller) async {
-    final title = await promptForText(context, title: 'New group', hint: 'Group name');
+    final title = await promptForText(context, title: context.l10n.boardScreenNewGroup, hint: context.l10n.boardScreenGroupName);
     if (title == null || title.isEmpty || !context.mounted) return;
     await _guard(context, () => controller.addGroup(title));
   }
@@ -715,7 +814,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
     final column = await pickColumn(
       context,
       board.itemColumns.where((c) => c.type == 'status').toList(),
-      title: 'Which status column?',
+      title: context.l10n.boardScreenWhichStatus,
     );
     if (column == null || !context.mounted) return;
     final labelId = await showStatusLabelPicker(context, column);
@@ -764,7 +863,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
         columnId: columnId,
         value: value,
       );
-      if (context.mounted) showDfToast(context, '$affected item${affected == 1 ? '' : 's'} updated');
+      if (context.mounted) showDfToast(context, context.l10n.boardScreenItemsUpdated(affected));
     });
     if (mounted) {
       setState(() {
@@ -825,15 +924,16 @@ class _UnsavedPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme.labelSmall;
+    final l10n = context.l10n;
     return Container(
-      height: 26,
+      constraints: const BoxConstraints(minHeight: 26),
       padding: const EdgeInsets.only(left: DfSpacing.xs),
       decoration: BoxDecoration(
         color: DfColors.accentAmber.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(DfRadius.pill),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Text('Unsaved changes', style: text),
+        Text(l10n.boardScreenUnsaved, style: text),
         const SizedBox(width: DfSpacing.xxs),
         if (canSave)
           TextButton(
@@ -844,7 +944,7 @@ class _UnsavedPill extends StatelessWidget {
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
             onPressed: onSave,
-            child: Text('Save to view', style: text?.copyWith(color: DfColors.primary)),
+            child: Text(l10n.boardScreenSaveToView, style: text?.copyWith(color: DfColors.primary)),
           ),
         TextButton(
           style: TextButton.styleFrom(
@@ -854,7 +954,7 @@ class _UnsavedPill extends StatelessWidget {
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
           onPressed: onDiscard,
-          child: Text('Discard', style: text),
+          child: Text(l10n.boardScreenDiscard, style: text),
         ),
       ]),
     );
@@ -862,6 +962,11 @@ class _UnsavedPill extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------- table body
+
+/// How [BoardTableBody] renders: phone [list] rows with wrapping chips, or the
+/// desktop [grid] (sticky header + name column, resizable columns, virtualized
+/// rows, keyboard navigation).
+enum BoardTableLayout { list, grid }
 
 /// The table itself: groups → rows → chips, with a saved view applied. Pure
 /// of Riverpod state beyond what rows read lazily when editing, so tests can
@@ -877,7 +982,19 @@ class BoardTableBody extends StatefulWidget {
     this.selectedIds,
     this.onToggleSelected,
     this.now,
+    this.onOpenItem,
+    this.openItemId,
+    this.layout,
   });
+
+  /// Opens an item card. Null pushes the `/items/:id` route.
+  final ValueChanged<BoardItem>? onOpenItem;
+
+  /// The item currently open in a side panel, highlighted in the grid.
+  final String? openItemId;
+
+  /// Forces a layout; null picks the grid on expanded windows.
+  final BoardTableLayout? layout;
 
   final BoardDetail board;
   final BoardTableActions actions;
@@ -920,6 +1037,31 @@ class _BoardTableBodyState extends State<BoardTableBody> {
     final filtersActive = config.hasFilters || quick.isActive;
     final canReorder = !filtersActive && !config.hasSort && board.canEdit && widget.selectedIds == null;
     final originals = {for (final g in board.groups) g.id: g};
+    final layout =
+        widget.layout ?? (DfWindowSize.of(context).isExpanded ? BoardTableLayout.grid : BoardTableLayout.list);
+
+    if (layout == BoardTableLayout.grid) {
+      return _BoardGrid(
+        board: board,
+        groups: [
+          for (final group in groups)
+            if (!(filtersActive && group.items.isEmpty)) (original: originals[group.id] ?? group, visible: group.items),
+        ],
+        columns: columns,
+        config: config,
+        ctx: ctx,
+        autoNumbers: autoNumbers,
+        actions: widget.actions,
+        canReorder: canReorder,
+        meUserId: widget.meUserId,
+        expanded: _expanded,
+        onToggleExpanded: _toggleExpanded,
+        selectedIds: widget.selectedIds,
+        onToggleSelected: widget.onToggleSelected,
+        onOpenItem: widget.onOpenItem,
+        openItemId: widget.openItemId,
+      );
+    }
 
     return ListView(
       padding: const EdgeInsets.only(bottom: 96),
@@ -964,16 +1106,17 @@ class _BoardTableBodyState extends State<BoardTableBody> {
               onToggleExpanded: _toggleExpanded,
               selectedIds: widget.selectedIds,
               onToggleSelected: widget.onToggleSelected,
+              onOpenItem: widget.onOpenItem,
             ),
         if (board.canEdit && widget.selectedIds == null)
           Padding(
             padding: const EdgeInsets.all(DfSpacing.md),
             child: DfButton(
-              label: 'Add group',
+              label: context.l10n.boardMenuAddGroup,
               variant: DfButtonVariant.tonal,
               icon: const Icon(Icons.add_rounded, size: 20),
               onPressed: () async {
-                final title = await promptForText(context, title: 'New group', hint: 'Group name');
+                final title = await promptForText(context, title: context.l10n.boardScreenNewGroup, hint: context.l10n.boardScreenGroupName);
                 if (title == null || title.isEmpty || !context.mounted) return;
                 await _guard(context, () => widget.actions.addGroup(title));
               },
@@ -1000,9 +1143,11 @@ class _GroupSection extends StatelessWidget {
     required this.onToggleExpanded,
     required this.selectedIds,
     required this.onToggleSelected,
+    required this.onOpenItem,
   });
 
   final BoardDetail board;
+  final ValueChanged<BoardItem>? onOpenItem;
 
   /// The unfiltered group (for the header counter and reorder maths).
   final BoardGroup group;
@@ -1024,89 +1169,13 @@ class _GroupSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = DfColors.token(group.color);
-    final text = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final done = group.doneCount(board.columns);
     final canEdit = board.canEdit;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: DfSpacing.md),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        // Group header.
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: DfSpacing.sm),
-          child: Row(children: [
-            IconButton(
-              visualDensity: VisualDensity.compact,
-              icon: AnimatedRotation(
-                turns: group.collapsed ? -0.25 : 0,
-                duration: const Duration(milliseconds: 160),
-                child: Icon(Icons.expand_more_rounded, color: color, size: 22),
-              ),
-              tooltip: group.collapsed ? 'Expand' : 'Collapse',
-              onPressed: () => actions.toggleCollapsed(group.id),
-            ),
-            Flexible(
-              child: GestureDetector(
-                onTap: canEdit
-                    ? () async {
-                        final title = await promptForText(context, title: 'Rename group', initial: group.title);
-                        if (title == null || title.isEmpty || !context.mounted) return;
-                        await _guard(context, () => actions.renameGroup(group.id, title));
-                      }
-                    : null,
-                child: Text(
-                  group.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.titleMedium?.copyWith(color: color),
-                ),
-              ),
-            ),
-            const SizedBox(width: DfSpacing.xs),
-            Text(
-              group.items.isEmpty
-                  ? '0'
-                  : visibleItems.length == group.items.length
-                      ? '$done/${group.items.length}'
-                      : '${visibleItems.length} of ${group.items.length}',
-              style: text.labelSmall,
-            ),
-            const Spacer(),
-            if (canEdit)
-              PopupMenuButton<String>(
-                icon: const Icon(Icons.more_horiz_rounded, size: 20),
-                onSelected: (action) async {
-                  switch (action) {
-                    case 'rename':
-                      final title = await promptForText(context, title: 'Rename group', initial: group.title);
-                      if (title == null || title.isEmpty || !context.mounted) return;
-                      await _guard(context, () => actions.renameGroup(group.id, title));
-                    case 'color':
-                      final picked = await _pickColor(context, group.color);
-                      if (picked == null || !context.mounted) return;
-                      await _guard(context, () => actions.recolorGroup(group.id, picked));
-                    case 'delete':
-                      final confirmed = await _confirm(
-                        context,
-                        title: 'Delete "${group.title}"?',
-                        message: group.items.isEmpty
-                            ? 'The group will be removed.'
-                            : 'This deletes the group and its ${group.items.length} item(s).',
-                        destructive: true,
-                      );
-                      if (!confirmed || !context.mounted) return;
-                      await _guard(context, () => actions.deleteGroup(group.id));
-                  }
-                },
-                itemBuilder: (context) => const [
-                  PopupMenuItem(value: 'rename', child: Text('Rename')),
-                  PopupMenuItem(value: 'color', child: Text('Change color')),
-                  PopupMenuItem(value: 'delete', child: Text('Delete group')),
-                ],
-              ),
-          ]),
-        ),
+        _GroupHeader(board: board, group: group, visibleItems: visibleItems, actions: actions),
         // AnimatedSize makes collapse/expand sweep instead of snap, with the
         // Vibe enter curve.
         AnimatedSize(
@@ -1156,6 +1225,7 @@ class _GroupSection extends StatelessWidget {
                           onToggleExpanded: () => onToggleExpanded(item.id),
                           selected: selectedIds?.contains(item.id),
                           onToggleSelected: onToggleSelected == null ? null : () => onToggleSelected!(item.id),
+                          onOpenItem: onOpenItem,
                         );
                       },
                     ),
@@ -1190,40 +1260,134 @@ class _GroupSection extends StatelessWidget {
     );
   }
 
-  Future<String?> _pickColor(BuildContext context, String current) {
-    return showModalBottomSheet<String>(
-      context: context,
-      builder: (sheetContext) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(DfSpacing.md),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('Group color', style: Theme.of(sheetContext).textTheme.titleMedium),
-            const SizedBox(height: DfSpacing.md),
-            Wrap(
-              spacing: DfSpacing.sm,
-              runSpacing: DfSpacing.sm,
-              children: [
-                for (final token in _groupColors)
-                  GestureDetector(
-                    onTap: () => Navigator.pop(sheetContext, token),
-                    child: Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: DfColors.token(token),
-                        borderRadius: BorderRadius.circular(DfRadius.sm),
-                        border: token == current ? Border.all(color: DfColors.textPrimary, width: 2.5) : null,
-                      ),
-                      child: token == current ? const Icon(Icons.check_rounded, color: Colors.white, size: 20) : null,
-                    ),
-                  ),
-              ],
-            ),
-          ]),
+}
+
+/// Group title row: collapse chevron, title (tap to rename), progress, menu.
+class _GroupHeader extends StatelessWidget {
+  const _GroupHeader({required this.board, required this.group, required this.visibleItems, required this.actions});
+
+  final BoardDetail board;
+  final BoardGroup group;
+  final List<BoardItem> visibleItems;
+  final BoardTableActions actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = DfColors.token(group.color);
+    final text = Theme.of(context).textTheme;
+    final done = group.doneCount(board.columns);
+    final canEdit = board.canEdit;
+    final l10n = context.l10n;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: DfSpacing.sm),
+      child: Row(children: [
+        IconButton(
+          visualDensity: VisualDensity.compact,
+          icon: AnimatedRotation(
+            turns: group.collapsed ? -0.25 : 0,
+            duration: const Duration(milliseconds: 160),
+            child: Icon(Icons.expand_more_rounded, color: color, size: 22),
+          ),
+          tooltip: group.collapsed ? l10n.boardScreenExpandGroup : l10n.boardScreenCollapseGroup,
+          onPressed: () => actions.toggleCollapsed(group.id),
         ),
-      ),
+        Flexible(
+          child: GestureDetector(
+            onTap: canEdit ? () => _renameGroup(context, actions, group) : null,
+            child: Text(
+              group.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: text.titleMedium?.copyWith(color: color),
+            ),
+          ),
+        ),
+        const SizedBox(width: DfSpacing.xs),
+        Text(
+          group.items.isEmpty
+              ? '0'
+              : visibleItems.length == group.items.length
+                  ? '$done/${group.items.length}'
+                  : l10n.boardScreenGroupFiltered(visibleItems.length, group.items.length),
+          style: text.labelSmall,
+        ),
+        const Spacer(),
+        if (canEdit)
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.more_horiz_rounded, size: 20),
+            tooltip: l10n.boardScreenGroupOptions,
+            onSelected: (action) async {
+              switch (action) {
+                case 'rename':
+                  await _renameGroup(context, actions, group);
+                case 'color':
+                  final picked = await _pickGroupColor(context, group.color);
+                  if (picked == null || !context.mounted) return;
+                  await _guard(context, () => actions.recolorGroup(group.id, picked));
+                case 'delete':
+                  final confirmed = await _confirm(
+                    context,
+                    title: l10n.boardScreenDeleteNamed(group.title),
+                    message: group.items.isEmpty
+                        ? l10n.boardScreenDeleteGroupEmpty
+                        : l10n.boardScreenDeleteGroupBody(group.items.length),
+                    destructive: true,
+                  );
+                  if (!confirmed || !context.mounted) return;
+                  await _guard(context, () => actions.deleteGroup(group.id));
+              }
+            },
+            itemBuilder: (context) => [
+              PopupMenuItem(value: 'rename', child: Text(l10n.commonRename)),
+              PopupMenuItem(value: 'color', child: Text(l10n.boardScreenChangeColor)),
+              PopupMenuItem(value: 'delete', child: Text(l10n.boardScreenDeleteGroup)),
+            ],
+          ),
+      ]),
     );
   }
+}
+
+Future<void> _renameGroup(BuildContext context, BoardTableActions actions, BoardGroup group) async {
+  final title = await promptForText(context, title: context.l10n.boardScreenRenameGroup, initial: group.title);
+  if (title == null || title.isEmpty || title == group.title || !context.mounted) return;
+  await _guard(context, () => actions.renameGroup(group.id, title));
+}
+
+Future<String?> _pickGroupColor(BuildContext context, String current) {
+  return showModalBottomSheet<String>(
+    context: context,
+    builder: (sheetContext) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(DfSpacing.md),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text(sheetContext.l10n.boardScreenGroupColor, style: Theme.of(sheetContext).textTheme.titleMedium),
+          const SizedBox(height: DfSpacing.md),
+          Wrap(
+            spacing: DfSpacing.sm,
+            runSpacing: DfSpacing.sm,
+            children: [
+              for (final token in _groupColors)
+                GestureDetector(
+                  onTap: () => Navigator.pop(sheetContext, token),
+                  child: Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: DfColors.token(token),
+                      borderRadius: BorderRadius.circular(DfRadius.sm),
+                      border: token == current ? Border.all(color: DfColors.textPrimary, width: 2.5) : null,
+                    ),
+                    child: token == current ? const Icon(Icons.check_rounded, color: Colors.white, size: 20) : null,
+                  ),
+                ),
+            ],
+          ),
+        ]),
+      ),
+    ),
+  );
 }
 
 class _ItemRow extends ConsumerWidget {
@@ -1245,6 +1409,7 @@ class _ItemRow extends ConsumerWidget {
     required this.onToggleExpanded,
     required this.selected,
     required this.onToggleSelected,
+    required this.onOpenItem,
   });
 
   final BoardDetail board;
@@ -1267,6 +1432,7 @@ class _ItemRow extends ConsumerWidget {
   /// Null when not in selection mode.
   final bool? selected;
   final VoidCallback? onToggleSelected;
+  final ValueChanged<BoardItem>? onOpenItem;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1277,6 +1443,17 @@ class _ItemRow extends ConsumerWidget {
     final rowColor = rowColorFor(item, config, board.columns, ctx);
     final subitemCount = item.subitems.length;
 
+    List<_ItemAction> menu() => _itemActions(
+          context,
+          ref,
+          board: board,
+          group: group,
+          item: item,
+          actions: actions,
+          onOpen: () => _openItem(context, item, onOpenItem),
+          onAddSubitem: () => _addSubitem(context),
+        );
+
     return Opacity(
       opacity: isPending ? 0.5 : 1,
       child: Column(children: [
@@ -1286,63 +1463,64 @@ class _ItemRow extends ConsumerWidget {
           color: rowColor == null
               ? (selected == true ? DfColors.primary.withValues(alpha: 0.08) : null)
               : DfColors.token(rowColor).withValues(alpha: 0.12),
-          child: InkWell(
-            onTap: isPending
+          child: GestureDetector(
+            // Right-click (desktop/web) opens the same actions as long-press.
+            onSecondaryTapUp: isPending || selecting || !board.canEdit
                 ? null
-                : selecting
-                    ? onToggleSelected
-                    : () => context.push('/items/${item.id}'),
-            onLongPress: isPending || selecting || !board.canEdit ? null : () => _showItemMenu(context, ref),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: DfSpacing.sm, vertical: DfSpacing.sm),
-              child: Row(children: [
-                if (selecting)
-                  Padding(
-                    padding: const EdgeInsets.only(right: DfSpacing.xxs),
-                    child: Checkbox(
-                      value: selected,
-                      visualDensity: VisualDensity.compact,
-                      onChanged: isPending ? null : (_) => onToggleSelected?.call(),
-                    ),
-                  )
-                else
-                  _accentBar(),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: text.bodyMedium),
-                    const SizedBox(height: DfSpacing.xxs),
-                    // Every visible column gets a tappable cell; unset ones show a subtle "+".
-                    Wrap(spacing: DfSpacing.xxs, runSpacing: DfSpacing.xxs, children: [
-                      if (subitemCount > 0)
-                        SubitemToggleChip(
-                          count: subitemCount,
-                          done: item.subitemsDone(board.columns),
-                          expanded: expanded,
-                          onTap: onToggleExpanded,
-                        ),
-                      for (final column in columns)
-                        DfCellChip(
-                          column: column,
-                          item: item,
-                          members: board.members,
-                          enabled: canEdit && !selecting,
-                          autoNumber: autoNumber,
-                          tint: cellColorFor(item, column, config, board.columns, ctx),
-                          onEdit: () => _editCell(context, ref, column, item),
-                        ),
-                    ]),
-                  ]),
-                ),
-                if (item.updatesCount > 0)
-                  Padding(
-                    padding: const EdgeInsets.only(left: DfSpacing.xs),
-                    child: Row(children: [
-                      const Icon(Icons.chat_bubble_outline_rounded, size: 14, color: DfColors.textTertiary),
-                      const SizedBox(width: 2),
-                      Text('${item.updatesCount}', style: text.labelSmall),
+                : (details) => _showActionContextMenu(context, details.globalPosition, menu()),
+            child: InkWell(
+              onTap: isPending
+                  ? null
+                  : selecting
+                      ? onToggleSelected
+                      : () => _openItem(context, item, onOpenItem),
+              onLongPress: isPending || selecting || !board.canEdit
+                  ? null
+                  : () => _showActionSheet(context, item.name, menu()),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: DfSpacing.sm, vertical: DfSpacing.sm),
+                child: Row(children: [
+                  if (selecting)
+                    Padding(
+                      padding: const EdgeInsets.only(right: DfSpacing.xxs),
+                      child: Checkbox(
+                        value: selected,
+                        visualDensity: VisualDensity.compact,
+                        semanticLabel: context.l10n.gridSelectRow(item.name),
+                        onChanged: isPending ? null : (_) => onToggleSelected?.call(),
+                      ),
+                    )
+                  else
+                    _accentBar(),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: text.bodyMedium),
+                      const SizedBox(height: DfSpacing.xxs),
+                      // Every visible column gets a tappable cell; unset ones show a subtle "+".
+                      Wrap(spacing: DfSpacing.xxs, runSpacing: DfSpacing.xxs, children: [
+                        if (subitemCount > 0)
+                          SubitemToggleChip(
+                            count: subitemCount,
+                            done: item.subitemsDone(board.columns),
+                            expanded: expanded,
+                            onTap: onToggleExpanded,
+                          ),
+                        for (final column in columns)
+                          DfCellChip(
+                            column: column,
+                            item: item,
+                            members: board.members,
+                            enabled: canEdit && !selecting,
+                            autoNumber: autoNumber,
+                            tint: cellColorFor(item, column, config, board.columns, ctx),
+                            onEdit: () => _editCell(context, ref, column, item),
+                          ),
+                      ]),
                     ]),
                   ),
-              ]),
+                  if (item.updatesCount > 0) _UpdatesBadge(count: item.updatesCount),
+                ]),
+              ),
             ),
           ),
         ),
@@ -1354,8 +1532,8 @@ class _ItemRow extends ConsumerWidget {
             accent: accent,
             canEdit: board.canEdit && !selecting,
             onEditCell: (sub, column) => _editCell(context, ref, column, sub),
-            onOpen: (sub) => context.push('/items/${sub.id}'),
-            onMenu: (sub) => _showSubitemMenu(context, sub),
+            onOpen: (sub) => _openItem(context, sub, onOpenItem),
+            onMenu: (sub) => _showActionSheet(context, sub.name, _subitemActions(context, sub: sub, actions: actions)),
             onAdd: board.canEdit && !selecting ? () => _addSubitem(context) : null,
           ),
       ]),
@@ -1372,204 +1550,294 @@ class _ItemRow extends ConsumerWidget {
       decoration: BoxDecoration(color: accent, borderRadius: BorderRadius.circular(2)),
     );
     if (!canDrag || item.id == pendingItemId) return bar;
-    return ReorderableDragStartListener(index: dragIndex, child: bar);
-  }
-
-  Future<void> _editCell(BuildContext context, WidgetRef ref, BoardColumn column, BoardItem target) async {
-    // Assignment is account-scoped, so the picker offers account members rather
-    // than only those explicitly added to this board.
-    final assignable = await ref.read(assignableMembersProvider.future).catchError((Object _) => board.members);
-    if (!context.mounted) return;
-
-    final result = await editCell(
-      context: context,
-      column: column,
-      item: target,
-      members: assignable,
-      meUserId: meUserId,
-      files: ref.read(itemRepositoryProvider),
+    return MouseRegion(
+      cursor: SystemMouseCursors.grab,
+      child: ReorderableDragStartListener(index: dragIndex, child: bar),
     );
-    if (!context.mounted) return;
-    if (result.changed) {
-      await _guard(
-        context,
-        () => actions.setCell(itemId: target.id, columnId: column.id, value: result.value),
-      );
-    }
-    if (result.refresh && context.mounted) await _guard(context, actions.refresh);
   }
+
+  Future<void> _editCell(BuildContext context, WidgetRef ref, BoardColumn column, BoardItem target) => _editBoardCell(
+        context,
+        ref,
+        board: board,
+        actions: actions,
+        meUserId: meUserId,
+        column: column,
+        target: target,
+      );
 
   Future<void> _addSubitem(BuildContext context) async {
-    final name = await promptForText(context, title: 'New subitem', hint: 'Subitem name');
-    if (name == null || name.isEmpty || !context.mounted) return;
-    await _guard(context, () async {
-      await actions.addSubitem(parentItemId: item.id, name: name);
-    });
+    await _promptAddSubitem(context, actions, item);
     if (!expanded) onToggleExpanded();
   }
+}
 
-  void _showItemMenu(BuildContext context, WidgetRef ref) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (sheetContext) => ListView(shrinkWrap: true, children: [
-        Padding(
-          padding: const EdgeInsets.all(DfSpacing.md),
-          child: Text(
-            item.name,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(sheetContext).textTheme.titleMedium,
-          ),
-        ),
-        ListTile(
-          leading: const Icon(Icons.open_in_new_rounded),
-          title: const Text('Open item'),
-          onTap: () {
-            Navigator.pop(sheetContext);
-            context.push('/items/${item.id}');
-          },
-        ),
-        ListTile(
-          leading: const Icon(Icons.edit_outlined),
-          title: const Text('Rename'),
-          onTap: () async {
-            Navigator.pop(sheetContext);
-            final name = await promptForText(context, title: 'Rename item', initial: item.name);
-            if (name == null || name.isEmpty || !context.mounted) return;
-            await _guard(context, () => actions.renameItem(item.id, name));
-          },
-        ),
-        ListTile(
-          leading: const Icon(Icons.copy_rounded),
-          title: const Text('Duplicate'),
-          onTap: () async {
-            Navigator.pop(sheetContext);
-            await _guard(context, () => actions.duplicateItem(item.id));
-          },
-        ),
-        ListTile(
-          leading: const Icon(Icons.subdirectory_arrow_right_rounded),
-          title: const Text('Add subitem'),
-          onTap: () async {
-            Navigator.pop(sheetContext);
-            await _addSubitem(context);
-          },
-        ),
-        ListTile(
-          leading: const Icon(Icons.drive_file_move_outlined),
-          title: const Text('Move to group'),
-          onTap: () async {
-            Navigator.pop(sheetContext);
-            final target = await _pickGroup(context, board, exclude: group.id);
-            if (target == null || !context.mounted) return;
-            await _guard(context, () => actions.moveItem(itemId: item.id, groupId: target));
-          },
-        ),
-        ListTile(
-          leading: const Icon(Icons.swap_horiz_rounded),
-          title: const Text('Move to board'),
-          onTap: () async {
-            Navigator.pop(sheetContext);
-            final moved = await showMoveItemToBoardFlow(context, ref, item: item, board: board);
-            if (moved && context.mounted) await _guard(context, actions.refresh);
-          },
-        ),
-        ListTile(
-          leading: const Icon(Icons.archive_outlined),
-          title: const Text('Archive'),
-          subtitle: const Text('Hidden from the board, restorable any time'),
-          onTap: () async {
-            Navigator.pop(sheetContext);
-            await _guard(context, () => actions.archiveItem(item.id));
-          },
-        ),
-        ListTile(
-          leading: const Icon(Icons.delete_outline_rounded, color: DfColors.danger),
-          title: const Text('Delete', style: TextStyle(color: DfColors.danger)),
-          onTap: () async {
-            Navigator.pop(sheetContext);
-            final confirmed = await _confirm(
-              context,
-              title: 'Delete "${item.name}"?',
-              message: 'It moves to the trash and is deleted for good after 30 days.'
-                  '${item.subitems.isEmpty ? '' : ' Its ${item.subitems.length} subitem(s) go with it.'}',
-              destructive: true,
-            );
-            if (!confirmed || !context.mounted) return;
-            await _guard(context, () => actions.trashItem(item.id));
-          },
-        ),
-      ]),
-    );
-  }
+/// Speech-bubble + count of an item's updates.
+class _UpdatesBadge extends StatelessWidget {
+  const _UpdatesBadge({required this.count});
 
-  void _showSubitemMenu(BuildContext context, BoardItem sub) {
-    showModalBottomSheet<void>(
-      context: context,
-      builder: (sheetContext) => SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Padding(
-            padding: const EdgeInsets.all(DfSpacing.md),
-            child: Text(
-              sub.name,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(sheetContext).textTheme.titleMedium,
-            ),
-          ),
-          ListTile(
-            leading: const Icon(Icons.edit_outlined),
-            title: const Text('Rename'),
-            onTap: () async {
-              Navigator.pop(sheetContext);
-              final name = await promptForText(context, title: 'Rename subitem', initial: sub.name);
-              if (name == null || name.isEmpty || !context.mounted) return;
-              await _guard(context, () => actions.renameItem(sub.id, name));
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.copy_rounded),
-            title: const Text('Duplicate'),
-            onTap: () async {
-              Navigator.pop(sheetContext);
-              await _guard(context, () => actions.duplicateItem(sub.id));
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.archive_outlined),
-            title: const Text('Archive'),
-            onTap: () async {
-              Navigator.pop(sheetContext);
-              await _guard(context, () => actions.archiveItem(sub.id));
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.delete_outline_rounded, color: DfColors.danger),
-            title: const Text('Delete', style: TextStyle(color: DfColors.danger)),
-            onTap: () async {
-              Navigator.pop(sheetContext);
-              final confirmed = await _confirm(
-                context,
-                title: 'Delete "${sub.name}"?',
-                message: 'It moves to the trash and is deleted for good after 30 days.',
-                destructive: true,
-              );
-              if (!confirmed || !context.mounted) return;
-              await _guard(context, () => actions.trashItem(sub.id));
-            },
-          ),
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: context.l10n.boardScreenUpdatesCount(count),
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.only(left: DfSpacing.xs),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          const Icon(Icons.chat_bubble_outline_rounded, size: 14, color: DfColors.textTertiary),
+          const SizedBox(width: 2),
+          Text(DfFormat.number(context, count), style: Theme.of(context).textTheme.labelSmall),
         ]),
       ),
     );
   }
 }
 
+// ------------------------------------------------------------- item actions
+
+void _openItem(BuildContext context, BoardItem item, ValueChanged<BoardItem>? onOpenItem) {
+  if (onOpenItem != null) {
+    onOpenItem(item);
+  } else {
+    context.push('/items/${item.id}');
+  }
+}
+
+/// Opens the cell editor for [column] on [target] and writes the result.
+Future<void> _editBoardCell(
+  BuildContext context,
+  WidgetRef ref, {
+  required BoardDetail board,
+  required BoardTableActions actions,
+  required String? meUserId,
+  required BoardColumn column,
+  required BoardItem target,
+}) async {
+  // Assignment is account-scoped, so the picker offers account members rather
+  // than only those explicitly added to this board.
+  final assignable = await ref.read(assignableMembersProvider.future).catchError((Object _) => board.members);
+  if (!context.mounted) return;
+
+  final result = await editCell(
+    context: context,
+    column: column,
+    item: target,
+    members: assignable,
+    meUserId: meUserId,
+    files: ref.read(itemRepositoryProvider),
+  );
+  if (!context.mounted) return;
+  if (result.changed) {
+    await _guard(
+      context,
+      () => actions.setCell(itemId: target.id, columnId: column.id, value: result.value),
+    );
+  }
+  if (result.refresh && context.mounted) await _guard(context, actions.refresh);
+}
+
+Future<void> _promptAddSubitem(BuildContext context, BoardTableActions actions, BoardItem parent) async {
+  final name = await promptForText(
+    context,
+    title: context.l10n.boardScreenNewSubitem,
+    hint: context.l10n.boardScreenSubitemName,
+  );
+  if (name == null || name.isEmpty || !context.mounted) return;
+  await _guard(context, () async {
+    await actions.addSubitem(parentItemId: parent.id, name: name);
+  });
+}
+
+Future<void> _promptRenameItem(BuildContext context, BoardTableActions actions, BoardItem item, {bool sub = false}) async {
+  final l10n = context.l10n;
+  final name = await promptForText(
+    context,
+    title: sub ? l10n.boardScreenRenameSubitem : l10n.boardScreenRenameItem,
+    initial: item.name,
+  );
+  if (name == null || name.isEmpty || name == item.name || !context.mounted) return;
+  await _guard(context, () => actions.renameItem(item.id, name));
+}
+
+/// One entry of an item's action menu — shared by the long-press sheet and
+/// the right-click context menu so both always offer the same actions.
+class _ItemAction {
+  const _ItemAction({
+    required this.icon,
+    required this.label,
+    required this.run,
+    this.subtitle,
+    this.destructive = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final String? subtitle;
+  final bool destructive;
+
+  /// Runs after the menu has closed.
+  final Future<void> Function() run;
+}
+
+List<_ItemAction> _itemActions(
+  BuildContext context,
+  WidgetRef ref, {
+  required BoardDetail board,
+  required BoardGroup group,
+  required BoardItem item,
+  required BoardTableActions actions,
+  required VoidCallback onOpen,
+  required Future<void> Function() onAddSubitem,
+}) {
+  final l10n = context.l10n;
+  return [
+    _ItemAction(icon: Icons.open_in_new_rounded, label: l10n.boardScreenOpenItem, run: () async => onOpen()),
+    _ItemAction(
+      icon: Icons.edit_outlined,
+      label: l10n.commonRename,
+      run: () => _promptRenameItem(context, actions, item),
+    ),
+    _ItemAction(
+      icon: Icons.copy_rounded,
+      label: l10n.commonDuplicate,
+      run: () => _guard(context, () => actions.duplicateItem(item.id)),
+    ),
+    _ItemAction(icon: Icons.subdirectory_arrow_right_rounded, label: l10n.boardScreenAddSubitem, run: onAddSubitem),
+    _ItemAction(
+      icon: Icons.drive_file_move_outlined,
+      label: l10n.boardScreenMoveToGroup,
+      run: () async {
+        final target = await _pickGroup(context, board, exclude: group.id);
+        if (target == null || !context.mounted) return;
+        await _guard(context, () => actions.moveItem(itemId: item.id, groupId: target));
+      },
+    ),
+    _ItemAction(
+      icon: Icons.swap_horiz_rounded,
+      label: l10n.boardScreenMoveToBoard,
+      run: () async {
+        final moved = await showMoveItemToBoardFlow(context, ref, item: item, board: board);
+        if (moved && context.mounted) await _guard(context, actions.refresh);
+      },
+    ),
+    _ItemAction(
+      icon: Icons.archive_outlined,
+      label: l10n.commonArchive,
+      subtitle: l10n.boardScreenArchiveSubtitle,
+      run: () => _guard(context, () => actions.archiveItem(item.id)),
+    ),
+    _ItemAction(
+      icon: Icons.delete_outline_rounded,
+      label: l10n.commonDelete,
+      destructive: true,
+      run: () async {
+        final confirmed = await _confirm(
+          context,
+          title: l10n.boardScreenDeleteNamed(item.name),
+          message: l10n.boardScreenDeleteItemBody(item.subitems.length),
+          destructive: true,
+        );
+        if (!confirmed || !context.mounted) return;
+        await _guard(context, () => actions.trashItem(item.id));
+      },
+    ),
+  ];
+}
+
+List<_ItemAction> _subitemActions(BuildContext context, {required BoardItem sub, required BoardTableActions actions}) {
+  final l10n = context.l10n;
+  return [
+    _ItemAction(
+      icon: Icons.edit_outlined,
+      label: l10n.commonRename,
+      run: () => _promptRenameItem(context, actions, sub, sub: true),
+    ),
+    _ItemAction(
+      icon: Icons.copy_rounded,
+      label: l10n.commonDuplicate,
+      run: () => _guard(context, () => actions.duplicateItem(sub.id)),
+    ),
+    _ItemAction(
+      icon: Icons.archive_outlined,
+      label: l10n.commonArchive,
+      run: () => _guard(context, () => actions.archiveItem(sub.id)),
+    ),
+    _ItemAction(
+      icon: Icons.delete_outline_rounded,
+      label: l10n.commonDelete,
+      destructive: true,
+      run: () async {
+        final confirmed = await _confirm(
+          context,
+          title: l10n.boardScreenDeleteNamed(sub.name),
+          message: l10n.boardScreenDeleteItemBody(0),
+          destructive: true,
+        );
+        if (!confirmed || !context.mounted) return;
+        await _guard(context, () => actions.trashItem(sub.id));
+      },
+    ),
+  ];
+}
+
+Future<void> _showActionSheet(BuildContext context, String title, List<_ItemAction> entries) async {
+  final picked = await showModalBottomSheet<_ItemAction>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (sheetContext) => ListView(shrinkWrap: true, children: [
+      Padding(
+        padding: const EdgeInsets.all(DfSpacing.md),
+        child: Text(
+          title,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(sheetContext).textTheme.titleMedium,
+        ),
+      ),
+      for (final entry in entries)
+        ListTile(
+          leading: Icon(entry.icon, color: entry.destructive ? DfColors.danger : null),
+          title: Text(entry.label, style: entry.destructive ? const TextStyle(color: DfColors.danger) : null),
+          subtitle: entry.subtitle == null ? null : Text(entry.subtitle!),
+          onTap: () => Navigator.pop(sheetContext, entry),
+        ),
+    ]),
+  );
+  await picked?.run();
+}
+
+Future<void> _showActionContextMenu(BuildContext context, Offset globalPosition, List<_ItemAction> entries) async {
+  final overlay = Overlay.of(context).context.findRenderObject()! as RenderBox;
+  final local = overlay.globalToLocal(globalPosition);
+  final picked = await showMenu<_ItemAction>(
+    context: context,
+    position: RelativeRect.fromRect(local & const Size(1, 1), Offset.zero & overlay.size),
+    items: [
+      for (final entry in entries) ...[
+        if (entry.destructive) const PopupMenuDivider(),
+        PopupMenuItem(
+          value: entry,
+          child: Row(children: [
+            Icon(entry.icon, size: 18, color: entry.destructive ? DfColors.danger : DfColors.textSecondary),
+            const SizedBox(width: DfSpacing.sm),
+            Flexible(
+              child: Text(entry.label, style: entry.destructive ? const TextStyle(color: DfColors.danger) : null),
+            ),
+          ]),
+        ),
+      ],
+    ],
+  );
+  await picked?.run();
+}
+
 Future<String?> _pickGroup(BuildContext context, BoardDetail board, {String? exclude}) {
   final options = board.groups.where((g) => g.id != exclude).toList();
   if (options.isEmpty) {
-    showDfToast(context, 'There is no other group to move to', icon: Icons.info_outline_rounded);
+    showDfToast(context, context.l10n.boardScreenNoOtherGroup, icon: Icons.info_outline_rounded);
     return Future.value(null);
   }
   return showModalBottomSheet<String>(
@@ -1580,7 +1848,7 @@ Future<String?> _pickGroup(BuildContext context, BoardDetail board, {String? exc
         children: [
           Padding(
             padding: const EdgeInsets.all(DfSpacing.md),
-            child: Text('Move to', style: Theme.of(sheetContext).textTheme.titleMedium),
+            child: Text(sheetContext.l10n.boardScreenMoveTo, style: Theme.of(sheetContext).textTheme.titleMedium),
           ),
           for (final group in options)
             ListTile(
@@ -1653,7 +1921,7 @@ class _AddItemRowState extends State<_AddItemRow> {
           child: Row(children: [
             const Icon(Icons.add_rounded, size: 18, color: DfColors.textTertiary),
             const SizedBox(width: DfSpacing.xs),
-            Text('Add item', style: Theme.of(context).textTheme.bodySmall),
+            Text(context.l10n.boardScreenAddItem, style: Theme.of(context).textTheme.bodySmall),
           ]),
         ),
       );
@@ -1669,8 +1937,8 @@ class _AddItemRowState extends State<_AddItemRow> {
             autofocus: true,
             textInputAction: TextInputAction.done,
             style: Theme.of(context).textTheme.bodyMedium,
-            decoration: const InputDecoration(
-              hintText: 'Item name',
+            decoration: InputDecoration(
+              hintText: context.l10n.boardScreenItemName,
               border: InputBorder.none,
               enabledBorder: InputBorder.none,
               focusedBorder: InputBorder.none,
@@ -1683,12 +1951,12 @@ class _AddItemRowState extends State<_AddItemRow> {
         ),
         IconButton(
           icon: const Icon(Icons.check_rounded, color: DfColors.success),
-          tooltip: 'Add',
+          tooltip: context.l10n.commonAdd,
           onPressed: () => _submit(keepOpen: false),
         ),
         IconButton(
           icon: const Icon(Icons.close_rounded, color: DfColors.textTertiary),
-          tooltip: 'Cancel',
+          tooltip: context.l10n.commonCancel,
           onPressed: () {
             _controller.clear();
             setState(() => _editing = false);
@@ -1715,7 +1983,7 @@ class _BoardError extends StatelessWidget {
           const SizedBox(height: DfSpacing.sm),
           Text(message, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: DfSpacing.md),
-          DfButton(label: 'Try again', variant: DfButtonVariant.tonal, expand: false, onPressed: onRetry),
+          DfButton(label: context.l10n.commonTryAgain, variant: DfButtonVariant.tonal, expand: false, onPressed: onRetry),
         ]),
       ),
     );
@@ -1735,11 +2003,14 @@ Future<bool> _confirm(
       title: Text(title, style: Theme.of(dialogContext).textTheme.titleMedium),
       content: Text(message, style: Theme.of(dialogContext).textTheme.bodyMedium),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext, false),
+          child: Text(dialogContext.l10n.commonCancel),
+        ),
         TextButton(
           onPressed: () => Navigator.pop(dialogContext, true),
           child: Text(
-            confirmLabel ?? (destructive ? 'Delete' : 'Confirm'),
+            confirmLabel ?? (destructive ? dialogContext.l10n.commonDelete : dialogContext.l10n.commonConfirm),
             style: TextStyle(color: destructive ? DfColors.danger : DfColors.primary),
           ),
         ),

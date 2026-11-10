@@ -7,3 +7,5 @@ export * from './notifications';
 export * from './templates';
 export * from './feedback';
 export * from './search';
+export * from './events';
+export * from './automations';

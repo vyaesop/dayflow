@@ -1,6 +1,6 @@
 import { BadRequestException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { and, asc, count, eq, inArray, isNull, sql } from 'drizzle-orm';
-import { Database, DRIZZLE } from '../../db/db.module';
+import { Database, DRIZZLE, type Executor } from '../../db/db.module';
 import { itemIsLive } from '../../db/live';
 import {
   accountMembers,
@@ -15,14 +15,14 @@ import {
 } from '../../db/schema';
 import type { AuthContext } from '../../common/auth-context';
 import { BoardContextService, type ItemRow } from '../access/board-context.service';
+import { EventsService } from '../events/events.service';
+import type { EventInput } from '../events/event-types';
 import { NotifierService } from '../notifications/notifier.service';
-import { RealtimeGateway, type BoardEvent } from '../realtime/realtime.gateway';
 import { planColumnMapping, remapCellValue } from './board-transfer';
 import { assignedUserIds, defaultSettingsFor, normalizeColumnValue, type ColumnSettings } from './column-values';
+import { bumpVersion, itemVersionGuard, StaleVersionError, staleVersionConflict } from './concurrency';
 import { neighboursFor, needsRebalance, positionAtEnd, positionBetween, rebalanced } from './positioning';
 import { presentItem, type ItemPayload } from './presenters';
-
-type Executor = Database | Parameters<Parameters<Database['transaction']>[0]>[0];
 
 export type BatchAction = 'archive' | 'trash' | 'restore' | 'duplicate' | 'move' | 'set_cell' | 'delete_permanent';
 
@@ -36,18 +36,22 @@ const DEFAULT_SUBITEM_COLUMNS = [
 /**
  * Item-level writes: items and subitems, cells, archive/trash/restore,
  * duplicate, batch actions and moving items between boards.
+ *
+ * Every write runs in one transaction that also records its domain events
+ * (realtime, automations and webhooks are fed from those) and any in-app
+ * notifications, so none of them can exist for a change that rolled back.
  */
 @Injectable()
 export class ItemWritesService {
   constructor(
     @Inject(DRIZZLE) private readonly db: Database,
-    private readonly realtime: RealtimeGateway,
+    private readonly events: EventsService,
     private readonly notifier: NotifierService,
     private readonly ctx: BoardContextService,
   ) {}
 
-  private emit(auth: AuthContext, event: BoardEvent): void {
-    this.realtime.publish(event, { accountId: auth.accountId, exceptUserId: auth.userId });
+  private record(tx: Executor, auth: AuthContext, input: EventInput): Promise<unknown> {
+    return this.events.record(tx, auth, input);
   }
 
   // --------------------------------------------------------------------- items
@@ -65,7 +69,7 @@ export class ItemWritesService {
       .limit(1);
     if (!group) throw new NotFoundException('Group not found on this board');
 
-    const item = await this.db.transaction(async (tx) => {
+    const payload = await this.events.transaction(async (tx) => {
       const ordered = await this.siblings(tx, { groupId: dto.groupId, parentItemId: null });
       const position =
         dto.afterItemId === undefined
@@ -90,12 +94,12 @@ export class ItemWritesService {
         event: 'item_created',
         payload: { name: row.name, groupId: dto.groupId },
       });
-      return row;
+      const created = presentItem(row, {}, 0);
+      await this.record(tx, auth, { type: 'item.created', boardId, itemId: row.id, payload: { groupId: dto.groupId, item: created } });
+      return created;
     });
 
     await this.touchBoard(boardId);
-    const payload = presentItem(item, {}, 0);
-    this.emit(auth, { type: 'item.created', boardId, groupId: dto.groupId, item: payload });
     return payload;
   }
 
@@ -104,8 +108,8 @@ export class ItemWritesService {
     const parent = await this.ctx.writableItem(auth, parentId);
     if (parent.parentItemId) throw new BadRequestException('Subitems cannot have subitems of their own');
 
-    const item = await this.db.transaction(async (tx) => {
-      await this.ensureSubitemColumns(tx, parent.boardId);
+    const payload = await this.events.transaction(async (tx) => {
+      const columnsCreated = await this.ensureSubitemColumns(tx, parent.boardId);
       const ordered = await this.siblings(tx, { groupId: parent.groupId, parentItemId: parent.id });
       const position =
         dto.afterItemId === undefined
@@ -131,42 +135,60 @@ export class ItemWritesService {
         event: 'item_created',
         payload: { name: row.name, groupId: parent.groupId, parentItemId: parent.id, parentName: parent.name },
       });
+      // The parent's own fields are untouched, so its version stays put.
       await tx.update(items).set({ updatedAt: new Date(), updatedByUserId: auth.userId }).where(eq(items.id, parent.id));
-      return row;
+      const created = presentItem(row, {}, 0);
+      await this.record(tx, auth, {
+        type: 'item.created',
+        boardId: parent.boardId,
+        itemId: row.id,
+        payload: { groupId: parent.groupId, item: created },
+      });
+      if (columnsCreated) {
+        // Other viewers need the new subitem column set.
+        await this.record(tx, auth, { type: 'board.updated', boardId: parent.boardId, payload: { patch: { subitemColumns: true } } });
+      }
+      return created;
     });
 
     await this.touchBoard(parent.boardId);
-    const payload = presentItem(item, {}, 0);
-    this.emit(auth, { type: 'item.created', boardId: parent.boardId, groupId: parent.groupId, item: payload });
-    // Columns may have just been created; other viewers need the new column set.
-    this.emit(auth, { type: 'board.updated', boardId: parent.boardId, patch: { subitemColumns: true } });
     return payload;
   }
 
-  async renameItem(auth: AuthContext, itemId: string, name: string) {
+  /** Renames an item; with `expectedVersion`, only if nobody changed it since (409 otherwise). */
+  async renameItem(auth: AuthContext, itemId: string, name: string, expectedVersion?: number) {
     const item = await this.ctx.writableItem(auth, itemId);
-    const [updated] = await this.db
-      .update(items)
-      .set({ name: name.trim(), updatedAt: new Date(), updatedByUserId: auth.userId })
-      .where(eq(items.id, itemId))
-      .returning();
-    if (updated.name !== item.name) {
-      await this.db.insert(activityLog).values({
-        boardId: item.boardId,
-        itemId,
-        actorUserId: auth.userId,
-        event: 'item_renamed',
-        payload: { from: item.name, to: updated.name },
-      });
-    }
+    const updated = await this.guardVersion(itemId, () =>
+      this.events.transaction(async (tx) => {
+        const [row] = await tx
+          .update(items)
+          .set({ name: name.trim(), updatedAt: new Date(), updatedByUserId: auth.userId, version: bumpVersion() })
+          .where(itemVersionGuard(itemId, expectedVersion))
+          .returning();
+        if (!row) throw new StaleVersionError(itemId);
+        if (row.name !== item.name) {
+          await tx.insert(activityLog).values({
+            boardId: item.boardId,
+            itemId,
+            actorUserId: auth.userId,
+            event: 'item_renamed',
+            payload: { from: item.name, to: row.name },
+          });
+        }
+        await this.record(tx, auth, {
+          type: 'item.updated',
+          boardId: item.boardId,
+          itemId,
+          payload: {
+            itemId,
+            patch: { name: row.name, updatedAt: row.updatedAt.toISOString(), updatedByUserId: auth.userId, version: row.version },
+          },
+        });
+        return row;
+      }),
+    );
     await this.touchBoard(item.boardId);
-    this.emit(auth, {
-      type: 'item.updated',
-      boardId: item.boardId,
-      itemId,
-      patch: { name: updated.name, updatedAt: updated.updatedAt.toISOString(), updatedByUserId: auth.userId },
-    });
-    return { id: updated.id, name: updated.name };
+    return { id: updated.id, name: updated.name, version: updated.version };
   }
 
   /**
@@ -188,7 +210,7 @@ export class ItemWritesService {
       if (!group) throw new NotFoundException('Target group is not on this board');
     }
 
-    await this.db.transaction(async (tx) => {
+    await this.events.transaction(async (tx) => {
       await this.place(tx, auth, item, targetGroupId, dto.afterItemId === undefined ? null : dto.afterItemId);
       if (targetGroupId !== item.groupId) {
         await tx.insert(activityLog).values({
@@ -199,26 +221,35 @@ export class ItemWritesService {
           payload: { from: item.groupId, to: targetGroupId, name: item.name },
         });
       }
+      await this.record(tx, auth, {
+        type: 'item.moved',
+        boardId: item.boardId,
+        itemId,
+        payload: { itemId, groupId: targetGroupId, fromGroupId: item.groupId },
+      });
     });
     await this.touchBoard(item.boardId);
-    this.emit(auth, { type: 'item.moved', boardId: item.boardId, itemId, groupId: targetGroupId });
     return { ok: true as const };
   }
 
   async archiveItem(auth: AuthContext, itemId: string) {
     const item = await this.ctx.writableItem(auth, itemId);
-    await this.db.transaction((tx) => this.archiveRows(tx, auth, [item], 'archive'));
+    await this.events.transaction(async (tx) => {
+      await this.archiveRows(tx, auth, [item], 'archive');
+      await this.record(tx, auth, { type: 'item.deleted', boardId: item.boardId, itemId, payload: { itemId, reason: 'archived' } });
+    });
     await this.touchBoard(item.boardId);
-    this.emit(auth, { type: 'item.deleted', boardId: item.boardId, itemId });
     return { ok: true as const };
   }
 
   async trashItem(auth: AuthContext, itemId: string) {
     const item = await this.ctx.writableItem(auth, itemId, { includeInactive: true });
     if (item.trashedAt) return { ok: true as const };
-    await this.db.transaction((tx) => this.archiveRows(tx, auth, [item], 'trash'));
+    await this.events.transaction(async (tx) => {
+      await this.archiveRows(tx, auth, [item], 'trash');
+      await this.record(tx, auth, { type: 'item.deleted', boardId: item.boardId, itemId, payload: { itemId, reason: 'trashed' } });
+    });
     await this.touchBoard(item.boardId);
-    this.emit(auth, { type: 'item.deleted', boardId: item.boardId, itemId });
     return { ok: true as const };
   }
 
@@ -236,10 +267,13 @@ export class ItemWritesService {
         throw new BadRequestException('Restore the parent item first');
       }
     }
-    await this.db.transaction((tx) => this.restoreRows(tx, auth, [item]));
+    const payload = await this.events.transaction(async (tx) => {
+      await this.restoreRows(tx, auth, [item]);
+      const restored = await this.loadItemPayload(itemId, tx);
+      await this.record(tx, auth, { type: 'item.created', boardId: item.boardId, itemId, payload: { groupId: item.groupId, item: restored, source: 'restored' } });
+      return restored;
+    });
     await this.touchBoard(item.boardId);
-    const payload = await this.loadItemPayload(itemId);
-    this.emit(auth, { type: 'item.created', boardId: item.boardId, groupId: item.groupId, item: payload });
     return payload;
   }
 
@@ -250,17 +284,23 @@ export class ItemWritesService {
     if (!(await this.ctx.isBoardManager(auth, item.boardId))) {
       throw new ForbiddenException('Only board owners can permanently delete items');
     }
-    await this.db.delete(items).where(eq(items.id, itemId));
+    await this.events.transaction(async (tx) => {
+      await tx.delete(items).where(eq(items.id, itemId));
+      await this.record(tx, auth, { type: 'item.deleted', boardId: item.boardId, itemId, payload: { itemId, reason: 'deleted' } });
+    });
     return { ok: true as const };
   }
 
   /** Copies an item, its cell values and its subitems directly below the original. */
   async duplicateItem(auth: AuthContext, itemId: string): Promise<ItemPayload> {
     const item = await this.ctx.writableItem(auth, itemId);
-    const copyId = await this.db.transaction((tx) => this.duplicateRow(tx, auth, item));
+    const payload = await this.events.transaction(async (tx) => {
+      const copyId = await this.duplicateRow(tx, auth, item);
+      const copy = await this.loadItemPayload(copyId, tx);
+      await this.record(tx, auth, { type: 'item.created', boardId: item.boardId, itemId: copyId, payload: { groupId: item.groupId, item: copy } });
+      return copy;
+    });
     await this.touchBoard(item.boardId);
-    const payload = await this.loadItemPayload(copyId);
-    this.emit(auth, { type: 'item.created', boardId: item.boardId, groupId: item.groupId, item: payload });
     return payload;
   }
 
@@ -269,9 +309,10 @@ export class ItemWritesService {
   /**
    * Sets or clears one cell. The value shape is validated against the column
    * type, files columns are checked against the item's own files, and
-   * assigning a person notifies them.
+   * assigning a person notifies them. With `expectedVersion`, the write only
+   * applies to the item version the client last saw (409 otherwise).
    */
-  async setCellValue(auth: AuthContext, itemId: string, columnId: string, raw: unknown) {
+  async setCellValue(auth: AuthContext, itemId: string, columnId: string, raw: unknown, expectedVersion?: number) {
     const item = await this.ctx.writableItem(auth, itemId);
     const [column] = await this.db
       .select()
@@ -284,24 +325,23 @@ export class ItemWritesService {
       throw new BadRequestException(`That column belongs to the board's ${column.scope}, not its ${expectedScope}`);
     }
 
-    const result = await this.db.transaction((tx) => this.writeCell(tx, auth, item, column, raw));
+    const result = await this.guardVersion(itemId, () =>
+      this.events.transaction(async (tx) => {
+        const written = await this.writeCell(tx, auth, item, column, raw, expectedVersion);
+        await this.notifyNewAssignees(tx, auth, {
+          boardId: item.boardId,
+          itemId,
+          itemName: item.name,
+          columnType: column.type,
+          previous: written.previous,
+          next: written.value,
+        });
+        await this.recordCellChange(tx, auth, item, column, written);
+        return written;
+      }),
+    );
     await this.touchBoard(item.boardId);
-    await this.notifyNewAssignees(auth, {
-      boardId: item.boardId,
-      itemId,
-      itemName: item.name,
-      columnType: column.type,
-      previous: result.previous,
-      next: result.value,
-    });
-    this.emit(auth, { type: 'cell.changed', boardId: item.boardId, itemId, columnId, value: result.value });
-    this.emit(auth, {
-      type: 'item.updated',
-      boardId: item.boardId,
-      itemId,
-      patch: { updatedAt: result.updatedAt.toISOString(), updatedByUserId: auth.userId },
-    });
-    return { columnId, value: result.value };
+    return { columnId, value: result.value, version: result.version };
   }
 
   // --------------------------------------------------------------------- batch
@@ -331,33 +371,14 @@ export class ItemWritesService {
     if (rows.length !== ids.length) throw new NotFoundException('Some items are not on this board');
 
     const live = rows.filter((r) => !r.archivedAt && !r.trashedAt);
-    let produced: string[] = [];
 
+    // Everything that can be refused is checked before the transaction opens.
+    let column: typeof columns.$inferSelect | undefined;
     switch (dto.action) {
-      case 'archive':
-        await this.db.transaction((tx) => this.archiveRows(tx, auth, live, 'archive'));
-        break;
-      case 'trash':
-        await this.db.transaction((tx) => this.archiveRows(tx, auth, rows.filter((r) => !r.trashedAt), 'trash'));
-        break;
-      case 'restore':
-        await this.db.transaction((tx) => this.restoreRows(tx, auth, rows.filter((r) => r.archivedAt || r.trashedAt)));
-        produced = rows.filter((r) => r.archivedAt || r.trashedAt).map((r) => r.id);
-        break;
-      case 'delete_permanent': {
+      case 'delete_permanent':
         if (!(await this.ctx.isBoardManager(auth, boardId))) {
           throw new ForbiddenException('Only board owners can permanently delete items');
         }
-        const trashed = rows.filter((r) => r.trashedAt).map((r) => r.id);
-        if (trashed.length) await this.db.delete(items).where(inArray(items.id, trashed));
-        break;
-      }
-      case 'duplicate':
-        produced = await this.db.transaction(async (tx) => {
-          const out: string[] = [];
-          for (const row of live) out.push(await this.duplicateRow(tx, auth, row));
-          return out;
-        });
         break;
       case 'move': {
         if (!dto.groupId) throw new BadRequestException('groupId is required to move items');
@@ -367,9 +388,59 @@ export class ItemWritesService {
           .where(and(eq(groups.id, dto.groupId), eq(groups.boardId, boardId)))
           .limit(1);
         if (!group) throw new NotFoundException('Target group is not on this board');
-        const movable = live.filter((r) => !r.parentItemId);
-        await this.db.transaction(async (tx) => {
-          for (const row of movable) {
+        break;
+      }
+      case 'set_cell':
+        if (!dto.columnId) throw new BadRequestException('columnId is required to set a cell');
+        [column] = await this.db
+          .select()
+          .from(columns)
+          .where(and(eq(columns.id, dto.columnId), eq(columns.boardId, boardId)))
+          .limit(1);
+        if (!column) throw new NotFoundException('Column not found on this board');
+        break;
+    }
+
+    const produced = await this.events.transaction(async (tx) => {
+      let out: string[] = [];
+      // Events are recorded after every row write: recording takes the board
+      // row lock, and item locks must always be taken before it (as single
+      // writes do), or a batch and a cell edit could deadlock.
+      const pending: EventInput[] = [];
+      switch (dto.action) {
+        case 'archive':
+        case 'trash': {
+          const targets = dto.action === 'archive' ? live : rows.filter((r) => !r.trashedAt);
+          await this.archiveRows(tx, auth, targets, dto.action);
+          for (const r of targets) {
+            pending.push({
+              type: 'item.deleted',
+              boardId,
+              itemId: r.id,
+              payload: { itemId: r.id, reason: dto.action === 'archive' ? 'archived' : 'trashed' },
+            });
+          }
+          break;
+        }
+        case 'restore': {
+          const targets = rows.filter((r) => r.archivedAt || r.trashedAt);
+          await this.restoreRows(tx, auth, targets);
+          out = targets.map((r) => r.id);
+          break;
+        }
+        case 'delete_permanent': {
+          const trashed = rows.filter((r) => r.trashedAt).map((r) => r.id);
+          if (trashed.length) await tx.delete(items).where(inArray(items.id, trashed));
+          for (const id of trashed) {
+            pending.push({ type: 'item.deleted', boardId, itemId: id, payload: { itemId: id, reason: 'deleted' } });
+          }
+          break;
+        }
+        case 'duplicate':
+          for (const row of live) out.push(await this.duplicateRow(tx, auth, row));
+          break;
+        case 'move':
+          for (const row of live.filter((r) => !r.parentItemId)) {
             if (row.groupId === dto.groupId) continue;
             await this.place(tx, auth, row, dto.groupId!, undefined);
             await tx.insert(activityLog).values({
@@ -379,40 +450,51 @@ export class ItemWritesService {
               event: 'item_moved',
               payload: { from: row.groupId, to: dto.groupId, name: row.name },
             });
+            pending.push({
+              type: 'item.moved',
+              boardId,
+              itemId: row.id,
+              payload: { itemId: row.id, groupId: dto.groupId!, fromGroupId: row.groupId },
+            });
           }
-        });
-        break;
-      }
-      case 'set_cell': {
-        if (!dto.columnId) throw new BadRequestException('columnId is required to set a cell');
-        const [column] = await this.db
-          .select()
-          .from(columns)
-          .where(and(eq(columns.id, dto.columnId), eq(columns.boardId, boardId)))
-          .limit(1);
-        if (!column) throw new NotFoundException('Column not found on this board');
-        const scoped = live.filter((r) => (r.parentItemId ? 'subitems' : 'items') === column.scope);
-        const results = await this.db.transaction(async (tx) => {
-          const out = [];
-          for (const row of scoped) out.push({ row, ...(await this.writeCell(tx, auth, row, column, dto.value ?? null)) });
-          return out;
-        });
-        for (const r of results) {
-          await this.notifyNewAssignees(auth, {
-            boardId,
-            itemId: r.row.id,
-            itemName: r.row.name,
-            columnType: column.type,
-            previous: r.previous,
-            next: r.value,
-          });
+          break;
+        case 'set_cell': {
+          const target = column!;
+          for (const row of live.filter((r) => (r.parentItemId ? 'subitems' : 'items') === target.scope)) {
+            const written = await this.writeCell(tx, auth, row, target, dto.value ?? null);
+            await this.notifyNewAssignees(tx, auth, {
+              boardId,
+              itemId: row.id,
+              itemName: row.name,
+              columnType: target.type,
+              previous: written.previous,
+              next: written.value,
+            });
+            pending.push({
+              type: 'cell.changed',
+              boardId,
+              itemId: row.id,
+              payload: {
+                itemId: row.id,
+                columnId: target.id,
+                columnType: target.type,
+                value: written.value,
+                previous: written.previous,
+                version: written.version,
+              },
+            });
+          }
+          break;
         }
-        break;
       }
-    }
+      // Per-item events for subscribers, then one summary event: clients
+      // refetch on it rather than replaying N changes.
+      pending.push({ type: 'board.updated', boardId, payload: { patch: { batch: dto.action } } });
+      await this.events.recordAll(tx, auth, pending);
+      return out;
+    });
 
     await this.touchBoard(boardId);
-    this.emit(auth, { type: 'board.updated', boardId, patch: { batch: dto.action } });
     const affected = dto.action === 'duplicate' || dto.action === 'restore' ? produced.length : rows.length;
     if (produced.length) {
       const payloads = await Promise.all(produced.map((id) => this.loadItemPayload(id)));
@@ -472,7 +554,16 @@ export class ItemWritesService {
       .where(and(eq(items.parentItemId, item.id), itemIsLive()))
       .orderBy(asc(items.position));
 
-    await this.db.transaction(async (tx) => {
+    await this.events.transaction(async (tx) => {
+      // Lock order matches every other write — the moving item rows first,
+      // then the board rows (both get an event, so a seq bump), boards in id
+      // order so two opposite moves cannot deadlock on each other.
+      await tx.execute(
+        sql`select id from ${items} where id = ${item.id} or parent_item_id = ${item.id} order by id for update`,
+      );
+      await tx.execute(
+        sql`select id from ${boards} where id in (${item.boardId}, ${target.id}) order by id for no key update`,
+      );
       if (subitemRows.length) await this.ensureSubitemColumns(tx, target.id);
       const targetCols = await tx.select().from(columns).where(eq(columns.boardId, target.id));
       const plan = planColumnMapping(sourceCols, targetCols);
@@ -504,12 +595,20 @@ export class ItemWritesService {
           serial: serial++,
           updatedAt: new Date(),
           updatedByUserId: auth.userId,
+          version: bumpVersion(),
         })
         .where(eq(items.id, item.id));
       for (const sub of subitemRows) {
         await tx
           .update(items)
-          .set({ boardId: target.id, groupId: dto.groupId, serial: serial++, updatedAt: new Date(), updatedByUserId: auth.userId })
+          .set({
+            boardId: target.id,
+            groupId: dto.groupId,
+            serial: serial++,
+            updatedAt: new Date(),
+            updatedByUserId: auth.userId,
+            version: bumpVersion(),
+          })
           .where(eq(items.id, sub.id));
       }
 
@@ -540,37 +639,41 @@ export class ItemWritesService {
           payload: { itemName: item.name, fromBoardId: item.boardId, fromBoardName: sourceBoard?.name ?? '', toBoardId: target.id },
         },
       ]);
+
+      await this.record(tx, auth, {
+        type: 'item.deleted',
+        boardId: item.boardId,
+        itemId: item.id,
+        payload: { itemId: item.id, reason: 'moved_to_board' },
+      });
+      const moved = await this.loadItemPayload(item.id, tx);
+      await this.record(tx, auth, { type: 'item.created', boardId: target.id, itemId: item.id, payload: { groupId: dto.groupId, item: moved, source: 'moved_to_board' } });
     });
 
     await Promise.all([this.touchBoard(item.boardId), this.touchBoard(target.id)]);
-    this.emit(auth, { type: 'item.deleted', boardId: item.boardId, itemId: item.id });
-    const payload = await this.loadItemPayload(item.id);
-    this.emit(auth, { type: 'item.created', boardId: target.id, groupId: dto.groupId, item: payload });
     return { itemId: item.id, boardId: target.id };
   }
 
   // -------------------------------------------------------------------- shared
 
   /** Full item payload with values and subitems, for realtime and responses. */
-  async loadItemPayload(itemId: string): Promise<ItemPayload> {
-    const [row] = await this.db.select().from(items).where(eq(items.id, itemId)).limit(1);
+  async loadItemPayload(itemId: string, exec: Executor = this.db): Promise<ItemPayload> {
+    const [row] = await exec.select().from(items).where(eq(items.id, itemId)).limit(1);
     if (!row) throw new NotFoundException('Item not found');
     const subRows = row.parentItemId
       ? []
-      : await this.db
+      : await exec
           .select()
           .from(items)
           .where(and(eq(items.parentItemId, itemId), itemIsLive()))
           .orderBy(asc(items.position));
     const ids = [itemId, ...subRows.map((s) => s.id)];
-    const [valueRows, updateCounts] = await Promise.all([
-      this.db.select().from(columnValues).where(inArray(columnValues.itemId, ids)),
-      this.db
-        .select({ itemId: updates.itemId, n: count() })
-        .from(updates)
-        .where(inArray(updates.itemId, ids))
-        .groupBy(updates.itemId),
-    ]);
+    const valueRows = await exec.select().from(columnValues).where(inArray(columnValues.itemId, ids));
+    const updateCounts = await exec
+      .select({ itemId: updates.itemId, n: count() })
+      .from(updates)
+      .where(inArray(updates.itemId, ids))
+      .groupBy(updates.itemId);
     const valuesFor = (id: string) => {
       const bag: Record<string, unknown> = {};
       for (const v of valueRows) if (v.itemId === id) bag[v.columnId] = v.value;
@@ -583,6 +686,51 @@ export class ItemWritesService {
       countFor(itemId),
       subRows.map((s) => presentItem(s, valuesFor(s.id), countFor(s.id))),
     );
+  }
+
+  /**
+   * Runs a versioned write; when it lost the race, answers 409 with the item
+   * as it stands now (read after the failed transaction rolled back).
+   */
+  private async guardVersion<T>(itemId: string, write: () => Promise<T>): Promise<T> {
+    try {
+      return await write();
+    } catch (err) {
+      if (err instanceof StaleVersionError) throw staleVersionConflict(await this.loadItemPayload(itemId));
+      throw err;
+    }
+  }
+
+  /** `cell.changed` plus the `item.updated` stamp older clients use to refresh "last updated". */
+  private async recordCellChange(
+    tx: Executor,
+    auth: AuthContext,
+    item: ItemRow,
+    column: typeof columns.$inferSelect,
+    written: { previous: Record<string, unknown> | null; value: Record<string, unknown> | null; updatedAt: Date; version: number },
+  ): Promise<void> {
+    await this.record(tx, auth, {
+      type: 'cell.changed',
+      boardId: item.boardId,
+      itemId: item.id,
+      payload: {
+        itemId: item.id,
+        columnId: column.id,
+        columnType: column.type,
+        value: written.value,
+        previous: written.previous,
+        version: written.version,
+      },
+    });
+    await this.record(tx, auth, {
+      type: 'item.updated',
+      boardId: item.boardId,
+      itemId: item.id,
+      payload: {
+        itemId: item.id,
+        patch: { updatedAt: written.updatedAt.toISOString(), updatedByUserId: auth.userId, version: written.version },
+      },
+    });
   }
 
   /** Live siblings: items in a group (top level) or under one parent. */
@@ -608,13 +756,13 @@ export class ItemWritesService {
     return Number(row?.next ?? 1);
   }
 
-  /** Creates the default subitem columns when a board has none yet. */
-  private async ensureSubitemColumns(exec: Executor, boardId: string): Promise<void> {
+  /** Creates the default subitem columns when a board has none yet; true when it did. */
+  private async ensureSubitemColumns(exec: Executor, boardId: string): Promise<boolean> {
     const [existing] = await exec
       .select({ n: count() })
       .from(columns)
       .where(and(eq(columns.boardId, boardId), eq(columns.scope, 'subitems')));
-    if (Number(existing?.n ?? 0) > 0) return;
+    if (Number(existing?.n ?? 0) > 0) return false;
     await exec.insert(columns).values(
       DEFAULT_SUBITEM_COLUMNS.map((spec, index) => ({
         boardId,
@@ -625,6 +773,7 @@ export class ItemWritesService {
         position: index + 1,
       })),
     );
+    return true;
   }
 
   /**
@@ -644,7 +793,7 @@ export class ItemWritesService {
     }
     const after = afterItemId === undefined ? (ordered.filter((i) => i.id !== item.id).at(-1)?.id ?? null) : afterItemId;
     const { before, after: next } = neighboursFor(ordered, after, item.id);
-    const stamp = { updatedAt: new Date(), updatedByUserId: auth.userId };
+    const stamp = { updatedAt: new Date(), updatedByUserId: auth.userId, version: bumpVersion() };
 
     if (needsRebalance(before, next)) {
       const ids = ordered.map((r) => r.id).filter((id) => id !== item.id);
@@ -671,12 +820,12 @@ export class ItemWritesService {
     const parents = rows.filter((r) => !r.parentItemId).map((r) => r.id);
     const now = new Date();
     const patch = mode === 'archive' ? { archivedAt: now } : { trashedAt: now };
-    await exec.update(items).set(patch).where(inArray(items.id, ids));
+    await exec.update(items).set({ ...patch, version: bumpVersion() }).where(inArray(items.id, ids));
     if (parents.length) {
       // Subitems follow their parent; ones already in the same state stay put.
       await exec
         .update(items)
-        .set(patch)
+        .set({ ...patch, version: bumpVersion() })
         .where(and(inArray(items.parentItemId, parents), isNull(mode === 'archive' ? items.archivedAt : items.trashedAt)));
     }
     await exec.insert(activityLog).values(
@@ -694,7 +843,7 @@ export class ItemWritesService {
     if (rows.length === 0) return;
     const ids = rows.map((r) => r.id);
     const parents = rows.filter((r) => !r.parentItemId).map((r) => r.id);
-    const patch = { archivedAt: null, trashedAt: null, updatedAt: new Date(), updatedByUserId: auth.userId };
+    const patch = { archivedAt: null, trashedAt: null, updatedAt: new Date(), updatedByUserId: auth.userId, version: bumpVersion() };
     await exec.update(items).set(patch).where(inArray(items.id, ids));
     if (parents.length) await exec.update(items).set(patch).where(inArray(items.parentItemId, parents));
     await exec.insert(activityLog).values(
@@ -777,13 +926,20 @@ export class ItemWritesService {
     }
   }
 
+  /**
+   * Writes one cell. The item row is updated (version bumped, and guarded by
+   * `expectedVersion` when given) before the value is read, so concurrent
+   * writers to the same item serialize on its row lock and `previous` is
+   * always the value this write replaced.
+   */
   private async writeCell(
     exec: Executor,
     auth: AuthContext,
     item: ItemRow,
     column: typeof columns.$inferSelect,
     raw: unknown,
-  ): Promise<{ previous: Record<string, unknown> | null; value: Record<string, unknown> | null; updatedAt: Date }> {
+    expectedVersion?: number,
+  ): Promise<{ previous: Record<string, unknown> | null; value: Record<string, unknown> | null; updatedAt: Date; version: number }> {
     const normalized = normalizeColumnValue(column.type, (column.settings ?? {}) as ColumnSettings, raw);
     if (column.type === 'files' && normalized) {
       const ids = normalized.fileIds as string[];
@@ -793,6 +949,14 @@ export class ItemWritesService {
         .where(and(inArray(files.id, ids), eq(files.itemId, item.id)));
       if (owned.length !== ids.length) throw new BadRequestException('Files cells may only reference files uploaded to this item');
     }
+
+    const updatedAt = new Date();
+    const [stamped] = await exec
+      .update(items)
+      .set({ updatedAt, updatedByUserId: auth.userId, version: bumpVersion() })
+      .where(itemVersionGuard(item.id, expectedVersion))
+      .returning({ version: items.version });
+    if (!stamped) throw new StaleVersionError(item.id);
 
     const [previous] = await exec
       .select({ value: columnValues.value })
@@ -811,8 +975,6 @@ export class ItemWritesService {
           set: { value: normalized, updatedByUserId: auth.userId, updatedAt: new Date() },
         });
     }
-    const updatedAt = new Date();
-    await exec.update(items).set({ updatedAt, updatedByUserId: auth.userId }).where(eq(items.id, item.id));
     await exec.insert(activityLog).values({
       boardId: item.boardId,
       itemId: item.id,
@@ -820,7 +982,12 @@ export class ItemWritesService {
       event: 'column_value_changed',
       payload: { columnId: column.id, columnTitle: column.title, from: previous?.value ?? null, to: normalized },
     });
-    return { previous: (previous?.value ?? null) as Record<string, unknown> | null, value: normalized, updatedAt };
+    return {
+      previous: (previous?.value ?? null) as Record<string, unknown> | null,
+      value: normalized,
+      updatedAt,
+      version: stamped.version,
+    };
   }
 
   /** Keeps `boards.updatedAt` meaningful — it orders the board lists. */
@@ -828,8 +995,9 @@ export class ItemWritesService {
     await this.db.update(boards).set({ updatedAt: new Date() }).where(eq(boards.id, boardId));
   }
 
-  /** Notifies people newly added to a people cell (never the actor themselves). */
+  /** Notifies people newly added to a people cell (never the actor themselves), in the write's transaction. */
   private async notifyNewAssignees(
+    exec: Executor,
     auth: AuthContext,
     ctx: {
       boardId: string;
@@ -844,7 +1012,7 @@ export class ItemWritesService {
     const added = assignedUserIds(ctx.columnType, ctx.next).filter((id) => !was.has(id) && id !== auth.userId);
     if (added.length === 0) return;
 
-    const members = await this.db
+    const members = await exec
       .select({ userId: accountMembers.userId })
       .from(accountMembers)
       .where(
@@ -856,7 +1024,7 @@ export class ItemWritesService {
       );
     if (members.length === 0) return;
 
-    const [board] = await this.db.select({ name: boards.name }).from(boards).where(eq(boards.id, ctx.boardId)).limit(1);
+    const [board] = await exec.select({ name: boards.name }).from(boards).where(eq(boards.id, ctx.boardId)).limit(1);
     await this.notifier.dispatch(
       members.map((m) => ({
         accountId: auth.accountId,
@@ -865,6 +1033,7 @@ export class ItemWritesService {
         actorUserId: auth.userId,
         payload: { boardId: ctx.boardId, boardName: board?.name ?? '', itemId: ctx.itemId, itemName: ctx.itemName },
       })),
+      { tx: exec },
     );
   }
 }
@@ -872,4 +1041,3 @@ export class ItemWritesService {
 function pair(n: { before: number | null; after: number | null }): [number | null, number | null] {
   return [n.before, n.after];
 }
-

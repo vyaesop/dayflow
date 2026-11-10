@@ -10,5 +10,6 @@ import { ItemsService } from './items.service';
   imports: [NotificationsModule, ActivityModule, FilesModule, QueryModule],
   controllers: [ItemsController],
   providers: [ItemsService],
+  exports: [ItemsService],
 })
 export class ItemsModule {}

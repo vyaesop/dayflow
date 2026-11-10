@@ -11,7 +11,7 @@ export default defineConfig({
     globals: false,
     globalSetup: ['test/integration/global-setup.ts'],
     testTimeout: 30_000,
-    hookTimeout: 120_000,
+    hookTimeout: 240_000,
     // One API + database for the whole run; files share it, so run them serially.
     fileParallelism: false,
   },

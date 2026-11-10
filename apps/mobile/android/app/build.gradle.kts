@@ -1,8 +1,22 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Release signing comes from android/key.properties (git-ignored; see
+// android/RELEASE_SIGNING.md). Without it, release builds fall back to the
+// debug key so `flutter run --release` keeps working — but such a build can
+// never be uploaded to Play, so the fallback is announced loudly.
+val keystoreProperties = Properties().apply {
+    val file = rootProject.file("key.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+val requiredSigningKeys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+val missingSigningKeys = requiredSigningKeys.filter { keystoreProperties.getProperty(it).isNullOrBlank() }
+val hasReleaseSigning = missingSigningKeys.isEmpty()
 
 android {
     namespace = "app.dayflow.dayflow"
@@ -27,13 +41,49 @@ android {
         versionName = flutter.versionName
     }
 
-    buildTypes {
-        release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                // storeFile is resolved relative to android/app, like the Flutter docs' example.
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
         }
     }
+
+    buildTypes {
+        release {
+            signingConfig = if (hasReleaseSigning) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
+        }
+    }
+}
+
+// Warn only when a release artifact is requested (flutter build → assembleRelease /
+// bundleRelease), so debug runs stay quiet.
+val buildingRelease = gradle.startParameter.taskNames.any { it.contains("Release", ignoreCase = true) }
+if (buildingRelease && !hasReleaseSigning) {
+    val reason = if (rootProject.file("key.properties").exists()) {
+        "android/key.properties is missing: ${missingSigningKeys.joinToString()}"
+    } else {
+        "android/key.properties was not found"
+    }
+    logger.warn(
+        """
+        |
+        |==================================================================
+        |  WARNING: RELEASE BUILD SIGNED WITH THE DEBUG KEY
+        |  $reason.
+        |  This APK/AAB cannot be published to Google Play.
+        |  See apps/mobile/android/RELEASE_SIGNING.md to set up a keystore.
+        |==================================================================
+        """.trimMargin(),
+    )
 }
 
 kotlin {

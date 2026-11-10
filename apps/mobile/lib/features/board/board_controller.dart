@@ -50,9 +50,16 @@ class BoardController extends AutoDisposeFamilyAsyncNotifier<BoardDetail, String
   /// for an older query is dropped instead of mixed in.
   int _generation = 0;
   Timer? _requery;
+  /// Versioned writes still awaiting the server, per item. While one is in
+  /// flight our own next write would carry a stale version, so it is sent
+  /// without one (last-writer-wins among this user's rapid edits).
+  final _inflight = <String, int>{};
 
   /// How often the board re-reads itself while the realtime link is down.
   static const pollInterval = Duration(seconds: 25);
+
+  /// Shown when a rename or cell write lost a race with someone else's change.
+  static const conflictMessage = 'Someone else changed this — reloaded';
 
   @override
   Future<BoardDetail> build(String boardId) async {
@@ -67,9 +74,9 @@ class BoardController extends AutoDisposeFamilyAsyncNotifier<BoardDetail, String
     // Visit tracking is best-effort and must not fail the load.
     _repo.recordVisit(boardId).ignore();
 
-    // Live updates from other people editing the same board. The server never
-    // echoes our own changes back, so these are always someone else's.
-    RealtimeClient.instance.subscribe(boardId);
+    // Live updates from everyone else editing the board — including this
+    // user's other devices and tabs; only this app instance's own writes are
+    // left out (matched by its client id).
     _live = RealtimeClient.instance.events
         .where((event) => event.boardId == boardId)
         .listen(_applyRemoteEvent);
@@ -87,7 +94,11 @@ class BoardController extends AutoDisposeFamilyAsyncNotifier<BoardDetail, String
       RealtimeClient.instance.unsubscribe(boardId);
     });
 
-    return _load(boardId);
+    final board = await _load(boardId);
+    // Subscribe from the snapshot's seq so nothing committed between the
+    // fetch and the subscription is lost (the server replays it).
+    RealtimeClient.instance.subscribe(boardId, sinceSeq: board.seq);
+    return board;
   }
 
   // ------------------------------------------------------------------- paging
@@ -283,6 +294,7 @@ class BoardController extends AutoDisposeFamilyAsyncNotifier<BoardDetail, String
             name: patch['name'] as String?,
             updatedAt: patch['updatedAt'] != null ? DateTime.tryParse(patch['updatedAt'] as String) : null,
             updatedByUserId: patch['updatedByUserId'] as String?,
+            version: event.version,
           ),
         ));
 
@@ -296,7 +308,10 @@ class BoardController extends AutoDisposeFamilyAsyncNotifier<BoardDetail, String
         final columnId = event.columnId;
         if (itemId == null || columnId == null || !event.hasValue) return;
         if (board.findItem(itemId) == null) return;
-        state = AsyncData(board.withItem(itemId, (item) => item.withCell(columnId, event.value)));
+        state = AsyncData(board.withItem(
+          itemId,
+          (item) => item.withCell(columnId, event.value).copyWith(version: event.version),
+        ));
 
       case 'group.created':
         final json = event.group;
@@ -353,15 +368,80 @@ class BoardController extends AutoDisposeFamilyAsyncNotifier<BoardDetail, String
       case 'column.moved':
       case 'views.changed':
       case 'board.updated':
+      // Too far behind to replay (or history was purged): start over.
+      case 'resync':
         unawaited(_refetch());
+
+      // Presence: who else has this board open right now.
+      case 'presence':
+        final list = event.data['viewers'] as List<dynamic>? ?? const [];
+        state = AsyncData(board.copyWith(
+          viewers: [for (final v in list) BoardViewer.fromJson(v as Map<String, dynamic>)],
+        ));
+
+      case 'presence.joined':
+        final json = event.data['user'] as Map<String, dynamic>?;
+        if (json == null) return;
+        final viewer = BoardViewer.fromJson(json);
+        if (board.viewers.any((v) => v.userId == viewer.userId)) return;
+        state = AsyncData(board.copyWith(viewers: [...board.viewers, viewer]));
+
+      case 'presence.left':
+        final userId = event.data['userId'] as String?;
+        state = AsyncData(board.copyWith(viewers: board.viewers.where((v) => v.userId != userId).toList()));
     }
   }
 
+  /// Re-reads the board, keeping live presence and advancing the realtime
+  /// resume point to the snapshot.
   Future<void> _refetch() async {
     try {
-      state = AsyncData(await _load(arg));
+      _adopt(await _load(arg));
     } on ApiException {
       // A failed background refetch leaves the last good state in place.
+    }
+  }
+
+  void _adopt(BoardDetail fresh) {
+    RealtimeClient.instance.noteSeq(fresh.id, fresh.seq);
+    state = AsyncData(fresh.copyWith(viewers: _board?.viewers));
+  }
+
+  /// After a 409: show the item exactly as the server has it now — from the
+  /// conflict response when it carries the item, else by re-reading the board.
+  Future<void> _reloadAfterConflict(String itemId, ApiException conflict) async {
+    final json = conflict.data?['item'];
+    final current = _board;
+    if (json is Map<String, dynamic> && current != null && current.findItem(itemId) != null) {
+      final fresh = BoardItem.fromJson(json);
+      state = AsyncData(current.withItem(itemId, (_) => fresh));
+      return;
+    }
+    await _refetch();
+  }
+
+  /// Runs a versioned item write: sends the version we hold (unless our own
+  /// earlier write is still in flight), and on a 409 — after the optimistic
+  /// change was rolled back — reloads the item and rethrows with
+  /// [conflictMessage] for the UI to show.
+  Future<T?> _versioned<T>(String itemId, Future<T?> Function(int? expectedVersion) run) async {
+    final pending = _inflight[itemId] ?? 0;
+    final known = _board?.findItem(itemId)?.version ?? 0;
+    final expected = pending == 0 && known > 0 ? known : null;
+    _inflight[itemId] = pending + 1;
+    try {
+      return await run(expected);
+    } on ApiException catch (e) {
+      if (!e.isConflict) rethrow;
+      await _reloadAfterConflict(itemId, e);
+      throw ApiException(conflictMessage, statusCode: 409, data: e.data);
+    } finally {
+      final left = (_inflight[itemId] ?? 1) - 1;
+      if (left <= 0) {
+        _inflight.remove(itemId);
+      } else {
+        _inflight[itemId] = left;
+      }
     }
   }
 
@@ -391,7 +471,7 @@ class BoardController extends AutoDisposeFamilyAsyncNotifier<BoardDetail, String
   Future<void> refresh() async {
     final board = _board;
     if (board == null) return;
-    state = AsyncData(await _load(board.id));
+    _adopt(await _load(board.id));
   }
 
   // -------------------------------------------------------------------- items
@@ -447,9 +527,17 @@ class BoardController extends AutoDisposeFamilyAsyncNotifier<BoardDetail, String
     return created;
   }
 
-  Future<void> renameItem(String itemId, String name) => _optimistic(
-        mutate: (board) => board.withItem(itemId, (item) => item.copyWith(name: name)),
-        call: () => _repo.renameItem(itemId, name),
+  Future<void> renameItem(String itemId, String name) => _versioned(
+        itemId,
+        (expected) => _optimistic<int?>(
+          mutate: (board) => board.withItem(itemId, (item) => item.copyWith(name: name)),
+          call: () => _repo.renameItem(itemId, name, expectedVersion: expected),
+          reconcile: (version) {
+            final current = _board;
+            if (current == null || version == null) return;
+            state = AsyncData(current.withItem(itemId, (item) => item.copyWith(version: version)));
+          },
+        ),
       );
 
   /// Archive: hidden from the board, kept indefinitely, restorable.
@@ -534,16 +622,22 @@ class BoardController extends AutoDisposeFamilyAsyncNotifier<BoardDetail, String
     required String columnId,
     required Map<String, dynamic>? value,
   }) async {
-    await _optimistic<Map<String, dynamic>?>(
-      mutate: (board) => board.withItem(itemId, (item) => item.withCell(columnId, value)),
-      call: () => _repo.setCellValue(itemId: itemId, columnId: columnId, value: value),
-      // The server canonicalises values (dropping empties, de-duplicating);
-      // adopt its version so the UI matches what was stored.
-      reconcile: (stored) {
-        final current = _board;
-        if (current == null) return;
-        state = AsyncData(current.withItem(itemId, (item) => item.withCell(columnId, stored)));
-      },
+    await _versioned(
+      itemId,
+      (expected) => _optimistic<({Map<String, dynamic>? value, int? version})>(
+        mutate: (board) => board.withItem(itemId, (item) => item.withCell(columnId, value)),
+        call: () => _repo.writeCell(itemId: itemId, columnId: columnId, value: value, expectedVersion: expected),
+        // The server canonicalises values (dropping empties, de-duplicating);
+        // adopt what was stored, and the item's new version.
+        reconcile: (stored) {
+          final current = _board;
+          if (current == null) return;
+          state = AsyncData(current.withItem(
+            itemId,
+            (item) => item.withCell(columnId, stored.value).copyWith(version: stored.version),
+          ));
+        },
+      ),
     );
   }
 

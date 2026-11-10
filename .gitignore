@@ -1,6 +1,7 @@
 # Node
 node_modules/
 dist/
+dist-scripts/
 *.tsbuildinfo
 .npm/
 
@@ -12,7 +13,16 @@ dist/
 # Local database (embedded postgres data dir)
 .pgdata/
 .uploads/
+backups/
 *.log
+
+# Production compose secrets (see docker-compose.prod.yml)
+.env.prod
+
+# Android release signing (see apps/mobile/android/RELEASE_SIGNING.md)
+*.jks
+*.keystore
+apps/mobile/android/key.properties
 
 # Flutter / Dart
 apps/mobile/.dart_tool/

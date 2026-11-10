@@ -1338,7 +1338,7 @@
             "bearer": []
           }
         ],
-        "summary": "Rename an item",
+        "summary": "Rename an item (409 with the current item when `expectedVersion` is stale)",
         "tags": [
           "boards"
         ]
@@ -1670,7 +1670,7 @@
             "bearer": []
           }
         ],
-        "summary": "Set or clear one cell value",
+        "summary": "Set or clear one cell value (409 with the current item when `expectedVersion` is stale)",
         "tags": [
           "boards"
         ]
@@ -2396,6 +2396,67 @@
         ]
       }
     },
+    "/v1/files/uploads": {
+      "post": {
+        "description": "Returns a presigned PUT URL and an uploadToken. PUT the bytes with the returned headers, then call POST /files/uploads/finalize. 404 when the server stores files itself — use multipart POST /files instead.",
+        "operationId": "FilesController_createDirectUpload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DirectUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start a direct-to-bucket upload (S3 storage only)",
+        "tags": [
+          "files"
+        ]
+      }
+    },
+    "/v1/files/uploads/finalize": {
+      "post": {
+        "operationId": "FilesController_finalizeDirectUpload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinalizeUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Verify a direct upload (size and type) and attach it",
+        "tags": [
+          "files"
+        ]
+      }
+    },
     "/v1/files/{id}/content": {
       "get": {
         "operationId": "FilesController_content",
@@ -2414,7 +2475,7 @@
             "description": ""
           }
         },
-        "summary": "File bytes (unauthenticated, unguessable-id access)",
+        "summary": "File bytes (unauthenticated, unguessable-id access); may redirect to object storage",
         "tags": [
           "files"
         ]
@@ -3442,9 +3503,400 @@
             "description": ""
           }
         },
-        "summary": "Health check (unauthenticated)",
+        "summary": "Liveness check (unauthenticated)",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/readyz": {
+      "get": {
+        "operationId": "HealthController_ready",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Readiness check: database reachable and not shutting down (unauthenticated)",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/v1/automations/recipes": {
+      "get": {
+        "operationId": "AutomationsController_recipes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Recipe catalog: fill-in-the-blank sentences that instantiate into rules",
+        "tags": [
+          "automations"
+        ]
+      }
+    },
+    "/v1/boards/{boardId}/automations": {
+      "get": {
+        "operationId": "AutomationsController_list",
+        "parameters": [
+          {
+            "name": "boardId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The board's automation rules (anyone who can see the board)",
+        "tags": [
+          "automations"
+        ]
+      },
+      "post": {
+        "operationId": "AutomationsController_create",
+        "parameters": [
+          {
+            "name": "boardId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "example": {
+                  "trigger": {
+                    "type": "item_created",
+                    "config": {}
+                  },
+                  "actions": [
+                    {
+                      "type": "assign_creator",
+                      "columnId": "…"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a rule from a config or from a recipe (board editors)",
+        "tags": [
+          "automations"
+        ]
+      }
+    },
+    "/v1/boards/{boardId}/automations/test": {
+      "post": {
+        "operationId": "AutomationsController_testDraft",
+        "parameters": [
+          {
+            "name": "boardId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Dry-run an unsaved rule against an item: `{ rule, itemId }`",
+        "tags": [
+          "automations"
+        ]
+      }
+    },
+    "/v1/boards/{boardId}/automation-runs": {
+      "get": {
+        "operationId": "AutomationsController_boardRuns",
+        "parameters": [
+          {
+            "name": "boardId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "before",
+            "required": false,
+            "in": "query",
+            "description": "ISO timestamp: runs started before it (paging)",
+            "schema": {}
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Recent automation runs on the board, newest first",
+        "tags": [
+          "automations"
+        ]
+      }
+    },
+    "/v1/automations/{id}": {
+      "get": {
+        "operationId": "AutomationsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "automations"
+        ]
+      },
+      "patch": {
+        "operationId": "AutomationsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Partial update; the resulting rule is revalidated as a whole",
+        "tags": [
+          "automations"
+        ]
+      },
+      "delete": {
+        "operationId": "AutomationsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "automations"
+        ]
+      }
+    },
+    "/v1/automations/{id}/enable": {
+      "post": {
+        "operationId": "AutomationsController_enable",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "automations"
+        ]
+      }
+    },
+    "/v1/automations/{id}/disable": {
+      "post": {
+        "operationId": "AutomationsController_disable",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "automations"
+        ]
+      }
+    },
+    "/v1/automations/{id}/runs": {
+      "get": {
+        "operationId": "AutomationsController_runs",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "before",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The rule's run log, newest first",
+        "tags": [
+          "automations"
+        ]
+      }
+    },
+    "/v1/automations/{id}/test": {
+      "post": {
+        "operationId": "AutomationsController_test",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Dry-run the saved rule against an item: `{ itemId }` — nothing is written",
+        "tags": [
+          "automations"
         ]
       }
     }
@@ -3914,6 +4366,10 @@
         "properties": {
           "name": {
             "type": "string"
+          },
+          "expectedVersion": {
+            "type": "number",
+            "description": "The item `version` this edit is based on; a mismatch answers 409 with the current item"
           }
         },
         "required": [
@@ -3961,6 +4417,10 @@
             "example": {
               "labelId": "done"
             }
+          },
+          "expectedVersion": {
+            "type": "number",
+            "description": "The item `version` this edit is based on; a mismatch answers 409 with the current item"
           }
         },
         "required": [
@@ -4157,6 +4617,51 @@
         },
         "required": [
           "message"
+        ]
+      },
+      "DirectUploadDto": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "description": "Attach to this item"
+          },
+          "updateId": {
+            "type": "string",
+            "description": "Attach to this update"
+          },
+          "columnId": {
+            "type": "string",
+            "description": "With itemId: put the file in this Files column cell"
+          },
+          "fileName": {
+            "type": "string",
+            "example": "spec.pdf"
+          },
+          "mimeType": {
+            "type": "string",
+            "example": "application/pdf"
+          },
+          "sizeBytes": {
+            "type": "number",
+            "description": "Exact byte size; verified against the bucket on finalize"
+          }
+        },
+        "required": [
+          "fileName",
+          "mimeType",
+          "sizeBytes"
+        ]
+      },
+      "FinalizeUploadDto": {
+        "type": "object",
+        "properties": {
+          "uploadToken": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "uploadToken"
         ]
       },
       "InviteMemberDto": {

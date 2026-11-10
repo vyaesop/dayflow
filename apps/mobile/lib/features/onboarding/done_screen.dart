@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/auth/auth_controller.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_button.dart';
 
 /// Confetti finale after signup, then into the app.
@@ -35,6 +36,7 @@ class _OnboardingDoneScreenState extends ConsumerState<OnboardingDoneScreen> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return Scaffold(
       body: Stack(children: [
         SafeArea(
@@ -49,15 +51,15 @@ class _OnboardingDoneScreenState extends ConsumerState<OnboardingDoneScreen> {
                 child: const Icon(Icons.check_rounded, color: Colors.white, size: 56),
               ),
               const SizedBox(height: DfSpacing.xl),
-              Text('Done!', style: text.displaySmall),
+              Text(l10n.onboardingDoneTitle, style: text.displaySmall),
               const SizedBox(height: DfSpacing.xs),
               Text(
-                'Your workspace is ready.\nLet’s get your work flowing.',
+                l10n.onboardingDoneSubtitle,
                 textAlign: TextAlign.center,
                 style: text.bodyMedium?.copyWith(color: DfColors.textSecondary),
               ),
               const Spacer(flex: 3),
-              DfButton(label: 'Start exploring', onPressed: _finish),
+              DfButton(label: l10n.onboardingStartExploring, onPressed: _finish),
               const SizedBox(height: DfSpacing.xl),
             ]),
           ),

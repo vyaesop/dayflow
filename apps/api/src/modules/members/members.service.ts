@@ -20,6 +20,7 @@ import {
 import type { AuthContext } from '../../common/auth-context';
 import type { Env } from '../../config/env';
 import { MailService } from '../mail/mail.service';
+import { EventsService } from '../events/events.service';
 import { NotifierService } from '../notifications/notifier.service';
 
 const INVITE_TTL_DAYS = 14;
@@ -59,6 +60,7 @@ export class MembersService {
     @Inject(DRIZZLE) private readonly db: Database,
     private readonly mail: MailService,
     private readonly notifier: NotifierService,
+    private readonly events: EventsService,
     config: ConfigService<Env, true>,
   ) {
     // Like the OTP echo, dev links (which carry the raw invite token) must
@@ -157,32 +159,39 @@ export class MembersService {
       if (alreadyMember) throw new ConflictException('That person is already in this account');
     }
 
-    // Re-inviting the same address replaces the outstanding invitation rather
-    // than piling up rows.
-    await this.db
-      .delete(invitations)
-      .where(
-        and(
-          eq(invitations.accountId, auth.accountId),
-          eq(invitations.email, normalized),
-          isNull(invitations.acceptedAt),
-        ),
-      );
-
     const token = randomBytes(32).toString('base64url');
     const expiresAt = new Date(Date.now() + INVITE_TTL_DAYS * 24 * 60 * 60 * 1000);
 
-    const [invitation] = await this.db
-      .insert(invitations)
-      .values({
-        accountId: auth.accountId,
-        email: normalized,
-        role,
-        invitedByUserId: auth.userId,
-        tokenHash: sha256(token),
-        expiresAt,
-      })
-      .returning();
+    const invitation = await this.events.transaction(async (tx) => {
+      // Re-inviting the same address replaces the outstanding invitation rather
+      // than piling up rows.
+      await tx
+        .delete(invitations)
+        .where(
+          and(
+            eq(invitations.accountId, auth.accountId),
+            eq(invitations.email, normalized),
+            isNull(invitations.acceptedAt),
+          ),
+        );
+
+      const [created] = await tx
+        .insert(invitations)
+        .values({
+          accountId: auth.accountId,
+          email: normalized,
+          role,
+          invitedByUserId: auth.userId,
+          tokenHash: sha256(token),
+          expiresAt,
+        })
+        .returning();
+      await this.events.record(tx, auth, {
+        type: 'account.invitation_created',
+        payload: { invitationId: created.id, email: created.email, role: created.role },
+      });
+      return created;
+    });
 
     const [account] = await this.db
       .select({ name: accounts.name })
@@ -270,7 +279,7 @@ export class MembersService {
       throw new ConflictException('You are already in this account');
     }
 
-    await this.db.transaction(async (tx) => {
+    await this.events.transaction(async (tx) => {
       await tx.insert(accountMembers).values({
         accountId: invitation.accountId,
         userId: auth.userId,
@@ -279,6 +288,12 @@ export class MembersService {
         lastUsedAt: new Date(),
       });
       await tx.update(invitations).set({ acceptedAt: new Date() }).where(eq(invitations.id, invitation.id));
+      // The joining user acts in the account they are joining, not their current one.
+      await this.events.record(
+        tx,
+        { accountId: invitation.accountId, userId: auth.userId, clientId: auth.clientId },
+        { type: 'account.member_joined', payload: { userId: auth.userId, role: invitation.role } },
+      );
     });
 
     const [account] = await this.db
@@ -304,12 +319,25 @@ export class MembersService {
       await this.assertNotLastAdmin(auth);
     }
 
-    const [updated] = await this.db
-      .update(accountMembers)
-      .set({ role })
-      .where(and(eq(accountMembers.accountId, auth.accountId), eq(accountMembers.userId, userId)))
-      .returning();
-    if (!updated) throw new NotFoundException('Member not found');
+    const updated = await this.events.transaction(async (tx) => {
+      const [before] = await tx
+        .select({ role: accountMembers.role })
+        .from(accountMembers)
+        .where(and(eq(accountMembers.accountId, auth.accountId), eq(accountMembers.userId, userId)))
+        .for('update')
+        .limit(1);
+      if (!before) throw new NotFoundException('Member not found');
+      const [row] = await tx
+        .update(accountMembers)
+        .set({ role })
+        .where(and(eq(accountMembers.accountId, auth.accountId), eq(accountMembers.userId, userId)))
+        .returning();
+      await this.events.record(tx, auth, {
+        type: 'account.member_role_changed',
+        payload: { userId, role, previousRole: before.role },
+      });
+      return row;
+    });
 
     const [profile] = await this.db
       .select({ fullName: userProfiles.fullName, avatarUrl: userProfiles.avatarUrl, email: users.email })
@@ -348,11 +376,15 @@ export class MembersService {
       await this.assertNotLastActiveAdmin(auth);
     }
 
-    const [updated] = await this.db
-      .update(accountMembers)
-      .set({ status })
-      .where(and(eq(accountMembers.accountId, auth.accountId), eq(accountMembers.userId, userId)))
-      .returning();
+    const updated = await this.events.transaction(async (tx) => {
+      const [row] = await tx
+        .update(accountMembers)
+        .set({ status })
+        .where(and(eq(accountMembers.accountId, auth.accountId), eq(accountMembers.userId, userId)))
+        .returning();
+      await this.events.record(tx, auth, { type: 'account.member_status_changed', payload: { userId, status } });
+      return row;
+    });
 
     const [profile] = await this.db
       .select({ fullName: userProfiles.fullName, avatarUrl: userProfiles.avatarUrl, email: users.email })
@@ -395,11 +427,14 @@ export class MembersService {
       await this.assertNotLastAdmin(auth);
     }
 
-    const deleted = await this.db
-      .delete(accountMembers)
-      .where(and(eq(accountMembers.accountId, auth.accountId), eq(accountMembers.userId, userId)))
-      .returning({ id: accountMembers.id });
-    if (deleted.length === 0) throw new NotFoundException('Member not found');
+    await this.events.transaction(async (tx) => {
+      const deleted = await tx
+        .delete(accountMembers)
+        .where(and(eq(accountMembers.accountId, auth.accountId), eq(accountMembers.userId, userId)))
+        .returning({ id: accountMembers.id });
+      if (deleted.length === 0) throw new NotFoundException('Member not found');
+      await this.events.record(tx, auth, { type: 'account.member_removed', payload: { userId } });
+    });
     return { ok: true };
   }
 

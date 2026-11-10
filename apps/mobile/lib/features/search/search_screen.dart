@@ -8,6 +8,8 @@ import '../../core/api/api_client.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/theme/tokens.dart';
 import '../../ui/widgets/df_avatar.dart';
+import '../../l10n/l10n.dart';
+import '../../ui/layout/adaptive.dart';
 import '../../ui/widgets/df_misc.dart';
 import 'search_models.dart';
 
@@ -86,7 +88,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           textInputAction: TextInputAction.search,
           onChanged: _onChanged,
           decoration: InputDecoration(
-            hintText: 'Search items, boards, updates, files, people',
+            hintText: context.l10n.searchHint,
             filled: false,
             border: InputBorder.none,
             enabledBorder: InputBorder.none,
@@ -95,7 +97,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 ? null
                 : IconButton(
                     icon: const Icon(Icons.close_rounded, size: 20),
-                    tooltip: 'Clear',
+                    tooltip: context.l10n.commonClear,
                     onPressed: () {
                       _query.clear();
                       _onChanged('');
@@ -115,7 +117,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           ),
         ],
       ),
-      body: Builder(builder: (context) {
+      body: DfMaxWidth(child: Builder(builder: (context) {
         if (_error != null) {
           return Center(
             child: Padding(
@@ -131,7 +133,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 const Icon(Icons.search_rounded, size: 32, color: DfColors.textTertiary),
                 const SizedBox(height: DfSpacing.xs),
-                Text('Type at least two characters', style: text.bodySmall),
+                Text(context.l10n.searchMinChars, style: text.bodySmall),
               ]),
             ),
           );
@@ -143,12 +145,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           return Center(
             child: Padding(
               padding: const EdgeInsets.all(DfSpacing.xl),
-              child: Text('No matches for "${_query.text.trim()}"', style: text.bodySmall),
+              child: Text(context.l10n.searchNoMatches(_query.text.trim()), style: text.bodySmall),
             ),
           );
         }
         return SearchResultsList(results: results);
-      }),
+      })),
     );
   }
 }
