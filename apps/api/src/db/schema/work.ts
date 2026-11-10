@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import {
   type AnyPgColumn,
   boolean,
@@ -14,6 +15,7 @@ import {
 import { boardRole, boardType, columnScope, columnType, viewType } from './enums';
 import { accounts } from './accounts';
 import { users } from './auth';
+import { tsvector } from './search';
 
 export const workspaces = pgTable(
   'workspaces',
@@ -48,8 +50,18 @@ export const boards = pgTable(
     trashedAt: timestamp('trashed_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+    /** Name (weight A) and description (weight B), maintained by Postgres for full-text search. */
+    searchVector: tsvector('search_vector').generatedAlwaysAs(
+      sql`setweight(to_tsvector('dayflow_search'::regconfig, coalesce("name", '')), 'A') || setweight(to_tsvector('dayflow_search'::regconfig, coalesce("description", '')), 'B')`,
+    ),
   },
-  (t) => [index('boards_workspace_idx').on(t.workspaceId), index('boards_account_idx').on(t.accountId)],
+  (t) => [
+    index('boards_workspace_idx').on(t.workspaceId),
+    index('boards_account_idx').on(t.accountId),
+    index('boards_search_idx').using('gin', t.searchVector),
+    // Trigram index: fuzzy matching and the legacy `ILIKE '%q%'` search.
+    index('boards_name_trgm_idx').using('gin', t.name.op('gin_trgm_ops')),
+  ],
 );
 
 export const boardMembers = pgTable(
@@ -141,12 +153,20 @@ export const items = pgTable(
     trashedAt: timestamp('trashed_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+    searchVector: tsvector('search_vector').generatedAlwaysAs(sql`to_tsvector('dayflow_search'::regconfig, "name")`),
   },
   (t) => [
     index('items_board_idx').on(t.boardId),
     index('items_group_idx').on(t.groupId),
     index('items_parent_idx').on(t.parentItemId),
     uniqueIndex('items_board_serial_uq').on(t.boardId, t.serial),
+    // The paged board read walks one group at a time in position order; only
+    // live top-level rows are ever paged, so the index skips everything else.
+    index('items_live_group_position_idx')
+      .on(t.boardId, t.groupId, t.position, t.id)
+      .where(sql`"parent_item_id" is null and "archived_at" is null and "trashed_at" is null`),
+    index('items_search_idx').using('gin', t.searchVector),
+    index('items_name_trgm_idx').using('gin', t.name.op('gin_trgm_ops')),
   ],
 );
 
@@ -185,7 +205,21 @@ export const columnValues = pgTable(
     updatedByUserId: uuid('updated_by_user_id').references(() => users.id, { onDelete: 'set null' }),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [uniqueIndex('column_values_uq').on(t.itemId, t.columnId), index('column_values_column_idx').on(t.columnId)],
+  (t) => [
+    uniqueIndex('column_values_uq').on(t.itemId, t.columnId),
+    index('column_values_column_idx').on(t.columnId),
+    // Containment (`value @> '{"labelId":"…"}'`, `{"userIds":["…"]}`,
+    // `{"optionIds":["…"]}`) answers status, people, dropdown and tag filters
+    // and the cross-board assignee query from one index.
+    index('column_values_value_gin_idx').using('gin', t.value.op('jsonb_path_ops')),
+    // Date range filters and date sorts. COLLATE "C" because the query layer
+    // compares ISO dates bytewise, like the in-memory engine does.
+    index('column_values_date_idx').on(t.columnId, sql`(("value" ->> 'date') collate "C")`),
+    // Text and long-text cells, for search. Partial: only cells that hold text.
+    index('column_values_text_search_idx')
+      .using('gin', sql`to_tsvector('dayflow_search'::regconfig, ("value" ->> 'text'))`)
+      .where(sql`"value" ? 'text'`),
+  ],
 );
 
 export const boardViews = pgTable(

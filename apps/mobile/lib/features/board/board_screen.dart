@@ -20,6 +20,7 @@ import 'board_actions.dart';
 import 'board_controller.dart';
 import 'board_filters.dart';
 import 'board_members_sheet.dart';
+import 'board_paging.dart';
 import 'cell_editors.dart';
 import 'columns_sheet.dart';
 import 'conditional_colors_sheet.dart';
@@ -1159,6 +1160,8 @@ class _GroupSection extends StatelessWidget {
                       },
                     ),
                     if (visibleItems.isNotEmpty) SummaryFooter(columns: columns, items: visibleItems),
+                    // Large boards: "Showing N of M" and the next page as it scrolls in.
+                    PagedGroupFooter(boardId: board.id, groupId: group.id),
                     if (canEdit && selectedIds == null) ...[
                       if (group.items.isNotEmpty) const Divider(height: 1),
                       _AddItemRow(groupId: group.id, actions: actions),

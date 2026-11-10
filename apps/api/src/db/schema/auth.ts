@@ -16,23 +16,28 @@ export const users = pgTable(
   (t) => [uniqueIndex('users_email_uq').on(t.email), index('users_google_sub_idx').on(t.googleSub)],
 );
 
-export const userProfiles = pgTable('user_profiles', {
-  userId: uuid('user_id')
-    .primaryKey()
-    .references(() => users.id, { onDelete: 'cascade' }),
-  fullName: text('full_name').notNull(),
-  avatarUrl: text('avatar_url'),
-  /** Preset personal status, e.g. working_from_home | out_sick | on_break | out_of_office | working_outside | family_time | do_not_disturb */
-  personalStatus: text('personal_status'),
-  language: text('language').notNull().default('en'),
-  useFor: useFor('use_for'),
-  manageCategory: text('manage_category'),
-  workCategory: text('work_category'),
-  onboardingCompletedAt: timestamp('onboarding_completed_at', { withTimezone: true }),
-  setupChecklist: text('setup_checklist').array().notNull().default([]),
-  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
-});
+export const userProfiles = pgTable(
+  'user_profiles',
+  {
+    userId: uuid('user_id')
+      .primaryKey()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    fullName: text('full_name').notNull(),
+    avatarUrl: text('avatar_url'),
+    /** Preset personal status, e.g. working_from_home | out_sick | on_break | out_of_office | working_outside | family_time | do_not_disturb */
+    personalStatus: text('personal_status'),
+    language: text('language').notNull().default('en'),
+    useFor: useFor('use_for'),
+    manageCategory: text('manage_category'),
+    workCategory: text('work_category'),
+    onboardingCompletedAt: timestamp('onboarding_completed_at', { withTimezone: true }),
+    setupChecklist: text('setup_checklist').array().notNull().default([]),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  // People search matches names by trigram, so partial and misspelt names hit.
+  (t) => [index('user_profiles_full_name_trgm_idx').using('gin', t.fullName.op('gin_trgm_ops'))],
+);
 
 export const otpCodes = pgTable(
   'otp_codes',

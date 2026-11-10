@@ -168,8 +168,27 @@ flutter run --dart-define=API_BASE_URL=https://api.example.com
 **My Work, search, notifications, feed**
 - My Work aggregates items assigned to you across every board, bucketed into
   overdue / today / this week / later / no date, with "Hide done items" and a
-  visible-boards filter as in the design
-- Search across board and item names (debounced, LIKE-escaped)
+  visible-boards filter as in the design (built on the cross-board query below)
+- Full-text search (`GET /v1/search/full`) over items (names and text cells),
+  boards, updates, files and people: Postgres FTS with prefix matching on the
+  word being typed, accent folding, trigram fuzzy matching for typos, ranked
+  and highlighted, filtered by board / workspace / board type, archived items
+  on request. `GET /v1/search` keeps its original shape
+
+**Query layer (large boards)**
+- Saved-view filters and sorts compile to SQL (`modules/query/view-sql.ts`)
+  with the exact semantics of the in-memory engine — a differential
+  integration test checks hundreds of random configs against `applyView`
+- `GET /v1/boards/:id/items` (or `POST …/items/query`): items through a view or
+  inline filters/sort, one group or all, keyset cursors, per-group totals.
+  `GET /v1/boards/:id?items=none|auto` returns structure without items; the
+  app pages boards above 1,000 items group by group and lets the server filter
+- `POST /v1/items/query`: items across every visible board by name, assignee,
+  done status, date range, board or workspace, keyset-paged
+- Indexes: jsonb GIN on cell values, `(column_id, date)`, a live-items paging
+  index, tsvector GINs and trigram GINs. `node -r ts-node/register/transpile-only
+  scripts/query-bench.ts` (in `apps/api`) seeds a 50k-item board in a throwaway
+  Postgres and prints EXPLAIN timings
 - Notification center with All / Unread / I was mentioned / Assigned tabs and
   in-feed search; per-user email/push preference toggles
 - Company-wide Update Feed with board filter and bookmarks-only view
@@ -182,9 +201,13 @@ flutter run --dart-define=API_BASE_URL=https://api.example.com
 ## Verification
 
 ```bash
-npm run typecheck && npm run lint && npm run api:test    # API — 81 unit tests
-cd apps/mobile && flutter analyze && flutter test        # client — 87 tests
+npm run typecheck && npm run lint && npm run api:test    # API unit tests
+npm run test:int -w @dayflow/api                         # API integration (embedded Postgres + real API)
+cd apps/mobile && flutter analyze && flutter test --exclude-tags e2e
 ```
+
+The integration suite includes the view-compiler differential test; set
+`DIFF_SEED` / `DIFF_CONFIGS` to reproduce a failure or run more configs.
 
 The realtime gateway has its own smoke check, since WebSocket fan-out is not
 covered by the HTTP e2e suite. It needs two access tokens for the same account:

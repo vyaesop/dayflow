@@ -6,3 +6,4 @@ export * from './social';
 export * from './notifications';
 export * from './templates';
 export * from './feedback';
+export * from './search';

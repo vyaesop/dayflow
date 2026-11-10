@@ -1,5 +1,8 @@
 import type { columns, groups, items } from '../../db/schema';
 
+/** An `items` row as presenters need it; the search vector is never required. */
+export type ItemRecord = Omit<typeof items.$inferSelect, 'searchVector'>;
+
 /** Shape of one item in board payloads and realtime events. */
 export interface ItemPayload {
   id: string;
@@ -38,7 +41,7 @@ export interface GroupPayload {
 }
 
 export function presentItem(
-  row: typeof items.$inferSelect,
+  row: ItemRecord,
   values: Record<string, unknown>,
   updatesCount: number,
   subitems: ItemPayload[] = [],

@@ -22,6 +22,7 @@ import { MailModule } from './modules/mail/mail.module';
 import { MaintenanceModule } from './modules/maintenance/maintenance.module';
 import { MembersModule } from './modules/members/members.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
+import { QueryModule } from './modules/query/query.module';
 import { RealtimeModule } from './modules/realtime/realtime.module';
 import { SearchModule } from './modules/search/search.module';
 import { UsersModule } from './modules/users/users.module';
@@ -41,7 +42,11 @@ const serverless = !!process.env.VERCEL || !!process.env.AWS_LAMBDA_FUNCTION_NAM
         secret: config.get('JWT_SECRET', { infer: true }),
       }),
     }),
-    ThrottlerModule.forRoot([{ limit: 120, ttl: 60_000 }]),
+    ThrottlerModule.forRoot({
+      throttlers: [{ limit: 120, ttl: 60_000 }],
+      // The integration suite signs up dozens of users from one IP; never honoured in production.
+      skipIf: () => process.env.THROTTLE_DISABLED === 'true' && process.env.NODE_ENV !== 'production',
+    }),
     ...(serverless ? [] : [ScheduleModule.forRoot()]),
     DbModule,
     AccessModule,
@@ -58,6 +63,7 @@ const serverless = !!process.env.VERCEL || !!process.env.AWS_LAMBDA_FUNCTION_NAM
     FilesModule,
     HomeModule,
     SearchModule,
+    QueryModule,
     NotificationsModule,
     AdminModule,
     HealthModule,

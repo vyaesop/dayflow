@@ -29,6 +29,20 @@
       "when": 1789211275829,
       "tag": "0003_drop_update_likes",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793553477354,
+      "tag": "0004_search_extensions",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1793553489777,
+      "tag": "0005_query_layer_indexes",
+      "breakpoints": true
     }
   ]
 }
