@@ -1,0 +1,2468 @@
+{
+  "@@locale": "en",
+  "appTitle": "Dayflow",
+  "commonCancel": "Cancel",
+  "commonSave": "Save",
+  "commonSaved": "Saved",
+  "commonDelete": "Delete",
+  "commonConfirm": "Confirm",
+  "commonDone": "Done",
+  "commonAdd": "Add",
+  "commonCreate": "Create",
+  "commonRename": "Rename",
+  "commonDuplicate": "Duplicate",
+  "commonArchive": "Archive",
+  "commonRestore": "Restore",
+  "commonClose": "Close",
+  "commonTryAgain": "Try again",
+  "commonNext": "Next",
+  "commonBack": "Back",
+  "commonEdit": "Edit",
+  "commonSearch": "Search",
+  "commonOk": "OK",
+  "commonRemove": "Remove",
+  "commonCopy": "Copy",
+  "commonApply": "Apply",
+  "commonClear": "Clear",
+  "commonSelectAll": "Select all",
+  "commonMore": "More",
+  "commonOpen": "Open",
+  "commonSend": "Send",
+  "commonSkip": "Skip",
+  "commonContinue": "Continue",
+  "commonShowMore": "Show more",
+  "commonNone": "None",
+  "commonUntitled": "Untitled",
+  "commonSomeone": "Someone",
+  "commonSomethingWentWrong": "Something went wrong. Please try again.",
+  "navHome": "Home",
+  "navMyWork": "My work",
+  "navNotifications": "Notifications",
+  "navMore": "More",
+  "navSearch": "Search",
+  "navUpdateFeed": "Update feed",
+  "navFavorites": "Favorites",
+  "navWorkspaces": "Workspaces",
+  "navSettings": "Settings",
+  "languageTitle": "Language",
+  "languageSystem": "Device language",
+  "languageEnglish": "English",
+  "languageSpanish": "Español",
+  "languageChinese": "中文",
+  "languageSaved": "Language updated",
+  "timeJustNow": "just now",
+  "timeMinutesAgo": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
+  "@timeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeHoursAgo": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
+  "@timeHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeDaysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "@timeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeMinutesShort": "{count}m",
+  "@timeMinutesShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeHoursShort": "{count}h",
+  "@timeHoursShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeDaysShort": "{count}d",
+  "@timeDaysShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeYesterday": "yesterday",
+  "timeToday": "Today",
+  "timeTomorrow": "Tomorrow",
+  "authAccountPickerTitle": "Choose an account to log in",
+  "authAccountPickerSubtitle": "We've found several accounts linked to\n{email}",
+  "@authAccountPickerSubtitle": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authAccountLastUsed": "Last used: {time}",
+  "@authAccountLastUsed": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    },
+    "description": "Relative time the account was last used, e.g. \"5 minutes ago\"."
+  },
+  "authCreateAccountTitle": "Let's create your account",
+  "authCreateAccountSubtitle": "Enter your name and password to create an account for\n{email}",
+  "@authCreateAccountSubtitle": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authFullNameLabel": "Your full name",
+  "authCreatePasswordLabel": "Create password (8+ characters)",
+  "authEmailSignupTitle": "Create new account",
+  "authEmailLoginTitle": "Log in to your account",
+  "authHelp": "Help",
+  "authSignUpWithGoogle": "Sign up with Google",
+  "authLogInWithGoogle": "Log in with Google",
+  "authGoogleUnavailable": "Google sign-in will be enabled once a client ID is configured.",
+  "authSignUpWithApple": "Sign up with Apple",
+  "authLogInWithApple": "Log in with Apple",
+  "authAppleComingSoon": "Sign in with Apple is coming soon.",
+  "authOr": "or",
+  "@authOr": {
+    "description": "Divider between social sign-in buttons and the email field."
+  },
+  "authEmailLabel": "Email address",
+  "authEmailHint": "Enter your work email address",
+  "authCreateAccountButton": "Create account",
+  "authContinueWithEmail": "Continue with email",
+  "authOtpTitle": "We've sent you an email",
+  "authOtpSubtitle": "Please enter the verification code we sent to\n{email}",
+  "@authOtpSubtitle": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authOtpDevCode": "Dev code: {code}",
+  "@authOtpDevCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    },
+    "description": "Development-only echo of the one-time code."
+  },
+  "authOtpResendIn": "Didn't get an email? Send again ({seconds}s)",
+  "@authOtpResendIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    },
+    "description": "Countdown until the code can be resent; \"s\" abbreviates seconds."
+  },
+  "authOtpResend": "Send the code again",
+  "authPasswordTitle": "Enter your password",
+  "authLoggingInAs": "Logging in as\n{email}",
+  "@authLoggingInAs": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authPasswordLabel": "Password",
+  "authLogIn": "Log in",
+  "authEmailCodeInstead": "Email me a one-time code instead",
+  "onboardingDoneTitle": "Done!",
+  "onboardingDoneSubtitle": "Your workspace is ready.\nLet’s get your work flowing.",
+  "onboardingStartExploring": "Start exploring",
+  "onboardingNotificationsTitle": "Allow notifications to know when you're mentioned",
+  "onboardingNotificationsSubtitle": "You can pause or turn them off anytime",
+  "onboardingHereFor": "I'm here for {slot}",
+  "@onboardingHereFor": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    },
+    "description": "Persona question; {slot} is a blank line or the chosen answer (Work / Personal / School)."
+  },
+  "onboardingWantToManage": "I want to manage {slot}",
+  "@onboardingWantToManage": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    },
+    "description": "Persona question; {slot} is a blank line or the chosen category."
+  },
+  "onboardingMainlyWorkOn": "and I mainly work on {slot}",
+  "@onboardingMainlyWorkOn": {
+    "placeholders": {
+      "slot": {
+        "type": "String"
+      }
+    },
+    "description": "Second line after \"I want to manage …\"; {slot} is a blank line or the chosen work area."
+  },
+  "onboardingUseForWork": "Work",
+  "onboardingUseForPersonal": "Personal",
+  "onboardingUseForSchool": "School",
+  "onboardingManageMoreWorkflows": "More Workflows",
+  "onboardingManageConstruction": "Construction",
+  "onboardingManageOperations": "Operations",
+  "onboardingManageProductManagement": "Product management",
+  "onboardingManageHrRecruiting": "HR and Recruiting",
+  "onboardingWorkTaskManagement": "Task management",
+  "onboardingWorkBusinessOperations": "Business operations",
+  "onboardingWorkClientProjects": "Client projects",
+  "onboardingWorkContentCalendar": "Content calendar",
+  "onboardingWorkEventManagement": "Event management",
+  "onboardingWorkDigitalAssetManagement": "Digital asset management",
+  "onboardingWorkRequestsAndApprovals": "Requests and approvals",
+  "onboardingWorkResourceManagement": "Resource management",
+  "onboardingWorkPortfolioManagement": "Portfolio management",
+  "onboardingWorkGoalsAndStrategy": "Goals and strategy",
+  "onboardingTermsNotice": "By signing up you agree to the Terms of Use and Privacy Policy",
+  "onboardingCreateAccount": "Create your account",
+  "welcomeTagline": "Get your work done anytime, anywhere",
+  "welcomeCreateAccount": "Create new account",
+  "inviteJoining": "Joining the team…",
+  "inviteFailedTitle": "This invitation could not be used",
+  "inviteGoHome": "Go to Home",
+  "inviteJoinedTeam": "You joined the team!",
+  "inviteWelcomeTo": "Welcome to {account}!",
+  "@inviteWelcomeTo": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    },
+    "description": "Name of the account (team) the user just joined."
+  },
+  "inviteAllSet": "You are all set — the team's boards are waiting.",
+  "inviteTakeMeThere": "Take me there",
+  "supportTitle": "Help & support",
+  "supportFaqHeader": "Frequently asked",
+  "supportFaqInviteQuestion": "How do I invite my team?",
+  "supportFaqInviteAnswer": "Open More → Members & invitations and enter their email. They get an invite link by email; opening it on a phone with Dayflow installed joins them straight into your account.",
+  "supportFaqBoardTypesQuestion": "What is the difference between board types?",
+  "supportFaqBoardTypesAnswer": "Main boards are visible to everyone in the account. Private and shareable boards are visible only to their board members and account admins.",
+  "supportFaqNotificationsQuestion": "Where do my notifications come from?",
+  "supportFaqNotificationsAnswer": "You are notified when someone @mentions you, replies to your update, or assigns you to an item. Email delivery for these can be turned off under Settings → Notifications.",
+  "supportFaqMyWorkQuestion": "How does My Work decide its buckets?",
+  "supportFaqMyWorkAnswer": "My Work gathers every item assigned to you through a People column across all boards you can see, grouped by the item's date: overdue, today, this week, later, or without a date.",
+  "supportFaqOfflineQuestion": "Can I use Dayflow offline?",
+  "supportFaqOfflineAnswer": "Dayflow needs a connection to load and save work. If the live-updates link drops, boards fall back to refreshing automatically every half minute until it recovers.",
+  "supportFaqExportQuestion": "How do I export a board?",
+  "supportFaqExportAnswer": "Open the board, tap the ⋮ menu, and choose “Export to CSV”. The file includes every group, item, and column.",
+  "supportStillStuck": "Still stuck?",
+  "supportContactUs": "Contact us",
+  "supportContactHint": "Tell us what happened or what you need",
+  "supportMessageSent": "Thanks — your message was sent",
+  "supportContactSubtitle": "Report a problem or ask a question — it lands with the team.",
+  "moreAccountRole": "{account} · {role}",
+  "@moreAccountRole": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    },
+    "description": "Profile card line: account name and the user's role in it."
+  },
+  "moreUpdateFeed": "Update Feed",
+  "moreNewBoard": "New board",
+  "moreMembers": "Members & invitations",
+  "moreArchive": "Archive & trash",
+  "moreAcceptInvite": "Accept an invitation",
+  "moreAcceptInviteBody": "Paste the invitation link you were sent.",
+  "moreJoin": "Join",
+  "moreJoinedAs": "You joined {account} as {role}",
+  "@moreJoinedAs": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    },
+    "description": "Toast after accepting an invite; {role} is a localized role name (Admin, Member…)."
+  },
+  "widgetShowPassword": "Show password",
+  "widgetHidePassword": "Hide password",
+  "settingsYourName": "Your name",
+  "settingsPhotoUpdated": "Profile photo updated",
+  "settingsChangePhoto": "Change profile photo",
+  "settingsChangePassword": "Change password",
+  "settingsCurrentPassword": "Current password",
+  "settingsNewPassword": "New password (8+ characters)",
+  "settingsChangePasswordNote": "Changing your password signs out your other sessions.",
+  "settingsChange": "Change",
+  "settingsPasswordChanged": "Password changed",
+  "settingsSendFeedback": "Send feedback",
+  "settingsFeedbackHint": "What's on your mind?",
+  "settingsFeedbackSent": "Your request was sent",
+  "settingsDeleteAccountTitle": "Delete {name}?",
+  "@settingsDeleteAccountTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "description": "Confirmation title; {name} is the account (team) name."
+  },
+  "settingsDeleteAccountBody": "Everything in this account — boards, items, files, and members — will be permanently deleted in {days, plural, =1{1 day} other{{days} days}}. Until then any admin can cancel from this screen.",
+  "@settingsDeleteAccountBody": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsKeepAccount": "Keep account",
+  "settingsScheduleDeletion": "Schedule deletion",
+  "settingsDeletionScheduled": "{days, plural, =1{Deletion scheduled — cancel any time in the next day} other{Deletion scheduled — cancel any time in the next {days} days}}",
+  "@settingsDeletionScheduled": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsDeletionCancelled": "Deletion cancelled — the account stays",
+  "settingsSetStatus": "Set your status",
+  "settingsStatusNone": "No status",
+  "settingsStatusWorkingFromHome": "Working from home",
+  "settingsStatusOutSick": "Out sick",
+  "settingsStatusOnBreak": "On a break",
+  "settingsStatusOutOfOffice": "Out of office",
+  "settingsStatusWorkingOutside": "Working outside",
+  "settingsStatusFamilyTime": "Family time",
+  "settingsStatusDoNotDisturb": "Do not disturb",
+  "settingsRoleAdmin": "Admin",
+  "settingsRoleMember": "Member",
+  "settingsRoleViewer": "Viewer",
+  "settingsRoleGuest": "Guest",
+  "settingsProfile": "Profile",
+  "settingsName": "Name",
+  "settingsStatus": "Status",
+  "settingsEmail": "Email",
+  "settingsPassword": "Password",
+  "settingsNotificationsSection": "Notifications",
+  "settingsPushNotifications": "Push notifications",
+  "settingsPushNotificationsSubtitle": "Mentions, assignments and replies",
+  "settingsEmailNotifications": "Email notifications",
+  "settingsEmailNotificationsSubtitle": "A summary when you are away",
+  "settingsPreferences": "Preferences",
+  "settingsSupport": "Support",
+  "settingsAccount": "Account",
+  "settingsYourRole": "Your role",
+  "settingsMembers": "Members",
+  "settingsManage": "Manage",
+  "settingsSwitchAccount": "Switch account",
+  "settingsSwitchedTo": "Switched to {name}",
+  "@settingsSwitchedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "description": "Toast after switching account; {name} is the account name."
+  },
+  "settingsDangerZone": "Danger zone",
+  "settingsDeleteThisAccount": "Delete this account",
+  "settingsGracePeriod": "{days, plural, =1{1-day grace period} other{{days}-day grace period}}",
+  "@settingsGracePeriod": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsDeletionDate": "This account will be permanently deleted on {date}.",
+  "@settingsDeletionDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    },
+    "description": "Already-formatted deletion date."
+  },
+  "settingsCancelDeletion": "Cancel deletion",
+  "settingsLogOut": "Log out",
+  "boardViewTypeTable": "Table",
+  "boardViewTypeList": "List",
+  "boardViewTypeKanban": "Kanban",
+  "boardViewTypeCalendar": "Calendar",
+  "boardViewTypeDashboard": "Dashboard",
+  "boardTableViewTooltip": "Table view",
+  "boardBackToTable": "Back to table",
+  "boardViewSubtitleItems": "{view} · {count, plural, =1{1 item} other{{count} items}}",
+  "@boardViewSubtitleItems": {
+    "description": "App bar subtitle: the view name and how many items the board has.",
+    "placeholders": {
+      "view": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardViewOnlyToast": "You can only view this board",
+  "boardFieldName": "Name",
+  "@boardFieldName": {
+    "description": "Label of a name text field."
+  },
+  "boardViewsTitle": "Views",
+  "boardNewView": "New view",
+  "boardNoSavedViews": "No saved views yet. The table shows every item.",
+  "boardViewOptions": "View options",
+  "@boardViewOptions": {
+    "description": "Tooltip of the ⋮ button next to a saved view."
+  },
+  "boardViewSetDefault": "Set as default",
+  "boardViewKeepOne": "A board keeps at least one view",
+  "boardRenameView": "Rename view",
+  "boardDeleteViewTitle": "Delete \"{name}\"?",
+  "@boardDeleteViewTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "boardDeleteViewBody": "Its filters, sort and column settings are lost. Items are not affected.",
+  "boardCreateView": "Create view",
+  "boardDuplicateModeStructure": "Structure only",
+  "boardDuplicateModeStructureBlurb": "Columns, groups and views — no items",
+  "boardDuplicateModeItems": "Structure and items",
+  "boardDuplicateModeItemsBlurb": "Everything above plus every item and subitem",
+  "boardDuplicateModeItemsAndUpdates": "Structure, items and updates",
+  "boardDuplicateModeItemsAndUpdatesBlurb": "Also copies each item's conversation",
+  "boardDuplicatedAs": "Duplicated as \"{name}\"",
+  "@boardDuplicatedAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "boardDuplicateCopyName": "{name} (copy)",
+  "@boardDuplicateCopyName": {
+    "description": "Default name of a duplicated board.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "boardDuplicateTitle": "Duplicate board",
+  "boardDuplicateWhatToCopy": "What to copy",
+  "boardSavedAsTemplate": "Saved as template",
+  "boardSaveAsTemplateTitle": "Save as template",
+  "boardSaveAsTemplateSubtitle": "Anyone in your account can start a board from it",
+  "boardTemplateNameLabel": "Template name",
+  "boardTemplateDescriptionLabel": "Description (optional)",
+  "boardTemplateIncludeItems": "Include items",
+  "boardTemplateNoItems": "This board has no items yet",
+  "boardTemplateCopiesItems": "{count, plural, =1{Copies 1 item as sample rows (no subitems or updates)} other{Copies {count} items as sample rows (no subitems or updates)}}",
+  "@boardTemplateCopiesItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardSaveTemplateButton": "Save template",
+  "boardMovedTo": "Moved to {board}",
+  "@boardMovedTo": {
+    "placeholders": {
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "boardMoveToAnotherBoard": "Move to another board",
+  "boardQuotedName": "\"{name}\"",
+  "@boardQuotedName": {
+    "description": "An item name shown in quotes.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "boardSearchBoards": "Search boards",
+  "boardMoveNoOtherBoard": "There is no other board to move this item to.",
+  "boardMoveNoBoardsMatch": "No boards match \"{query}\".",
+  "@boardMoveNoBoardsMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "boardMoveToTitle": "Move to {board}",
+  "@boardMoveToTitle": {
+    "placeholders": {
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "boardMoveGroup": "Group",
+  "boardMoveTargetNoGroups": "That board has no groups yet.",
+  "boardMoveWhatMoves": "What moves",
+  "boardMoveNoValues": "The item name moves; it has no column values to carry over.",
+  "boardMoveColumnLost": "{column} will be lost",
+  "@boardMoveColumnLost": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "boardMoveNoMatchingColumn": "No matching {type} column on {board}",
+  "@boardMoveNoMatchingColumn": {
+    "description": "{type} is a lower-case column type name (boardColumnType*).",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "boardMoveSubitems": "{count, plural, =1{1 subitem moves along and maps to the target board's subitem columns.} other{{count} subitems move along and map to the target board's subitem columns.}}",
+  "@boardMoveSubitems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardMoveTravels": "Updates, files and activity travel with the item.",
+  "boardMove": "Move",
+  "boardColumnTypeStatus": "status",
+  "@boardColumnTypeStatus": {
+    "description": "Lower-case column type name used inside a sentence."
+  },
+  "boardColumnTypePeople": "people",
+  "boardColumnTypeDate": "date",
+  "boardColumnTypeTimeline": "timeline",
+  "boardColumnTypeText": "text",
+  "boardColumnTypeLongText": "long text",
+  "boardColumnTypeNumber": "number",
+  "boardColumnTypeCheckbox": "checkbox",
+  "boardColumnTypeDropdown": "dropdown",
+  "boardColumnTypeTags": "tags",
+  "boardColumnTypeLink": "link",
+  "boardColumnTypeEmail": "email",
+  "boardColumnTypePhone": "phone",
+  "boardColumnTypeLocation": "location",
+  "boardColumnTypeFiles": "files",
+  "boardColumnTypeRating": "rating",
+  "boardColumnTypeVote": "vote",
+  "boardColumnTypeItemId": "item ID",
+  "boardColumnTypeCreationLog": "creation log",
+  "boardColumnTypeLastUpdated": "last updated",
+  "boardColumnTypeAutoNumber": "auto number",
+  "boardKanbanLanesBy": "Lanes by",
+  "boardKanbanFilteredByView": "Filtered by view",
+  "boardKanbanNoValueLane": "No {column}",
+  "@boardKanbanNoValueLane": {
+    "description": "Lane for items with no value in the lane column; {column} is the column title.",
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "boardKanbanDropHere": "Drop here",
+  "boardKanbanEmptyLane": "Empty",
+  "@boardKanbanEmptyLane": {
+    "description": "An empty kanban lane."
+  },
+  "boardKanbanNoStatusTitle": "No status column",
+  "boardKanbanNoStatusBody": "Kanban lanes come from a status or dropdown column.\nAdd one on the table view to use this.",
+  "boardCalendarDatesFrom": "Dates from",
+  "boardCalendarSelectDay": "Select a day to see its items",
+  "boardCalendarNothingDue": "Nothing due {date}",
+  "@boardCalendarNothingDue": {
+    "description": "{date} is a formatted month and day.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "boardCalendarPreviousMonth": "Previous month",
+  "boardCalendarNextMonth": "Next month",
+  "boardCalendarNoDateTitle": "No date column",
+  "boardCalendarNoDateBody": "The calendar places items by their date column.\nAdd one on the table view to use this.",
+  "boardDashboardEmptyTitle": "Nothing to chart yet",
+  "boardDashboardEmptyBody": "Add items to the board and this dashboard fills itself in.",
+  "boardDashboardItems": "Items",
+  "boardDashboardDone": "Done",
+  "@boardDashboardDone": {
+    "description": "Stat tile: share of items whose status is done."
+  },
+  "boardDashboardDoneOf": "{done} of {total}",
+  "@boardDashboardDoneOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "boardDashboardOverdue": "Overdue",
+  "boardDashboardStatus": "Status",
+  "boardDashboardItemsPerGroup": "Items per group",
+  "boardDashboardNumbers": "Numbers",
+  "boardDashboardSum": "Σ {value}",
+  "@boardDashboardSum": {
+    "description": "Sum of a number column; {value} is pre-formatted.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "boardDashboardAverage": "avg {value}",
+  "@boardDashboardAverage": {
+    "description": "Average of a number column; {value} is pre-formatted.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "boardDashboardComingUp": "Coming up",
+  "boardDashboardNothingScheduled": "Nothing scheduled — items with a date land here.",
+  "boardTypeMain": "Main",
+  "boardTypeMainDescription": "Visible to everyone in your account",
+  "boardTypePrivate": "Private",
+  "boardTypePrivateDescription": "Only people you invite can see it",
+  "boardTypeShareable": "Shareable",
+  "boardTypeShareableDescription": "Invite-only — the board type guests can join",
+  "boardDeleteTemplateTitle": "Delete template \"{name}\"?",
+  "@boardDeleteTemplateTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "boardDeleteTemplateBody": "Boards already created from it are not affected.",
+  "boardTemplateDeleted": "Template deleted",
+  "boardNewBoardTitle": "New board",
+  "boardNameLabel": "Board name",
+  "boardNameHint": "e.g. Campaign tracker",
+  "boardWorkspaceLabel": "Workspace",
+  "boardPrivacy": "Privacy",
+  "boardStartFromTemplate": "Start from a template",
+  "boardYourTemplates": "Your templates",
+  "boardYourTemplatesSubtitle": "Saved from boards in this account",
+  "boardCreateBoard": "Create board",
+  "boardTemplateColumnCount": "{count, plural, =1{1 column} other{{count} columns}}",
+  "@boardTemplateColumnCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardTemplateGroupCount": "{count, plural, =1{1 group} other{{count} groups}}",
+  "@boardTemplateGroupCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardTemplateItemCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@boardTemplateItemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardTemplateBy": "by {name}",
+  "@boardTemplateBy": {
+    "description": "Who saved a custom template.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "boardTemplateCustom": "Custom",
+  "@boardTemplateCustom": {
+    "description": "Badge on a template saved by someone in the account."
+  },
+  "boardTemplateOptions": "Template options",
+  "boardDeleteTemplate": "Delete template",
+  "boardBatchSetStatus": "Set status",
+  "boardBatchAssign": "Assign",
+  "boardPeoplePickerTitle": "People",
+  "boardPeoplePickerMe": "Me",
+  "boardPeoplePickerMeSubtitle": "Whoever is looking at the view",
+  "boardPeoplePickerEmpty": "No one has been added to this board yet.",
+  "boardSubitemToggle": "{count, plural, =1{1 subitem} other{{count} subitems}} · {done} done",
+  "@boardSubitemToggle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "done": {
+        "type": "int"
+      }
+    }
+  },
+  "boardAddSubitem": "Add subitem",
+  "boardSubitemOptions": "Subitem options",
+  "boardRoleOwner": "Owner",
+  "boardRoleOwnerDescription": "Manages members, settings, and the board type",
+  "boardRoleMember": "Member",
+  "boardRoleMemberDescription": "Edits everything on the board",
+  "boardRoleViewer": "Viewer",
+  "boardRoleViewerDescription": "Read-only on this board",
+  "boardRolePillOwner": "owner",
+  "@boardRolePillOwner": {
+    "description": "Lower-case role badge next to a board member."
+  },
+  "boardRolePillMember": "member",
+  "boardRolePillViewer": "viewer",
+  "boardMembersEveryoneAdded": "Everyone in the account is already on this board",
+  "boardMembersAddToBoard": "Add to board",
+  "boardMembersCannotOwn": "Account viewers and guests cannot own boards",
+  "boardMembersLeave": "Leave board",
+  "boardMembersRemove": "Remove from board",
+  "boardMembersYouLeft": "You left the board",
+  "boardMembersTitle": "Board members",
+  "boardMembersAddSomeone": "Add someone",
+  "boardMembersManageHint": "Only board owners and account admins can change this list.",
+  "boardMembersYou": "{name} (you)",
+  "@boardMembersYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "boardDiscussionTitle": "Board discussion",
+  "boardDiscussionEmptyTitle": "Start the conversation about this board",
+  "boardDiscussionEmptyBody": "Updates here are about the board as a whole,\nnot a single item.",
+  "boardDiscussionHint": "Write to the board… (@name to mention)",
+  "boardDiscussionReplyHint": "Write a reply…",
+  "boardQuickFilters": "Quick filters",
+  "boardFilterPerson": "Person",
+  "cellEmailTooLong": "Email is too long",
+  "cellEmailInvalid": "Enter a valid email address",
+  "cellPhoneInvalid": "Enter a valid phone number",
+  "cellReadOnly": "{column} is set automatically",
+  "@cellReadOnly": {
+    "description": "Toast when tapping a read-only column cell. {column} is the column name.",
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "cellSelectDate": "Select {column}",
+  "@cellSelectDate": {
+    "description": "Date picker header. {column} is the (lower-cased) column name, e.g. 'Select due date'.",
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "cellEnterNumber": "Enter a number",
+  "cellLinkInvalid": "Enter a full http(s) URL",
+  "cellLocationHint": "Address or place",
+  "cellAddOptionsFirst": "Add options to this column first",
+  "cellSignInToVote": "Sign in to vote",
+  "cellOpenItemForFiles": "Open the item to manage its files",
+  "cellNotEditable": "{column} cannot be edited yet",
+  "@cellNotEditable": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "cellNoBoardMembers": "No one has been added to this board yet.",
+  "cellAddTime": "Add time",
+  "cellTimeValue": "Time: {time}",
+  "@cellTimeValue": {
+    "description": "Time attached to a date cell, e.g. 'Time: 14:30'.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "cellOptional": "Optional",
+  "cellRemoveTime": "Remove time",
+  "cellLongTextTooLong": "Keep it under {max} characters",
+  "@cellLongTextTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "cellLongTextHint": "Write something…",
+  "cellCountryCodeInvalid": "Use a 2-letter code (e.g. US)",
+  "cellCountry": "Country",
+  "cellPhone": "Phone",
+  "cellRatingOf": "{value} of {max}",
+  "@cellRatingOf": {
+    "description": "Tooltip of one star in the rating picker, e.g. '3 of 5'.",
+    "placeholders": {
+      "value": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "cellRatingHint": "Tap a star to rate",
+  "cellRatingCurrent": "{value} of {max} — tap again to clear",
+  "@cellRatingCurrent": {
+    "description": "Current rating under the stars, e.g. '3 of 5 — tap again to clear'.",
+    "placeholders": {
+      "value": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "cellTimelineSelectStart": "Select start",
+  "cellTimelineSelectEnd": "Select end",
+  "cellTimelinePickStart": "Pick a start date",
+  "cellTimelineEndBeforeStart": "End must be on or after start",
+  "cellPickDate": "Pick a date",
+  "cellTimelineStart": "Start",
+  "cellTimelineEnd": "End",
+  "cellNoFiles": "No files yet.",
+  "cellAddFile": "Add file",
+  "cellFileCount": "{count, plural, =1{1 file} other{{count} files}}",
+  "@cellFileCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cellChecked": "Done",
+  "@cellChecked": {
+    "description": "Chip shown in a checked checkbox cell."
+  },
+  "cellStatusNone": "No status",
+  "@cellStatusNone": {
+    "description": "Bucket for items without a status label (dashboard chart)."
+  },
+  "cellColorBlue": "Blue",
+  "cellColorPurple": "Purple",
+  "cellColorGreen": "Green",
+  "cellColorPink": "Pink",
+  "cellColorAmber": "Amber",
+  "cellColorRed": "Red",
+  "cellColorTeal": "Teal",
+  "cellColorIndigo": "Indigo",
+  "cellColorGrey": "Grey",
+  "cellColorPick": "Color: {color}",
+  "@cellColorPick": {
+    "description": "Accessibility label of a colour swatch button, e.g. 'Color: Green'.",
+    "placeholders": {
+      "color": {
+        "type": "String"
+      }
+    }
+  },
+  "colTypeStatus": "Status",
+  "colTypePeople": "People",
+  "colTypeDate": "Date",
+  "colTypeTimeline": "Timeline",
+  "colTypeText": "Text",
+  "colTypeLongText": "Long text",
+  "colTypeNumber": "Number",
+  "colTypeCheckbox": "Checkbox",
+  "colTypeDropdown": "Dropdown",
+  "colTypeTags": "Tags",
+  "colTypeLink": "Link",
+  "colTypeEmail": "Email",
+  "colTypePhone": "Phone",
+  "colTypeLocation": "Location",
+  "colTypeFiles": "Files",
+  "colTypeRating": "Rating",
+  "colTypeVote": "Vote",
+  "colTypeItemId": "Item ID",
+  "colTypeCreationLog": "Creation log",
+  "colTypeLastUpdated": "Last updated",
+  "colTypeAutoNumber": "Auto number",
+  "colTypeSectionBoardInfo": "Board info",
+  "@colTypeSectionBoardInfo": {
+    "description": "Section header in the column type picker for read-only, automatically filled column types."
+  },
+  "colTypeReadOnlyHint": "Read-only, filled in automatically",
+  "colTypePickerTitle": "Add a column",
+  "colTypePickerTitleSubitem": "Add a subitem column",
+  "colTypeColumnName": "Column name",
+  "columnsSheetTitle": "Columns",
+  "columnsSheetAddColumn": "Add column",
+  "columnsSheetAddSubitemColumn": "Add subitem column",
+  "columnsSheetItemColumns": "Item columns",
+  "columnsSheetSubitemColumns": "Subitem columns",
+  "columnsSheetHintEditable": "Drag to reorder the board. The eye only changes this view.",
+  "columnsSheetHintReadOnly": "The eye only changes this view.",
+  "columnsSheetEmptySubitems": "No subitem columns yet — they appear with the first subitem.",
+  "columnsSheetEmpty": "No columns yet.",
+  "columnsSheetShowInView": "Show in this view",
+  "columnsSheetHideInView": "Hide in this view",
+  "columnsSheetRenameColumn": "Rename column",
+  "columnsSheetSettings": "Settings",
+  "columnsSheetDeleteTitle": "Delete \"{name}\"?",
+  "@columnsSheetDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "columnsSheetDeleteBodyItems": "Its values are removed from every item on this board.",
+  "columnsSheetDeleteBodySubitems": "Its values are removed from every subitem on this board.",
+  "colSettingsNewLabel": "New label",
+  "colSettingsNewOption": "New option",
+  "colSettingsNameHint": "Name",
+  "colSettingsDescriptionTooLong": "Keep the description under {max} characters",
+  "@colSettingsDescriptionTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "colSettingsUnitTooLong": "Keep the unit under {max} characters",
+  "@colSettingsUnitTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "colSettingsKeepOne": "Keep at least one entry",
+  "colSettingsTitle": "{column} settings",
+  "@colSettingsTitle": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "colSettingsSection": "Settings",
+  "colSettingsDescription": "Description",
+  "colSettingsDescriptionHint": "What goes in this column?",
+  "colSettingsLabels": "Labels",
+  "colSettingsOptions": "Options",
+  "colSettingsDoneHint": "Items on a \"done\" label count as complete.",
+  "colSettingsAddLabel": "Add label",
+  "colSettingsAddOption": "Add option",
+  "colSettingsUnit": "Unit",
+  "colSettingsPrefix": "Prefix",
+  "colSettingsSuffix": "Suffix",
+  "colSettingsDecimals": "Decimals",
+  "colSettingsAuto": "Auto",
+  "@colSettingsAuto": {
+    "description": "Decimals option: pick the number of decimals automatically."
+  },
+  "colSettingsSummary": "Summary",
+  "colSettingsSummarySum": "Sum",
+  "colSettingsSummaryAvg": "Average",
+  "colSettingsSummaryMin": "Minimum",
+  "colSettingsSummaryMax": "Maximum",
+  "colSettingsSummaryCount": "Count",
+  "colSettingsMaxStars": "Max stars",
+  "colSettingsShowFooterSummary": "Show summary in footer",
+  "colSettingsFooterHintStatus": "Distribution of labels under each group",
+  "colSettingsFooterHintCheckbox": "Checked out of total, e.g. 3/8",
+  "colSettingsFooterHintPeople": "Number of distinct assignees",
+  "colSettingsFooterHintDate": "Earliest to latest date",
+  "colSettingsFooterHintTimeline": "Earliest start to latest end",
+  "colSettingsCountsAsDone": "Counts as done",
+  "ruleFieldName": "Name",
+  "@ruleFieldName": {
+    "description": "The item name field in filter/sort pickers."
+  },
+  "ruleFieldGroup": "Group",
+  "ruleFieldDeleted": "Deleted column",
+  "ruleClearAll": "Clear all",
+  "filterOpContains": "contains",
+  "filterOpNotContains": "does not contain",
+  "filterOpIs": "is",
+  "filterOpIsNot": "is not",
+  "filterOpIsAnyOf": "is any of",
+  "filterOpIsNoneOf": "is none of",
+  "filterOpIsEmpty": "is empty",
+  "filterOpIsNotEmpty": "is not empty",
+  "filterOpIsBefore": "is before",
+  "filterOpIsAfter": "is after",
+  "filterOpIsBetween": "is between",
+  "filterOpIsChecked": "is checked",
+  "filterOpIsNotChecked": "is not checked",
+  "datePresetToday": "Today",
+  "datePresetYesterday": "Yesterday",
+  "datePresetTomorrow": "Tomorrow",
+  "datePresetThisWeek": "This week",
+  "datePresetLastWeek": "Last week",
+  "datePresetNextWeek": "Next week",
+  "datePresetThisMonth": "This month",
+  "datePresetLastMonth": "Last month",
+  "datePresetNextMonth": "Next month",
+  "datePresetPast": "In the past",
+  "datePresetFuture": "In the future",
+  "filterSheetValuePlaceholder": "value",
+  "@filterSheetValuePlaceholder": {
+    "description": "Placeholder on a filter rule whose value is not set yet."
+  },
+  "filterSheetMe": "Me",
+  "filterSheetTitle": "Filters",
+  "filterSheetMatchLabel": "Show items that match",
+  "filterSheetMatchAll": "All",
+  "filterSheetMatchAny": "Any",
+  "filterSheetEmpty": "No filters yet. Add one to narrow down what this view shows.",
+  "filterSheetWhere": "Where",
+  "@filterSheetWhere": {
+    "description": "Prefix of the first filter rule ('Where Status is Done'). Shown in a narrow column."
+  },
+  "filterSheetAnd": "And",
+  "filterSheetOr": "Or",
+  "filterSheetAddFilter": "Add filter",
+  "filterSheetAddAnother": "Add another filter",
+  "filterSheetField": "Field",
+  "filterSheetCondition": "Condition",
+  "filterSheetValue": "Value",
+  "filterSheetGroups": "Groups",
+  "filterSheetNothingToChoose": "Nothing to choose from yet.",
+  "filterSheetDate": "Date",
+  "filterSheetPickSpecificDay": "Pick a specific day",
+  "filterSheetBetween": "Between",
+  "filterSheetFrom": "From",
+  "filterSheetTo": "To",
+  "filterSheetEndBeforeStart": "The end must not be before the start.",
+  "sortSheetFieldCreated": "Created",
+  "sortSheetFieldUpdated": "Updated",
+  "sortSheetSortBy": "Sort by",
+  "sortSheetTitle": "Sort",
+  "sortSheetTieHint": "Items sort by the first rule, then ties by the next.",
+  "sortSheetEmpty": "Items follow the board order. Add a rule to sort them.",
+  "sortSheetDesc": "Desc",
+  "@sortSheetDesc": {
+    "description": "Short label for descending sort direction."
+  },
+  "sortSheetAsc": "Asc",
+  "@sortSheetAsc": {
+    "description": "Short label for ascending sort direction."
+  },
+  "sortSheetAddSort": "Add sort",
+  "sortSheetAddAnother": "Add another",
+  "condColorsColor": "Color",
+  "condColorsTitle": "Conditional colors",
+  "condColorsHint": "The first matching rule wins. Row rules tint the whole item.",
+  "condColorsEmpty": "No colour rules yet. Highlight cells or rows that match a condition.",
+  "condColorsIf": "If",
+  "condColorsCell": "Cell",
+  "condColorsRow": "Row",
+  "condColorsAddRule": "Add rule",
+  "condColorsAddAnother": "Add another rule",
+  "summaryFooterAvg": "avg",
+  "@summaryFooterAvg": {
+    "description": "Very short prefix before an average in a column footer, e.g. 'avg 12.5'."
+  },
+  "summaryFooterMin": "min",
+  "summaryFooterMax": "max",
+  "summaryFooterPeople": "{count, plural, =1{1 person} other{{count} people}}",
+  "@summaryFooterPeople": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "summaryFooterStatusCount": "{label}: {count}",
+  "@summaryFooterStatusCount": {
+    "description": "Tooltip line: a status label and how many items have it.",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "summaryFooterNoStatus": "No status: {count}",
+  "@summaryFooterNoStatus": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "summaryFooterDone": "{done}/{total} done",
+  "@summaryFooterDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "shellCreate": "Create",
+  "shellNewBoard": "New board",
+  "shellNewBoardSubtitle": "Start from scratch or use a template",
+  "shellSearchSubtitle": "Find a board or item by name",
+  "shellSearchHint": "Search everything",
+  "shellProfileTooltip": "Profile and settings",
+  "shellSidebarCollapse": "Collapse sidebar",
+  "shellSidebarExpand": "Expand sidebar",
+  "shellNoBoards": "No boards yet",
+  "shellNavigation": "Main navigation",
+  "shortcutsTitle": "Keyboard shortcuts",
+  "shortcutsSectionGeneral": "General",
+  "shortcutsSectionTable": "Board table",
+  "shortcutsSearch": "Search",
+  "shortcutsClose": "Close a panel or dialog",
+  "shortcutsHelp": "Show keyboard shortcuts",
+  "shortcutsMoveCell": "Move between cells",
+  "shortcutsEditCell": "Edit the focused cell",
+  "shortcutsOpenItem": "Open the focused item",
+  "shortcutsAddBelow": "Add an item below",
+  "appMisconfiguredTitle": "This build is misconfigured",
+  "appMisconfiguredBody": "It was compiled without an API address. Rebuild with\n--dart-define=API_BASE_URL=https://…",
+  "boardScreenTitleFallback": "Board",
+  "boardScreenCancelSelection": "Cancel selection",
+  "boardScreenSelectedCount": "{count} selected",
+  "@boardScreenSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardScreenSubtitle": "{context} · {count, plural, =1{1 item} other{{count} items}}",
+  "@boardScreenSubtitle": {
+    "placeholders": {
+      "context": {
+        "type": "String",
+        "description": "View or workspace name"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardScreenAddFavorite": "Add to favorites",
+  "boardScreenRemoveFavorite": "Remove from favorites",
+  "boardScreenViews": "Views",
+  "boardScreenOptions": "Board options",
+  "boardScreenLiveSyncOffline": "Live sync unavailable — refreshing every {seconds}s",
+  "@boardScreenLiveSyncOffline": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "boardScreenQuickFind": "Quick find",
+  "boardScreenClearQuickFind": "Clear search",
+  "boardScreenQuickFilters": "Quick filters",
+  "boardScreenFilters": "Filters",
+  "boardScreenSorted": "Sorted",
+  "boardScreenViewSaved": "View saved",
+  "boardScreenUnsaved": "Unsaved changes",
+  "boardScreenSaveToView": "Save to view",
+  "boardScreenDiscard": "Discard",
+  "boardScreenArchiveItemsTitle": "{count, plural, =1{Archive 1 item?} other{Archive {count} items?}}",
+  "@boardScreenArchiveItemsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardScreenArchiveItemsBody": "They disappear from the board and can be restored from Archived items.",
+  "boardScreenDeleteItemsTitle": "{count, plural, =1{Delete 1 item?} other{Delete {count} items?}}",
+  "@boardScreenDeleteItemsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardScreenTrashBody": "They move to the trash and are deleted for good after 30 days.",
+  "boardScreenItemsUpdated": "{count, plural, =1{1 item updated} other{{count} items updated}}",
+  "@boardScreenItemsUpdated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardMenuAddGroup": "Add group",
+  "boardMenuAddColumn": "Add column",
+  "boardMenuColumns": "Columns",
+  "boardMenuSort": "Sort",
+  "boardMenuConditionalColors": "Conditional colors",
+  "boardMenuSelectItems": "Select items",
+  "boardMenuMembers": "Board members",
+  "boardMenuDiscussion": "Board discussion",
+  "boardMenuActivity": "Activity log",
+  "boardMenuArchived": "Archived items",
+  "boardMenuRename": "Rename board",
+  "boardMenuChangeType": "Change board type",
+  "boardMenuDuplicate": "Duplicate board",
+  "boardMenuSaveTemplate": "Save as template",
+  "boardMenuInfo": "Board info",
+  "boardMenuExport": "Export to CSV",
+  "boardMenuArchive": "Archive board",
+  "boardMenuDelete": "Delete board",
+  "boardScreenInfoLine": "{workspace} · {type}",
+  "@boardScreenInfoLine": {
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      },
+      "type": {
+        "type": "String",
+        "description": "Localized board type"
+      }
+    }
+  },
+  "boardScreenGroupCount": "{count, plural, =1{1 group} other{{count} groups}}",
+  "@boardScreenGroupCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardScreenItemCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@boardScreenItemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardScreenColumnCount": "{count, plural, =1{1 column} other{{count} columns}}",
+  "@boardScreenColumnCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardScreenSubitemColumnCount": "{count, plural, =1{1 subitem column} other{{count} subitem columns}}",
+  "@boardScreenSubitemColumnCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardScreenViewCount": "{count, plural, =1{1 view} other{{count} views}}",
+  "@boardScreenViewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardScreenCsvCopied": "{count, plural, =1{CSV copied to clipboard (1 row)} other{CSV copied to clipboard ({count} rows)}}",
+  "@boardScreenCsvCopied": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardScreenArchiveNamed": "Archive \"{name}\"?",
+  "@boardScreenArchiveNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "boardScreenDeleteNamed": "Delete \"{name}\"?",
+  "@boardScreenDeleteNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "boardScreenArchiveBoardBody": "The board disappears from lists. Its data is kept and it can be restored any time.",
+  "boardScreenDeleteBoardBody": "{count, plural, =0{The board moves to the trash and is deleted for good after 30 days.} =1{The board and its item move to the trash and are deleted for good after 30 days.} other{The board and its {count} items move to the trash and are deleted for good after 30 days.}}",
+  "@boardScreenDeleteBoardBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardScreenBoardType": "Board type",
+  "boardScreenNowMain": "Board is now visible to everyone in the account",
+  "boardScreenNowPrivate": "Board is now private — members only",
+  "boardScreenNowShareable": "Board is now shareable — members only",
+  "boardScreenNewGroup": "New group",
+  "boardScreenGroupName": "Group name",
+  "boardScreenWhichStatus": "Which status column?",
+  "boardScreenExpandGroup": "Expand group",
+  "boardScreenCollapseGroup": "Collapse group",
+  "boardScreenRenameGroup": "Rename group",
+  "boardScreenGroupOptions": "Group options",
+  "boardScreenChangeColor": "Change color",
+  "boardScreenDeleteGroup": "Delete group",
+  "boardScreenDeleteGroupEmpty": "The group will be removed.",
+  "boardScreenDeleteGroupBody": "{count, plural, =1{This deletes the group and its item.} other{This deletes the group and its {count} items.}}",
+  "@boardScreenDeleteGroupBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardScreenGroupFiltered": "{visible} of {total}",
+  "@boardScreenGroupFiltered": {
+    "placeholders": {
+      "visible": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "boardScreenGroupColor": "Group color",
+  "boardScreenUpdatesCount": "{count, plural, =1{1 update} other{{count} updates}}",
+  "@boardScreenUpdatesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardScreenNewSubitem": "New subitem",
+  "boardScreenSubitemName": "Subitem name",
+  "boardScreenNewItem": "New item",
+  "boardScreenOpenItem": "Open item",
+  "boardScreenItemOptions": "Item options",
+  "boardScreenRenameItem": "Rename item",
+  "boardScreenRenameSubitem": "Rename subitem",
+  "boardScreenAddSubitem": "Add subitem",
+  "boardScreenMoveToGroup": "Move to group",
+  "boardScreenMoveToBoard": "Move to board",
+  "boardScreenArchiveSubtitle": "Hidden from the board, restorable any time",
+  "boardScreenDeleteItemBody": "{count, plural, =0{It moves to the trash and is deleted for good after 30 days.} =1{It moves to the trash and is deleted for good after 30 days. Its subitem goes with it.} other{It moves to the trash and is deleted for good after 30 days. Its {count} subitems go with it.}}",
+  "@boardScreenDeleteItemBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardScreenNoOtherGroup": "There is no other group to move to",
+  "boardScreenMoveTo": "Move to",
+  "boardScreenAddItem": "Add item",
+  "boardScreenItemName": "Item name",
+  "gridItemColumn": "Item",
+  "gridResizeColumn": "Resize {column}",
+  "@gridResizeColumn": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "gridSelectRow": "Select {name}",
+  "@gridSelectRow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gridLabel": "Board table, {rows, plural, =1{1 item} other{{rows} items}}",
+  "@gridLabel": {
+    "placeholders": {
+      "rows": {
+        "type": "int"
+      }
+    }
+  },
+  "itemUpdateTimeEdited": "{time} · edited",
+  "@itemUpdateTimeEdited": {
+    "description": "Timestamp of an edited update, e.g. \"5m · edited\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "itemUpdateBookmark": "Bookmark",
+  "itemUpdateRemoveBookmark": "Remove bookmark",
+  "itemUpdateActions": "Update actions",
+  "@itemUpdateActions": {
+    "description": "Tooltip of the ⋯ menu on an update."
+  },
+  "itemUpdateEditTitle": "Edit update",
+  "itemUpdateEditHint": "Edit your update…",
+  "itemUpdateDeleteTitle": "Delete this update?",
+  "itemUpdateDeleteBody": "{count, plural, =0{This cannot be undone.} =1{Its 1 reply will be deleted too.} other{Its {count} replies will be deleted too.}}",
+  "@itemUpdateDeleteBody": {
+    "description": "Body of the delete-update dialog; count is the number of replies.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "itemUpdateLinkCopied": "Link copied",
+  "itemUpdateReact": "React",
+  "itemUpdateAddReaction": "Add reaction",
+  "itemUpdateReply": "Reply",
+  "itemComposerReplyingTo": "Replying to {name}",
+  "@itemComposerReplyingTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "itemComposerCancelReply": "Cancel reply",
+  "itemComposerAttach": "Attach a file",
+  "itemComposerBold": "Bold",
+  "itemComposerItalic": "Italic",
+  "itemComposerStrikethrough": "Strikethrough",
+  "itemComposerCode": "Code",
+  "itemComposerLink": "Link",
+  "itemComposerBulletList": "Bullet list",
+  "itemComposerNumberedList": "Numbered list",
+  "itemComposerMentionEveryone": "Everyone on this board",
+  "@itemComposerMentionEveryone": {
+    "description": "Mention suggestion that notifies the whole board; also inserted as the mention label."
+  },
+  "itemComposerMentionEveryoneHint": "Notifies every member of this board",
+  "homeSwitchAccount": "Switch account",
+  "homeGoodMorning": "Good morning,",
+  "@homeGoodMorning": {
+    "description": "Greeting shown above the first name on Home."
+  },
+  "homeGoodAfternoon": "Good afternoon,",
+  "@homeGoodAfternoon": {
+    "description": "Greeting shown above the first name on Home."
+  },
+  "homeGoodEvening": "Good evening,",
+  "@homeGoodEvening": {
+    "description": "Greeting shown above the first name on Home."
+  },
+  "homeYourAccounts": "Your accounts",
+  "homeSetupTitle": "Finish setting up",
+  "homeSetupSubtitle": "A few steps to get the most out of Dayflow",
+  "homeSetupCreateFirstBoard": "Create your first board",
+  "homeSetupCreateFirstBoardHint": "Every great project starts with a plan",
+  "homeSetupGetStartedBasics": "Get started with basics",
+  "homeSetupGetStartedBasicsHint": "Learn how to create a workflow",
+  "homeSetupUnlockFullExperience": "Unlock the full experience",
+  "homeSetupUnlockFullExperienceHint": "Try Dayflow on your desktop",
+  "homeFavoritesEmptyTitle": "Star the boards you use most",
+  "homeFavoritesEmptyBody": "They will show up right here for quick access",
+  "homeRecentlyVisited": "Recently visited",
+  "homeAddToFavorites": "Add to favorites",
+  "homeRemoveFromFavorites": "Remove from favorites",
+  "myWorkHideDone": "Hide done items",
+  "@myWorkHideDone": {
+    "description": "Filter chip; active while completed items are hidden."
+  },
+  "myWorkShowingDone": "Showing done items",
+  "myWorkBoards": "Boards",
+  "@myWorkBoards": {
+    "description": "Filter chip that opens the visible-boards picker."
+  },
+  "myWorkBoardsFiltered": "Boards (filtered)",
+  "myWorkOverdue": "Overdue",
+  "@myWorkOverdue": {
+    "description": "My Work date bucket."
+  },
+  "myWorkToday": "Today",
+  "@myWorkToday": {
+    "description": "My Work date bucket."
+  },
+  "myWorkThisWeek": "This week",
+  "@myWorkThisWeek": {
+    "description": "My Work date bucket."
+  },
+  "myWorkLater": "Later",
+  "@myWorkLater": {
+    "description": "My Work date bucket."
+  },
+  "myWorkNoDate": "No date",
+  "@myWorkNoDate": {
+    "description": "My Work bucket for items without a date."
+  },
+  "myWorkDone": "Done",
+  "@myWorkDone": {
+    "description": "My Work bucket of completed items."
+  },
+  "myWorkVisibleBoards": "Visible boards",
+  "myWorkEmptyFilteredTitle": "Nothing on the visible boards",
+  "myWorkEmptyFilteredBody": "Adjust the boards filter to see more.",
+  "myWorkEmptyTitle": "Well done!\nYou don't have any items here.",
+  "myWorkEmptyBody": "For items to appear in My Work, you need a People\ncolumn in the relevant boards.",
+  "myWorkEmptyCompletedBody": "{count, plural, =1{You've completed 1 item.\nFor items to appear here, you need a People column\nin the relevant boards.} other{You've completed {count} items.\nFor items to appear here, you need a People column\nin the relevant boards.}}",
+  "@myWorkEmptyCompletedBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notificationsAssigned": "{actor} assigned you to \"{item}\"",
+  "@notificationsAssigned": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsMentioned": "{actor} mentioned you in \"{item}\"",
+  "@notificationsMentioned": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsReplied": "{actor} replied to your update",
+  "@notificationsReplied": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsNewUpdate": "New update on \"{item}\"",
+  "@notificationsNewUpdate": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsBoardInvite": "{actor} invited you to \"{board}\"",
+  "@notificationsBoardInvite": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsAccountInvite": "{actor} invited you to their account",
+  "@notificationsAccountInvite": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsFilterAll": "All",
+  "@notificationsFilterAll": {
+    "description": "Notification filter chip."
+  },
+  "notificationsFilterUnread": "Unread",
+  "@notificationsFilterUnread": {
+    "description": "Notification filter chip."
+  },
+  "notificationsFilterMentioned": "I was mentioned",
+  "@notificationsFilterMentioned": {
+    "description": "Notification filter chip."
+  },
+  "notificationsFilterAssigned": "Assigned to me",
+  "@notificationsFilterAssigned": {
+    "description": "Notification filter chip."
+  },
+  "notificationsSearchHint": "Search notifications",
+  "notificationsStopSearching": "Stop searching",
+  "notificationsMarkAllRead": "Mark all read",
+  "notificationsEmptyFilteredTitle": "Nothing matches",
+  "notificationsEmptyTitle": "Ready, set, get notified!",
+  "notificationsEmptyFilteredBody": "Try a different filter or search term.",
+  "notificationsEmptyBody": "Here's where you'll get notified every time\nsomething important happens.",
+  "searchHint": "Search boards and items",
+  "searchMinChars": "Type at least two characters",
+  "searchNoMatches": "No matches for \"{query}\"",
+  "@searchNoMatches": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchBoards": "Boards",
+  "@searchBoards": {
+    "description": "Search results section header."
+  },
+  "searchItems": "Items",
+  "@searchItems": {
+    "description": "Search results section header."
+  },
+  "feedTitle": "Update Feed",
+  "feedTitleWithCount": "Update Feed ({count})",
+  "@feedTitleWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "feedShowEverything": "Show everything",
+  "feedBookmarksOnly": "Bookmarks only",
+  "feedFilterByBoard": "Filter by board",
+  "feedNoBookmarks": "No bookmarks yet",
+  "feedNoUpdates": "No updates yet",
+  "feedNoBookmarksBody": "Bookmark an update to find it here later.",
+  "feedNoUpdatesBody": "Updates from every board land here.",
+  "feedAllBoards": "All boards",
+  "membersTitle": "Members",
+  "membersInvite": "Invite",
+  "membersCount": "{count, plural, =1{1 member} other{{count} members}}",
+  "@membersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "membersActiveDeactivated": "{active} active · {deactivated} deactivated",
+  "@membersActiveDeactivated": {
+    "placeholders": {
+      "active": {
+        "type": "int"
+      },
+      "deactivated": {
+        "type": "int"
+      }
+    }
+  },
+  "membersPendingInvitations": "Pending invitations",
+  "membersInviteTeammates": "Invite teammates",
+  "membersInvitationSent": "Invitation sent to {email}",
+  "@membersInvitationSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "membersInviteTitle": "Invite a teammate",
+  "membersEmailLabel": "Email address",
+  "membersSendInvitation": "Send invitation",
+  "membersChangeRole": "Change role",
+  "membersYouSuffix": "(you)",
+  "@membersYouSuffix": {
+    "description": "Shown after your own name in the member list."
+  },
+  "membersDeactivatedBadge": "Deactivated",
+  "@membersDeactivatedBadge": {
+    "description": "Badge on a deactivated member."
+  },
+  "membersOptions": "Member options",
+  "membersReactivate": "Reactivate",
+  "membersDeactivate": "Deactivate",
+  "membersRemoveFromAccount": "Remove from account",
+  "membersRoleChanged": "{name} is now {role}",
+  "@membersRoleChanged": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "membersDeactivateTitle": "Deactivate {name}?",
+  "@membersDeactivateTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "membersDeactivateBody": "They won't be able to sign in to this account until reactivated. Their items and updates stay.",
+  "membersDeactivated": "{name} deactivated",
+  "@membersDeactivated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "membersReactivated": "{name} reactivated",
+  "@membersReactivated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "membersRemoveTitle": "Remove {name}?",
+  "@membersRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "membersRemoveBody": "They lose access to this account. Their items and updates stay.",
+  "membersRemoved": "{name} removed",
+  "@membersRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "membersInvitedAs": "Invited as {role} · pending",
+  "@membersInvitedAs": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "membersCopyInviteLink": "Copy invite link",
+  "membersInviteLinkCopied": "Invite link copied",
+  "membersRevoke": "Revoke",
+  "@membersRevoke": {
+    "description": "Tooltip: revoke a pending invitation."
+  },
+  "membersRoleAdmin": "Admin",
+  "membersRoleMember": "Member",
+  "membersRoleViewer": "Viewer",
+  "membersRoleGuest": "Guest",
+  "membersRoleAdminBlurb": "Full access, can manage members",
+  "membersRoleMemberBlurb": "Can create and edit boards",
+  "membersRoleViewerBlurb": "Read-only access",
+  "membersRoleGuestBlurb": "Only sees shareable boards they're added to",
+  "archiveTitle": "Archive & trash",
+  "archiveTabArchive": "Archive",
+  "@archiveTabArchive": {
+    "description": "Tab listing archived boards and items."
+  },
+  "archiveTabTrash": "Trash",
+  "@archiveTabTrash": {
+    "description": "Tab listing deleted boards and items."
+  },
+  "archiveDeleteTitle": "Delete \"{name}\" permanently?",
+  "@archiveDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveDeleteBody": "This cannot be undone.",
+  "archiveDeletePermanently": "Delete permanently",
+  "archiveRestored": "Restored \"{name}\"",
+  "@archiveRestored": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveDeleted": "Deleted \"{name}\" permanently",
+  "@archiveDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveBoards": "Boards",
+  "archiveItems": "Items",
+  "archiveStampArchived": "Archived",
+  "archiveStampDeleted": "Deleted",
+  "archiveStampArchivedJustNow": "Archived just now",
+  "archiveStampDeletedJustNow": "Deleted just now",
+  "archiveStampArchivedAgo": "Archived {time} ago",
+  "@archiveStampArchivedAgo": {
+    "description": "time is a compact duration such as \"5m\", \"2h\" or \"3d\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveStampDeletedAgo": "Deleted {time} ago",
+  "@archiveStampDeletedAgo": {
+    "description": "time is a compact duration such as \"5m\", \"2h\" or \"3d\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveStampArchivedYesterday": "Archived yesterday",
+  "archiveStampDeletedYesterday": "Deleted yesterday",
+  "archiveStampArchivedOn": "Archived on {date}",
+  "@archiveStampArchivedOn": {
+    "description": "date is a short date such as \"Mar 4\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveStampDeletedOn": "Deleted on {date}",
+  "@archiveStampDeletedOn": {
+    "description": "date is a short date such as \"Mar 4\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "archivePurgedSoon": "purged soon",
+  "archivePurgedIn": "{count, plural, =1{purged in 1 day} other{purged in {count} days}}",
+  "@archivePurgedIn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "archivePrivateBoard": "Private board",
+  "archiveShareableBoard": "Shareable board",
+  "archiveBoardMeta": "{workspace} · {count, plural, =1{1 item} other{{count} items}}",
+  "@archiveBoardMeta": {
+    "description": "Workspace name and item count of an archived board.",
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "archiveInParent": "in {name}",
+  "@archiveInParent": {
+    "description": "Parent item of an archived subitem.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveTrashEmptyTitle": "The trash is empty",
+  "archiveEmptyTitle": "Nothing in the archive",
+  "archiveTrashEmptyBody": "Deleted boards and items stay here for 30 days\nbefore they are purged for good.",
+  "archiveEmptyBody": "Archived boards and items show up here,\nready to restore whenever you need them.",
+  "activityTitle": "Activity",
+  "activityGroupAll": "All",
+  "@activityGroupAll": {
+    "description": "Activity filter chip."
+  },
+  "activityGroupItems": "Items",
+  "@activityGroupItems": {
+    "description": "Activity filter chip: item events."
+  },
+  "activityGroupValues": "Values",
+  "@activityGroupValues": {
+    "description": "Activity filter chip: cell value changes."
+  },
+  "activityGroupStructure": "Structure",
+  "@activityGroupStructure": {
+    "description": "Activity filter chip: group/column changes."
+  },
+  "activityGroupBoard": "Board",
+  "@activityGroupBoard": {
+    "description": "Activity filter chip: board-level events."
+  },
+  "activityPerson": "Person",
+  "@activityPerson": {
+    "description": "Activity filter chip to pick one person."
+  },
+  "activityFilterByPerson": "Filter by person",
+  "activityAnyone": "Anyone",
+  "activityUndoTitle": "Undo this change?",
+  "activityUndoBody": "This reverts \"{change}\". The undo is logged too.",
+  "@activityUndoBody": {
+    "description": "change is a full activity sentence, e.g. Alex renamed \"A\" to \"B\".",
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "activityUndo": "Undo",
+  "activityChangeUndone": "Change undone",
+  "activityUndoneTag": "Undone",
+  "@activityUndoneTag": {
+    "description": "Tag on an activity entry that was reverted."
+  },
+  "activityLoading": "Loading…",
+  "activityLoadMore": "Load more",
+  "activityBeginningOfLog": "Beginning of the log",
+  "activityEmptyFilteredTitle": "Nothing matches this filter",
+  "activityEmptyTitle": "No activity yet",
+  "activityEmptyFilteredBody": "Try another group or person.",
+  "activityEmptyBody": "Every change on this board is recorded here,\nand recent ones can be undone.",
+  "activityLoadOlder": "Load older activity",
+  "activityValueYes": "Yes",
+  "activityValueNo": "No",
+  "activityValueChecked": "Checked",
+  "activityValueUnchecked": "Unchecked",
+  "activityValueCount": "{count, plural, =1{1 value} other{{count} values}}",
+  "@activityValueCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityValuePeople": "{count, plural, =1{1 person} other{{count} people}}",
+  "@activityValuePeople": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityValueTags": "{count, plural, =1{1 tag} other{{count} tags}}",
+  "@activityValueTags": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityValueFiles": "{count, plural, =1{1 file} other{{count} files}}",
+  "@activityValueFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityItemCreated": "{actor} created this item",
+  "@activityItemCreated": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "activitySubitemAdded": "{actor} added a subitem",
+  "@activitySubitemAdded": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "activityItemRenamedTo": "{actor} renamed it to \"{name}\"",
+  "@activityItemRenamedTo": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "activityItemMoved": "{actor} moved it to another group",
+  "@activityItemMoved": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "activityItemMovedToBoard": "{actor} moved it to another board",
+  "@activityItemMovedToBoard": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "activityItemDuplicated": "{actor} duplicated an item",
+  "@activityItemDuplicated": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "activityItemArchived": "{actor} archived it",
+  "@activityItemArchived": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "activityItemTrashed": "{actor} deleted it",
+  "@activityItemTrashed": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "activityItemRestored": "{actor} restored it",
+  "@activityItemRestored": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "activityColumnValueChanged": "{actor} changed {column}",
+  "@activityColumnValueChanged": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "activityValueChanged": "{actor} changed a column value",
+  "@activityValueChanged": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "activityBoardCreated": "{actor} created the board",
+  "@activityBoardCreated": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "activityBoardRenamed": "{actor} renamed the board to \"{name}\"",
+  "@activityBoardRenamed": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "activityBoardArchived": "{actor} archived the board",
+  "@activityBoardArchived": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "activityBoardTrashed": "{actor} deleted the board",
+  "@activityBoardTrashed": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "activityBoardRestored": "{actor} restored the board",
+  "@activityBoardRestored": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "activityGroupCreated": "{actor} added a group",
+  "@activityGroupCreated": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "activityGroupRenamed": "{actor} renamed a group to \"{name}\"",
+  "@activityGroupRenamed": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "activityGroupDeleted": "{actor} deleted a group",
+  "@activityGroupDeleted": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "activityColumnCreated": "{actor} added the column \"{name}\"",
+  "@activityColumnCreated": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "activityColumnRenamed": "{actor} renamed a column to \"{name}\"",
+  "@activityColumnRenamed": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "activityColumnMoved": "{actor} reordered columns",
+  "@activityColumnMoved": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "activityColumnDeleted": "{actor} deleted the column \"{name}\"",
+  "@activityColumnDeleted": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "activityMemberAdded": "{actor} added a member",
+  "@activityMemberAdded": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "activityMemberRemoved": "{actor} removed a member",
+  "@activityMemberRemoved": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "activityUndone": "{actor} undid a change",
+  "@activityUndone": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "activityOther": "{actor} {event}",
+  "@activityOther": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "event": {
+        "type": "String"
+      }
+    },
+    "description": "Fallback for unknown events; event is the raw event name with spaces."
+  },
+  "activityFeedItemCreated": "{actor} created \"{item}\"",
+  "@activityFeedItemCreated": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "activityFeedSubitemAdded": "{actor} added subitem \"{item}\"",
+  "@activityFeedSubitemAdded": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "activityFeedItemRenamed": "{actor} renamed \"{from}\" to \"{to}\"",
+  "@activityFeedItemRenamed": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "activityFeedItemMoved": "{actor} moved \"{item}\" to another group",
+  "@activityFeedItemMoved": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "activityFeedItemArchived": "{actor} archived \"{item}\"",
+  "@activityFeedItemArchived": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "activityFeedItemTrashed": "{actor} deleted \"{item}\"",
+  "@activityFeedItemTrashed": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "activityFeedItemRestored": "{actor} restored \"{item}\"",
+  "@activityFeedItemRestored": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "activityFeedItemDuplicated": "{actor} duplicated \"{name}\"",
+  "@activityFeedItemDuplicated": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "activityFeedColumnValueChanged": "{actor} changed {column} on \"{item}\"",
+  "@activityFeedColumnValueChanged": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "column": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "activityFeedValueChanged": "{actor} changed a value on \"{item}\"",
+  "@activityFeedValueChanged": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "itemRenameTitle": "Rename item",
+  "itemArchivedToast": "Archived \"{name}\"",
+  "@itemArchivedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "itemTrashedToast": "Moved \"{name}\" to the trash",
+  "@itemTrashedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "itemDeleteTitle": "Delete \"{name}\"?",
+  "@itemDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "itemDeleteBody": "{count, plural, =0{It moves to the trash and is deleted for good after 30 days unless you restore it.} =1{It and its 1 subitem move to the trash and are deleted for good after 30 days unless you restore them.} other{It and its {count} subitems move to the trash and are deleted for good after 30 days unless you restore them.}}",
+  "@itemDeleteBody": {
+    "description": "Delete-item dialog body; count is the number of subitems.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "itemCreatedAgo": "created {time}",
+  "@itemCreatedAgo": {
+    "description": "Item meta line; time is a compact relative time such as \"5m\" or \"yesterday\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "itemTitleFallback": "Item",
+  "@itemTitleFallback": {
+    "description": "App bar title while the item loads."
+  },
+  "itemOpenBoard": "Open board",
+  "itemTabColumns": "Columns",
+  "itemTabUpdates": "Updates",
+  "itemTabUpdatesCount": "Updates ({count})",
+  "@itemTabUpdatesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "itemTabFiles": "Files",
+  "itemTabSubitemsCount": "Subitems ({count})",
+  "@itemTabSubitemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "itemInParent": "in {name}",
+  "@itemInParent": {
+    "description": "Breadcrumb on a subitem pointing at its parent item.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "itemParentFallback": "parent item",
+  "itemSetColumn": "Set {column}",
+  "@itemSetColumn": {
+    "description": "Placeholder for an empty editable cell; column is the lower-cased column title.",
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "itemActivityUndone": "undone",
+  "@itemActivityUndone": {
+    "description": "Tag on an activity entry that was reverted."
+  },
+  "itemUpdatesEmptyTitle": "Write the first update in this item",
+  "itemUpdatesEmptyBody": "Mention someone or upload files to share\nwith your team",
+  "itemWriteUpdateHint": "Write an update… (@name to mention)",
+  "itemWriteReplyHint": "Write a reply…",
+  "itemFilesEmptyTitle": "There are no files in this item",
+  "itemFilesEmptyBody": "Upload files to keep everything for this\nitem in one place.",
+  "itemUploadFile": "Upload file",
+  "itemDeleteFile": "Delete file",
+  "itemSubitemsEmptyTitle": "No subitems yet",
+  "itemSubitemsEmptyBody": "Break this item into smaller steps\nyou can track one by one.",
+  "itemSubitemsEmptyReadOnly": "This item has not been broken into steps.",
+  "itemSubitemActions": "Subitem actions",
+  "itemAddSubitem": "Add subitem",
+  "itemSetShort": "Set",
+  "@itemSetShort": {
+    "description": "Chip on an empty, editable subitem cell."
+  }
+}

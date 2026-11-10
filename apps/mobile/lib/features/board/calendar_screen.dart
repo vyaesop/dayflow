@@ -9,6 +9,7 @@ import '../../core/auth/auth_controller.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/motion.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
 import 'board_controller.dart';
@@ -40,6 +41,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     final auth = ref.watch(authControllerProvider);
     final meUserId = auth is SignedIn ? auth.me.id : null;
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     final board = state.value;
     final view = board?.views.where((v) => v.id == widget.viewId).firstOrNull;
@@ -56,15 +58,15 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(board.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-              Text(view?.name ?? 'Calendar', style: text.labelSmall),
+              Text(view?.name ?? l10n.boardViewTypeCalendar, style: text.labelSmall),
             ],
           ),
-          orElse: () => const Text('Calendar'),
+          orElse: () => Text(l10n.boardViewTypeCalendar),
         ),
         actions: [
           IconButton(
             icon: const Icon(Icons.table_rows_outlined),
-            tooltip: 'Table view',
+            tooltip: l10n.boardTableViewTooltip,
             onPressed: () => context.pushReplacement('/boards/${widget.boardId}'),
           ),
         ],
@@ -76,7 +78,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             Text('$error', style: text.bodySmall),
             const SizedBox(height: DfSpacing.md),
             DfButton(
-              label: 'Try again',
+              label: l10n.commonTryAgain,
               variant: DfButtonVariant.tonal,
               expand: false,
               onPressed: () => ref.invalidate(boardControllerProvider(widget.boardId)),
@@ -116,7 +118,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(DfSpacing.md, DfSpacing.xs, DfSpacing.md, 0),
                 child: Row(children: [
-                  Text('Dates from', style: text.labelMedium),
+                  Text(l10n.boardCalendarDatesFrom, style: text.labelMedium),
                   const SizedBox(width: DfSpacing.xs),
                   DropdownButton<String>(
                     value: dateColumn.id,
@@ -153,11 +155,11 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             const Divider(height: 1),
             Expanded(
               child: _selectedDay == null
-                  ? Center(child: Text('Select a day to see its items', style: text.bodySmall))
+                  ? Center(child: Text(l10n.boardCalendarSelectDay, style: text.bodySmall))
                   : dayItems.isEmpty
                       ? Center(
                           child: Text(
-                            'Nothing due ${DateFormat.MMMd().format(_selectedDay!)}',
+                            l10n.boardCalendarNothingDue(DfFormat.monthDay(context, _selectedDay!)),
                             style: text.bodySmall,
                           ),
                         )
@@ -232,14 +234,23 @@ class _MonthHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: DfSpacing.md, vertical: DfSpacing.xs),
       child: Row(children: [
-        Text(DateFormat.yMMMM().format(month), style: Theme.of(context).textTheme.titleMedium),
+        Text(DfFormat.monthYear(context, month), style: Theme.of(context).textTheme.titleMedium),
         const Spacer(),
-        TextButton(onPressed: onToday, child: const Text('Today')),
-        IconButton(icon: const Icon(Icons.chevron_left_rounded), onPressed: onPrevious),
-        IconButton(icon: const Icon(Icons.chevron_right_rounded), onPressed: onNext),
+        TextButton(onPressed: onToday, child: Text(l10n.timeToday)),
+        IconButton(
+          icon: const Icon(Icons.chevron_left_rounded),
+          tooltip: l10n.boardCalendarPreviousMonth,
+          onPressed: onPrevious,
+        ),
+        IconButton(
+          icon: const Icon(Icons.chevron_right_rounded),
+          tooltip: l10n.boardCalendarNextMonth,
+          onPressed: onNext,
+        ),
       ]),
     );
   }
@@ -262,8 +273,16 @@ class _MonthGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final firstDay = DateTime(month.year, month.month, 1);
-    // Weeks start on Sunday, as in the design's calendar.
-    final leading = firstDay.weekday % 7;
+    // Weeks start on the locale's first day (Sunday in en-US, as in the
+    // design's calendar). 0 = Sunday … 6 = Saturday.
+    final firstDayOfWeek = MaterialLocalizations.of(context).firstDayOfWeekIndex;
+    final leading = (firstDay.weekday % 7 - firstDayOfWeek + 7) % 7;
+    final weekdayFormat = DateFormat.E(context.localeTag);
+    // 2023-01-01 was a Sunday, so day 1 + n is weekday index n.
+    final weekdayLabels = [
+      for (var i = 0; i < 7; i++)
+        weekdayFormat.format(DateTime(2023, 1, 1 + (firstDayOfWeek + i) % 7)).toUpperCase(),
+    ];
     final daysInMonth = DateTime(month.year, month.month + 1, 0).day;
     final today = DateTime.now();
 
@@ -271,8 +290,8 @@ class _MonthGrid extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: DfSpacing.sm),
       child: Column(children: [
         Row(children: [
-          for (final label in const ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'])
-            Expanded(child: Center(child: Text(label, style: text.labelSmall))),
+          for (final label in weekdayLabels)
+            Expanded(child: Center(child: Text(label, maxLines: 1, style: text.labelSmall))),
         ]),
         const SizedBox(height: DfSpacing.xxs),
         for (var week = 0; week < ((leading + daysInMonth + 6) ~/ 7); week++)
@@ -347,22 +366,23 @@ class _NoDateColumn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(DfSpacing.xl),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           const Icon(Icons.calendar_month_outlined, size: 34, color: DfColors.textTertiary),
           const SizedBox(height: DfSpacing.sm),
-          Text('No date column', style: text.titleMedium),
+          Text(l10n.boardCalendarNoDateTitle, style: text.titleMedium),
           const SizedBox(height: DfSpacing.xxs),
           Text(
-            'The calendar places items by their date column.\nAdd one on the table view to use this.',
+            l10n.boardCalendarNoDateBody,
             textAlign: TextAlign.center,
             style: text.bodySmall,
           ),
           const SizedBox(height: DfSpacing.md),
           DfButton(
-            label: 'Back to table',
+            label: l10n.boardBackToTable,
             variant: DfButtonVariant.tonal,
             expand: false,
             onPressed: () => context.pushReplacement('/boards/$boardId'),

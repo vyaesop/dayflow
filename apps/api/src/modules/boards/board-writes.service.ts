@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { Database, DRIZZLE, type Executor } from '../../db/db.module';
 import { boardIsLive, itemIsLive } from '../../db/live';
 import {
+  accountMembers,
   activityLog,
   boardMembers,
   boards,
@@ -12,6 +13,7 @@ import {
   columnValues,
   groups,
   items,
+  teams,
   templates,
   updates,
   workspaces,
@@ -19,7 +21,10 @@ import {
 import type { AuthContext } from '../../common/auth-context';
 import { BoardAccessService } from '../access/board-access.service';
 import { BoardContextService } from '../access/board-context.service';
+import { normalizeColumnPermissions, type ColumnPermissions } from '../access/column-permissions';
+import type { PermissionMode } from '../access/permissions';
 import { EventsService } from '../events/events.service';
+import { applyAgileBlueprint, copyAgileConfig, exportAgileBlueprint } from '../agile/agile-blueprint';
 import {
   ALL_COLUMN_TYPES,
   defaultSettingsFor,
@@ -70,27 +75,17 @@ export class BoardWritesService {
     private readonly ctx: BoardContextService,
   ) {}
 
-  // ---------------------------------------------------------------- workspaces
-
-  async createWorkspace(auth: AuthContext, name: string) {
-    this.ctx.assertEditorRole(auth);
-    const [workspace] = await this.db
-      .insert(workspaces)
-      .values({ accountId: auth.accountId, name: name.trim(), createdByUserId: auth.userId })
-      .returning();
-    return { id: workspace.id, name: workspace.name, boards: [] };
-  }
-
   // -------------------------------------------------------------------- boards
 
   /** Creates a board from a template blueprint — built-in or account-authored. */
   async createBoard(
     auth: AuthContext,
-    dto: { name: string; workspaceId?: string; description?: string; type?: BoardType; template?: string },
+    dto: { name: string; workspaceId?: string; folderId?: string; description?: string; type?: BoardType; template?: string },
   ) {
     this.ctx.assertEditorRole(auth);
     const workspaceId = dto.workspaceId ?? (await this.defaultWorkspaceId(auth));
-    await this.assertWorkspaceInAccount(auth, workspaceId);
+    await this.boardAccess.assertCanAddBoards(auth, workspaceId);
+    const folderId = dto.folderId ? await this.boardAccess.folderInWorkspace(auth, dto.folderId, workspaceId) : null;
 
     const templateKey = dto.template ?? 'blank';
     const template = await this.resolveTemplate(auth, templateKey);
@@ -102,6 +97,7 @@ export class BoardWritesService {
         .values({
           accountId: auth.accountId,
           workspaceId,
+          folderId,
           name: dto.name.trim(),
           description: dto.description?.trim() || null,
           type: dto.type ?? 'main',
@@ -120,6 +116,8 @@ export class BoardWritesService {
       });
 
       await this.applyTemplate(tx, auth, board.id, template);
+      // Workflows, item types, sprints/estimate settings of agile templates.
+      await applyAgileBlueprint(tx, board.id, template.agile);
 
       await tx.insert(activityLog).values({
         boardId: board.id,
@@ -136,19 +134,38 @@ export class BoardWritesService {
   async updateBoard(
     auth: AuthContext,
     boardId: string,
-    dto: { name?: string; description?: string; type?: BoardType },
+    dto: {
+      name?: string;
+      description?: string;
+      type?: BoardType;
+      permissionMode?: PermissionMode;
+      assignedColumnId?: string | null;
+    },
   ) {
     const board = await this.ctx.writableBoard(auth, boardId);
-    // Changing who can see the board is a board-settings decision — owners
-    // and account admins only (renaming stays open to any editor).
-    if (dto.type !== undefined) {
+    // Who can see the board and what members may change are board-settings
+    // decisions — owners and account admins only (renaming stays open to
+    // anyone the permission mode lets change structure).
+    if (dto.type !== undefined || dto.permissionMode !== undefined || dto.assignedColumnId !== undefined) {
       await this.boardAccess.assertCanManage(auth, boardId);
+    }
+    if (dto.assignedColumnId) {
+      const [column] = await this.db
+        .select({ type: columns.type })
+        .from(columns)
+        .where(and(eq(columns.id, dto.assignedColumnId), eq(columns.boardId, boardId)))
+        .limit(1);
+      if (!column || column.type !== 'people') {
+        throw new BadRequestException('assignedColumnId must be a People column of this board');
+      }
     }
 
     const patch: Record<string, unknown> = { updatedAt: new Date() };
     if (dto.name !== undefined) patch.name = dto.name.trim();
     if (dto.description !== undefined) patch.description = dto.description.trim() || null;
     if (dto.type !== undefined) patch.type = dto.type;
+    if (dto.permissionMode !== undefined) patch.permissionMode = dto.permissionMode;
+    if (dto.assignedColumnId !== undefined) patch.assignedColumnId = dto.assignedColumnId;
 
     const updated = await this.events.transaction(async (tx) => {
       const [row] = await tx.update(boards).set(patch).where(eq(boards.id, boardId)).returning();
@@ -163,7 +180,14 @@ export class BoardWritesService {
       await this.events.record(tx, auth, { type: 'board.updated', boardId, payload: { patch: { ...dto } } });
       return row;
     });
-    return { id: updated.id, name: updated.name, description: updated.description, type: updated.type };
+    return {
+      id: updated.id,
+      name: updated.name,
+      description: updated.description,
+      type: updated.type,
+      permissionMode: updated.permissionMode,
+      assignedColumnId: updated.assignedColumnId,
+    };
   }
 
   /** Archive: hidden from lists, kept indefinitely, restorable. */
@@ -245,7 +269,8 @@ export class BoardWritesService {
     const source = await this.ctx.visibleBoard(auth, boardId);
     this.ctx.assertEditorRole(auth);
     const workspaceId = dto.workspaceId ?? source.workspaceId;
-    await this.assertWorkspaceInAccount(auth, workspaceId);
+    await this.boardAccess.assertCanAddBoards(auth, workspaceId);
+    const hidden = await this.boardAccess.hiddenColumnIds(auth, boardId);
 
     const [sourceBoard] = await this.db.select().from(boards).where(eq(boards.id, boardId)).limit(1);
     const [cols, groupRows, viewRows] = await Promise.all([
@@ -263,6 +288,8 @@ export class BoardWritesService {
           name: (dto.name?.trim() || `${sourceBoard.name} (copy)`).slice(0, 200),
           description: sourceBoard.description,
           type: sourceBoard.type,
+          permissionMode: sourceBoard.permissionMode,
+          folderId: workspaceId === sourceBoard.workspaceId ? sourceBoard.folderId : null,
           createdByUserId: auth.userId,
         })
         .returning();
@@ -280,6 +307,7 @@ export class BoardWritesService {
             settings: column.settings,
             position: column.position,
             width: column.width,
+            permissions: column.permissions,
           })
           .returning({ id: columns.id });
         columnIdMap.set(column.id, created.id);
@@ -305,6 +333,12 @@ export class BoardWritesService {
           createdByUserId: auth.userId,
         });
       }
+      if (sourceBoard.assignedColumnId && columnIdMap.has(sourceBoard.assignedColumnId)) {
+        await tx
+          .update(boards)
+          .set({ assignedColumnId: columnIdMap.get(sourceBoard.assignedColumnId)! })
+          .where(eq(boards.id, copy.id));
+      }
       if (viewRows.length === 0) {
         await tx.insert(boardViews).values({
           boardId: copy.id,
@@ -322,9 +356,18 @@ export class BoardWritesService {
           .from(items)
           .where(and(eq(items.boardId, boardId), itemIsLive()))
           .orderBy(asc(items.position));
-        const itemIds = itemRows.map((i) => i.id);
-        const valueRows = itemIds.length
-          ? await tx.select().from(columnValues).where(inArray(columnValues.itemId, itemIds))
+        // A subquery, not `inArray(itemIds)`: one bind parameter per item
+        // fails past 65,535 items.
+        const valueRows = itemRows.length
+          ? await tx
+              .select()
+              .from(columnValues)
+              .where(
+                inArray(
+                  columnValues.itemId,
+                  tx.select({ id: items.id }).from(items).where(and(eq(items.boardId, boardId), itemIsLive())),
+                ),
+              )
           : [];
 
         const itemIdMap = new Map<string, string>();
@@ -350,7 +393,7 @@ export class BoardWritesService {
         }
 
         const copiedValues = valueRows
-          .filter((v) => itemIdMap.has(v.itemId) && columnIdMap.has(v.columnId))
+          .filter((v) => itemIdMap.has(v.itemId) && columnIdMap.has(v.columnId) && !hidden.has(v.columnId))
           .map((v) => ({
             itemId: itemIdMap.get(v.itemId)!,
             columnId: columnIdMap.get(v.columnId)!,
@@ -360,9 +403,13 @@ export class BoardWritesService {
           }));
         const filesColumnIds = new Set(cols.filter((c) => c.type === 'files').map((c) => columnIdMap.get(c.id)!));
         const insertable = copiedValues.filter((v) => !filesColumnIds.has(v.columnId));
-        if (insertable.length) await tx.insert(columnValues).values(insertable);
+        // Chunked: a multi-row insert binds a parameter per field, and the
+        // protocol caps a statement at 65,535 of them.
+        for (let i = 0; i < insertable.length; i += 1000) {
+          await tx.insert(columnValues).values(insertable.slice(i, i + 1000));
+        }
 
-        if (dto.mode === 'items_and_updates' && itemIds.length) {
+        if (dto.mode === 'items_and_updates' && itemRows.length) {
           const updateRows = await tx
             .select()
             .from(updates)
@@ -392,6 +439,9 @@ export class BoardWritesService {
           }
         }
       }
+
+      // Workflows, item types and agile settings follow the columns.
+      await copyAgileConfig(tx, boardId, copy.id, columnIdMap);
 
       await tx.insert(activityLog).values({
         boardId: copy.id,
@@ -449,6 +499,7 @@ export class BoardWritesService {
   ): Promise<TemplateSummary> {
     await this.ctx.visibleBoard(auth, boardId);
     this.ctx.assertEditorRole(auth);
+    const hidden = await this.boardAccess.hiddenColumnIds(auth, boardId);
 
     const [cols, groupRows] = await Promise.all([
       this.db.select().from(columns).where(eq(columns.boardId, boardId)).orderBy(asc(columns.position)),
@@ -465,13 +516,24 @@ export class BoardWritesService {
         .where(and(eq(items.boardId, boardId), itemIsLive(), isNull(items.parentItemId)))
         .orderBy(asc(items.position));
       const valueRows = itemRows.length
-        ? await this.db.select().from(columnValues).where(inArray(columnValues.itemId, itemRows.map((i) => i.id)))
+        ? await this.db
+            .select()
+            .from(columnValues)
+            .where(
+              inArray(
+                columnValues.itemId,
+                this.db
+                  .select({ id: items.id })
+                  .from(items)
+                  .where(and(eq(items.boardId, boardId), itemIsLive(), isNull(items.parentItemId))),
+              ),
+            )
         : [];
       const groupIndex = new Map(groupRows.map((g, index) => [g.id, index]));
       for (const item of itemRows) {
         const cells: Record<string, unknown> = {};
         for (const v of valueRows) {
-          if (v.itemId !== item.id || filesColumnIds.has(v.columnId)) continue;
+          if (v.itemId !== item.id || filesColumnIds.has(v.columnId) || hidden.has(v.columnId)) continue;
           const title = titleById.get(v.columnId);
           if (title && v.value !== null) cells[title] = v.value;
         }
@@ -486,7 +548,7 @@ export class BoardWritesService {
       icon: TEMPLATE_ICONS[Math.abs(hashCode(dto.name)) % TEMPLATE_ICONS.length],
       accentColor: GROUP_COLORS[Math.abs(hashCode(dto.name)) % GROUP_COLORS.length],
       columns: cols
-        .filter((c) => c.scope === 'items' || c.scope === 'subitems')
+        .filter((c) => (c.scope === 'items' || c.scope === 'subitems') && !hidden.has(c.id))
         .map<TemplateColumn>((c) => ({
           type: c.type,
           title: c.title,
@@ -495,6 +557,7 @@ export class BoardWritesService {
         })),
       groups: groupRows.map((g) => ({ title: g.title, color: g.color })),
       items: blueprintItems,
+      agile: await exportAgileBlueprint(this.db, boardId),
     };
 
     const [row] = await this.db
@@ -713,6 +776,29 @@ export class BoardWritesService {
     return presentColumn(updated);
   }
 
+  /**
+   * Sets who may edit / see a column (board owners and admins only). `null`
+   * lifts every restriction. Clients refetch the board on the event.
+   */
+  async setColumnPermissions(auth: AuthContext, columnId: string, raw: unknown) {
+    const column = await this.ctx.writableColumn(auth, columnId);
+    await this.boardAccess.assertCanManage(auth, column.boardId);
+    const permissions = normalizeColumnPermissions(raw);
+    if (permissions) await this.assertTargetsInAccount(auth, permissions);
+    const updated = await this.events.transaction(async (tx) => {
+      const [row] = await tx.update(columns).set({ permissions }).where(eq(columns.id, columnId)).returning();
+      // A visibility change alters what every viewer may see: refetch, rather
+      // than patching cells in place.
+      await this.events.record(tx, auth, {
+        type: 'board.updated',
+        boardId: column.boardId,
+        payload: { patch: { columnPermissions: columnId } },
+      });
+      return row;
+    });
+    return presentColumn(updated);
+  }
+
   async moveColumn(auth: AuthContext, columnId: string, afterColumnId: string | null) {
     const column = await this.ctx.writableColumn(auth, columnId);
     const ordered = await this.db
@@ -833,7 +919,8 @@ export class BoardWritesService {
 
       for (const [columnTitle, raw] of Object.entries(spec.cells ?? {})) {
         const column = columnByTitle.get(columnTitle);
-        if (!column || column.type === 'files') continue;
+        // Files cells reference the source's files, sprint cells its sprints.
+        if (!column || column.type === 'files' || column.type === 'sprint') continue;
         let value: Record<string, unknown> | null;
         try {
           value = normalizeColumnValue(column.type, column.settings, raw);
@@ -867,6 +954,26 @@ export class BoardWritesService {
     }
   }
 
+  /** Column permission targets must be members / teams of this account. */
+  private async assertTargetsInAccount(auth: AuthContext, permissions: ColumnPermissions): Promise<void> {
+    const userIds = [...new Set([...(permissions.edit?.userIds ?? []), ...(permissions.view?.userIds ?? [])])];
+    const teamIds = [...new Set([...(permissions.edit?.teamIds ?? []), ...(permissions.view?.teamIds ?? [])])];
+    if (userIds.length) {
+      const found = await this.db
+        .select({ id: accountMembers.userId })
+        .from(accountMembers)
+        .where(and(eq(accountMembers.accountId, auth.accountId), inArray(accountMembers.userId, userIds)));
+      if (found.length !== userIds.length) throw new BadRequestException('Some userIds are not members of this account');
+    }
+    if (teamIds.length) {
+      const found = await this.db
+        .select({ id: teams.id })
+        .from(teams)
+        .where(and(eq(teams.accountId, auth.accountId), inArray(teams.id, teamIds)));
+      if (found.length !== teamIds.length) throw new BadRequestException('Some teamIds are not teams of this account');
+    }
+  }
+
   private async defaultWorkspaceId(auth: AuthContext): Promise<string> {
     const [workspace] = await this.db
       .select({ id: workspaces.id })
@@ -876,15 +983,6 @@ export class BoardWritesService {
       .limit(1);
     if (!workspace) throw new NotFoundException('This account has no workspace yet');
     return workspace.id;
-  }
-
-  private async assertWorkspaceInAccount(auth: AuthContext, workspaceId: string): Promise<void> {
-    const [workspace] = await this.db
-      .select({ id: workspaces.id })
-      .from(workspaces)
-      .where(and(eq(workspaces.id, workspaceId), eq(workspaces.accountId, auth.accountId)))
-      .limit(1);
-    if (!workspace) throw new NotFoundException('Workspace not found');
   }
 }
 

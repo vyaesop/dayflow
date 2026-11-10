@@ -4,16 +4,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_avatar.dart';
 import '../../ui/widgets/df_misc.dart';
 import '../members/members_providers.dart';
 import 'board_controller.dart';
 
-const _boardRoles = <({String key, String label, String description})>[
-  (key: 'owner', label: 'Owner', description: 'Manages members, settings, and the board type'),
-  (key: 'member', label: 'Member', description: 'Edits everything on the board'),
-  (key: 'viewer', label: 'Viewer', description: 'Read-only on this board'),
-];
+List<({String key, String label, String description})> _boardRoles(AppLocalizations l10n) => [
+      (key: 'owner', label: l10n.boardRoleOwner, description: l10n.boardRoleOwnerDescription),
+      (key: 'member', label: l10n.boardRoleMember, description: l10n.boardRoleMemberDescription),
+      (key: 'viewer', label: l10n.boardRoleViewer, description: l10n.boardRoleViewerDescription),
+    ];
 
 /// Board members sheet, monday-style: owners (crowned) and subscribers with a
 /// role each. Owners and account admins invite teammates, change roles, and
@@ -90,7 +91,7 @@ class _BoardMembersSheetState extends ConsumerState<_BoardMembersSheet> {
     final candidates = directory.members.where((m) => !onBoard.contains(m.userId)).toList();
 
     if (candidates.isEmpty) {
-      showDfToast(context, 'Everyone in the account is already on this board');
+      showDfToast(context, context.l10n.boardMembersEveryoneAdded);
       return;
     }
 
@@ -100,7 +101,7 @@ class _BoardMembersSheetState extends ConsumerState<_BoardMembersSheet> {
         child: ListView(shrinkWrap: true, children: [
           Padding(
             padding: const EdgeInsets.all(DfSpacing.md),
-            child: Text('Add to board', style: Theme.of(pickerContext).textTheme.titleMedium),
+            child: Text(pickerContext.l10n.boardMembersAddToBoard, style: Theme.of(pickerContext).textTheme.titleMedium),
           ),
           for (final member in candidates)
             ListTile(
@@ -119,6 +120,7 @@ class _BoardMembersSheetState extends ConsumerState<_BoardMembersSheet> {
   }
 
   Future<void> _editMember(BoardMemberEntry member) async {
+    final l10n = context.l10n;
     final action = await showModalBottomSheet<String>(
       context: context,
       builder: (menuContext) => SafeArea(
@@ -127,7 +129,7 @@ class _BoardMembersSheetState extends ConsumerState<_BoardMembersSheet> {
             padding: const EdgeInsets.all(DfSpacing.md),
             child: Text(member.fullName, style: Theme.of(menuContext).textTheme.titleMedium),
           ),
-          for (final role in _boardRoles)
+          for (final role in _boardRoles(l10n))
             ListTile(
               leading: Icon(
                 role.key == 'owner' ? Icons.workspace_premium_rounded : Icons.person_outline_rounded,
@@ -137,7 +139,7 @@ class _BoardMembersSheetState extends ConsumerState<_BoardMembersSheet> {
               title: Text(role.label),
               subtitle: Text(
                 role.key == 'owner' && !member.canBeOwner
-                    ? 'Account viewers and guests cannot own boards'
+                    ? l10n.boardMembersCannotOwn
                     : role.description,
               ),
               trailing: member.role == role.key
@@ -150,7 +152,7 @@ class _BoardMembersSheetState extends ConsumerState<_BoardMembersSheet> {
           ListTile(
             leading: const Icon(Icons.person_remove_outlined, size: 20, color: DfColors.danger),
             title: Text(
-              member.isYou ? 'Leave board' : 'Remove from board',
+              member.isYou ? l10n.boardMembersLeave : l10n.boardMembersRemove,
               style: const TextStyle(color: DfColors.danger),
             ),
             onTap: () => Navigator.pop(menuContext, 'remove'),
@@ -165,7 +167,7 @@ class _BoardMembersSheetState extends ConsumerState<_BoardMembersSheet> {
         () => ref
             .read(boardRepositoryProvider)
             .removeBoardMember(boardId: widget.boardId, userId: member.userId),
-        leftBoard: member.isYou ? 'You left the board' : null,
+        leftBoard: member.isYou ? l10n.boardMembersYouLeft : null,
       );
     } else {
       await _run(() => ref
@@ -177,19 +179,20 @@ class _BoardMembersSheetState extends ConsumerState<_BoardMembersSheet> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     final list = _list;
 
     return Column(children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(DfSpacing.md, DfSpacing.md, DfSpacing.md, DfSpacing.xs),
         child: Row(children: [
-          Expanded(child: Text('Board members', style: text.titleLarge)),
+          Expanded(child: Text(l10n.boardMembersTitle, style: text.titleLarge)),
           if (_busy)
             const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
           else if (list?.canManage ?? false)
             IconButton(
               icon: const Icon(Icons.person_add_alt_rounded, color: DfColors.primary),
-              tooltip: 'Add someone',
+              tooltip: l10n.boardMembersAddSomeone,
               onPressed: _addMember,
             ),
         ]),
@@ -199,7 +202,7 @@ class _BoardMembersSheetState extends ConsumerState<_BoardMembersSheet> {
           padding: const EdgeInsets.symmetric(horizontal: DfSpacing.md),
           child: Align(
             alignment: Alignment.centerLeft,
-            child: Text('Only board owners and account admins can change this list.', style: text.labelSmall),
+            child: Text(l10n.boardMembersManageHint, style: text.labelSmall),
           ),
         ),
       Expanded(
@@ -222,7 +225,7 @@ class _BoardMembersSheetState extends ConsumerState<_BoardMembersSheet> {
                           title: Row(children: [
                             Flexible(
                               child: Text(
-                                member.isYou ? '${member.fullName} (you)' : member.fullName,
+                                member.isYou ? l10n.boardMembersYou(member.fullName) : member.fullName,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -235,7 +238,12 @@ class _BoardMembersSheetState extends ConsumerState<_BoardMembersSheet> {
                           ]),
                           subtitle: Text(member.email),
                           trailing: DfStatusPill(
-                            label: member.role,
+                            label: switch (member.role) {
+                              'owner' => l10n.boardRolePillOwner,
+                              'member' => l10n.boardRolePillMember,
+                              'viewer' => l10n.boardRolePillViewer,
+                              final role => role,
+                            },
                             colorToken: switch (member.role) {
                               'owner' => 'amber',
                               'viewer' => 'grey',

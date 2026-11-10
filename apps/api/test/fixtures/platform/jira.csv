@@ -1,0 +1,4 @@
+Summary,Issue key,Issue id,Issue Type,Status,Priority,Assignee,Reporter,Created,Due date,Labels,Labels,Sprint,Sprint,Custom field (Story Points),Parent
+Login page,DF-1,10001,Story,In Progress,High,,,12/Jan/26 10:30 AM,20/Jan/26,frontend,auth,Sprint 1,Sprint 2,5,
+Fix token refresh,DF-2,10002,Bug,Done,Highest,,,13/Jan/26 9:00 AM,,backend,,Sprint 2,,3,
+Add OTP field,DF-3,10003,Sub-task,To Do,Medium,,,14/Jan/26 11:15 AM,,,,,,1,10001

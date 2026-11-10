@@ -267,12 +267,21 @@ describe('docToPlainText', () => {
 describe('mentionsIn', () => {
   it('collects distinct user ids in order and flags the board mention', () => {
     const doc = parseMarkdownLite(`@[Bob](user:${BOB}) @[Ann](user:${ANN}) again @[Bob](user:${BOB})\n- @[Everyone on this board](board) **@[Ann](user:${ANN})**`);
-    expect(mentionsIn(doc)).toEqual({ userIds: [BOB, ANN], everyone: true });
+    expect(mentionsIn(doc)).toEqual({ userIds: [BOB, ANN], teamIds: [], everyone: true });
   });
 
   it('is empty without mentions', () => {
-    expect(mentionsIn(parseMarkdownLite('nothing @here or @[bad](user:x)'))).toEqual({ userIds: [], everyone: false });
-    expect(mentionsIn(parseMarkdownLite(`\`@[Ann](user:${ANN})\``))).toEqual({ userIds: [], everyone: false });
+    expect(mentionsIn(parseMarkdownLite('nothing @here or @[bad](user:x)'))).toEqual({ userIds: [], teamIds: [], everyone: false });
+    expect(mentionsIn(parseMarkdownLite(`\`@[Ann](user:${ANN})\``))).toEqual({ userIds: [], teamIds: [], everyone: false });
+  });
+
+  it('collects team mentions separately and round-trips them', () => {
+    const TEAM = '7c9e6679-7425-40de-944b-e07fc1f90ae7';
+    const doc = parseMarkdownLite(`ping @[Design](team:${TEAM.toUpperCase()}) and @[Bob](user:${BOB}) @[Design](team:${TEAM})`);
+    expect(mentionsIn(doc)).toEqual({ userIds: [BOB], teamIds: [TEAM], everyone: false });
+    expect(serializeDoc(doc)).toBe(`ping @[Design](team:${TEAM}) and @[Bob](user:${BOB}) @[Design](team:${TEAM})`);
+    expect(docToPlainText(doc)).toBe('ping @Design and @Bob @Design');
+    expect(normalizeStoredDoc(JSON.parse(JSON.stringify(doc)))).toEqual(doc);
   });
 });
 

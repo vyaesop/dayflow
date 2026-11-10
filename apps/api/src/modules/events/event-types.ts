@@ -14,7 +14,8 @@ import type { ColumnPayload, GroupPayload, ItemPayload } from '../boards/present
  * it in the mobile `BoardController`. Unknown types are ignored by clients.
  */
 export interface DomainEventPayloads {
-  'item.created': { groupId: string; item: ItemPayload };
+  /** `source` is set when the item already existed (restored from archive/trash, moved in from another board). */
+  'item.created': { groupId: string; item: ItemPayload; source?: 'restored' | 'moved_to_board' };
   'item.updated': {
     itemId: string;
     patch: { name?: string; updatedAt?: string; updatedByUserId?: string; version?: number };
@@ -64,12 +65,29 @@ export interface DomainEventPayloads {
   'file.added': { fileId: string; itemId: string | null; updateId: string | null; columnId: string | null; fileName: string };
   'file.removed': { fileId: string; itemId: string | null; updateId: string | null; columnId: string | null };
 
+  'automation.changed': {
+    automationId: string;
+    change: 'created' | 'updated' | 'deleted' | 'enabled' | 'disabled';
+    enabled: boolean;
+    disabledReason?: string | null;
+  };
+
   'account.invitation_created': { invitationId: string; email: string; role: string };
   'account.member_joined': { userId: string; role: string };
   'account.member_role_changed': { userId: string; role: string; previousRole: string };
   'account.member_status_changed': { userId: string; status: string };
   'account.member_removed': { userId: string };
 
+  'account.team_created': { teamId: string; name: string };
+  'account.team_updated': { teamId: string; patch: { name?: string; description?: string | null; color?: string; avatarUrl?: string | null } };
+  'account.team_deleted': { teamId: string; name: string };
+  'account.team_members_changed': { teamId: string; userId: string; role: string | null; change: 'added' | 'role_changed' | 'removed' };
+
+  'account.workspace_changed': {
+    workspaceId: string;
+    change: 'created' | 'updated' | 'deleted' | 'members_changed' | 'folders_changed' | 'board_moved';
+    boardId?: string;
+  };
   // Developer platform (tokens, webhooks, import/export) — audit-worthy, no realtime frames.
   'account.api_token_created': { tokenId: string; kind: string; name: string; scopes: string[]; ownerUserId: string };
   'account.api_token_revoked': { tokenId: string; kind: string; name: string; ownerUserId: string };
@@ -103,6 +121,20 @@ export interface EventActor {
   accountId: string;
   userId: string | null;
   clientId?: string;
+  /**
+   * Set when an automation performs the write (the user is then the rule's
+   * creator). `record()` stamps it on the event payload as `via` — and on the
+   * activity rows the same transaction wrote — so clients can label the change
+   * and automations can carry the causation depth for loop protection.
+   */
+  via?: AutomationVia;
+}
+
+/** Attribution of a write made by an automation rule. */
+export interface AutomationVia {
+  automationId: string;
+  /** How many automation hops led to this write (1 = directly caused by a person or schedule). */
+  depth: number;
 }
 
 /** What a write path hands to `EventsService.record()`. */

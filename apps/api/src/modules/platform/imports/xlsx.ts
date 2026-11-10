@@ -8,8 +8,17 @@ import type { CsvRow } from './csv';
  * become `YYYY-MM-DD` (or `YYYY-MM-DD HH:mm` when they carry a time),
  * hyperlinks their text, formulas their cached result.
  */
-export async function* readXlsxRows(input: Readable | Buffer): AsyncGenerator<CsvRow> {
-  const stream = Buffer.isBuffer(input) ? Readable.from([input]) : input;
+export async function* readXlsxRows(source: Readable | Buffer): AsyncGenerator<CsvRow> {
+  // Uploads are size-capped (IMPORT_MAX_BYTES), so the compressed bytes are
+  // buffered; rows are still parsed incrementally by the streaming reader.
+  let input: Buffer;
+  if (Buffer.isBuffer(source)) input = source;
+  else {
+    const chunks: Buffer[] = [];
+    for await (const chunk of source) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+    input = Buffer.concat(chunks);
+  }
+  const stream = Readable.from([input]);
   const reader = new ExcelJS.stream.xlsx.WorkbookReader(stream, {
     worksheets: 'emit',
     sharedStrings: 'cache',
@@ -17,20 +26,35 @@ export async function* readXlsxRows(input: Readable | Buffer): AsyncGenerator<Cs
     styles: 'cache', // needed to recognise date-formatted numbers as dates
     entries: 'ignore',
   });
-  for await (const sheet of reader) {
-    for await (const row of sheet) {
-      const values = (row.values ?? []) as unknown[];
-      const cells: string[] = [];
-      for (let i = 1; i < values.length; i++) cells.push(cellToString(values[i]));
-      while (cells.length && cells[cells.length - 1] === '') cells.pop();
-      if (cells.length === 0) {
-        yield { line: row.number, cells: [] };
-        continue;
+  let yielded = false;
+  try {
+    for await (const sheet of reader) {
+      for await (const row of sheet) {
+        yielded = true;
+        yield { line: row.number, cells: rowCells(row.values) };
       }
-      yield { line: row.number, cells };
+      return; // first worksheet only
     }
-    return; // first worksheet only
+  } catch (err) {
+    // The streaming reader depends on the zip entry order (some writers put
+    // worksheets before workbook.xml). Files are size-capped, so fall back to
+    // a full in-memory read when nothing was streamed yet.
+    if (yielded) throw err;
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(input as never);
+    void err;
+    const sheet = workbook.worksheets[0];
+    if (!sheet) return;
+    for (let n = 1; n <= sheet.rowCount; n++) yield { line: n, cells: rowCells(sheet.getRow(n).values) };
   }
+}
+
+function rowCells(raw: unknown): string[] {
+  const values = (Array.isArray(raw) ? raw : []) as unknown[];
+  const cells: string[] = [];
+  for (let i = 1; i < values.length; i++) cells.push(cellToString(values[i]));
+  while (cells.length && cells[cells.length - 1] === '') cells.pop();
+  return cells;
 }
 
 export function cellToString(value: unknown): string {

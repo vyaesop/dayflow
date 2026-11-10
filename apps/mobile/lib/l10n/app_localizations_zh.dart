@@ -1,0 +1,3403 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Chinese (`zh`).
+class AppLocalizationsZh extends AppLocalizations {
+  AppLocalizationsZh([String locale = 'zh']) : super(locale);
+
+  @override
+  String get appTitle => 'Dayflow';
+
+  @override
+  String get commonCancel => '取消';
+
+  @override
+  String get commonSave => '保存';
+
+  @override
+  String get commonSaved => '已保存';
+
+  @override
+  String get commonDelete => '删除';
+
+  @override
+  String get commonConfirm => '确认';
+
+  @override
+  String get commonDone => '完成';
+
+  @override
+  String get commonAdd => '添加';
+
+  @override
+  String get commonCreate => '创建';
+
+  @override
+  String get commonRename => '重命名';
+
+  @override
+  String get commonDuplicate => '复制';
+
+  @override
+  String get commonArchive => '归档';
+
+  @override
+  String get commonRestore => '恢复';
+
+  @override
+  String get commonClose => '关闭';
+
+  @override
+  String get commonTryAgain => '重试';
+
+  @override
+  String get commonNext => '下一步';
+
+  @override
+  String get commonBack => '返回';
+
+  @override
+  String get commonEdit => '编辑';
+
+  @override
+  String get commonSearch => '搜索';
+
+  @override
+  String get commonOk => '确定';
+
+  @override
+  String get commonRemove => '移除';
+
+  @override
+  String get commonCopy => '复制';
+
+  @override
+  String get commonApply => '应用';
+
+  @override
+  String get commonClear => '清除';
+
+  @override
+  String get commonSelectAll => '全选';
+
+  @override
+  String get commonMore => '更多';
+
+  @override
+  String get commonOpen => '打开';
+
+  @override
+  String get commonSend => '发送';
+
+  @override
+  String get commonSkip => '跳过';
+
+  @override
+  String get commonContinue => '继续';
+
+  @override
+  String get commonShowMore => '显示更多';
+
+  @override
+  String get commonNone => '无';
+
+  @override
+  String get commonUntitled => '无标题';
+
+  @override
+  String get commonSomeone => '某人';
+
+  @override
+  String get commonSomethingWentWrong => '出了点问题，请重试。';
+
+  @override
+  String get navHome => '主页';
+
+  @override
+  String get navMyWork => '我的工作';
+
+  @override
+  String get navNotifications => '通知';
+
+  @override
+  String get navMore => '更多';
+
+  @override
+  String get navSearch => '搜索';
+
+  @override
+  String get navUpdateFeed => '更新反馈';
+
+  @override
+  String get navFavorites => '收藏';
+
+  @override
+  String get navWorkspaces => '工作区';
+
+  @override
+  String get navSettings => '设置';
+
+  @override
+  String get languageTitle => '语言';
+
+  @override
+  String get languageSystem => '设备语言';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageSpanish => 'Español';
+
+  @override
+  String get languageChinese => '中文';
+
+  @override
+  String get languageSaved => '语言已更新';
+
+  @override
+  String get timeJustNow => '刚刚';
+
+  @override
+  String timeMinutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 分钟前',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 小时前',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 天前',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeMinutesShort(int count) {
+    return '$count分钟';
+  }
+
+  @override
+  String timeHoursShort(int count) {
+    return '$count小时';
+  }
+
+  @override
+  String timeDaysShort(int count) {
+    return '$count天';
+  }
+
+  @override
+  String get timeYesterday => '昨天';
+
+  @override
+  String get timeToday => '今天';
+
+  @override
+  String get timeTomorrow => '明天';
+
+  @override
+  String get authAccountPickerTitle => '选择要登录的账户';
+
+  @override
+  String authAccountPickerSubtitle(String email) {
+    return '我们找到了多个关联到以下邮箱的账户：\n$email';
+  }
+
+  @override
+  String authAccountLastUsed(String time) {
+    return '上次使用：$time';
+  }
+
+  @override
+  String get authCreateAccountTitle => '开始创建您的账户';
+
+  @override
+  String authCreateAccountSubtitle(String email) {
+    return '输入您的姓名和密码，为以下邮箱创建账户：\n$email';
+  }
+
+  @override
+  String get authFullNameLabel => '您的全名';
+
+  @override
+  String get authCreatePasswordLabel => '创建密码（至少 8 个字符）';
+
+  @override
+  String get authEmailSignupTitle => '创建新账户';
+
+  @override
+  String get authEmailLoginTitle => '登录您的账户';
+
+  @override
+  String get authHelp => '帮助';
+
+  @override
+  String get authSignUpWithGoogle => '使用 Google 注册';
+
+  @override
+  String get authLogInWithGoogle => '使用 Google 登录';
+
+  @override
+  String get authGoogleUnavailable => '配置客户端 ID 后即可启用 Google 登录。';
+
+  @override
+  String get authSignUpWithApple => '使用 Apple 注册';
+
+  @override
+  String get authLogInWithApple => '使用 Apple 登录';
+
+  @override
+  String get authAppleComingSoon => '“通过 Apple 登录”即将推出。';
+
+  @override
+  String get authOr => '或';
+
+  @override
+  String get authEmailLabel => '电子邮件地址';
+
+  @override
+  String get authEmailHint => '输入您的工作邮箱地址';
+
+  @override
+  String get authCreateAccountButton => '创建账户';
+
+  @override
+  String get authContinueWithEmail => '使用邮箱继续';
+
+  @override
+  String get authOtpTitle => '我们已向您发送了一封邮件';
+
+  @override
+  String authOtpSubtitle(String email) {
+    return '请输入我们发送到以下邮箱的验证码：\n$email';
+  }
+
+  @override
+  String authOtpDevCode(String code) {
+    return '开发验证码：$code';
+  }
+
+  @override
+  String authOtpResendIn(int seconds) {
+    return '没有收到邮件？重新发送（$seconds 秒）';
+  }
+
+  @override
+  String get authOtpResend => '重新发送验证码';
+
+  @override
+  String get authPasswordTitle => '输入您的密码';
+
+  @override
+  String authLoggingInAs(String email) {
+    return '正在登录：\n$email';
+  }
+
+  @override
+  String get authPasswordLabel => '密码';
+
+  @override
+  String get authLogIn => '登录';
+
+  @override
+  String get authEmailCodeInstead => '改为通过邮件发送一次性验证码';
+
+  @override
+  String get onboardingDoneTitle => '完成！';
+
+  @override
+  String get onboardingDoneSubtitle => '您的工作区已准备就绪。\n让工作顺畅运转起来吧。';
+
+  @override
+  String get onboardingStartExploring => '开始探索';
+
+  @override
+  String get onboardingNotificationsTitle => '允许通知，以便在有人提及您时及时知晓';
+
+  @override
+  String get onboardingNotificationsSubtitle => '您可以随时暂停或关闭通知';
+
+  @override
+  String onboardingHereFor(String slot) {
+    return '我来这里是为了$slot';
+  }
+
+  @override
+  String onboardingWantToManage(String slot) {
+    return '我想管理$slot';
+  }
+
+  @override
+  String onboardingMainlyWorkOn(String slot) {
+    return '并且我主要从事$slot';
+  }
+
+  @override
+  String get onboardingUseForWork => '工作';
+
+  @override
+  String get onboardingUseForPersonal => '个人';
+
+  @override
+  String get onboardingUseForSchool => '学校';
+
+  @override
+  String get onboardingManageMoreWorkflows => '更多工作流程';
+
+  @override
+  String get onboardingManageConstruction => '建筑施工';
+
+  @override
+  String get onboardingManageOperations => '运营';
+
+  @override
+  String get onboardingManageProductManagement => '产品管理';
+
+  @override
+  String get onboardingManageHrRecruiting => '人力资源与招聘';
+
+  @override
+  String get onboardingWorkTaskManagement => '任务管理';
+
+  @override
+  String get onboardingWorkBusinessOperations => '业务运营';
+
+  @override
+  String get onboardingWorkClientProjects => '客户项目';
+
+  @override
+  String get onboardingWorkContentCalendar => '内容日历';
+
+  @override
+  String get onboardingWorkEventManagement => '活动管理';
+
+  @override
+  String get onboardingWorkDigitalAssetManagement => '数字资产管理';
+
+  @override
+  String get onboardingWorkRequestsAndApprovals => '请求与审批';
+
+  @override
+  String get onboardingWorkResourceManagement => '资源管理';
+
+  @override
+  String get onboardingWorkPortfolioManagement => '项目组合管理';
+
+  @override
+  String get onboardingWorkGoalsAndStrategy => '目标与战略';
+
+  @override
+  String get onboardingTermsNotice => '注册即表示您同意《使用条款》和《隐私政策》';
+
+  @override
+  String get onboardingCreateAccount => '创建您的账户';
+
+  @override
+  String get welcomeTagline => '随时随地完成工作';
+
+  @override
+  String get welcomeCreateAccount => '创建新账户';
+
+  @override
+  String get inviteJoining => '正在加入团队…';
+
+  @override
+  String get inviteFailedTitle => '无法使用此邀请';
+
+  @override
+  String get inviteGoHome => '前往主页';
+
+  @override
+  String get inviteJoinedTeam => '您已加入团队！';
+
+  @override
+  String inviteWelcomeTo(String account) {
+    return '欢迎加入 $account！';
+  }
+
+  @override
+  String get inviteAllSet => '一切就绪，团队的版面正等着您。';
+
+  @override
+  String get inviteTakeMeThere => '带我前往';
+
+  @override
+  String get supportTitle => '帮助与支持';
+
+  @override
+  String get supportFaqHeader => '常见问题';
+
+  @override
+  String get supportFaqInviteQuestion => '如何邀请我的团队？';
+
+  @override
+  String get supportFaqInviteAnswer =>
+      '打开“更多”→“成员与邀请”，然后输入对方的邮箱。对方会通过邮件收到邀请链接；在安装了 Dayflow 的手机上打开该链接，即可直接加入您的账户。';
+
+  @override
+  String get supportFaqBoardTypesQuestion => '各类版面有什么区别？';
+
+  @override
+  String get supportFaqBoardTypesAnswer =>
+      '主版面对账户中的所有人可见。私人版面和可共享版面仅对其版面成员和账户管理员可见。';
+
+  @override
+  String get supportFaqNotificationsQuestion => '我的通知来自哪里？';
+
+  @override
+  String get supportFaqNotificationsAnswer =>
+      '当有人 @提及您、回复您的更新或将您分配到某个项目时，您会收到通知。可以在“设置”→“通知”中关闭这些通知的邮件推送。';
+
+  @override
+  String get supportFaqMyWorkQuestion => '“我的工作”如何划分分组？';
+
+  @override
+  String get supportFaqMyWorkAnswer =>
+      '“我的工作”会汇总您可见的所有版面中通过“人员”栏分配给您的每个项目，并按项目日期分组：已逾期、今天、本周、稍后或没有日期。';
+
+  @override
+  String get supportFaqOfflineQuestion => '我可以离线使用 Dayflow 吗？';
+
+  @override
+  String get supportFaqOfflineAnswer =>
+      'Dayflow 需要网络连接才能加载和保存工作。如果实时更新连接中断，版面会每半分钟自动刷新一次，直到连接恢复。';
+
+  @override
+  String get supportFaqExportQuestion => '如何导出版面？';
+
+  @override
+  String get supportFaqExportAnswer =>
+      '打开版面，点按 ⋮ 菜单，然后选择“导出为 CSV”。文件包含所有群组、项目和栏。';
+
+  @override
+  String get supportStillStuck => '仍有疑问？';
+
+  @override
+  String get supportContactUs => '联系我们';
+
+  @override
+  String get supportContactHint => '告诉我们发生了什么或您需要什么';
+
+  @override
+  String get supportMessageSent => '谢谢，您的消息已发送';
+
+  @override
+  String get supportContactSubtitle => '报告问题或提出疑问，团队会收到您的消息。';
+
+  @override
+  String moreAccountRole(String account, String role) {
+    return '$account · $role';
+  }
+
+  @override
+  String get moreUpdateFeed => '更新反馈';
+
+  @override
+  String get moreNewBoard => '新建版面';
+
+  @override
+  String get moreMembers => '成员与邀请';
+
+  @override
+  String get moreArchive => '归档与回收站';
+
+  @override
+  String get moreAcceptInvite => '接受邀请';
+
+  @override
+  String get moreAcceptInviteBody => '粘贴您收到的邀请链接。';
+
+  @override
+  String get moreJoin => '加入';
+
+  @override
+  String moreJoinedAs(String account, String role) {
+    return '您已以$role身份加入 $account';
+  }
+
+  @override
+  String get widgetShowPassword => '显示密码';
+
+  @override
+  String get widgetHidePassword => '隐藏密码';
+
+  @override
+  String get settingsYourName => '您的姓名';
+
+  @override
+  String get settingsPhotoUpdated => '头像已更新';
+
+  @override
+  String get settingsChangePhoto => '更换头像';
+
+  @override
+  String get settingsChangePassword => '更改密码';
+
+  @override
+  String get settingsCurrentPassword => '当前密码';
+
+  @override
+  String get settingsNewPassword => '新密码（至少 8 个字符）';
+
+  @override
+  String get settingsChangePasswordNote => '更改密码后，您的其他会话将被注销。';
+
+  @override
+  String get settingsChange => '更改';
+
+  @override
+  String get settingsPasswordChanged => '密码已更改';
+
+  @override
+  String get settingsSendFeedback => '发送反馈';
+
+  @override
+  String get settingsFeedbackHint => '您有什么想法？';
+
+  @override
+  String get settingsFeedbackSent => '您的请求已发送';
+
+  @override
+  String settingsDeleteAccountTitle(String name) {
+    return '删除 $name？';
+  }
+
+  @override
+  String settingsDeleteAccountBody(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天',
+    );
+    return '此账户中的所有内容（版面、项目、文件和成员）将在 $_temp0后被永久删除。在此之前，任何管理员都可以在此页面取消。';
+  }
+
+  @override
+  String get settingsKeepAccount => '保留账户';
+
+  @override
+  String get settingsScheduleDeletion => '安排删除';
+
+  @override
+  String settingsDeletionScheduled(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '已安排删除，可在接下来的 $days 天内随时取消',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsDeletionCancelled => '已取消删除，账户将保留';
+
+  @override
+  String get settingsSetStatus => '设置您的状态';
+
+  @override
+  String get settingsStatusNone => '无状态';
+
+  @override
+  String get settingsStatusWorkingFromHome => '居家办公';
+
+  @override
+  String get settingsStatusOutSick => '病假';
+
+  @override
+  String get settingsStatusOnBreak => '休息中';
+
+  @override
+  String get settingsStatusOutOfOffice => '不在办公室';
+
+  @override
+  String get settingsStatusWorkingOutside => '外出办公';
+
+  @override
+  String get settingsStatusFamilyTime => '家庭时间';
+
+  @override
+  String get settingsStatusDoNotDisturb => '请勿打扰';
+
+  @override
+  String get settingsRoleAdmin => '管理员';
+
+  @override
+  String get settingsRoleMember => '成员';
+
+  @override
+  String get settingsRoleViewer => '查看者';
+
+  @override
+  String get settingsRoleGuest => '访客';
+
+  @override
+  String get settingsProfile => '个人资料';
+
+  @override
+  String get settingsName => '姓名';
+
+  @override
+  String get settingsStatus => '状态';
+
+  @override
+  String get settingsEmail => '电子邮件';
+
+  @override
+  String get settingsPassword => '密码';
+
+  @override
+  String get settingsNotificationsSection => '通知';
+
+  @override
+  String get settingsPushNotifications => '推送通知';
+
+  @override
+  String get settingsPushNotificationsSubtitle => '提及、分配和回复';
+
+  @override
+  String get settingsEmailNotifications => '邮件通知';
+
+  @override
+  String get settingsEmailNotificationsSubtitle => '您不在时发送摘要';
+
+  @override
+  String get settingsPreferences => '偏好设置';
+
+  @override
+  String get settingsSupport => '支持';
+
+  @override
+  String get settingsAccount => '账户';
+
+  @override
+  String get settingsYourRole => '您的角色';
+
+  @override
+  String get settingsMembers => '成员';
+
+  @override
+  String get settingsManage => '管理';
+
+  @override
+  String get settingsSwitchAccount => '切换账户';
+
+  @override
+  String settingsSwitchedTo(String name) {
+    return '已切换到 $name';
+  }
+
+  @override
+  String get settingsDangerZone => '危险区域';
+
+  @override
+  String get settingsDeleteThisAccount => '删除此账户';
+
+  @override
+  String settingsGracePeriod(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天宽限期',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsDeletionDate(String date) {
+    return '此账户将于 $date 被永久删除。';
+  }
+
+  @override
+  String get settingsCancelDeletion => '取消删除';
+
+  @override
+  String get settingsLogOut => '退出登录';
+
+  @override
+  String get boardViewTypeTable => '表格';
+
+  @override
+  String get boardViewTypeList => '列表';
+
+  @override
+  String get boardViewTypeKanban => '看板';
+
+  @override
+  String get boardViewTypeCalendar => '日历';
+
+  @override
+  String get boardViewTypeDashboard => '仪表板';
+
+  @override
+  String get boardTableViewTooltip => '表格视图';
+
+  @override
+  String get boardBackToTable => '返回表格';
+
+  @override
+  String boardViewSubtitleItems(String view, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个项目',
+    );
+    return '$view · $_temp0';
+  }
+
+  @override
+  String get boardViewOnlyToast => '您只能查看此版面';
+
+  @override
+  String get boardFieldName => '名称';
+
+  @override
+  String get boardViewsTitle => '视图';
+
+  @override
+  String get boardNewView => '新视图';
+
+  @override
+  String get boardNoSavedViews => '还没有已保存的视图。表格会显示所有项目。';
+
+  @override
+  String get boardViewOptions => '视图选项';
+
+  @override
+  String get boardViewSetDefault => '设为默认';
+
+  @override
+  String get boardViewKeepOne => '版面至少保留一个视图';
+
+  @override
+  String get boardRenameView => '重命名视图';
+
+  @override
+  String boardDeleteViewTitle(String name) {
+    return '删除“$name”？';
+  }
+
+  @override
+  String get boardDeleteViewBody => '其筛选、排序和栏设置将丢失。项目不受影响。';
+
+  @override
+  String get boardCreateView => '创建视图';
+
+  @override
+  String get boardDuplicateModeStructure => '仅结构';
+
+  @override
+  String get boardDuplicateModeStructureBlurb => '栏、群组和视图——不含项目';
+
+  @override
+  String get boardDuplicateModeItems => '结构和项目';
+
+  @override
+  String get boardDuplicateModeItemsBlurb => '以上全部内容，外加所有项目和子项目';
+
+  @override
+  String get boardDuplicateModeItemsAndUpdates => '结构、项目和更新';
+
+  @override
+  String get boardDuplicateModeItemsAndUpdatesBlurb => '同时复制每个项目的对话';
+
+  @override
+  String boardDuplicatedAs(String name) {
+    return '已复制为“$name”';
+  }
+
+  @override
+  String boardDuplicateCopyName(String name) {
+    return '$name（副本）';
+  }
+
+  @override
+  String get boardDuplicateTitle => '复制版面';
+
+  @override
+  String get boardDuplicateWhatToCopy => '复制内容';
+
+  @override
+  String get boardSavedAsTemplate => '已另存为模板';
+
+  @override
+  String get boardSaveAsTemplateTitle => '另存为模板';
+
+  @override
+  String get boardSaveAsTemplateSubtitle => '您账户中的任何人都可以用它创建版面';
+
+  @override
+  String get boardTemplateNameLabel => '模板名称';
+
+  @override
+  String get boardTemplateDescriptionLabel => '描述（可选）';
+
+  @override
+  String get boardTemplateIncludeItems => '包含项目';
+
+  @override
+  String get boardTemplateNoItems => '此版面还没有项目';
+
+  @override
+  String boardTemplateCopiesItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '将 $count 个项目复制为示例行（不含子项目和更新）',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boardSaveTemplateButton => '保存模板';
+
+  @override
+  String boardMovedTo(String board) {
+    return '已移至 $board';
+  }
+
+  @override
+  String get boardMoveToAnotherBoard => '移至另一个版面';
+
+  @override
+  String boardQuotedName(String name) {
+    return '“$name”';
+  }
+
+  @override
+  String get boardSearchBoards => '搜索版面';
+
+  @override
+  String get boardMoveNoOtherBoard => '没有其他版面可以移动此项目。';
+
+  @override
+  String boardMoveNoBoardsMatch(String query) {
+    return '没有与“$query”匹配的版面。';
+  }
+
+  @override
+  String boardMoveToTitle(String board) {
+    return '移至 $board';
+  }
+
+  @override
+  String get boardMoveGroup => '群组';
+
+  @override
+  String get boardMoveTargetNoGroups => '该版面还没有群组。';
+
+  @override
+  String get boardMoveWhatMoves => '移动内容';
+
+  @override
+  String get boardMoveNoValues => '只会移动项目名称；它没有可带过去的栏值。';
+
+  @override
+  String boardMoveColumnLost(String column) {
+    return '$column 将会丢失';
+  }
+
+  @override
+  String boardMoveNoMatchingColumn(String type, String board) {
+    return '$board 上没有匹配的$type栏';
+  }
+
+  @override
+  String boardMoveSubitems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个子项目会一起移动，并对应到目标版面的子项目栏。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boardMoveTravels => '更新、文件和活动会随项目一起移动。';
+
+  @override
+  String get boardMove => '移动';
+
+  @override
+  String get boardColumnTypeStatus => '状态';
+
+  @override
+  String get boardColumnTypePeople => '人员';
+
+  @override
+  String get boardColumnTypeDate => '日期';
+
+  @override
+  String get boardColumnTypeTimeline => '时间线';
+
+  @override
+  String get boardColumnTypeText => '文本';
+
+  @override
+  String get boardColumnTypeLongText => '长文本';
+
+  @override
+  String get boardColumnTypeNumber => '数字';
+
+  @override
+  String get boardColumnTypeCheckbox => '复选框';
+
+  @override
+  String get boardColumnTypeDropdown => '下拉列表';
+
+  @override
+  String get boardColumnTypeTags => '标签';
+
+  @override
+  String get boardColumnTypeLink => '链接';
+
+  @override
+  String get boardColumnTypeEmail => '电子邮件';
+
+  @override
+  String get boardColumnTypePhone => '电话';
+
+  @override
+  String get boardColumnTypeLocation => '位置';
+
+  @override
+  String get boardColumnTypeFiles => '文件';
+
+  @override
+  String get boardColumnTypeRating => '评分';
+
+  @override
+  String get boardColumnTypeVote => '投票';
+
+  @override
+  String get boardColumnTypeItemId => '项目 ID';
+
+  @override
+  String get boardColumnTypeCreationLog => '创建日志';
+
+  @override
+  String get boardColumnTypeLastUpdated => '最后更新';
+
+  @override
+  String get boardColumnTypeAutoNumber => '自动编号';
+
+  @override
+  String get boardKanbanLanesBy => '泳道依据';
+
+  @override
+  String get boardKanbanFilteredByView => '已按视图筛选';
+
+  @override
+  String boardKanbanNoValueLane(String column) {
+    return '无$column';
+  }
+
+  @override
+  String get boardKanbanDropHere => '拖放到此处';
+
+  @override
+  String get boardKanbanEmptyLane => '空';
+
+  @override
+  String get boardKanbanNoStatusTitle => '没有状态栏';
+
+  @override
+  String get boardKanbanNoStatusBody => '看板泳道来自状态栏或下拉栏。\n请在表格视图中添加一个后再使用。';
+
+  @override
+  String get boardCalendarDatesFrom => '日期来源';
+
+  @override
+  String get boardCalendarSelectDay => '选择一天以查看其项目';
+
+  @override
+  String boardCalendarNothingDue(String date) {
+    return '$date没有到期项目';
+  }
+
+  @override
+  String get boardCalendarPreviousMonth => '上个月';
+
+  @override
+  String get boardCalendarNextMonth => '下个月';
+
+  @override
+  String get boardCalendarNoDateTitle => '没有日期栏';
+
+  @override
+  String get boardCalendarNoDateBody => '日历会按日期栏放置项目。\n请在表格视图中添加一个后再使用。';
+
+  @override
+  String get boardDashboardEmptyTitle => '还没有可绘制图表的内容';
+
+  @override
+  String get boardDashboardEmptyBody => '向版面添加项目，此仪表板就会自动填充。';
+
+  @override
+  String get boardDashboardItems => '项目';
+
+  @override
+  String get boardDashboardDone => '已完成';
+
+  @override
+  String boardDashboardDoneOf(int done, int total) {
+    return '$done / $total';
+  }
+
+  @override
+  String get boardDashboardOverdue => '已逾期';
+
+  @override
+  String get boardDashboardStatus => '状态';
+
+  @override
+  String get boardDashboardItemsPerGroup => '每个群组的项目';
+
+  @override
+  String get boardDashboardNumbers => '数字';
+
+  @override
+  String boardDashboardSum(String value) {
+    return 'Σ $value';
+  }
+
+  @override
+  String boardDashboardAverage(String value) {
+    return '平均 $value';
+  }
+
+  @override
+  String get boardDashboardComingUp => '即将到来';
+
+  @override
+  String get boardDashboardNothingScheduled => '没有已安排的内容——有日期的项目会显示在这里。';
+
+  @override
+  String get boardTypeMain => '主要';
+
+  @override
+  String get boardTypeMainDescription => '对您账户中的所有人可见';
+
+  @override
+  String get boardTypePrivate => '私人';
+
+  @override
+  String get boardTypePrivateDescription => '只有您邀请的人才能看到';
+
+  @override
+  String get boardTypeShareable => '可共享';
+
+  @override
+  String get boardTypeShareableDescription => '仅限受邀者——访客可以加入的版面类型';
+
+  @override
+  String boardDeleteTemplateTitle(String name) {
+    return '删除模板“$name”？';
+  }
+
+  @override
+  String get boardDeleteTemplateBody => '已用它创建的版面不受影响。';
+
+  @override
+  String get boardTemplateDeleted => '模板已删除';
+
+  @override
+  String get boardNewBoardTitle => '新版面';
+
+  @override
+  String get boardNameLabel => '版面名称';
+
+  @override
+  String get boardNameHint => '例如：活动追踪';
+
+  @override
+  String get boardWorkspaceLabel => '工作区';
+
+  @override
+  String get boardPrivacy => '隐私';
+
+  @override
+  String get boardStartFromTemplate => '从模板开始';
+
+  @override
+  String get boardYourTemplates => '您的模板';
+
+  @override
+  String get boardYourTemplatesSubtitle => '从此账户中的版面保存';
+
+  @override
+  String get boardCreateBoard => '创建版面';
+
+  @override
+  String boardTemplateColumnCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个栏',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boardTemplateGroupCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个群组',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boardTemplateItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个项目',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boardTemplateBy(String name) {
+    return '由 $name 创建';
+  }
+
+  @override
+  String get boardTemplateCustom => '自定义';
+
+  @override
+  String get boardTemplateOptions => '模板选项';
+
+  @override
+  String get boardDeleteTemplate => '删除模板';
+
+  @override
+  String get boardBatchSetStatus => '设置状态';
+
+  @override
+  String get boardBatchAssign => '分配';
+
+  @override
+  String get boardPeoplePickerTitle => '人员';
+
+  @override
+  String get boardPeoplePickerMe => '我';
+
+  @override
+  String get boardPeoplePickerMeSubtitle => '正在查看此视图的人';
+
+  @override
+  String get boardPeoplePickerEmpty => '还没有人被添加到此版面。';
+
+  @override
+  String boardSubitemToggle(int count, int done) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个子项目',
+    );
+    return '$_temp0 · $done 个已完成';
+  }
+
+  @override
+  String get boardAddSubitem => '添加子项目';
+
+  @override
+  String get boardSubitemOptions => '子项目选项';
+
+  @override
+  String get boardRoleOwner => '所有者';
+
+  @override
+  String get boardRoleOwnerDescription => '管理成员、设置和版面类型';
+
+  @override
+  String get boardRoleMember => '成员';
+
+  @override
+  String get boardRoleMemberDescription => '可编辑版面上的所有内容';
+
+  @override
+  String get boardRoleViewer => '查看者';
+
+  @override
+  String get boardRoleViewerDescription => '在此版面上只读';
+
+  @override
+  String get boardRolePillOwner => '所有者';
+
+  @override
+  String get boardRolePillMember => '成员';
+
+  @override
+  String get boardRolePillViewer => '查看者';
+
+  @override
+  String get boardMembersEveryoneAdded => '账户中的所有人都已在此版面上';
+
+  @override
+  String get boardMembersAddToBoard => '添加到版面';
+
+  @override
+  String get boardMembersCannotOwn => '账户查看者和访客不能拥有版面';
+
+  @override
+  String get boardMembersLeave => '离开版面';
+
+  @override
+  String get boardMembersRemove => '从版面中移除';
+
+  @override
+  String get boardMembersYouLeft => '您已离开此版面';
+
+  @override
+  String get boardMembersTitle => '版面成员';
+
+  @override
+  String get boardMembersAddSomeone => '添加成员';
+
+  @override
+  String get boardMembersManageHint => '只有版面所有者和账户管理员可以更改此列表。';
+
+  @override
+  String boardMembersYou(String name) {
+    return '$name（您）';
+  }
+
+  @override
+  String get boardDiscussionTitle => '版面讨论';
+
+  @override
+  String get boardDiscussionEmptyTitle => '开始讨论此版面';
+
+  @override
+  String get boardDiscussionEmptyBody => '这里的更新针对整个版面，\n而非单个项目。';
+
+  @override
+  String get boardDiscussionHint => '在版面上发言…（@姓名 可提及）';
+
+  @override
+  String get boardDiscussionReplyHint => '撰写回复…';
+
+  @override
+  String get boardQuickFilters => '快速筛选';
+
+  @override
+  String get boardFilterPerson => '人员';
+
+  @override
+  String get cellEmailTooLong => '电子邮件地址过长';
+
+  @override
+  String get cellEmailInvalid => '请输入有效的电子邮件地址';
+
+  @override
+  String get cellPhoneInvalid => '请输入有效的电话号码';
+
+  @override
+  String cellReadOnly(String column) {
+    return '$column会自动设置';
+  }
+
+  @override
+  String cellSelectDate(String column) {
+    return '选择$column';
+  }
+
+  @override
+  String get cellEnterNumber => '请输入数字';
+
+  @override
+  String get cellLinkInvalid => '请输入完整的 http(s) 网址';
+
+  @override
+  String get cellLocationHint => '地址或地点';
+
+  @override
+  String get cellAddOptionsFirst => '请先为此栏添加选项';
+
+  @override
+  String get cellSignInToVote => '登录后即可投票';
+
+  @override
+  String get cellOpenItemForFiles => '打开项目以管理其文件';
+
+  @override
+  String cellNotEditable(String column) {
+    return '$column暂时无法编辑';
+  }
+
+  @override
+  String get cellNoBoardMembers => '此版面还没有添加任何人。';
+
+  @override
+  String get cellAddTime => '添加时间';
+
+  @override
+  String cellTimeValue(String time) {
+    return '时间：$time';
+  }
+
+  @override
+  String get cellOptional => '可选';
+
+  @override
+  String get cellRemoveTime => '移除时间';
+
+  @override
+  String cellLongTextTooLong(int max) {
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return '请不要超过 $maxString 个字符';
+  }
+
+  @override
+  String get cellLongTextHint => '写点什么…';
+
+  @override
+  String get cellCountryCodeInvalid => '请使用 2 个字母的代码（例如 CN）';
+
+  @override
+  String get cellCountry => '国家/地区';
+
+  @override
+  String get cellPhone => '电话';
+
+  @override
+  String cellRatingOf(int value, int max) {
+    return '$value/$max';
+  }
+
+  @override
+  String get cellRatingHint => '点按星星进行评分';
+
+  @override
+  String cellRatingCurrent(int value, int max) {
+    return '$value/$max — 再次点按可清除';
+  }
+
+  @override
+  String get cellTimelineSelectStart => '选择开始日期';
+
+  @override
+  String get cellTimelineSelectEnd => '选择结束日期';
+
+  @override
+  String get cellTimelinePickStart => '请选择开始日期';
+
+  @override
+  String get cellTimelineEndBeforeStart => '结束日期不能早于开始日期';
+
+  @override
+  String get cellPickDate => '选择日期';
+
+  @override
+  String get cellTimelineStart => '开始';
+
+  @override
+  String get cellTimelineEnd => '结束';
+
+  @override
+  String get cellNoFiles => '还没有文件。';
+
+  @override
+  String get cellAddFile => '添加文件';
+
+  @override
+  String cellFileCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个文件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cellChecked => '已完成';
+
+  @override
+  String get cellStatusNone => '无状态';
+
+  @override
+  String get cellColorBlue => '蓝色';
+
+  @override
+  String get cellColorPurple => '紫色';
+
+  @override
+  String get cellColorGreen => '绿色';
+
+  @override
+  String get cellColorPink => '粉色';
+
+  @override
+  String get cellColorAmber => '琥珀色';
+
+  @override
+  String get cellColorRed => '红色';
+
+  @override
+  String get cellColorTeal => '青色';
+
+  @override
+  String get cellColorIndigo => '靛蓝色';
+
+  @override
+  String get cellColorGrey => '灰色';
+
+  @override
+  String cellColorPick(String color) {
+    return '颜色：$color';
+  }
+
+  @override
+  String get colTypeStatus => '状态';
+
+  @override
+  String get colTypePeople => '人员';
+
+  @override
+  String get colTypeDate => '日期';
+
+  @override
+  String get colTypeTimeline => '时间线';
+
+  @override
+  String get colTypeText => '文本';
+
+  @override
+  String get colTypeLongText => '长文本';
+
+  @override
+  String get colTypeNumber => '数字';
+
+  @override
+  String get colTypeCheckbox => '复选框';
+
+  @override
+  String get colTypeDropdown => '下拉菜单';
+
+  @override
+  String get colTypeTags => '标签';
+
+  @override
+  String get colTypeLink => '链接';
+
+  @override
+  String get colTypeEmail => '电子邮件';
+
+  @override
+  String get colTypePhone => '电话';
+
+  @override
+  String get colTypeLocation => '位置';
+
+  @override
+  String get colTypeFiles => '文件';
+
+  @override
+  String get colTypeRating => '评分';
+
+  @override
+  String get colTypeVote => '投票';
+
+  @override
+  String get colTypeItemId => '项目 ID';
+
+  @override
+  String get colTypeCreationLog => '创建记录';
+
+  @override
+  String get colTypeLastUpdated => '最后更新';
+
+  @override
+  String get colTypeAutoNumber => '自动编号';
+
+  @override
+  String get colTypeSectionBoardInfo => '版面信息';
+
+  @override
+  String get colTypeReadOnlyHint => '只读，自动填写';
+
+  @override
+  String get colTypePickerTitle => '添加栏';
+
+  @override
+  String get colTypePickerTitleSubitem => '添加子项目栏';
+
+  @override
+  String get colTypeColumnName => '栏名称';
+
+  @override
+  String get columnsSheetTitle => '栏';
+
+  @override
+  String get columnsSheetAddColumn => '添加栏';
+
+  @override
+  String get columnsSheetAddSubitemColumn => '添加子项目栏';
+
+  @override
+  String get columnsSheetItemColumns => '项目栏';
+
+  @override
+  String get columnsSheetSubitemColumns => '子项目栏';
+
+  @override
+  String get columnsSheetHintEditable => '拖动可重新排列版面。眼睛图标只会更改此视图。';
+
+  @override
+  String get columnsSheetHintReadOnly => '眼睛图标只会更改此视图。';
+
+  @override
+  String get columnsSheetEmptySubitems => '还没有子项目栏——添加第一个子项目后就会出现。';
+
+  @override
+  String get columnsSheetEmpty => '还没有栏。';
+
+  @override
+  String get columnsSheetShowInView => '在此视图中显示';
+
+  @override
+  String get columnsSheetHideInView => '在此视图中隐藏';
+
+  @override
+  String get columnsSheetRenameColumn => '重命名栏';
+
+  @override
+  String get columnsSheetSettings => '设置';
+
+  @override
+  String columnsSheetDeleteTitle(String name) {
+    return '删除“$name”？';
+  }
+
+  @override
+  String get columnsSheetDeleteBodyItems => '此栏的值将从此版面上的所有项目中移除。';
+
+  @override
+  String get columnsSheetDeleteBodySubitems => '此栏的值将从此版面上的所有子项目中移除。';
+
+  @override
+  String get colSettingsNewLabel => '新标签';
+
+  @override
+  String get colSettingsNewOption => '新选项';
+
+  @override
+  String get colSettingsNameHint => '名称';
+
+  @override
+  String colSettingsDescriptionTooLong(int max) {
+    return '描述不能超过 $max 个字符';
+  }
+
+  @override
+  String colSettingsUnitTooLong(int max) {
+    return '单位不能超过 $max 个字符';
+  }
+
+  @override
+  String get colSettingsKeepOne => '请至少保留一个条目';
+
+  @override
+  String colSettingsTitle(String column) {
+    return '$column设置';
+  }
+
+  @override
+  String get colSettingsSection => '设置';
+
+  @override
+  String get colSettingsDescription => '描述';
+
+  @override
+  String get colSettingsDescriptionHint => '此栏中填写什么内容？';
+
+  @override
+  String get colSettingsLabels => '标签';
+
+  @override
+  String get colSettingsOptions => '选项';
+
+  @override
+  String get colSettingsDoneHint => '带有“完成”标签的项目将计为已完成。';
+
+  @override
+  String get colSettingsAddLabel => '添加标签';
+
+  @override
+  String get colSettingsAddOption => '添加选项';
+
+  @override
+  String get colSettingsUnit => '单位';
+
+  @override
+  String get colSettingsPrefix => '前缀';
+
+  @override
+  String get colSettingsSuffix => '后缀';
+
+  @override
+  String get colSettingsDecimals => '小数位数';
+
+  @override
+  String get colSettingsAuto => '自动';
+
+  @override
+  String get colSettingsSummary => '汇总';
+
+  @override
+  String get colSettingsSummarySum => '总和';
+
+  @override
+  String get colSettingsSummaryAvg => '平均值';
+
+  @override
+  String get colSettingsSummaryMin => '最小值';
+
+  @override
+  String get colSettingsSummaryMax => '最大值';
+
+  @override
+  String get colSettingsSummaryCount => '计数';
+
+  @override
+  String get colSettingsMaxStars => '最多星数';
+
+  @override
+  String get colSettingsShowFooterSummary => '在底部显示汇总';
+
+  @override
+  String get colSettingsFooterHintStatus => '每个群组下的标签分布';
+
+  @override
+  String get colSettingsFooterHintCheckbox => '已勾选数/总数，例如 3/8';
+
+  @override
+  String get colSettingsFooterHintPeople => '不同负责人的数量';
+
+  @override
+  String get colSettingsFooterHintDate => '从最早到最晚的日期';
+
+  @override
+  String get colSettingsFooterHintTimeline => '从最早开始到最晚结束';
+
+  @override
+  String get colSettingsCountsAsDone => '计为完成';
+
+  @override
+  String get ruleFieldName => '名称';
+
+  @override
+  String get ruleFieldGroup => '群组';
+
+  @override
+  String get ruleFieldDeleted => '已删除的栏';
+
+  @override
+  String get ruleClearAll => '全部清除';
+
+  @override
+  String get filterOpContains => '包含';
+
+  @override
+  String get filterOpNotContains => '不包含';
+
+  @override
+  String get filterOpIs => '是';
+
+  @override
+  String get filterOpIsNot => '不是';
+
+  @override
+  String get filterOpIsAnyOf => '是其中之一';
+
+  @override
+  String get filterOpIsNoneOf => '不是其中任何一个';
+
+  @override
+  String get filterOpIsEmpty => '为空';
+
+  @override
+  String get filterOpIsNotEmpty => '不为空';
+
+  @override
+  String get filterOpIsBefore => '早于';
+
+  @override
+  String get filterOpIsAfter => '晚于';
+
+  @override
+  String get filterOpIsBetween => '介于';
+
+  @override
+  String get filterOpIsChecked => '已勾选';
+
+  @override
+  String get filterOpIsNotChecked => '未勾选';
+
+  @override
+  String get datePresetToday => '今天';
+
+  @override
+  String get datePresetYesterday => '昨天';
+
+  @override
+  String get datePresetTomorrow => '明天';
+
+  @override
+  String get datePresetThisWeek => '本周';
+
+  @override
+  String get datePresetLastWeek => '上周';
+
+  @override
+  String get datePresetNextWeek => '下周';
+
+  @override
+  String get datePresetThisMonth => '本月';
+
+  @override
+  String get datePresetLastMonth => '上个月';
+
+  @override
+  String get datePresetNextMonth => '下个月';
+
+  @override
+  String get datePresetPast => '过去';
+
+  @override
+  String get datePresetFuture => '未来';
+
+  @override
+  String get filterSheetValuePlaceholder => '值';
+
+  @override
+  String get filterSheetMe => '我';
+
+  @override
+  String get filterSheetTitle => '筛选';
+
+  @override
+  String get filterSheetMatchLabel => '显示符合以下条件的项目';
+
+  @override
+  String get filterSheetMatchAll => '全部';
+
+  @override
+  String get filterSheetMatchAny => '任一';
+
+  @override
+  String get filterSheetEmpty => '还没有筛选条件。添加一个以缩小此视图显示的范围。';
+
+  @override
+  String get filterSheetWhere => '条件';
+
+  @override
+  String get filterSheetAnd => '且';
+
+  @override
+  String get filterSheetOr => '或';
+
+  @override
+  String get filterSheetAddFilter => '添加筛选';
+
+  @override
+  String get filterSheetAddAnother => '再添加一个筛选';
+
+  @override
+  String get filterSheetField => '字段';
+
+  @override
+  String get filterSheetCondition => '条件';
+
+  @override
+  String get filterSheetValue => '值';
+
+  @override
+  String get filterSheetGroups => '群组';
+
+  @override
+  String get filterSheetNothingToChoose => '暂时没有可选择的内容。';
+
+  @override
+  String get filterSheetDate => '日期';
+
+  @override
+  String get filterSheetPickSpecificDay => '选择具体日期';
+
+  @override
+  String get filterSheetBetween => '介于';
+
+  @override
+  String get filterSheetFrom => '从';
+
+  @override
+  String get filterSheetTo => '到';
+
+  @override
+  String get filterSheetEndBeforeStart => '结束日期不能早于开始日期。';
+
+  @override
+  String get sortSheetFieldCreated => '创建时间';
+
+  @override
+  String get sortSheetFieldUpdated => '更新时间';
+
+  @override
+  String get sortSheetSortBy => '排序依据';
+
+  @override
+  String get sortSheetTitle => '排序';
+
+  @override
+  String get sortSheetTieHint => '项目先按第一条规则排序，相同时再按下一条规则排序。';
+
+  @override
+  String get sortSheetEmpty => '项目按版面顺序排列。添加规则即可排序。';
+
+  @override
+  String get sortSheetDesc => '降序';
+
+  @override
+  String get sortSheetAsc => '升序';
+
+  @override
+  String get sortSheetAddSort => '添加排序';
+
+  @override
+  String get sortSheetAddAnother => '再添加一个';
+
+  @override
+  String get condColorsColor => '颜色';
+
+  @override
+  String get condColorsTitle => '条件颜色';
+
+  @override
+  String get condColorsHint => '以第一条匹配的规则为准。行规则会为整个项目着色。';
+
+  @override
+  String get condColorsEmpty => '还没有颜色规则。突出显示符合条件的单元格或行。';
+
+  @override
+  String get condColorsIf => '如果';
+
+  @override
+  String get condColorsCell => '单元格';
+
+  @override
+  String get condColorsRow => '行';
+
+  @override
+  String get condColorsAddRule => '添加规则';
+
+  @override
+  String get condColorsAddAnother => '再添加一条规则';
+
+  @override
+  String get summaryFooterAvg => '平均';
+
+  @override
+  String get summaryFooterMin => '最小';
+
+  @override
+  String get summaryFooterMax => '最大';
+
+  @override
+  String summaryFooterPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 人',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String summaryFooterStatusCount(String label, int count) {
+    return '$label：$count';
+  }
+
+  @override
+  String summaryFooterNoStatus(int count) {
+    return '无状态：$count';
+  }
+
+  @override
+  String summaryFooterDone(int done, int total) {
+    return '$done/$total 已完成';
+  }
+
+  @override
+  String get shellCreate => '新建';
+
+  @override
+  String get shellNewBoard => '新建版面';
+
+  @override
+  String get shellNewBoardSubtitle => '从头开始或使用模板';
+
+  @override
+  String get shellSearchSubtitle => '按名称查找版面或项目';
+
+  @override
+  String get shellSearchHint => '在任何地方搜索';
+
+  @override
+  String get shellProfileTooltip => '个人资料和设置';
+
+  @override
+  String get shellSidebarCollapse => '收起侧边栏';
+
+  @override
+  String get shellSidebarExpand => '展开侧边栏';
+
+  @override
+  String get shellNoBoards => '还没有版面';
+
+  @override
+  String get shellNavigation => '主导航';
+
+  @override
+  String get shortcutsTitle => '键盘快捷键';
+
+  @override
+  String get shortcutsSectionGeneral => '通用';
+
+  @override
+  String get shortcutsSectionTable => '版面表格';
+
+  @override
+  String get shortcutsSearch => '搜索';
+
+  @override
+  String get shortcutsClose => '关闭面板或对话框';
+
+  @override
+  String get shortcutsHelp => '显示键盘快捷键';
+
+  @override
+  String get shortcutsMoveCell => '在单元格之间移动';
+
+  @override
+  String get shortcutsEditCell => '编辑当前单元格';
+
+  @override
+  String get shortcutsOpenItem => '打开当前项目';
+
+  @override
+  String get shortcutsAddBelow => '在下方添加项目';
+
+  @override
+  String get appMisconfiguredTitle => '此版本配置有误';
+
+  @override
+  String get appMisconfiguredBody =>
+      '编译时未提供 API 地址。请使用以下参数重新编译：\n--dart-define=API_BASE_URL=https://…';
+
+  @override
+  String get boardScreenTitleFallback => '版面';
+
+  @override
+  String get boardScreenCancelSelection => '取消选择';
+
+  @override
+  String boardScreenSelectedCount(int count) {
+    return '已选择 $count 项';
+  }
+
+  @override
+  String boardScreenSubtitle(String context, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个项目',
+    );
+    return '$context · $_temp0';
+  }
+
+  @override
+  String get boardScreenAddFavorite => '添加到收藏';
+
+  @override
+  String get boardScreenRemoveFavorite => '从收藏中移除';
+
+  @override
+  String get boardScreenViews => '视图';
+
+  @override
+  String get boardScreenOptions => '版面选项';
+
+  @override
+  String boardScreenLiveSyncOffline(int seconds) {
+    return '实时同步不可用 — 每 $seconds 秒刷新一次';
+  }
+
+  @override
+  String get boardScreenQuickFind => '快速查找';
+
+  @override
+  String get boardScreenClearQuickFind => '清除搜索';
+
+  @override
+  String get boardScreenQuickFilters => '快速筛选';
+
+  @override
+  String get boardScreenFilters => '筛选';
+
+  @override
+  String get boardScreenSorted => '已排序';
+
+  @override
+  String get boardScreenViewSaved => '视图已保存';
+
+  @override
+  String get boardScreenUnsaved => '未保存的更改';
+
+  @override
+  String get boardScreenSaveToView => '保存到视图';
+
+  @override
+  String get boardScreenDiscard => '放弃';
+
+  @override
+  String boardScreenArchiveItemsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '归档 $count 个项目？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boardScreenArchiveItemsBody => '它们将从版面中消失，可以从“已归档的项目”中恢复。';
+
+  @override
+  String boardScreenDeleteItemsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '删除 $count 个项目？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boardScreenTrashBody => '它们将移至回收站，30 天后永久删除。';
+
+  @override
+  String boardScreenItemsUpdated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已更新 $count 个项目',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boardMenuAddGroup => '添加群组';
+
+  @override
+  String get boardMenuAddColumn => '添加栏';
+
+  @override
+  String get boardMenuColumns => '栏';
+
+  @override
+  String get boardMenuSort => '排序';
+
+  @override
+  String get boardMenuConditionalColors => '条件颜色';
+
+  @override
+  String get boardMenuSelectItems => '选择项目';
+
+  @override
+  String get boardMenuMembers => '版面成员';
+
+  @override
+  String get boardMenuDiscussion => '版面讨论';
+
+  @override
+  String get boardMenuActivity => '活动日志';
+
+  @override
+  String get boardMenuArchived => '已归档的项目';
+
+  @override
+  String get boardMenuRename => '重命名版面';
+
+  @override
+  String get boardMenuChangeType => '更改版面类型';
+
+  @override
+  String get boardMenuDuplicate => '复制版面';
+
+  @override
+  String get boardMenuSaveTemplate => '另存为模板';
+
+  @override
+  String get boardMenuInfo => '版面信息';
+
+  @override
+  String get boardMenuExport => '导出为 CSV';
+
+  @override
+  String get boardMenuArchive => '归档版面';
+
+  @override
+  String get boardMenuDelete => '删除版面';
+
+  @override
+  String boardScreenInfoLine(String workspace, String type) {
+    return '$workspace · $type';
+  }
+
+  @override
+  String boardScreenGroupCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个群组',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boardScreenItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个项目',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boardScreenColumnCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个栏',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boardScreenSubitemColumnCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个子项目栏',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boardScreenViewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个视图',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boardScreenCsvCopied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'CSV 已复制到剪贴板（$count 行）',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boardScreenArchiveNamed(String name) {
+    return '归档“$name”？';
+  }
+
+  @override
+  String boardScreenDeleteNamed(String name) {
+    return '删除“$name”？';
+  }
+
+  @override
+  String get boardScreenArchiveBoardBody => '该版面将从列表中消失。其数据会被保留，可随时恢复。';
+
+  @override
+  String boardScreenDeleteBoardBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '该版面及其 $count 个项目将移至回收站，30 天后永久删除。',
+      zero: '该版面将移至回收站，30 天后永久删除。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boardScreenBoardType => '版面类型';
+
+  @override
+  String get boardScreenNowMain => '该版面现在对账户中的所有人可见';
+
+  @override
+  String get boardScreenNowPrivate => '该版面现在为私有 — 仅限成员';
+
+  @override
+  String get boardScreenNowShareable => '该版面现在可共享 — 仅限成员';
+
+  @override
+  String get boardScreenNewGroup => '新建群组';
+
+  @override
+  String get boardScreenGroupName => '群组名称';
+
+  @override
+  String get boardScreenWhichStatus => '哪个状态栏？';
+
+  @override
+  String get boardScreenExpandGroup => '展开群组';
+
+  @override
+  String get boardScreenCollapseGroup => '收起群组';
+
+  @override
+  String get boardScreenRenameGroup => '重命名群组';
+
+  @override
+  String get boardScreenGroupOptions => '群组选项';
+
+  @override
+  String get boardScreenChangeColor => '更改颜色';
+
+  @override
+  String get boardScreenDeleteGroup => '删除群组';
+
+  @override
+  String get boardScreenDeleteGroupEmpty => '该群组将被移除。';
+
+  @override
+  String boardScreenDeleteGroupBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '这将删除该群组及其 $count 个项目。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boardScreenGroupFiltered(int visible, int total) {
+    return '$visible/$total';
+  }
+
+  @override
+  String get boardScreenGroupColor => '群组颜色';
+
+  @override
+  String boardScreenUpdatesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条更新',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boardScreenNewSubitem => '新建子项目';
+
+  @override
+  String get boardScreenSubitemName => '子项目名称';
+
+  @override
+  String get boardScreenNewItem => '新建项目';
+
+  @override
+  String get boardScreenOpenItem => '打开项目';
+
+  @override
+  String get boardScreenItemOptions => '项目选项';
+
+  @override
+  String get boardScreenRenameItem => '重命名项目';
+
+  @override
+  String get boardScreenRenameSubitem => '重命名子项目';
+
+  @override
+  String get boardScreenAddSubitem => '添加子项目';
+
+  @override
+  String get boardScreenMoveToGroup => '移至群组';
+
+  @override
+  String get boardScreenMoveToBoard => '移至版面';
+
+  @override
+  String get boardScreenArchiveSubtitle => '从版面中隐藏，可随时恢复';
+
+  @override
+  String boardScreenDeleteItemBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '它将移至回收站，30 天后永久删除。其 $count 个子项目也会一并删除。',
+      zero: '它将移至回收站，30 天后永久删除。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boardScreenNoOtherGroup => '没有可移至的其他群组';
+
+  @override
+  String get boardScreenMoveTo => '移至';
+
+  @override
+  String get boardScreenAddItem => '添加项目';
+
+  @override
+  String get boardScreenItemName => '项目名称';
+
+  @override
+  String get gridItemColumn => '项目';
+
+  @override
+  String gridResizeColumn(String column) {
+    return '调整“$column”宽度';
+  }
+
+  @override
+  String gridSelectRow(String name) {
+    return '选择 $name';
+  }
+
+  @override
+  String gridLabel(int rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      rows,
+      locale: localeName,
+      other: '$rows 个项目',
+    );
+    return '版面表格，$_temp0';
+  }
+
+  @override
+  String itemUpdateTimeEdited(String time) {
+    return '$time · 已编辑';
+  }
+
+  @override
+  String get itemUpdateBookmark => '收藏';
+
+  @override
+  String get itemUpdateRemoveBookmark => '取消收藏';
+
+  @override
+  String get itemUpdateActions => '更新操作';
+
+  @override
+  String get itemUpdateEditTitle => '编辑更新';
+
+  @override
+  String get itemUpdateEditHint => '编辑您的更新…';
+
+  @override
+  String get itemUpdateDeleteTitle => '删除此更新？';
+
+  @override
+  String itemUpdateDeleteBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '其 $count 条回复也将被删除。',
+      zero: '此操作无法撤消。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get itemUpdateLinkCopied => '链接已复制';
+
+  @override
+  String get itemUpdateReact => '回应';
+
+  @override
+  String get itemUpdateAddReaction => '添加回应';
+
+  @override
+  String get itemUpdateReply => '回复';
+
+  @override
+  String itemComposerReplyingTo(String name) {
+    return '正在回复 $name';
+  }
+
+  @override
+  String get itemComposerCancelReply => '取消回复';
+
+  @override
+  String get itemComposerAttach => '附加文件';
+
+  @override
+  String get itemComposerBold => '粗体';
+
+  @override
+  String get itemComposerItalic => '斜体';
+
+  @override
+  String get itemComposerStrikethrough => '删除线';
+
+  @override
+  String get itemComposerCode => '代码';
+
+  @override
+  String get itemComposerLink => '链接';
+
+  @override
+  String get itemComposerBulletList => '项目符号列表';
+
+  @override
+  String get itemComposerNumberedList => '编号列表';
+
+  @override
+  String get itemComposerMentionEveryone => '此版面上的所有人';
+
+  @override
+  String get itemComposerMentionEveryoneHint => '通知此版面的每位成员';
+
+  @override
+  String get homeSwitchAccount => '切换账户';
+
+  @override
+  String get homeGoodMorning => '早上好，';
+
+  @override
+  String get homeGoodAfternoon => '下午好，';
+
+  @override
+  String get homeGoodEvening => '晚上好，';
+
+  @override
+  String get homeYourAccounts => '您的账户';
+
+  @override
+  String get homeSetupTitle => '完成设置';
+
+  @override
+  String get homeSetupSubtitle => '只需几步，充分发挥 Dayflow 的作用';
+
+  @override
+  String get homeSetupCreateFirstBoard => '创建您的第一个版面';
+
+  @override
+  String get homeSetupCreateFirstBoardHint => '每个出色的项目都始于一个计划';
+
+  @override
+  String get homeSetupGetStartedBasics => '从基础开始';
+
+  @override
+  String get homeSetupGetStartedBasicsHint => '了解如何创建工作流程';
+
+  @override
+  String get homeSetupUnlockFullExperience => '解锁完整体验';
+
+  @override
+  String get homeSetupUnlockFullExperienceHint => '在电脑上试用 Dayflow';
+
+  @override
+  String get homeFavoritesEmptyTitle => '为最常用的版面加星标';
+
+  @override
+  String get homeFavoritesEmptyBody => '它们会显示在这里，方便快速访问';
+
+  @override
+  String get homeRecentlyVisited => '最近访问';
+
+  @override
+  String get homeAddToFavorites => '添加到收藏';
+
+  @override
+  String get homeRemoveFromFavorites => '从收藏中移除';
+
+  @override
+  String get myWorkHideDone => '隐藏已完成项目';
+
+  @override
+  String get myWorkShowingDone => '正在显示已完成项目';
+
+  @override
+  String get myWorkBoards => '版面';
+
+  @override
+  String get myWorkBoardsFiltered => '版面（已筛选）';
+
+  @override
+  String get myWorkOverdue => '逾期';
+
+  @override
+  String get myWorkToday => '今天';
+
+  @override
+  String get myWorkThisWeek => '本周';
+
+  @override
+  String get myWorkLater => '稍后';
+
+  @override
+  String get myWorkNoDate => '没有日期';
+
+  @override
+  String get myWorkDone => '已完成';
+
+  @override
+  String get myWorkVisibleBoards => '可见版面';
+
+  @override
+  String get myWorkEmptyFilteredTitle => '可见版面上没有任何内容';
+
+  @override
+  String get myWorkEmptyFilteredBody => '调整版面筛选以查看更多内容。';
+
+  @override
+  String get myWorkEmptyTitle => '做得很好！\n这里没有您的任何项目。';
+
+  @override
+  String get myWorkEmptyBody => '对于要显示于“我的工作”的项目，\n您需要相关版面的“人员”栏。';
+
+  @override
+  String myWorkEmptyCompletedBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '您已完成 $count 个项目。\n对于要显示于此处的项目，\n您需要相关版面的“人员”栏。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationsAssigned(String actor, String item) {
+    return '$actor 将您分配到“$item”';
+  }
+
+  @override
+  String notificationsMentioned(String actor, String item) {
+    return '$actor 在“$item”中提及了您';
+  }
+
+  @override
+  String notificationsReplied(String actor) {
+    return '$actor 回复了您的更新';
+  }
+
+  @override
+  String notificationsNewUpdate(String item) {
+    return '“$item”有新更新';
+  }
+
+  @override
+  String notificationsBoardInvite(String actor, String board) {
+    return '$actor 邀请您加入“$board”';
+  }
+
+  @override
+  String notificationsAccountInvite(String actor) {
+    return '$actor 邀请您加入其账户';
+  }
+
+  @override
+  String get notificationsFilterAll => '全部';
+
+  @override
+  String get notificationsFilterUnread => '未读';
+
+  @override
+  String get notificationsFilterMentioned => '提及我的';
+
+  @override
+  String get notificationsFilterAssigned => '分配给我的';
+
+  @override
+  String get notificationsSearchHint => '搜索通知';
+
+  @override
+  String get notificationsStopSearching => '停止搜索';
+
+  @override
+  String get notificationsMarkAllRead => '全部标为已读';
+
+  @override
+  String get notificationsEmptyFilteredTitle => '没有匹配的内容';
+
+  @override
+  String get notificationsEmptyTitle => '准备好接收通知吧！';
+
+  @override
+  String get notificationsEmptyFilteredBody => '请尝试其他筛选条件或搜索词。';
+
+  @override
+  String get notificationsEmptyBody => '每当发生重要事情时，\n您都会在这里收到通知。';
+
+  @override
+  String get searchHint => '搜索版面和项目';
+
+  @override
+  String get searchMinChars => '请至少输入两个字符';
+
+  @override
+  String searchNoMatches(String query) {
+    return '没有与“$query”匹配的结果';
+  }
+
+  @override
+  String get searchBoards => '版面';
+
+  @override
+  String get searchItems => '项目';
+
+  @override
+  String get feedTitle => '更新反馈';
+
+  @override
+  String feedTitleWithCount(int count) {
+    return '更新反馈 ($count)';
+  }
+
+  @override
+  String get feedShowEverything => '显示全部';
+
+  @override
+  String get feedBookmarksOnly => '仅显示收藏';
+
+  @override
+  String get feedFilterByBoard => '按版面筛选';
+
+  @override
+  String get feedNoBookmarks => '暂无收藏';
+
+  @override
+  String get feedNoUpdates => '暂无更新';
+
+  @override
+  String get feedNoBookmarksBody => '收藏更新后，稍后即可在此处找到。';
+
+  @override
+  String get feedNoUpdatesBody => '所有版面的更新都会显示在这里。';
+
+  @override
+  String get feedAllBoards => '所有版面';
+
+  @override
+  String get membersTitle => '成员';
+
+  @override
+  String get membersInvite => '邀请';
+
+  @override
+  String membersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 名成员',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String membersActiveDeactivated(int active, int deactivated) {
+    return '$active 名活跃 · $deactivated 名已停用';
+  }
+
+  @override
+  String get membersPendingInvitations => '待处理的邀请';
+
+  @override
+  String get membersInviteTeammates => '邀请团队成员';
+
+  @override
+  String membersInvitationSent(String email) {
+    return '已向 $email 发送邀请';
+  }
+
+  @override
+  String get membersInviteTitle => '邀请团队成员';
+
+  @override
+  String get membersEmailLabel => '电子邮件地址';
+
+  @override
+  String get membersSendInvitation => '发送邀请';
+
+  @override
+  String get membersChangeRole => '更改角色';
+
+  @override
+  String get membersYouSuffix => '（您）';
+
+  @override
+  String get membersDeactivatedBadge => '已停用';
+
+  @override
+  String get membersOptions => '成员选项';
+
+  @override
+  String get membersReactivate => '重新激活';
+
+  @override
+  String get membersDeactivate => '停用';
+
+  @override
+  String get membersRemoveFromAccount => '从账户中移除';
+
+  @override
+  String membersRoleChanged(String name, String role) {
+    return '$name 现在是$role';
+  }
+
+  @override
+  String membersDeactivateTitle(String name) {
+    return '停用 $name？';
+  }
+
+  @override
+  String get membersDeactivateBody => '在重新激活之前，此人将无法登录此账户。其项目和更新将保留。';
+
+  @override
+  String membersDeactivated(String name) {
+    return '已停用 $name';
+  }
+
+  @override
+  String membersReactivated(String name) {
+    return '已重新激活 $name';
+  }
+
+  @override
+  String membersRemoveTitle(String name) {
+    return '移除 $name？';
+  }
+
+  @override
+  String get membersRemoveBody => '此人将失去对此账户的访问权限。其项目和更新将保留。';
+
+  @override
+  String membersRemoved(String name) {
+    return '已移除 $name';
+  }
+
+  @override
+  String membersInvitedAs(String role) {
+    return '以$role身份邀请 · 待处理';
+  }
+
+  @override
+  String get membersCopyInviteLink => '复制邀请链接';
+
+  @override
+  String get membersInviteLinkCopied => '邀请链接已复制';
+
+  @override
+  String get membersRevoke => '撤销';
+
+  @override
+  String get membersRoleAdmin => '管理员';
+
+  @override
+  String get membersRoleMember => '成员';
+
+  @override
+  String get membersRoleViewer => '查看者';
+
+  @override
+  String get membersRoleGuest => '访客';
+
+  @override
+  String get membersRoleAdminBlurb => '完全访问权限，可管理成员';
+
+  @override
+  String get membersRoleMemberBlurb => '可创建和编辑版面';
+
+  @override
+  String get membersRoleViewerBlurb => '只读访问权限';
+
+  @override
+  String get membersRoleGuestBlurb => '只能查看已添加其为成员的可共享版面';
+
+  @override
+  String get archiveTitle => '归档和回收站';
+
+  @override
+  String get archiveTabArchive => '归档';
+
+  @override
+  String get archiveTabTrash => '回收站';
+
+  @override
+  String archiveDeleteTitle(String name) {
+    return '永久删除“$name”？';
+  }
+
+  @override
+  String get archiveDeleteBody => '此操作无法撤消。';
+
+  @override
+  String get archiveDeletePermanently => '永久删除';
+
+  @override
+  String archiveRestored(String name) {
+    return '已恢复“$name”';
+  }
+
+  @override
+  String archiveDeleted(String name) {
+    return '已永久删除“$name”';
+  }
+
+  @override
+  String get archiveBoards => '版面';
+
+  @override
+  String get archiveItems => '项目';
+
+  @override
+  String get archiveStampArchived => '已归档';
+
+  @override
+  String get archiveStampDeleted => '已删除';
+
+  @override
+  String get archiveStampArchivedJustNow => '刚刚归档';
+
+  @override
+  String get archiveStampDeletedJustNow => '刚刚删除';
+
+  @override
+  String archiveStampArchivedAgo(String time) {
+    return '$time前归档';
+  }
+
+  @override
+  String archiveStampDeletedAgo(String time) {
+    return '$time前删除';
+  }
+
+  @override
+  String get archiveStampArchivedYesterday => '昨天归档';
+
+  @override
+  String get archiveStampDeletedYesterday => '昨天删除';
+
+  @override
+  String archiveStampArchivedOn(String date) {
+    return '于$date归档';
+  }
+
+  @override
+  String archiveStampDeletedOn(String date) {
+    return '于$date删除';
+  }
+
+  @override
+  String get archivePurgedSoon => '即将清除';
+
+  @override
+  String archivePurgedIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 天后清除',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get archivePrivateBoard => '私人版面';
+
+  @override
+  String get archiveShareableBoard => '可共享版面';
+
+  @override
+  String archiveBoardMeta(String workspace, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个项目',
+    );
+    return '$workspace · $_temp0';
+  }
+
+  @override
+  String archiveInParent(String name) {
+    return '在 $name 中';
+  }
+
+  @override
+  String get archiveTrashEmptyTitle => '回收站为空';
+
+  @override
+  String get archiveEmptyTitle => '归档中没有任何内容';
+
+  @override
+  String get archiveTrashEmptyBody => '已删除的版面和项目会在此保留 30 天，\n之后将被永久清除。';
+
+  @override
+  String get archiveEmptyBody => '已归档的版面和项目会显示在这里，\n可随时恢复。';
+
+  @override
+  String get activityTitle => '活动';
+
+  @override
+  String get activityGroupAll => '全部';
+
+  @override
+  String get activityGroupItems => '项目';
+
+  @override
+  String get activityGroupValues => '值';
+
+  @override
+  String get activityGroupStructure => '结构';
+
+  @override
+  String get activityGroupBoard => '版面';
+
+  @override
+  String get activityPerson => '人员';
+
+  @override
+  String get activityFilterByPerson => '按人员筛选';
+
+  @override
+  String get activityAnyone => '任何人';
+
+  @override
+  String get activityUndoTitle => '撤消此更改？';
+
+  @override
+  String activityUndoBody(String change) {
+    return '这将还原“$change”。撤消操作也会被记录。';
+  }
+
+  @override
+  String get activityUndo => '撤消';
+
+  @override
+  String get activityChangeUndone => '已撤消更改';
+
+  @override
+  String get activityUndoneTag => '已撤消';
+
+  @override
+  String get activityLoading => '正在加载…';
+
+  @override
+  String get activityLoadMore => '加载更多';
+
+  @override
+  String get activityBeginningOfLog => '已到日志开头';
+
+  @override
+  String get activityEmptyFilteredTitle => '没有符合此筛选条件的内容';
+
+  @override
+  String get activityEmptyTitle => '暂无活动';
+
+  @override
+  String get activityEmptyFilteredBody => '请尝试其他分组或人员。';
+
+  @override
+  String get activityEmptyBody => '此版面上的每项更改都会记录在这里，\n最近的更改可以撤消。';
+
+  @override
+  String get activityLoadOlder => '加载更早的活动';
+
+  @override
+  String get activityValueYes => '是';
+
+  @override
+  String get activityValueNo => '否';
+
+  @override
+  String get activityValueChecked => '已勾选';
+
+  @override
+  String get activityValueUnchecked => '未勾选';
+
+  @override
+  String activityValueCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个值',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activityValuePeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 人',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activityValueTags(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个标签',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activityValueFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个文件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activityItemCreated(String actor) {
+    return '$actor 创建了此项目';
+  }
+
+  @override
+  String activitySubitemAdded(String actor) {
+    return '$actor 添加了一个子项目';
+  }
+
+  @override
+  String activityItemRenamedTo(String actor, String name) {
+    return '$actor 将其重命名为“$name”';
+  }
+
+  @override
+  String activityItemMoved(String actor) {
+    return '$actor 将其移至另一个群组';
+  }
+
+  @override
+  String activityItemMovedToBoard(String actor) {
+    return '$actor 将其移至另一个版面';
+  }
+
+  @override
+  String activityItemDuplicated(String actor) {
+    return '$actor 复制了一个项目';
+  }
+
+  @override
+  String activityItemArchived(String actor) {
+    return '$actor 将其归档';
+  }
+
+  @override
+  String activityItemTrashed(String actor) {
+    return '$actor 将其删除';
+  }
+
+  @override
+  String activityItemRestored(String actor) {
+    return '$actor 将其恢复';
+  }
+
+  @override
+  String activityColumnValueChanged(String actor, String column) {
+    return '$actor 更改了$column';
+  }
+
+  @override
+  String activityValueChanged(String actor) {
+    return '$actor 更改了一个栏值';
+  }
+
+  @override
+  String activityBoardCreated(String actor) {
+    return '$actor 创建了版面';
+  }
+
+  @override
+  String activityBoardRenamed(String actor, String name) {
+    return '$actor 将版面重命名为“$name”';
+  }
+
+  @override
+  String activityBoardArchived(String actor) {
+    return '$actor 归档了版面';
+  }
+
+  @override
+  String activityBoardTrashed(String actor) {
+    return '$actor 删除了版面';
+  }
+
+  @override
+  String activityBoardRestored(String actor) {
+    return '$actor 恢复了版面';
+  }
+
+  @override
+  String activityGroupCreated(String actor) {
+    return '$actor 添加了一个群组';
+  }
+
+  @override
+  String activityGroupRenamed(String actor, String name) {
+    return '$actor 将一个群组重命名为“$name”';
+  }
+
+  @override
+  String activityGroupDeleted(String actor) {
+    return '$actor 删除了一个群组';
+  }
+
+  @override
+  String activityColumnCreated(String actor, String name) {
+    return '$actor 添加了栏“$name”';
+  }
+
+  @override
+  String activityColumnRenamed(String actor, String name) {
+    return '$actor 将一个栏重命名为“$name”';
+  }
+
+  @override
+  String activityColumnMoved(String actor) {
+    return '$actor 重新排列了栏';
+  }
+
+  @override
+  String activityColumnDeleted(String actor, String name) {
+    return '$actor 删除了栏“$name”';
+  }
+
+  @override
+  String activityMemberAdded(String actor) {
+    return '$actor 添加了一名成员';
+  }
+
+  @override
+  String activityMemberRemoved(String actor) {
+    return '$actor 移除了一名成员';
+  }
+
+  @override
+  String activityUndone(String actor) {
+    return '$actor 撤消了一项更改';
+  }
+
+  @override
+  String activityOther(String actor, String event) {
+    return '$actor $event';
+  }
+
+  @override
+  String activityFeedItemCreated(String actor, String item) {
+    return '$actor 创建了“$item”';
+  }
+
+  @override
+  String activityFeedSubitemAdded(String actor, String item) {
+    return '$actor 添加了子项目“$item”';
+  }
+
+  @override
+  String activityFeedItemRenamed(String actor, String from, String to) {
+    return '$actor 将“$from”重命名为“$to”';
+  }
+
+  @override
+  String activityFeedItemMoved(String actor, String item) {
+    return '$actor 将“$item”移至另一个群组';
+  }
+
+  @override
+  String activityFeedItemArchived(String actor, String item) {
+    return '$actor 归档了“$item”';
+  }
+
+  @override
+  String activityFeedItemTrashed(String actor, String item) {
+    return '$actor 删除了“$item”';
+  }
+
+  @override
+  String activityFeedItemRestored(String actor, String item) {
+    return '$actor 恢复了“$item”';
+  }
+
+  @override
+  String activityFeedItemDuplicated(String actor, String name) {
+    return '$actor 复制了“$name”';
+  }
+
+  @override
+  String activityFeedColumnValueChanged(
+    String actor,
+    String column,
+    String item,
+  ) {
+    return '$actor 更改了“$item”的$column';
+  }
+
+  @override
+  String activityFeedValueChanged(String actor, String item) {
+    return '$actor 更改了“$item”的一个值';
+  }
+
+  @override
+  String get itemRenameTitle => '重命名项目';
+
+  @override
+  String itemArchivedToast(String name) {
+    return '已归档“$name”';
+  }
+
+  @override
+  String itemTrashedToast(String name) {
+    return '已将“$name”移至回收站';
+  }
+
+  @override
+  String itemDeleteTitle(String name) {
+    return '删除“$name”？';
+  }
+
+  @override
+  String itemDeleteBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '它及其 $count 个子项目将被移至回收站，除非您将其恢复，否则将在 30 天后被永久删除。',
+      zero: '它将被移至回收站，除非您将其恢复，否则将在 30 天后被永久删除。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String itemCreatedAgo(String time) {
+    return '$time创建';
+  }
+
+  @override
+  String get itemTitleFallback => '项目';
+
+  @override
+  String get itemOpenBoard => '打开版面';
+
+  @override
+  String get itemTabColumns => '栏';
+
+  @override
+  String get itemTabUpdates => '更新';
+
+  @override
+  String itemTabUpdatesCount(int count) {
+    return '更新 ($count)';
+  }
+
+  @override
+  String get itemTabFiles => '文件';
+
+  @override
+  String itemTabSubitemsCount(int count) {
+    return '子项目 ($count)';
+  }
+
+  @override
+  String itemInParent(String name) {
+    return '在 $name 中';
+  }
+
+  @override
+  String get itemParentFallback => '父项目';
+
+  @override
+  String itemSetColumn(String column) {
+    return '设置$column';
+  }
+
+  @override
+  String get itemActivityUndone => '已撤消';
+
+  @override
+  String get itemUpdatesEmptyTitle => '在此项目中撰写第一条更新';
+
+  @override
+  String get itemUpdatesEmptyBody => '提及某人或上传文件，\n与您的团队共享';
+
+  @override
+  String get itemWriteUpdateHint => '撰写更新…（输入 @姓名 来提及）';
+
+  @override
+  String get itemWriteReplyHint => '撰写回复…';
+
+  @override
+  String get itemFilesEmptyTitle => '此项目中没有文件';
+
+  @override
+  String get itemFilesEmptyBody => '上传文件，\n将此项目的所有内容集中在一处。';
+
+  @override
+  String get itemUploadFile => '上传文件';
+
+  @override
+  String get itemDeleteFile => '删除文件';
+
+  @override
+  String get itemSubitemsEmptyTitle => '暂无子项目';
+
+  @override
+  String get itemSubitemsEmptyBody => '将此项目拆分为更小的步骤，\n以便逐一跟踪。';
+
+  @override
+  String get itemSubitemsEmptyReadOnly => '此项目尚未拆分为步骤。';
+
+  @override
+  String get itemSubitemActions => '子项目操作';
+
+  @override
+  String get itemAddSubitem => '添加子项目';
+
+  @override
+  String get itemSetShort => '设置';
+}

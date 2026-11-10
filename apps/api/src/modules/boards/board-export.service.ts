@@ -18,7 +18,8 @@ export class BoardExportService {
   ) {}
 
   async toCsv(auth: AuthContext, boardId: string, viewId?: string): Promise<{ fileName: string; csv: string }> {
-    const board = await this.boards.getBoard(auth, boardId);
+    // getBoard applies column view permissions: hidden columns and their cells never reach the CSV.
+    const [board, teamNames] = await Promise.all([this.boards.getBoard(auth, boardId), this.boards.teamNames(auth)]);
     const config: ViewConfig = viewId ? await this.views.configFor(boardId, viewId) : {};
 
     const columns: QueryColumn[] = board.columns.map((c) => ({
@@ -32,7 +33,8 @@ export class BoardExportService {
     const ctx: QueryContext = {
       userId: auth.userId,
       now: new Date(),
-      memberNames: Object.fromEntries(board.members.map((m) => [m.userId, m.fullName])),
+      memberNames: { ...teamNames, ...Object.fromEntries(board.members.map((m) => [m.userId, m.fullName])) },
+      teamIds: board.me.teamIds,
     };
 
     const itemColumns = visibleColumns(columns, config, 'items');

@@ -13,6 +13,7 @@ import { Database, DRIZZLE } from '../../../db/db.module';
 import { boards, webhookDeliveries, webhooks } from '../../../db/schema';
 import type { AuthContext } from '../../../common/auth-context';
 import { BoardAccessService } from '../../access/board-access.service';
+import { redactEventPayload } from '../../access/column-permissions';
 import { EventsService } from '../../events/events.service';
 import type { DomainEvent } from '../../events/event-types';
 import { JobsService, type JobContext } from '../../events/jobs.service';
@@ -38,6 +39,7 @@ const MAX_WEBHOOKS_PER_ACCOUNT = 100;
 
 type WebhookRow = typeof webhooks.$inferSelect;
 type DeliveryRow = typeof webhookDeliveries.$inferSelect;
+type CreatorView = 'inactive' | 'hidden' | { hidden: ReadonlySet<string> };
 
 export interface WebhookInput {
   url: string;
@@ -345,8 +347,7 @@ export class WebhooksService implements OnModuleInit {
 
   /** Subscriber: turns one domain event into deliveries for every matching, permitted webhook. */
   async fanOut(event: DomainEvent): Promise<void> {
-    const mapped = mapDomainEvent(event);
-    if (mapped.length === 0) return;
+    if (mapDomainEvent(event).length === 0) return;
     const hooks = await this.db
       .select()
       .from(webhooks)
@@ -359,38 +360,38 @@ export class WebhooksService implements OnModuleInit {
       );
     if (hooks.length === 0) return;
 
-    const visibility = new Map<string, boolean | 'inactive'>();
+    const views = new Map<string, CreatorView>();
     for (const hook of hooks) {
-      const wanted = mapped.filter((m) => wantsEvent(hook.events, m.type) && (!ACCOUNT_EVENT_TYPES.has(m.type) || !hook.boardId));
-      if (wanted.length === 0) continue;
-
-      let allowed = visibility.get(hook.createdByUserId);
-      if (allowed === undefined) {
-        allowed = await this.creatorCanSee(event, hook.createdByUserId);
-        visibility.set(hook.createdByUserId, allowed);
+      let view = views.get(hook.createdByUserId);
+      if (!view) {
+        view = await this.creatorView(event, hook.createdByUserId);
+        views.set(hook.createdByUserId, view);
       }
-      if (allowed === 'inactive') {
+      if (view === 'inactive') {
         await this.disable(hook, 'creator_inactive', false);
         continue;
       }
-      if (!allowed) continue;
-      await this.enqueueDeliveries(hook, event, wanted);
+      if (view === 'hidden') continue;
+      // Column permissions: the creator only ever receives what they could read.
+      const mapped = mapDomainEvent({ ...event, payload: redactEventPayload(event.type, event.payload, view.hidden) as never });
+      const wanted = mapped.filter((m) => wantsEvent(hook.events, m.type) && (!ACCOUNT_EVENT_TYPES.has(m.type) || !hook.boardId));
+      if (wanted.length) await this.enqueueDeliveries(hook, event, wanted);
     }
   }
 
-  private async creatorCanSee(event: DomainEvent, userId: string): Promise<boolean | 'inactive'> {
+  private async creatorView(event: DomainEvent, userId: string): Promise<CreatorView> {
     const auth = await memberAuth(this.db, event.accountId, userId);
     if (!auth) return 'inactive';
-    if (!event.boardId) return true;
+    if (!event.boardId) return { hidden: new Set() };
     const [board] = await this.db
       .select({ id: boards.id })
       .from(boards)
       .where(and(eq(boards.id, event.boardId), eq(boards.accountId, event.accountId), this.boardAccess.visibleTo(auth)))
       .limit(1);
-    if (board) return true;
+    if (board) return { hidden: await this.boardAccess.hiddenColumnIds(auth, event.boardId) };
     // A permanently deleted board can no longer be checked; only admins (who see every board) hear about it.
     const [exists] = await this.db.select({ id: boards.id }).from(boards).where(eq(boards.id, event.boardId)).limit(1);
-    return !exists && auth.role === 'admin';
+    return !exists && auth.role === 'admin' ? { hidden: new Set() } : 'hidden';
   }
 
   private async enqueueDeliveries(hook: WebhookRow, event: DomainEvent, wanted: MappedEvent[]): Promise<void> {

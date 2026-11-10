@@ -1,0 +1,3525 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Dayflow';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String get commonSave => 'Save';
+
+  @override
+  String get commonSaved => 'Saved';
+
+  @override
+  String get commonDelete => 'Delete';
+
+  @override
+  String get commonConfirm => 'Confirm';
+
+  @override
+  String get commonDone => 'Done';
+
+  @override
+  String get commonAdd => 'Add';
+
+  @override
+  String get commonCreate => 'Create';
+
+  @override
+  String get commonRename => 'Rename';
+
+  @override
+  String get commonDuplicate => 'Duplicate';
+
+  @override
+  String get commonArchive => 'Archive';
+
+  @override
+  String get commonRestore => 'Restore';
+
+  @override
+  String get commonClose => 'Close';
+
+  @override
+  String get commonTryAgain => 'Try again';
+
+  @override
+  String get commonNext => 'Next';
+
+  @override
+  String get commonBack => 'Back';
+
+  @override
+  String get commonEdit => 'Edit';
+
+  @override
+  String get commonSearch => 'Search';
+
+  @override
+  String get commonOk => 'OK';
+
+  @override
+  String get commonRemove => 'Remove';
+
+  @override
+  String get commonCopy => 'Copy';
+
+  @override
+  String get commonApply => 'Apply';
+
+  @override
+  String get commonClear => 'Clear';
+
+  @override
+  String get commonSelectAll => 'Select all';
+
+  @override
+  String get commonMore => 'More';
+
+  @override
+  String get commonOpen => 'Open';
+
+  @override
+  String get commonSend => 'Send';
+
+  @override
+  String get commonSkip => 'Skip';
+
+  @override
+  String get commonContinue => 'Continue';
+
+  @override
+  String get commonShowMore => 'Show more';
+
+  @override
+  String get commonNone => 'None';
+
+  @override
+  String get commonUntitled => 'Untitled';
+
+  @override
+  String get commonSomeone => 'Someone';
+
+  @override
+  String get commonSomethingWentWrong =>
+      'Something went wrong. Please try again.';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navMyWork => 'My work';
+
+  @override
+  String get navNotifications => 'Notifications';
+
+  @override
+  String get navMore => 'More';
+
+  @override
+  String get navSearch => 'Search';
+
+  @override
+  String get navUpdateFeed => 'Update feed';
+
+  @override
+  String get navFavorites => 'Favorites';
+
+  @override
+  String get navWorkspaces => 'Workspaces';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get languageTitle => 'Language';
+
+  @override
+  String get languageSystem => 'Device language';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageSpanish => 'Español';
+
+  @override
+  String get languageChinese => '中文';
+
+  @override
+  String get languageSaved => 'Language updated';
+
+  @override
+  String get timeJustNow => 'just now';
+
+  @override
+  String timeMinutesAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes ago',
+      one: '1 minute ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeHoursAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours ago',
+      one: '1 hour ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeDaysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days ago',
+      one: '1 day ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeMinutesShort(int count) {
+    return '${count}m';
+  }
+
+  @override
+  String timeHoursShort(int count) {
+    return '${count}h';
+  }
+
+  @override
+  String timeDaysShort(int count) {
+    return '${count}d';
+  }
+
+  @override
+  String get timeYesterday => 'yesterday';
+
+  @override
+  String get timeToday => 'Today';
+
+  @override
+  String get timeTomorrow => 'Tomorrow';
+
+  @override
+  String get authAccountPickerTitle => 'Choose an account to log in';
+
+  @override
+  String authAccountPickerSubtitle(String email) {
+    return 'We\'ve found several accounts linked to\n$email';
+  }
+
+  @override
+  String authAccountLastUsed(String time) {
+    return 'Last used: $time';
+  }
+
+  @override
+  String get authCreateAccountTitle => 'Let\'s create your account';
+
+  @override
+  String authCreateAccountSubtitle(String email) {
+    return 'Enter your name and password to create an account for\n$email';
+  }
+
+  @override
+  String get authFullNameLabel => 'Your full name';
+
+  @override
+  String get authCreatePasswordLabel => 'Create password (8+ characters)';
+
+  @override
+  String get authEmailSignupTitle => 'Create new account';
+
+  @override
+  String get authEmailLoginTitle => 'Log in to your account';
+
+  @override
+  String get authHelp => 'Help';
+
+  @override
+  String get authSignUpWithGoogle => 'Sign up with Google';
+
+  @override
+  String get authLogInWithGoogle => 'Log in with Google';
+
+  @override
+  String get authGoogleUnavailable =>
+      'Google sign-in will be enabled once a client ID is configured.';
+
+  @override
+  String get authSignUpWithApple => 'Sign up with Apple';
+
+  @override
+  String get authLogInWithApple => 'Log in with Apple';
+
+  @override
+  String get authAppleComingSoon => 'Sign in with Apple is coming soon.';
+
+  @override
+  String get authOr => 'or';
+
+  @override
+  String get authEmailLabel => 'Email address';
+
+  @override
+  String get authEmailHint => 'Enter your work email address';
+
+  @override
+  String get authCreateAccountButton => 'Create account';
+
+  @override
+  String get authContinueWithEmail => 'Continue with email';
+
+  @override
+  String get authOtpTitle => 'We\'ve sent you an email';
+
+  @override
+  String authOtpSubtitle(String email) {
+    return 'Please enter the verification code we sent to\n$email';
+  }
+
+  @override
+  String authOtpDevCode(String code) {
+    return 'Dev code: $code';
+  }
+
+  @override
+  String authOtpResendIn(int seconds) {
+    return 'Didn\'t get an email? Send again (${seconds}s)';
+  }
+
+  @override
+  String get authOtpResend => 'Send the code again';
+
+  @override
+  String get authPasswordTitle => 'Enter your password';
+
+  @override
+  String authLoggingInAs(String email) {
+    return 'Logging in as\n$email';
+  }
+
+  @override
+  String get authPasswordLabel => 'Password';
+
+  @override
+  String get authLogIn => 'Log in';
+
+  @override
+  String get authEmailCodeInstead => 'Email me a one-time code instead';
+
+  @override
+  String get onboardingDoneTitle => 'Done!';
+
+  @override
+  String get onboardingDoneSubtitle =>
+      'Your workspace is ready.\nLet’s get your work flowing.';
+
+  @override
+  String get onboardingStartExploring => 'Start exploring';
+
+  @override
+  String get onboardingNotificationsTitle =>
+      'Allow notifications to know when you\'re mentioned';
+
+  @override
+  String get onboardingNotificationsSubtitle =>
+      'You can pause or turn them off anytime';
+
+  @override
+  String onboardingHereFor(String slot) {
+    return 'I\'m here for $slot';
+  }
+
+  @override
+  String onboardingWantToManage(String slot) {
+    return 'I want to manage $slot';
+  }
+
+  @override
+  String onboardingMainlyWorkOn(String slot) {
+    return 'and I mainly work on $slot';
+  }
+
+  @override
+  String get onboardingUseForWork => 'Work';
+
+  @override
+  String get onboardingUseForPersonal => 'Personal';
+
+  @override
+  String get onboardingUseForSchool => 'School';
+
+  @override
+  String get onboardingManageMoreWorkflows => 'More Workflows';
+
+  @override
+  String get onboardingManageConstruction => 'Construction';
+
+  @override
+  String get onboardingManageOperations => 'Operations';
+
+  @override
+  String get onboardingManageProductManagement => 'Product management';
+
+  @override
+  String get onboardingManageHrRecruiting => 'HR and Recruiting';
+
+  @override
+  String get onboardingWorkTaskManagement => 'Task management';
+
+  @override
+  String get onboardingWorkBusinessOperations => 'Business operations';
+
+  @override
+  String get onboardingWorkClientProjects => 'Client projects';
+
+  @override
+  String get onboardingWorkContentCalendar => 'Content calendar';
+
+  @override
+  String get onboardingWorkEventManagement => 'Event management';
+
+  @override
+  String get onboardingWorkDigitalAssetManagement => 'Digital asset management';
+
+  @override
+  String get onboardingWorkRequestsAndApprovals => 'Requests and approvals';
+
+  @override
+  String get onboardingWorkResourceManagement => 'Resource management';
+
+  @override
+  String get onboardingWorkPortfolioManagement => 'Portfolio management';
+
+  @override
+  String get onboardingWorkGoalsAndStrategy => 'Goals and strategy';
+
+  @override
+  String get onboardingTermsNotice =>
+      'By signing up you agree to the Terms of Use and Privacy Policy';
+
+  @override
+  String get onboardingCreateAccount => 'Create your account';
+
+  @override
+  String get welcomeTagline => 'Get your work done anytime, anywhere';
+
+  @override
+  String get welcomeCreateAccount => 'Create new account';
+
+  @override
+  String get inviteJoining => 'Joining the team…';
+
+  @override
+  String get inviteFailedTitle => 'This invitation could not be used';
+
+  @override
+  String get inviteGoHome => 'Go to Home';
+
+  @override
+  String get inviteJoinedTeam => 'You joined the team!';
+
+  @override
+  String inviteWelcomeTo(String account) {
+    return 'Welcome to $account!';
+  }
+
+  @override
+  String get inviteAllSet =>
+      'You are all set — the team\'s boards are waiting.';
+
+  @override
+  String get inviteTakeMeThere => 'Take me there';
+
+  @override
+  String get supportTitle => 'Help & support';
+
+  @override
+  String get supportFaqHeader => 'Frequently asked';
+
+  @override
+  String get supportFaqInviteQuestion => 'How do I invite my team?';
+
+  @override
+  String get supportFaqInviteAnswer =>
+      'Open More → Members & invitations and enter their email. They get an invite link by email; opening it on a phone with Dayflow installed joins them straight into your account.';
+
+  @override
+  String get supportFaqBoardTypesQuestion =>
+      'What is the difference between board types?';
+
+  @override
+  String get supportFaqBoardTypesAnswer =>
+      'Main boards are visible to everyone in the account. Private and shareable boards are visible only to their board members and account admins.';
+
+  @override
+  String get supportFaqNotificationsQuestion =>
+      'Where do my notifications come from?';
+
+  @override
+  String get supportFaqNotificationsAnswer =>
+      'You are notified when someone @mentions you, replies to your update, or assigns you to an item. Email delivery for these can be turned off under Settings → Notifications.';
+
+  @override
+  String get supportFaqMyWorkQuestion => 'How does My Work decide its buckets?';
+
+  @override
+  String get supportFaqMyWorkAnswer =>
+      'My Work gathers every item assigned to you through a People column across all boards you can see, grouped by the item\'s date: overdue, today, this week, later, or without a date.';
+
+  @override
+  String get supportFaqOfflineQuestion => 'Can I use Dayflow offline?';
+
+  @override
+  String get supportFaqOfflineAnswer =>
+      'Dayflow needs a connection to load and save work. If the live-updates link drops, boards fall back to refreshing automatically every half minute until it recovers.';
+
+  @override
+  String get supportFaqExportQuestion => 'How do I export a board?';
+
+  @override
+  String get supportFaqExportAnswer =>
+      'Open the board, tap the ⋮ menu, and choose “Export to CSV”. The file includes every group, item, and column.';
+
+  @override
+  String get supportStillStuck => 'Still stuck?';
+
+  @override
+  String get supportContactUs => 'Contact us';
+
+  @override
+  String get supportContactHint => 'Tell us what happened or what you need';
+
+  @override
+  String get supportMessageSent => 'Thanks — your message was sent';
+
+  @override
+  String get supportContactSubtitle =>
+      'Report a problem or ask a question — it lands with the team.';
+
+  @override
+  String moreAccountRole(String account, String role) {
+    return '$account · $role';
+  }
+
+  @override
+  String get moreUpdateFeed => 'Update Feed';
+
+  @override
+  String get moreNewBoard => 'New board';
+
+  @override
+  String get moreMembers => 'Members & invitations';
+
+  @override
+  String get moreArchive => 'Archive & trash';
+
+  @override
+  String get moreAcceptInvite => 'Accept an invitation';
+
+  @override
+  String get moreAcceptInviteBody => 'Paste the invitation link you were sent.';
+
+  @override
+  String get moreJoin => 'Join';
+
+  @override
+  String moreJoinedAs(String account, String role) {
+    return 'You joined $account as $role';
+  }
+
+  @override
+  String get widgetShowPassword => 'Show password';
+
+  @override
+  String get widgetHidePassword => 'Hide password';
+
+  @override
+  String get settingsYourName => 'Your name';
+
+  @override
+  String get settingsPhotoUpdated => 'Profile photo updated';
+
+  @override
+  String get settingsChangePhoto => 'Change profile photo';
+
+  @override
+  String get settingsChangePassword => 'Change password';
+
+  @override
+  String get settingsCurrentPassword => 'Current password';
+
+  @override
+  String get settingsNewPassword => 'New password (8+ characters)';
+
+  @override
+  String get settingsChangePasswordNote =>
+      'Changing your password signs out your other sessions.';
+
+  @override
+  String get settingsChange => 'Change';
+
+  @override
+  String get settingsPasswordChanged => 'Password changed';
+
+  @override
+  String get settingsSendFeedback => 'Send feedback';
+
+  @override
+  String get settingsFeedbackHint => 'What\'s on your mind?';
+
+  @override
+  String get settingsFeedbackSent => 'Your request was sent';
+
+  @override
+  String settingsDeleteAccountTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String settingsDeleteAccountBody(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return 'Everything in this account — boards, items, files, and members — will be permanently deleted in $_temp0. Until then any admin can cancel from this screen.';
+  }
+
+  @override
+  String get settingsKeepAccount => 'Keep account';
+
+  @override
+  String get settingsScheduleDeletion => 'Schedule deletion';
+
+  @override
+  String settingsDeletionScheduled(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Deletion scheduled — cancel any time in the next $days days',
+      one: 'Deletion scheduled — cancel any time in the next day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsDeletionCancelled =>
+      'Deletion cancelled — the account stays';
+
+  @override
+  String get settingsSetStatus => 'Set your status';
+
+  @override
+  String get settingsStatusNone => 'No status';
+
+  @override
+  String get settingsStatusWorkingFromHome => 'Working from home';
+
+  @override
+  String get settingsStatusOutSick => 'Out sick';
+
+  @override
+  String get settingsStatusOnBreak => 'On a break';
+
+  @override
+  String get settingsStatusOutOfOffice => 'Out of office';
+
+  @override
+  String get settingsStatusWorkingOutside => 'Working outside';
+
+  @override
+  String get settingsStatusFamilyTime => 'Family time';
+
+  @override
+  String get settingsStatusDoNotDisturb => 'Do not disturb';
+
+  @override
+  String get settingsRoleAdmin => 'Admin';
+
+  @override
+  String get settingsRoleMember => 'Member';
+
+  @override
+  String get settingsRoleViewer => 'Viewer';
+
+  @override
+  String get settingsRoleGuest => 'Guest';
+
+  @override
+  String get settingsProfile => 'Profile';
+
+  @override
+  String get settingsName => 'Name';
+
+  @override
+  String get settingsStatus => 'Status';
+
+  @override
+  String get settingsEmail => 'Email';
+
+  @override
+  String get settingsPassword => 'Password';
+
+  @override
+  String get settingsNotificationsSection => 'Notifications';
+
+  @override
+  String get settingsPushNotifications => 'Push notifications';
+
+  @override
+  String get settingsPushNotificationsSubtitle =>
+      'Mentions, assignments and replies';
+
+  @override
+  String get settingsEmailNotifications => 'Email notifications';
+
+  @override
+  String get settingsEmailNotificationsSubtitle =>
+      'A summary when you are away';
+
+  @override
+  String get settingsPreferences => 'Preferences';
+
+  @override
+  String get settingsSupport => 'Support';
+
+  @override
+  String get settingsAccount => 'Account';
+
+  @override
+  String get settingsYourRole => 'Your role';
+
+  @override
+  String get settingsMembers => 'Members';
+
+  @override
+  String get settingsManage => 'Manage';
+
+  @override
+  String get settingsSwitchAccount => 'Switch account';
+
+  @override
+  String settingsSwitchedTo(String name) {
+    return 'Switched to $name';
+  }
+
+  @override
+  String get settingsDangerZone => 'Danger zone';
+
+  @override
+  String get settingsDeleteThisAccount => 'Delete this account';
+
+  @override
+  String settingsGracePeriod(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days-day grace period',
+      one: '1-day grace period',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String settingsDeletionDate(String date) {
+    return 'This account will be permanently deleted on $date.';
+  }
+
+  @override
+  String get settingsCancelDeletion => 'Cancel deletion';
+
+  @override
+  String get settingsLogOut => 'Log out';
+
+  @override
+  String get boardViewTypeTable => 'Table';
+
+  @override
+  String get boardViewTypeList => 'List';
+
+  @override
+  String get boardViewTypeKanban => 'Kanban';
+
+  @override
+  String get boardViewTypeCalendar => 'Calendar';
+
+  @override
+  String get boardViewTypeDashboard => 'Dashboard';
+
+  @override
+  String get boardTableViewTooltip => 'Table view';
+
+  @override
+  String get boardBackToTable => 'Back to table';
+
+  @override
+  String boardViewSubtitleItems(String view, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$view · $_temp0';
+  }
+
+  @override
+  String get boardViewOnlyToast => 'You can only view this board';
+
+  @override
+  String get boardFieldName => 'Name';
+
+  @override
+  String get boardViewsTitle => 'Views';
+
+  @override
+  String get boardNewView => 'New view';
+
+  @override
+  String get boardNoSavedViews =>
+      'No saved views yet. The table shows every item.';
+
+  @override
+  String get boardViewOptions => 'View options';
+
+  @override
+  String get boardViewSetDefault => 'Set as default';
+
+  @override
+  String get boardViewKeepOne => 'A board keeps at least one view';
+
+  @override
+  String get boardRenameView => 'Rename view';
+
+  @override
+  String boardDeleteViewTitle(String name) {
+    return 'Delete \"$name\"?';
+  }
+
+  @override
+  String get boardDeleteViewBody =>
+      'Its filters, sort and column settings are lost. Items are not affected.';
+
+  @override
+  String get boardCreateView => 'Create view';
+
+  @override
+  String get boardDuplicateModeStructure => 'Structure only';
+
+  @override
+  String get boardDuplicateModeStructureBlurb =>
+      'Columns, groups and views — no items';
+
+  @override
+  String get boardDuplicateModeItems => 'Structure and items';
+
+  @override
+  String get boardDuplicateModeItemsBlurb =>
+      'Everything above plus every item and subitem';
+
+  @override
+  String get boardDuplicateModeItemsAndUpdates =>
+      'Structure, items and updates';
+
+  @override
+  String get boardDuplicateModeItemsAndUpdatesBlurb =>
+      'Also copies each item\'s conversation';
+
+  @override
+  String boardDuplicatedAs(String name) {
+    return 'Duplicated as \"$name\"';
+  }
+
+  @override
+  String boardDuplicateCopyName(String name) {
+    return '$name (copy)';
+  }
+
+  @override
+  String get boardDuplicateTitle => 'Duplicate board';
+
+  @override
+  String get boardDuplicateWhatToCopy => 'What to copy';
+
+  @override
+  String get boardSavedAsTemplate => 'Saved as template';
+
+  @override
+  String get boardSaveAsTemplateTitle => 'Save as template';
+
+  @override
+  String get boardSaveAsTemplateSubtitle =>
+      'Anyone in your account can start a board from it';
+
+  @override
+  String get boardTemplateNameLabel => 'Template name';
+
+  @override
+  String get boardTemplateDescriptionLabel => 'Description (optional)';
+
+  @override
+  String get boardTemplateIncludeItems => 'Include items';
+
+  @override
+  String get boardTemplateNoItems => 'This board has no items yet';
+
+  @override
+  String boardTemplateCopiesItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Copies $count items as sample rows (no subitems or updates)',
+      one: 'Copies 1 item as sample rows (no subitems or updates)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boardSaveTemplateButton => 'Save template';
+
+  @override
+  String boardMovedTo(String board) {
+    return 'Moved to $board';
+  }
+
+  @override
+  String get boardMoveToAnotherBoard => 'Move to another board';
+
+  @override
+  String boardQuotedName(String name) {
+    return '\"$name\"';
+  }
+
+  @override
+  String get boardSearchBoards => 'Search boards';
+
+  @override
+  String get boardMoveNoOtherBoard =>
+      'There is no other board to move this item to.';
+
+  @override
+  String boardMoveNoBoardsMatch(String query) {
+    return 'No boards match \"$query\".';
+  }
+
+  @override
+  String boardMoveToTitle(String board) {
+    return 'Move to $board';
+  }
+
+  @override
+  String get boardMoveGroup => 'Group';
+
+  @override
+  String get boardMoveTargetNoGroups => 'That board has no groups yet.';
+
+  @override
+  String get boardMoveWhatMoves => 'What moves';
+
+  @override
+  String get boardMoveNoValues =>
+      'The item name moves; it has no column values to carry over.';
+
+  @override
+  String boardMoveColumnLost(String column) {
+    return '$column will be lost';
+  }
+
+  @override
+  String boardMoveNoMatchingColumn(String type, String board) {
+    return 'No matching $type column on $board';
+  }
+
+  @override
+  String boardMoveSubitems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count subitems move along and map to the target board\'s subitem columns.',
+      one:
+          '1 subitem moves along and maps to the target board\'s subitem columns.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boardMoveTravels =>
+      'Updates, files and activity travel with the item.';
+
+  @override
+  String get boardMove => 'Move';
+
+  @override
+  String get boardColumnTypeStatus => 'status';
+
+  @override
+  String get boardColumnTypePeople => 'people';
+
+  @override
+  String get boardColumnTypeDate => 'date';
+
+  @override
+  String get boardColumnTypeTimeline => 'timeline';
+
+  @override
+  String get boardColumnTypeText => 'text';
+
+  @override
+  String get boardColumnTypeLongText => 'long text';
+
+  @override
+  String get boardColumnTypeNumber => 'number';
+
+  @override
+  String get boardColumnTypeCheckbox => 'checkbox';
+
+  @override
+  String get boardColumnTypeDropdown => 'dropdown';
+
+  @override
+  String get boardColumnTypeTags => 'tags';
+
+  @override
+  String get boardColumnTypeLink => 'link';
+
+  @override
+  String get boardColumnTypeEmail => 'email';
+
+  @override
+  String get boardColumnTypePhone => 'phone';
+
+  @override
+  String get boardColumnTypeLocation => 'location';
+
+  @override
+  String get boardColumnTypeFiles => 'files';
+
+  @override
+  String get boardColumnTypeRating => 'rating';
+
+  @override
+  String get boardColumnTypeVote => 'vote';
+
+  @override
+  String get boardColumnTypeItemId => 'item ID';
+
+  @override
+  String get boardColumnTypeCreationLog => 'creation log';
+
+  @override
+  String get boardColumnTypeLastUpdated => 'last updated';
+
+  @override
+  String get boardColumnTypeAutoNumber => 'auto number';
+
+  @override
+  String get boardKanbanLanesBy => 'Lanes by';
+
+  @override
+  String get boardKanbanFilteredByView => 'Filtered by view';
+
+  @override
+  String boardKanbanNoValueLane(String column) {
+    return 'No $column';
+  }
+
+  @override
+  String get boardKanbanDropHere => 'Drop here';
+
+  @override
+  String get boardKanbanEmptyLane => 'Empty';
+
+  @override
+  String get boardKanbanNoStatusTitle => 'No status column';
+
+  @override
+  String get boardKanbanNoStatusBody =>
+      'Kanban lanes come from a status or dropdown column.\nAdd one on the table view to use this.';
+
+  @override
+  String get boardCalendarDatesFrom => 'Dates from';
+
+  @override
+  String get boardCalendarSelectDay => 'Select a day to see its items';
+
+  @override
+  String boardCalendarNothingDue(String date) {
+    return 'Nothing due $date';
+  }
+
+  @override
+  String get boardCalendarPreviousMonth => 'Previous month';
+
+  @override
+  String get boardCalendarNextMonth => 'Next month';
+
+  @override
+  String get boardCalendarNoDateTitle => 'No date column';
+
+  @override
+  String get boardCalendarNoDateBody =>
+      'The calendar places items by their date column.\nAdd one on the table view to use this.';
+
+  @override
+  String get boardDashboardEmptyTitle => 'Nothing to chart yet';
+
+  @override
+  String get boardDashboardEmptyBody =>
+      'Add items to the board and this dashboard fills itself in.';
+
+  @override
+  String get boardDashboardItems => 'Items';
+
+  @override
+  String get boardDashboardDone => 'Done';
+
+  @override
+  String boardDashboardDoneOf(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get boardDashboardOverdue => 'Overdue';
+
+  @override
+  String get boardDashboardStatus => 'Status';
+
+  @override
+  String get boardDashboardItemsPerGroup => 'Items per group';
+
+  @override
+  String get boardDashboardNumbers => 'Numbers';
+
+  @override
+  String boardDashboardSum(String value) {
+    return 'Σ $value';
+  }
+
+  @override
+  String boardDashboardAverage(String value) {
+    return 'avg $value';
+  }
+
+  @override
+  String get boardDashboardComingUp => 'Coming up';
+
+  @override
+  String get boardDashboardNothingScheduled =>
+      'Nothing scheduled — items with a date land here.';
+
+  @override
+  String get boardTypeMain => 'Main';
+
+  @override
+  String get boardTypeMainDescription => 'Visible to everyone in your account';
+
+  @override
+  String get boardTypePrivate => 'Private';
+
+  @override
+  String get boardTypePrivateDescription => 'Only people you invite can see it';
+
+  @override
+  String get boardTypeShareable => 'Shareable';
+
+  @override
+  String get boardTypeShareableDescription =>
+      'Invite-only — the board type guests can join';
+
+  @override
+  String boardDeleteTemplateTitle(String name) {
+    return 'Delete template \"$name\"?';
+  }
+
+  @override
+  String get boardDeleteTemplateBody =>
+      'Boards already created from it are not affected.';
+
+  @override
+  String get boardTemplateDeleted => 'Template deleted';
+
+  @override
+  String get boardNewBoardTitle => 'New board';
+
+  @override
+  String get boardNameLabel => 'Board name';
+
+  @override
+  String get boardNameHint => 'e.g. Campaign tracker';
+
+  @override
+  String get boardWorkspaceLabel => 'Workspace';
+
+  @override
+  String get boardPrivacy => 'Privacy';
+
+  @override
+  String get boardStartFromTemplate => 'Start from a template';
+
+  @override
+  String get boardYourTemplates => 'Your templates';
+
+  @override
+  String get boardYourTemplatesSubtitle => 'Saved from boards in this account';
+
+  @override
+  String get boardCreateBoard => 'Create board';
+
+  @override
+  String boardTemplateColumnCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count columns',
+      one: '1 column',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boardTemplateGroupCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count groups',
+      one: '1 group',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boardTemplateItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boardTemplateBy(String name) {
+    return 'by $name';
+  }
+
+  @override
+  String get boardTemplateCustom => 'Custom';
+
+  @override
+  String get boardTemplateOptions => 'Template options';
+
+  @override
+  String get boardDeleteTemplate => 'Delete template';
+
+  @override
+  String get boardBatchSetStatus => 'Set status';
+
+  @override
+  String get boardBatchAssign => 'Assign';
+
+  @override
+  String get boardPeoplePickerTitle => 'People';
+
+  @override
+  String get boardPeoplePickerMe => 'Me';
+
+  @override
+  String get boardPeoplePickerMeSubtitle => 'Whoever is looking at the view';
+
+  @override
+  String get boardPeoplePickerEmpty =>
+      'No one has been added to this board yet.';
+
+  @override
+  String boardSubitemToggle(int count, int done) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count subitems',
+      one: '1 subitem',
+    );
+    return '$_temp0 · $done done';
+  }
+
+  @override
+  String get boardAddSubitem => 'Add subitem';
+
+  @override
+  String get boardSubitemOptions => 'Subitem options';
+
+  @override
+  String get boardRoleOwner => 'Owner';
+
+  @override
+  String get boardRoleOwnerDescription =>
+      'Manages members, settings, and the board type';
+
+  @override
+  String get boardRoleMember => 'Member';
+
+  @override
+  String get boardRoleMemberDescription => 'Edits everything on the board';
+
+  @override
+  String get boardRoleViewer => 'Viewer';
+
+  @override
+  String get boardRoleViewerDescription => 'Read-only on this board';
+
+  @override
+  String get boardRolePillOwner => 'owner';
+
+  @override
+  String get boardRolePillMember => 'member';
+
+  @override
+  String get boardRolePillViewer => 'viewer';
+
+  @override
+  String get boardMembersEveryoneAdded =>
+      'Everyone in the account is already on this board';
+
+  @override
+  String get boardMembersAddToBoard => 'Add to board';
+
+  @override
+  String get boardMembersCannotOwn =>
+      'Account viewers and guests cannot own boards';
+
+  @override
+  String get boardMembersLeave => 'Leave board';
+
+  @override
+  String get boardMembersRemove => 'Remove from board';
+
+  @override
+  String get boardMembersYouLeft => 'You left the board';
+
+  @override
+  String get boardMembersTitle => 'Board members';
+
+  @override
+  String get boardMembersAddSomeone => 'Add someone';
+
+  @override
+  String get boardMembersManageHint =>
+      'Only board owners and account admins can change this list.';
+
+  @override
+  String boardMembersYou(String name) {
+    return '$name (you)';
+  }
+
+  @override
+  String get boardDiscussionTitle => 'Board discussion';
+
+  @override
+  String get boardDiscussionEmptyTitle =>
+      'Start the conversation about this board';
+
+  @override
+  String get boardDiscussionEmptyBody =>
+      'Updates here are about the board as a whole,\nnot a single item.';
+
+  @override
+  String get boardDiscussionHint => 'Write to the board… (@name to mention)';
+
+  @override
+  String get boardDiscussionReplyHint => 'Write a reply…';
+
+  @override
+  String get boardQuickFilters => 'Quick filters';
+
+  @override
+  String get boardFilterPerson => 'Person';
+
+  @override
+  String get cellEmailTooLong => 'Email is too long';
+
+  @override
+  String get cellEmailInvalid => 'Enter a valid email address';
+
+  @override
+  String get cellPhoneInvalid => 'Enter a valid phone number';
+
+  @override
+  String cellReadOnly(String column) {
+    return '$column is set automatically';
+  }
+
+  @override
+  String cellSelectDate(String column) {
+    return 'Select $column';
+  }
+
+  @override
+  String get cellEnterNumber => 'Enter a number';
+
+  @override
+  String get cellLinkInvalid => 'Enter a full http(s) URL';
+
+  @override
+  String get cellLocationHint => 'Address or place';
+
+  @override
+  String get cellAddOptionsFirst => 'Add options to this column first';
+
+  @override
+  String get cellSignInToVote => 'Sign in to vote';
+
+  @override
+  String get cellOpenItemForFiles => 'Open the item to manage its files';
+
+  @override
+  String cellNotEditable(String column) {
+    return '$column cannot be edited yet';
+  }
+
+  @override
+  String get cellNoBoardMembers => 'No one has been added to this board yet.';
+
+  @override
+  String get cellAddTime => 'Add time';
+
+  @override
+  String cellTimeValue(String time) {
+    return 'Time: $time';
+  }
+
+  @override
+  String get cellOptional => 'Optional';
+
+  @override
+  String get cellRemoveTime => 'Remove time';
+
+  @override
+  String cellLongTextTooLong(int max) {
+    final intl.NumberFormat maxNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String maxString = maxNumberFormat.format(max);
+
+    return 'Keep it under $maxString characters';
+  }
+
+  @override
+  String get cellLongTextHint => 'Write something…';
+
+  @override
+  String get cellCountryCodeInvalid => 'Use a 2-letter code (e.g. US)';
+
+  @override
+  String get cellCountry => 'Country';
+
+  @override
+  String get cellPhone => 'Phone';
+
+  @override
+  String cellRatingOf(int value, int max) {
+    return '$value of $max';
+  }
+
+  @override
+  String get cellRatingHint => 'Tap a star to rate';
+
+  @override
+  String cellRatingCurrent(int value, int max) {
+    return '$value of $max — tap again to clear';
+  }
+
+  @override
+  String get cellTimelineSelectStart => 'Select start';
+
+  @override
+  String get cellTimelineSelectEnd => 'Select end';
+
+  @override
+  String get cellTimelinePickStart => 'Pick a start date';
+
+  @override
+  String get cellTimelineEndBeforeStart => 'End must be on or after start';
+
+  @override
+  String get cellPickDate => 'Pick a date';
+
+  @override
+  String get cellTimelineStart => 'Start';
+
+  @override
+  String get cellTimelineEnd => 'End';
+
+  @override
+  String get cellNoFiles => 'No files yet.';
+
+  @override
+  String get cellAddFile => 'Add file';
+
+  @override
+  String cellFileCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files',
+      one: '1 file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cellChecked => 'Done';
+
+  @override
+  String get cellStatusNone => 'No status';
+
+  @override
+  String get cellColorBlue => 'Blue';
+
+  @override
+  String get cellColorPurple => 'Purple';
+
+  @override
+  String get cellColorGreen => 'Green';
+
+  @override
+  String get cellColorPink => 'Pink';
+
+  @override
+  String get cellColorAmber => 'Amber';
+
+  @override
+  String get cellColorRed => 'Red';
+
+  @override
+  String get cellColorTeal => 'Teal';
+
+  @override
+  String get cellColorIndigo => 'Indigo';
+
+  @override
+  String get cellColorGrey => 'Grey';
+
+  @override
+  String cellColorPick(String color) {
+    return 'Color: $color';
+  }
+
+  @override
+  String get colTypeStatus => 'Status';
+
+  @override
+  String get colTypePeople => 'People';
+
+  @override
+  String get colTypeDate => 'Date';
+
+  @override
+  String get colTypeTimeline => 'Timeline';
+
+  @override
+  String get colTypeText => 'Text';
+
+  @override
+  String get colTypeLongText => 'Long text';
+
+  @override
+  String get colTypeNumber => 'Number';
+
+  @override
+  String get colTypeCheckbox => 'Checkbox';
+
+  @override
+  String get colTypeDropdown => 'Dropdown';
+
+  @override
+  String get colTypeTags => 'Tags';
+
+  @override
+  String get colTypeLink => 'Link';
+
+  @override
+  String get colTypeEmail => 'Email';
+
+  @override
+  String get colTypePhone => 'Phone';
+
+  @override
+  String get colTypeLocation => 'Location';
+
+  @override
+  String get colTypeFiles => 'Files';
+
+  @override
+  String get colTypeRating => 'Rating';
+
+  @override
+  String get colTypeVote => 'Vote';
+
+  @override
+  String get colTypeItemId => 'Item ID';
+
+  @override
+  String get colTypeCreationLog => 'Creation log';
+
+  @override
+  String get colTypeLastUpdated => 'Last updated';
+
+  @override
+  String get colTypeAutoNumber => 'Auto number';
+
+  @override
+  String get colTypeSectionBoardInfo => 'Board info';
+
+  @override
+  String get colTypeReadOnlyHint => 'Read-only, filled in automatically';
+
+  @override
+  String get colTypePickerTitle => 'Add a column';
+
+  @override
+  String get colTypePickerTitleSubitem => 'Add a subitem column';
+
+  @override
+  String get colTypeColumnName => 'Column name';
+
+  @override
+  String get columnsSheetTitle => 'Columns';
+
+  @override
+  String get columnsSheetAddColumn => 'Add column';
+
+  @override
+  String get columnsSheetAddSubitemColumn => 'Add subitem column';
+
+  @override
+  String get columnsSheetItemColumns => 'Item columns';
+
+  @override
+  String get columnsSheetSubitemColumns => 'Subitem columns';
+
+  @override
+  String get columnsSheetHintEditable =>
+      'Drag to reorder the board. The eye only changes this view.';
+
+  @override
+  String get columnsSheetHintReadOnly => 'The eye only changes this view.';
+
+  @override
+  String get columnsSheetEmptySubitems =>
+      'No subitem columns yet — they appear with the first subitem.';
+
+  @override
+  String get columnsSheetEmpty => 'No columns yet.';
+
+  @override
+  String get columnsSheetShowInView => 'Show in this view';
+
+  @override
+  String get columnsSheetHideInView => 'Hide in this view';
+
+  @override
+  String get columnsSheetRenameColumn => 'Rename column';
+
+  @override
+  String get columnsSheetSettings => 'Settings';
+
+  @override
+  String columnsSheetDeleteTitle(String name) {
+    return 'Delete \"$name\"?';
+  }
+
+  @override
+  String get columnsSheetDeleteBodyItems =>
+      'Its values are removed from every item on this board.';
+
+  @override
+  String get columnsSheetDeleteBodySubitems =>
+      'Its values are removed from every subitem on this board.';
+
+  @override
+  String get colSettingsNewLabel => 'New label';
+
+  @override
+  String get colSettingsNewOption => 'New option';
+
+  @override
+  String get colSettingsNameHint => 'Name';
+
+  @override
+  String colSettingsDescriptionTooLong(int max) {
+    return 'Keep the description under $max characters';
+  }
+
+  @override
+  String colSettingsUnitTooLong(int max) {
+    return 'Keep the unit under $max characters';
+  }
+
+  @override
+  String get colSettingsKeepOne => 'Keep at least one entry';
+
+  @override
+  String colSettingsTitle(String column) {
+    return '$column settings';
+  }
+
+  @override
+  String get colSettingsSection => 'Settings';
+
+  @override
+  String get colSettingsDescription => 'Description';
+
+  @override
+  String get colSettingsDescriptionHint => 'What goes in this column?';
+
+  @override
+  String get colSettingsLabels => 'Labels';
+
+  @override
+  String get colSettingsOptions => 'Options';
+
+  @override
+  String get colSettingsDoneHint =>
+      'Items on a \"done\" label count as complete.';
+
+  @override
+  String get colSettingsAddLabel => 'Add label';
+
+  @override
+  String get colSettingsAddOption => 'Add option';
+
+  @override
+  String get colSettingsUnit => 'Unit';
+
+  @override
+  String get colSettingsPrefix => 'Prefix';
+
+  @override
+  String get colSettingsSuffix => 'Suffix';
+
+  @override
+  String get colSettingsDecimals => 'Decimals';
+
+  @override
+  String get colSettingsAuto => 'Auto';
+
+  @override
+  String get colSettingsSummary => 'Summary';
+
+  @override
+  String get colSettingsSummarySum => 'Sum';
+
+  @override
+  String get colSettingsSummaryAvg => 'Average';
+
+  @override
+  String get colSettingsSummaryMin => 'Minimum';
+
+  @override
+  String get colSettingsSummaryMax => 'Maximum';
+
+  @override
+  String get colSettingsSummaryCount => 'Count';
+
+  @override
+  String get colSettingsMaxStars => 'Max stars';
+
+  @override
+  String get colSettingsShowFooterSummary => 'Show summary in footer';
+
+  @override
+  String get colSettingsFooterHintStatus =>
+      'Distribution of labels under each group';
+
+  @override
+  String get colSettingsFooterHintCheckbox => 'Checked out of total, e.g. 3/8';
+
+  @override
+  String get colSettingsFooterHintPeople => 'Number of distinct assignees';
+
+  @override
+  String get colSettingsFooterHintDate => 'Earliest to latest date';
+
+  @override
+  String get colSettingsFooterHintTimeline => 'Earliest start to latest end';
+
+  @override
+  String get colSettingsCountsAsDone => 'Counts as done';
+
+  @override
+  String get ruleFieldName => 'Name';
+
+  @override
+  String get ruleFieldGroup => 'Group';
+
+  @override
+  String get ruleFieldDeleted => 'Deleted column';
+
+  @override
+  String get ruleClearAll => 'Clear all';
+
+  @override
+  String get filterOpContains => 'contains';
+
+  @override
+  String get filterOpNotContains => 'does not contain';
+
+  @override
+  String get filterOpIs => 'is';
+
+  @override
+  String get filterOpIsNot => 'is not';
+
+  @override
+  String get filterOpIsAnyOf => 'is any of';
+
+  @override
+  String get filterOpIsNoneOf => 'is none of';
+
+  @override
+  String get filterOpIsEmpty => 'is empty';
+
+  @override
+  String get filterOpIsNotEmpty => 'is not empty';
+
+  @override
+  String get filterOpIsBefore => 'is before';
+
+  @override
+  String get filterOpIsAfter => 'is after';
+
+  @override
+  String get filterOpIsBetween => 'is between';
+
+  @override
+  String get filterOpIsChecked => 'is checked';
+
+  @override
+  String get filterOpIsNotChecked => 'is not checked';
+
+  @override
+  String get datePresetToday => 'Today';
+
+  @override
+  String get datePresetYesterday => 'Yesterday';
+
+  @override
+  String get datePresetTomorrow => 'Tomorrow';
+
+  @override
+  String get datePresetThisWeek => 'This week';
+
+  @override
+  String get datePresetLastWeek => 'Last week';
+
+  @override
+  String get datePresetNextWeek => 'Next week';
+
+  @override
+  String get datePresetThisMonth => 'This month';
+
+  @override
+  String get datePresetLastMonth => 'Last month';
+
+  @override
+  String get datePresetNextMonth => 'Next month';
+
+  @override
+  String get datePresetPast => 'In the past';
+
+  @override
+  String get datePresetFuture => 'In the future';
+
+  @override
+  String get filterSheetValuePlaceholder => 'value';
+
+  @override
+  String get filterSheetMe => 'Me';
+
+  @override
+  String get filterSheetTitle => 'Filters';
+
+  @override
+  String get filterSheetMatchLabel => 'Show items that match';
+
+  @override
+  String get filterSheetMatchAll => 'All';
+
+  @override
+  String get filterSheetMatchAny => 'Any';
+
+  @override
+  String get filterSheetEmpty =>
+      'No filters yet. Add one to narrow down what this view shows.';
+
+  @override
+  String get filterSheetWhere => 'Where';
+
+  @override
+  String get filterSheetAnd => 'And';
+
+  @override
+  String get filterSheetOr => 'Or';
+
+  @override
+  String get filterSheetAddFilter => 'Add filter';
+
+  @override
+  String get filterSheetAddAnother => 'Add another filter';
+
+  @override
+  String get filterSheetField => 'Field';
+
+  @override
+  String get filterSheetCondition => 'Condition';
+
+  @override
+  String get filterSheetValue => 'Value';
+
+  @override
+  String get filterSheetGroups => 'Groups';
+
+  @override
+  String get filterSheetNothingToChoose => 'Nothing to choose from yet.';
+
+  @override
+  String get filterSheetDate => 'Date';
+
+  @override
+  String get filterSheetPickSpecificDay => 'Pick a specific day';
+
+  @override
+  String get filterSheetBetween => 'Between';
+
+  @override
+  String get filterSheetFrom => 'From';
+
+  @override
+  String get filterSheetTo => 'To';
+
+  @override
+  String get filterSheetEndBeforeStart =>
+      'The end must not be before the start.';
+
+  @override
+  String get sortSheetFieldCreated => 'Created';
+
+  @override
+  String get sortSheetFieldUpdated => 'Updated';
+
+  @override
+  String get sortSheetSortBy => 'Sort by';
+
+  @override
+  String get sortSheetTitle => 'Sort';
+
+  @override
+  String get sortSheetTieHint =>
+      'Items sort by the first rule, then ties by the next.';
+
+  @override
+  String get sortSheetEmpty =>
+      'Items follow the board order. Add a rule to sort them.';
+
+  @override
+  String get sortSheetDesc => 'Desc';
+
+  @override
+  String get sortSheetAsc => 'Asc';
+
+  @override
+  String get sortSheetAddSort => 'Add sort';
+
+  @override
+  String get sortSheetAddAnother => 'Add another';
+
+  @override
+  String get condColorsColor => 'Color';
+
+  @override
+  String get condColorsTitle => 'Conditional colors';
+
+  @override
+  String get condColorsHint =>
+      'The first matching rule wins. Row rules tint the whole item.';
+
+  @override
+  String get condColorsEmpty =>
+      'No colour rules yet. Highlight cells or rows that match a condition.';
+
+  @override
+  String get condColorsIf => 'If';
+
+  @override
+  String get condColorsCell => 'Cell';
+
+  @override
+  String get condColorsRow => 'Row';
+
+  @override
+  String get condColorsAddRule => 'Add rule';
+
+  @override
+  String get condColorsAddAnother => 'Add another rule';
+
+  @override
+  String get summaryFooterAvg => 'avg';
+
+  @override
+  String get summaryFooterMin => 'min';
+
+  @override
+  String get summaryFooterMax => 'max';
+
+  @override
+  String summaryFooterPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String summaryFooterStatusCount(String label, int count) {
+    return '$label: $count';
+  }
+
+  @override
+  String summaryFooterNoStatus(int count) {
+    return 'No status: $count';
+  }
+
+  @override
+  String summaryFooterDone(int done, int total) {
+    return '$done/$total done';
+  }
+
+  @override
+  String get shellCreate => 'Create';
+
+  @override
+  String get shellNewBoard => 'New board';
+
+  @override
+  String get shellNewBoardSubtitle => 'Start from scratch or use a template';
+
+  @override
+  String get shellSearchSubtitle => 'Find a board or item by name';
+
+  @override
+  String get shellSearchHint => 'Search everything';
+
+  @override
+  String get shellProfileTooltip => 'Profile and settings';
+
+  @override
+  String get shellSidebarCollapse => 'Collapse sidebar';
+
+  @override
+  String get shellSidebarExpand => 'Expand sidebar';
+
+  @override
+  String get shellNoBoards => 'No boards yet';
+
+  @override
+  String get shellNavigation => 'Main navigation';
+
+  @override
+  String get shortcutsTitle => 'Keyboard shortcuts';
+
+  @override
+  String get shortcutsSectionGeneral => 'General';
+
+  @override
+  String get shortcutsSectionTable => 'Board table';
+
+  @override
+  String get shortcutsSearch => 'Search';
+
+  @override
+  String get shortcutsClose => 'Close a panel or dialog';
+
+  @override
+  String get shortcutsHelp => 'Show keyboard shortcuts';
+
+  @override
+  String get shortcutsMoveCell => 'Move between cells';
+
+  @override
+  String get shortcutsEditCell => 'Edit the focused cell';
+
+  @override
+  String get shortcutsOpenItem => 'Open the focused item';
+
+  @override
+  String get shortcutsAddBelow => 'Add an item below';
+
+  @override
+  String get appMisconfiguredTitle => 'This build is misconfigured';
+
+  @override
+  String get appMisconfiguredBody =>
+      'It was compiled without an API address. Rebuild with\n--dart-define=API_BASE_URL=https://…';
+
+  @override
+  String get boardScreenTitleFallback => 'Board';
+
+  @override
+  String get boardScreenCancelSelection => 'Cancel selection';
+
+  @override
+  String boardScreenSelectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String boardScreenSubtitle(String context, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$context · $_temp0';
+  }
+
+  @override
+  String get boardScreenAddFavorite => 'Add to favorites';
+
+  @override
+  String get boardScreenRemoveFavorite => 'Remove from favorites';
+
+  @override
+  String get boardScreenViews => 'Views';
+
+  @override
+  String get boardScreenOptions => 'Board options';
+
+  @override
+  String boardScreenLiveSyncOffline(int seconds) {
+    return 'Live sync unavailable — refreshing every ${seconds}s';
+  }
+
+  @override
+  String get boardScreenQuickFind => 'Quick find';
+
+  @override
+  String get boardScreenClearQuickFind => 'Clear search';
+
+  @override
+  String get boardScreenQuickFilters => 'Quick filters';
+
+  @override
+  String get boardScreenFilters => 'Filters';
+
+  @override
+  String get boardScreenSorted => 'Sorted';
+
+  @override
+  String get boardScreenViewSaved => 'View saved';
+
+  @override
+  String get boardScreenUnsaved => 'Unsaved changes';
+
+  @override
+  String get boardScreenSaveToView => 'Save to view';
+
+  @override
+  String get boardScreenDiscard => 'Discard';
+
+  @override
+  String boardScreenArchiveItemsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Archive $count items?',
+      one: 'Archive 1 item?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boardScreenArchiveItemsBody =>
+      'They disappear from the board and can be restored from Archived items.';
+
+  @override
+  String boardScreenDeleteItemsTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delete $count items?',
+      one: 'Delete 1 item?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boardScreenTrashBody =>
+      'They move to the trash and are deleted for good after 30 days.';
+
+  @override
+  String boardScreenItemsUpdated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items updated',
+      one: '1 item updated',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boardMenuAddGroup => 'Add group';
+
+  @override
+  String get boardMenuAddColumn => 'Add column';
+
+  @override
+  String get boardMenuColumns => 'Columns';
+
+  @override
+  String get boardMenuSort => 'Sort';
+
+  @override
+  String get boardMenuConditionalColors => 'Conditional colors';
+
+  @override
+  String get boardMenuSelectItems => 'Select items';
+
+  @override
+  String get boardMenuMembers => 'Board members';
+
+  @override
+  String get boardMenuDiscussion => 'Board discussion';
+
+  @override
+  String get boardMenuActivity => 'Activity log';
+
+  @override
+  String get boardMenuArchived => 'Archived items';
+
+  @override
+  String get boardMenuRename => 'Rename board';
+
+  @override
+  String get boardMenuChangeType => 'Change board type';
+
+  @override
+  String get boardMenuDuplicate => 'Duplicate board';
+
+  @override
+  String get boardMenuSaveTemplate => 'Save as template';
+
+  @override
+  String get boardMenuInfo => 'Board info';
+
+  @override
+  String get boardMenuExport => 'Export to CSV';
+
+  @override
+  String get boardMenuArchive => 'Archive board';
+
+  @override
+  String get boardMenuDelete => 'Delete board';
+
+  @override
+  String boardScreenInfoLine(String workspace, String type) {
+    return '$workspace · $type';
+  }
+
+  @override
+  String boardScreenGroupCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count groups',
+      one: '1 group',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boardScreenItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boardScreenColumnCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count columns',
+      one: '1 column',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boardScreenSubitemColumnCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count subitem columns',
+      one: '1 subitem column',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boardScreenViewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count views',
+      one: '1 view',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boardScreenCsvCopied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'CSV copied to clipboard ($count rows)',
+      one: 'CSV copied to clipboard (1 row)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boardScreenArchiveNamed(String name) {
+    return 'Archive \"$name\"?';
+  }
+
+  @override
+  String boardScreenDeleteNamed(String name) {
+    return 'Delete \"$name\"?';
+  }
+
+  @override
+  String get boardScreenArchiveBoardBody =>
+      'The board disappears from lists. Its data is kept and it can be restored any time.';
+
+  @override
+  String boardScreenDeleteBoardBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'The board and its $count items move to the trash and are deleted for good after 30 days.',
+      one:
+          'The board and its item move to the trash and are deleted for good after 30 days.',
+      zero:
+          'The board moves to the trash and is deleted for good after 30 days.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boardScreenBoardType => 'Board type';
+
+  @override
+  String get boardScreenNowMain =>
+      'Board is now visible to everyone in the account';
+
+  @override
+  String get boardScreenNowPrivate => 'Board is now private — members only';
+
+  @override
+  String get boardScreenNowShareable => 'Board is now shareable — members only';
+
+  @override
+  String get boardScreenNewGroup => 'New group';
+
+  @override
+  String get boardScreenGroupName => 'Group name';
+
+  @override
+  String get boardScreenWhichStatus => 'Which status column?';
+
+  @override
+  String get boardScreenExpandGroup => 'Expand group';
+
+  @override
+  String get boardScreenCollapseGroup => 'Collapse group';
+
+  @override
+  String get boardScreenRenameGroup => 'Rename group';
+
+  @override
+  String get boardScreenGroupOptions => 'Group options';
+
+  @override
+  String get boardScreenChangeColor => 'Change color';
+
+  @override
+  String get boardScreenDeleteGroup => 'Delete group';
+
+  @override
+  String get boardScreenDeleteGroupEmpty => 'The group will be removed.';
+
+  @override
+  String boardScreenDeleteGroupBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'This deletes the group and its $count items.',
+      one: 'This deletes the group and its item.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String boardScreenGroupFiltered(int visible, int total) {
+    return '$visible of $total';
+  }
+
+  @override
+  String get boardScreenGroupColor => 'Group color';
+
+  @override
+  String boardScreenUpdatesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count updates',
+      one: '1 update',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boardScreenNewSubitem => 'New subitem';
+
+  @override
+  String get boardScreenSubitemName => 'Subitem name';
+
+  @override
+  String get boardScreenNewItem => 'New item';
+
+  @override
+  String get boardScreenOpenItem => 'Open item';
+
+  @override
+  String get boardScreenItemOptions => 'Item options';
+
+  @override
+  String get boardScreenRenameItem => 'Rename item';
+
+  @override
+  String get boardScreenRenameSubitem => 'Rename subitem';
+
+  @override
+  String get boardScreenAddSubitem => 'Add subitem';
+
+  @override
+  String get boardScreenMoveToGroup => 'Move to group';
+
+  @override
+  String get boardScreenMoveToBoard => 'Move to board';
+
+  @override
+  String get boardScreenArchiveSubtitle =>
+      'Hidden from the board, restorable any time';
+
+  @override
+  String boardScreenDeleteItemBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'It moves to the trash and is deleted for good after 30 days. Its $count subitems go with it.',
+      one:
+          'It moves to the trash and is deleted for good after 30 days. Its subitem goes with it.',
+      zero: 'It moves to the trash and is deleted for good after 30 days.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get boardScreenNoOtherGroup => 'There is no other group to move to';
+
+  @override
+  String get boardScreenMoveTo => 'Move to';
+
+  @override
+  String get boardScreenAddItem => 'Add item';
+
+  @override
+  String get boardScreenItemName => 'Item name';
+
+  @override
+  String get gridItemColumn => 'Item';
+
+  @override
+  String gridResizeColumn(String column) {
+    return 'Resize $column';
+  }
+
+  @override
+  String gridSelectRow(String name) {
+    return 'Select $name';
+  }
+
+  @override
+  String gridLabel(int rows) {
+    String _temp0 = intl.Intl.pluralLogic(
+      rows,
+      locale: localeName,
+      other: '$rows items',
+      one: '1 item',
+    );
+    return 'Board table, $_temp0';
+  }
+
+  @override
+  String itemUpdateTimeEdited(String time) {
+    return '$time · edited';
+  }
+
+  @override
+  String get itemUpdateBookmark => 'Bookmark';
+
+  @override
+  String get itemUpdateRemoveBookmark => 'Remove bookmark';
+
+  @override
+  String get itemUpdateActions => 'Update actions';
+
+  @override
+  String get itemUpdateEditTitle => 'Edit update';
+
+  @override
+  String get itemUpdateEditHint => 'Edit your update…';
+
+  @override
+  String get itemUpdateDeleteTitle => 'Delete this update?';
+
+  @override
+  String itemUpdateDeleteBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Its $count replies will be deleted too.',
+      one: 'Its 1 reply will be deleted too.',
+      zero: 'This cannot be undone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get itemUpdateLinkCopied => 'Link copied';
+
+  @override
+  String get itemUpdateReact => 'React';
+
+  @override
+  String get itemUpdateAddReaction => 'Add reaction';
+
+  @override
+  String get itemUpdateReply => 'Reply';
+
+  @override
+  String itemComposerReplyingTo(String name) {
+    return 'Replying to $name';
+  }
+
+  @override
+  String get itemComposerCancelReply => 'Cancel reply';
+
+  @override
+  String get itemComposerAttach => 'Attach a file';
+
+  @override
+  String get itemComposerBold => 'Bold';
+
+  @override
+  String get itemComposerItalic => 'Italic';
+
+  @override
+  String get itemComposerStrikethrough => 'Strikethrough';
+
+  @override
+  String get itemComposerCode => 'Code';
+
+  @override
+  String get itemComposerLink => 'Link';
+
+  @override
+  String get itemComposerBulletList => 'Bullet list';
+
+  @override
+  String get itemComposerNumberedList => 'Numbered list';
+
+  @override
+  String get itemComposerMentionEveryone => 'Everyone on this board';
+
+  @override
+  String get itemComposerMentionEveryoneHint =>
+      'Notifies every member of this board';
+
+  @override
+  String get homeSwitchAccount => 'Switch account';
+
+  @override
+  String get homeGoodMorning => 'Good morning,';
+
+  @override
+  String get homeGoodAfternoon => 'Good afternoon,';
+
+  @override
+  String get homeGoodEvening => 'Good evening,';
+
+  @override
+  String get homeYourAccounts => 'Your accounts';
+
+  @override
+  String get homeSetupTitle => 'Finish setting up';
+
+  @override
+  String get homeSetupSubtitle => 'A few steps to get the most out of Dayflow';
+
+  @override
+  String get homeSetupCreateFirstBoard => 'Create your first board';
+
+  @override
+  String get homeSetupCreateFirstBoardHint =>
+      'Every great project starts with a plan';
+
+  @override
+  String get homeSetupGetStartedBasics => 'Get started with basics';
+
+  @override
+  String get homeSetupGetStartedBasicsHint => 'Learn how to create a workflow';
+
+  @override
+  String get homeSetupUnlockFullExperience => 'Unlock the full experience';
+
+  @override
+  String get homeSetupUnlockFullExperienceHint => 'Try Dayflow on your desktop';
+
+  @override
+  String get homeFavoritesEmptyTitle => 'Star the boards you use most';
+
+  @override
+  String get homeFavoritesEmptyBody =>
+      'They will show up right here for quick access';
+
+  @override
+  String get homeRecentlyVisited => 'Recently visited';
+
+  @override
+  String get homeAddToFavorites => 'Add to favorites';
+
+  @override
+  String get homeRemoveFromFavorites => 'Remove from favorites';
+
+  @override
+  String get myWorkHideDone => 'Hide done items';
+
+  @override
+  String get myWorkShowingDone => 'Showing done items';
+
+  @override
+  String get myWorkBoards => 'Boards';
+
+  @override
+  String get myWorkBoardsFiltered => 'Boards (filtered)';
+
+  @override
+  String get myWorkOverdue => 'Overdue';
+
+  @override
+  String get myWorkToday => 'Today';
+
+  @override
+  String get myWorkThisWeek => 'This week';
+
+  @override
+  String get myWorkLater => 'Later';
+
+  @override
+  String get myWorkNoDate => 'No date';
+
+  @override
+  String get myWorkDone => 'Done';
+
+  @override
+  String get myWorkVisibleBoards => 'Visible boards';
+
+  @override
+  String get myWorkEmptyFilteredTitle => 'Nothing on the visible boards';
+
+  @override
+  String get myWorkEmptyFilteredBody => 'Adjust the boards filter to see more.';
+
+  @override
+  String get myWorkEmptyTitle => 'Well done!\nYou don\'t have any items here.';
+
+  @override
+  String get myWorkEmptyBody =>
+      'For items to appear in My Work, you need a People\ncolumn in the relevant boards.';
+
+  @override
+  String myWorkEmptyCompletedBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'You\'ve completed $count items.\nFor items to appear here, you need a People column\nin the relevant boards.',
+      one:
+          'You\'ve completed 1 item.\nFor items to appear here, you need a People column\nin the relevant boards.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String notificationsAssigned(String actor, String item) {
+    return '$actor assigned you to \"$item\"';
+  }
+
+  @override
+  String notificationsMentioned(String actor, String item) {
+    return '$actor mentioned you in \"$item\"';
+  }
+
+  @override
+  String notificationsReplied(String actor) {
+    return '$actor replied to your update';
+  }
+
+  @override
+  String notificationsNewUpdate(String item) {
+    return 'New update on \"$item\"';
+  }
+
+  @override
+  String notificationsBoardInvite(String actor, String board) {
+    return '$actor invited you to \"$board\"';
+  }
+
+  @override
+  String notificationsAccountInvite(String actor) {
+    return '$actor invited you to their account';
+  }
+
+  @override
+  String get notificationsFilterAll => 'All';
+
+  @override
+  String get notificationsFilterUnread => 'Unread';
+
+  @override
+  String get notificationsFilterMentioned => 'I was mentioned';
+
+  @override
+  String get notificationsFilterAssigned => 'Assigned to me';
+
+  @override
+  String get notificationsSearchHint => 'Search notifications';
+
+  @override
+  String get notificationsStopSearching => 'Stop searching';
+
+  @override
+  String get notificationsMarkAllRead => 'Mark all read';
+
+  @override
+  String get notificationsEmptyFilteredTitle => 'Nothing matches';
+
+  @override
+  String get notificationsEmptyTitle => 'Ready, set, get notified!';
+
+  @override
+  String get notificationsEmptyFilteredBody =>
+      'Try a different filter or search term.';
+
+  @override
+  String get notificationsEmptyBody =>
+      'Here\'s where you\'ll get notified every time\nsomething important happens.';
+
+  @override
+  String get searchHint => 'Search boards and items';
+
+  @override
+  String get searchMinChars => 'Type at least two characters';
+
+  @override
+  String searchNoMatches(String query) {
+    return 'No matches for \"$query\"';
+  }
+
+  @override
+  String get searchBoards => 'Boards';
+
+  @override
+  String get searchItems => 'Items';
+
+  @override
+  String get feedTitle => 'Update Feed';
+
+  @override
+  String feedTitleWithCount(int count) {
+    return 'Update Feed ($count)';
+  }
+
+  @override
+  String get feedShowEverything => 'Show everything';
+
+  @override
+  String get feedBookmarksOnly => 'Bookmarks only';
+
+  @override
+  String get feedFilterByBoard => 'Filter by board';
+
+  @override
+  String get feedNoBookmarks => 'No bookmarks yet';
+
+  @override
+  String get feedNoUpdates => 'No updates yet';
+
+  @override
+  String get feedNoBookmarksBody => 'Bookmark an update to find it here later.';
+
+  @override
+  String get feedNoUpdatesBody => 'Updates from every board land here.';
+
+  @override
+  String get feedAllBoards => 'All boards';
+
+  @override
+  String get membersTitle => 'Members';
+
+  @override
+  String get membersInvite => 'Invite';
+
+  @override
+  String membersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String membersActiveDeactivated(int active, int deactivated) {
+    return '$active active · $deactivated deactivated';
+  }
+
+  @override
+  String get membersPendingInvitations => 'Pending invitations';
+
+  @override
+  String get membersInviteTeammates => 'Invite teammates';
+
+  @override
+  String membersInvitationSent(String email) {
+    return 'Invitation sent to $email';
+  }
+
+  @override
+  String get membersInviteTitle => 'Invite a teammate';
+
+  @override
+  String get membersEmailLabel => 'Email address';
+
+  @override
+  String get membersSendInvitation => 'Send invitation';
+
+  @override
+  String get membersChangeRole => 'Change role';
+
+  @override
+  String get membersYouSuffix => '(you)';
+
+  @override
+  String get membersDeactivatedBadge => 'Deactivated';
+
+  @override
+  String get membersOptions => 'Member options';
+
+  @override
+  String get membersReactivate => 'Reactivate';
+
+  @override
+  String get membersDeactivate => 'Deactivate';
+
+  @override
+  String get membersRemoveFromAccount => 'Remove from account';
+
+  @override
+  String membersRoleChanged(String name, String role) {
+    return '$name is now $role';
+  }
+
+  @override
+  String membersDeactivateTitle(String name) {
+    return 'Deactivate $name?';
+  }
+
+  @override
+  String get membersDeactivateBody =>
+      'They won\'t be able to sign in to this account until reactivated. Their items and updates stay.';
+
+  @override
+  String membersDeactivated(String name) {
+    return '$name deactivated';
+  }
+
+  @override
+  String membersReactivated(String name) {
+    return '$name reactivated';
+  }
+
+  @override
+  String membersRemoveTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get membersRemoveBody =>
+      'They lose access to this account. Their items and updates stay.';
+
+  @override
+  String membersRemoved(String name) {
+    return '$name removed';
+  }
+
+  @override
+  String membersInvitedAs(String role) {
+    return 'Invited as $role · pending';
+  }
+
+  @override
+  String get membersCopyInviteLink => 'Copy invite link';
+
+  @override
+  String get membersInviteLinkCopied => 'Invite link copied';
+
+  @override
+  String get membersRevoke => 'Revoke';
+
+  @override
+  String get membersRoleAdmin => 'Admin';
+
+  @override
+  String get membersRoleMember => 'Member';
+
+  @override
+  String get membersRoleViewer => 'Viewer';
+
+  @override
+  String get membersRoleGuest => 'Guest';
+
+  @override
+  String get membersRoleAdminBlurb => 'Full access, can manage members';
+
+  @override
+  String get membersRoleMemberBlurb => 'Can create and edit boards';
+
+  @override
+  String get membersRoleViewerBlurb => 'Read-only access';
+
+  @override
+  String get membersRoleGuestBlurb =>
+      'Only sees shareable boards they\'re added to';
+
+  @override
+  String get archiveTitle => 'Archive & trash';
+
+  @override
+  String get archiveTabArchive => 'Archive';
+
+  @override
+  String get archiveTabTrash => 'Trash';
+
+  @override
+  String archiveDeleteTitle(String name) {
+    return 'Delete \"$name\" permanently?';
+  }
+
+  @override
+  String get archiveDeleteBody => 'This cannot be undone.';
+
+  @override
+  String get archiveDeletePermanently => 'Delete permanently';
+
+  @override
+  String archiveRestored(String name) {
+    return 'Restored \"$name\"';
+  }
+
+  @override
+  String archiveDeleted(String name) {
+    return 'Deleted \"$name\" permanently';
+  }
+
+  @override
+  String get archiveBoards => 'Boards';
+
+  @override
+  String get archiveItems => 'Items';
+
+  @override
+  String get archiveStampArchived => 'Archived';
+
+  @override
+  String get archiveStampDeleted => 'Deleted';
+
+  @override
+  String get archiveStampArchivedJustNow => 'Archived just now';
+
+  @override
+  String get archiveStampDeletedJustNow => 'Deleted just now';
+
+  @override
+  String archiveStampArchivedAgo(String time) {
+    return 'Archived $time ago';
+  }
+
+  @override
+  String archiveStampDeletedAgo(String time) {
+    return 'Deleted $time ago';
+  }
+
+  @override
+  String get archiveStampArchivedYesterday => 'Archived yesterday';
+
+  @override
+  String get archiveStampDeletedYesterday => 'Deleted yesterday';
+
+  @override
+  String archiveStampArchivedOn(String date) {
+    return 'Archived on $date';
+  }
+
+  @override
+  String archiveStampDeletedOn(String date) {
+    return 'Deleted on $date';
+  }
+
+  @override
+  String get archivePurgedSoon => 'purged soon';
+
+  @override
+  String archivePurgedIn(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'purged in $count days',
+      one: 'purged in 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get archivePrivateBoard => 'Private board';
+
+  @override
+  String get archiveShareableBoard => 'Shareable board';
+
+  @override
+  String archiveBoardMeta(String workspace, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$workspace · $_temp0';
+  }
+
+  @override
+  String archiveInParent(String name) {
+    return 'in $name';
+  }
+
+  @override
+  String get archiveTrashEmptyTitle => 'The trash is empty';
+
+  @override
+  String get archiveEmptyTitle => 'Nothing in the archive';
+
+  @override
+  String get archiveTrashEmptyBody =>
+      'Deleted boards and items stay here for 30 days\nbefore they are purged for good.';
+
+  @override
+  String get archiveEmptyBody =>
+      'Archived boards and items show up here,\nready to restore whenever you need them.';
+
+  @override
+  String get activityTitle => 'Activity';
+
+  @override
+  String get activityGroupAll => 'All';
+
+  @override
+  String get activityGroupItems => 'Items';
+
+  @override
+  String get activityGroupValues => 'Values';
+
+  @override
+  String get activityGroupStructure => 'Structure';
+
+  @override
+  String get activityGroupBoard => 'Board';
+
+  @override
+  String get activityPerson => 'Person';
+
+  @override
+  String get activityFilterByPerson => 'Filter by person';
+
+  @override
+  String get activityAnyone => 'Anyone';
+
+  @override
+  String get activityUndoTitle => 'Undo this change?';
+
+  @override
+  String activityUndoBody(String change) {
+    return 'This reverts \"$change\". The undo is logged too.';
+  }
+
+  @override
+  String get activityUndo => 'Undo';
+
+  @override
+  String get activityChangeUndone => 'Change undone';
+
+  @override
+  String get activityUndoneTag => 'Undone';
+
+  @override
+  String get activityLoading => 'Loading…';
+
+  @override
+  String get activityLoadMore => 'Load more';
+
+  @override
+  String get activityBeginningOfLog => 'Beginning of the log';
+
+  @override
+  String get activityEmptyFilteredTitle => 'Nothing matches this filter';
+
+  @override
+  String get activityEmptyTitle => 'No activity yet';
+
+  @override
+  String get activityEmptyFilteredBody => 'Try another group or person.';
+
+  @override
+  String get activityEmptyBody =>
+      'Every change on this board is recorded here,\nand recent ones can be undone.';
+
+  @override
+  String get activityLoadOlder => 'Load older activity';
+
+  @override
+  String get activityValueYes => 'Yes';
+
+  @override
+  String get activityValueNo => 'No';
+
+  @override
+  String get activityValueChecked => 'Checked';
+
+  @override
+  String get activityValueUnchecked => 'Unchecked';
+
+  @override
+  String activityValueCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count values',
+      one: '1 value',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activityValuePeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activityValueTags(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tags',
+      one: '1 tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activityValueFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files',
+      one: '1 file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activityItemCreated(String actor) {
+    return '$actor created this item';
+  }
+
+  @override
+  String activitySubitemAdded(String actor) {
+    return '$actor added a subitem';
+  }
+
+  @override
+  String activityItemRenamedTo(String actor, String name) {
+    return '$actor renamed it to \"$name\"';
+  }
+
+  @override
+  String activityItemMoved(String actor) {
+    return '$actor moved it to another group';
+  }
+
+  @override
+  String activityItemMovedToBoard(String actor) {
+    return '$actor moved it to another board';
+  }
+
+  @override
+  String activityItemDuplicated(String actor) {
+    return '$actor duplicated an item';
+  }
+
+  @override
+  String activityItemArchived(String actor) {
+    return '$actor archived it';
+  }
+
+  @override
+  String activityItemTrashed(String actor) {
+    return '$actor deleted it';
+  }
+
+  @override
+  String activityItemRestored(String actor) {
+    return '$actor restored it';
+  }
+
+  @override
+  String activityColumnValueChanged(String actor, String column) {
+    return '$actor changed $column';
+  }
+
+  @override
+  String activityValueChanged(String actor) {
+    return '$actor changed a column value';
+  }
+
+  @override
+  String activityBoardCreated(String actor) {
+    return '$actor created the board';
+  }
+
+  @override
+  String activityBoardRenamed(String actor, String name) {
+    return '$actor renamed the board to \"$name\"';
+  }
+
+  @override
+  String activityBoardArchived(String actor) {
+    return '$actor archived the board';
+  }
+
+  @override
+  String activityBoardTrashed(String actor) {
+    return '$actor deleted the board';
+  }
+
+  @override
+  String activityBoardRestored(String actor) {
+    return '$actor restored the board';
+  }
+
+  @override
+  String activityGroupCreated(String actor) {
+    return '$actor added a group';
+  }
+
+  @override
+  String activityGroupRenamed(String actor, String name) {
+    return '$actor renamed a group to \"$name\"';
+  }
+
+  @override
+  String activityGroupDeleted(String actor) {
+    return '$actor deleted a group';
+  }
+
+  @override
+  String activityColumnCreated(String actor, String name) {
+    return '$actor added the column \"$name\"';
+  }
+
+  @override
+  String activityColumnRenamed(String actor, String name) {
+    return '$actor renamed a column to \"$name\"';
+  }
+
+  @override
+  String activityColumnMoved(String actor) {
+    return '$actor reordered columns';
+  }
+
+  @override
+  String activityColumnDeleted(String actor, String name) {
+    return '$actor deleted the column \"$name\"';
+  }
+
+  @override
+  String activityMemberAdded(String actor) {
+    return '$actor added a member';
+  }
+
+  @override
+  String activityMemberRemoved(String actor) {
+    return '$actor removed a member';
+  }
+
+  @override
+  String activityUndone(String actor) {
+    return '$actor undid a change';
+  }
+
+  @override
+  String activityOther(String actor, String event) {
+    return '$actor $event';
+  }
+
+  @override
+  String activityFeedItemCreated(String actor, String item) {
+    return '$actor created \"$item\"';
+  }
+
+  @override
+  String activityFeedSubitemAdded(String actor, String item) {
+    return '$actor added subitem \"$item\"';
+  }
+
+  @override
+  String activityFeedItemRenamed(String actor, String from, String to) {
+    return '$actor renamed \"$from\" to \"$to\"';
+  }
+
+  @override
+  String activityFeedItemMoved(String actor, String item) {
+    return '$actor moved \"$item\" to another group';
+  }
+
+  @override
+  String activityFeedItemArchived(String actor, String item) {
+    return '$actor archived \"$item\"';
+  }
+
+  @override
+  String activityFeedItemTrashed(String actor, String item) {
+    return '$actor deleted \"$item\"';
+  }
+
+  @override
+  String activityFeedItemRestored(String actor, String item) {
+    return '$actor restored \"$item\"';
+  }
+
+  @override
+  String activityFeedItemDuplicated(String actor, String name) {
+    return '$actor duplicated \"$name\"';
+  }
+
+  @override
+  String activityFeedColumnValueChanged(
+    String actor,
+    String column,
+    String item,
+  ) {
+    return '$actor changed $column on \"$item\"';
+  }
+
+  @override
+  String activityFeedValueChanged(String actor, String item) {
+    return '$actor changed a value on \"$item\"';
+  }
+
+  @override
+  String get itemRenameTitle => 'Rename item';
+
+  @override
+  String itemArchivedToast(String name) {
+    return 'Archived \"$name\"';
+  }
+
+  @override
+  String itemTrashedToast(String name) {
+    return 'Moved \"$name\" to the trash';
+  }
+
+  @override
+  String itemDeleteTitle(String name) {
+    return 'Delete \"$name\"?';
+  }
+
+  @override
+  String itemDeleteBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'It and its $count subitems move to the trash and are deleted for good after 30 days unless you restore them.',
+      one:
+          'It and its 1 subitem move to the trash and are deleted for good after 30 days unless you restore them.',
+      zero:
+          'It moves to the trash and is deleted for good after 30 days unless you restore it.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String itemCreatedAgo(String time) {
+    return 'created $time';
+  }
+
+  @override
+  String get itemTitleFallback => 'Item';
+
+  @override
+  String get itemOpenBoard => 'Open board';
+
+  @override
+  String get itemTabColumns => 'Columns';
+
+  @override
+  String get itemTabUpdates => 'Updates';
+
+  @override
+  String itemTabUpdatesCount(int count) {
+    return 'Updates ($count)';
+  }
+
+  @override
+  String get itemTabFiles => 'Files';
+
+  @override
+  String itemTabSubitemsCount(int count) {
+    return 'Subitems ($count)';
+  }
+
+  @override
+  String itemInParent(String name) {
+    return 'in $name';
+  }
+
+  @override
+  String get itemParentFallback => 'parent item';
+
+  @override
+  String itemSetColumn(String column) {
+    return 'Set $column';
+  }
+
+  @override
+  String get itemActivityUndone => 'undone';
+
+  @override
+  String get itemUpdatesEmptyTitle => 'Write the first update in this item';
+
+  @override
+  String get itemUpdatesEmptyBody =>
+      'Mention someone or upload files to share\nwith your team';
+
+  @override
+  String get itemWriteUpdateHint => 'Write an update… (@name to mention)';
+
+  @override
+  String get itemWriteReplyHint => 'Write a reply…';
+
+  @override
+  String get itemFilesEmptyTitle => 'There are no files in this item';
+
+  @override
+  String get itemFilesEmptyBody =>
+      'Upload files to keep everything for this\nitem in one place.';
+
+  @override
+  String get itemUploadFile => 'Upload file';
+
+  @override
+  String get itemDeleteFile => 'Delete file';
+
+  @override
+  String get itemSubitemsEmptyTitle => 'No subitems yet';
+
+  @override
+  String get itemSubitemsEmptyBody =>
+      'Break this item into smaller steps\nyou can track one by one.';
+
+  @override
+  String get itemSubitemsEmptyReadOnly =>
+      'This item has not been broken into steps.';
+
+  @override
+  String get itemSubitemActions => 'Subitem actions';
+
+  @override
+  String get itemAddSubitem => 'Add subitem';
+
+  @override
+  String get itemSetShort => 'Set';
+}

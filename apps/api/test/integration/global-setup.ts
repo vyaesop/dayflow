@@ -99,6 +99,11 @@ export default async function setup(project: TestProject): Promise<() => Promise
       // Drain endpoint auth and a snappy job worker (see events.int.ts).
       CRON_SECRET: 'integration-cron-secret-0123456789',
       JOBS_POLL_MS: '200',
+      // Webhooks (platform.int.ts): deliver to the test's loopback server, retry fast, disable after 4 failures.
+      WEBHOOK_ALLOW_PRIVATE_TARGETS: 'true',
+      WEBHOOK_RETRY_BASE_MS: '200',
+      WEBHOOK_MAX_ATTEMPTS: '3',
+      WEBHOOK_MAX_CONSECUTIVE_FAILURES: '4',
       ...(process.env.INT_API_ENV ? JSON.parse(process.env.INT_API_ENV) : {}),
     },
     stdio: ['ignore', 'pipe', 'pipe'],

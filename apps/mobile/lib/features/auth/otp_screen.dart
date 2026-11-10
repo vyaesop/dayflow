@@ -8,6 +8,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/auth/auth_repository.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_otp_input.dart';
 import 'signup_flow_state.dart';
@@ -107,16 +108,17 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   Widget build(BuildContext context) {
     final flow = ref.watch(signupFlowProvider);
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(leading: BackButton(onPressed: () => context.pop())),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: DfSpacing.xl, vertical: DfSpacing.md),
           children: [
-            Text("We've sent you an email", textAlign: TextAlign.center, style: text.headlineSmall),
+            Text(l10n.authOtpTitle, textAlign: TextAlign.center, style: text.headlineSmall),
             const SizedBox(height: DfSpacing.xs),
             Text(
-              'Please enter the verification code we sent to\n${flow.email}',
+              l10n.authOtpSubtitle(flow.email),
               textAlign: TextAlign.center,
               style: text.bodySmall,
             ),
@@ -129,7 +131,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
             ],
             if (flow.devCode != null) ...[
               const SizedBox(height: DfSpacing.sm),
-              Text('Dev code: ${flow.devCode}',
+              Text(l10n.authOtpDevCode(flow.devCode!),
                   textAlign: TextAlign.center,
                   style: text.bodySmall?.copyWith(color: DfColors.textTertiary)),
             ],
@@ -138,7 +140,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
               const Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4)))
             else
               DfButton(
-                label: _resendIn > 0 ? "Didn't get an email? Send again (${_resendIn}s)" : 'Send the code again',
+                label: _resendIn > 0 ? l10n.authOtpResendIn(_resendIn) : l10n.authOtpResend,
                 variant: DfButtonVariant.text,
                 onPressed: _resendIn > 0 ? null : _resend,
               ),

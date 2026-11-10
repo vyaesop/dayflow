@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,7 +8,11 @@ import '../../core/api/api_client.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/models/models.dart';
 import '../../core/realtime/realtime_client.dart';
+import 'board_filters.dart';
+import 'board_paging.dart';
 import 'board_repository.dart';
+import 'view_engine.dart';
+import 'view_sheets.dart';
 
 final boardRepositoryProvider = Provider<BoardRepository>((ref) => BoardRepository(ApiClient.instance));
 
@@ -34,6 +39,17 @@ class BoardController extends AutoDisposeFamilyAsyncNotifier<BoardDetail, String
   Timer? _poll;
   bool _wasDegraded = false;
 
+  /// True when the board was too large for one payload: groups hold only the
+  /// pages loaded so far, already filtered and sorted by the server.
+  bool _paged = false;
+
+  /// The `{filters, sort}` the loaded pages were fetched with.
+  Map<String, dynamic>? _queryBody;
+
+  /// Bumped whenever the loaded pages are replaced, so a page that arrives
+  /// for an older query is dropped instead of mixed in.
+  int _generation = 0;
+  Timer? _requery;
   /// Versioned writes still awaiting the server, per item. While one is in
   /// flight our own next write would carry a stale version, so it is sent
   /// without one (last-writer-wins among this user's rapid edits).
@@ -47,6 +63,14 @@ class BoardController extends AutoDisposeFamilyAsyncNotifier<BoardDetail, String
 
   @override
   Future<BoardDetail> build(String boardId) async {
+    // Keeps the paging state alive for as long as the board is.
+    ref.listen(boardPagingProvider(boardId), (_, _) {});
+    // On a paged board the server filters and sorts, so a change to the
+    // active view, its working copy or the quick filters re-pages it.
+    ref.listen(workingViewConfigProvider(boardId), (_, _) => _scheduleRequery());
+    ref.listen(activeViewIdProvider(boardId), (_, _) => _scheduleRequery());
+    ref.listen(boardFilterProvider(boardId), (_, _) => _scheduleRequery());
+
     // Visit tracking is best-effort and must not fail the load.
     _repo.recordVisit(boardId).ignore();
 
@@ -65,15 +89,147 @@ class BoardController extends AutoDisposeFamilyAsyncNotifier<BoardDetail, String
     ref.onDispose(() {
       RealtimeClient.instance.status.removeListener(_onLinkChange);
       _poll?.cancel();
+      _requery?.cancel();
       _live?.cancel();
       RealtimeClient.instance.unsubscribe(boardId);
     });
 
-    final board = await _repo.fetch(boardId);
+    final board = await _load(boardId);
     // Subscribe from the snapshot's seq so nothing committed between the
     // fetch and the subscription is lost (the server replays it).
     RealtimeClient.instance.subscribe(boardId, sinceSeq: board.seq);
     return board;
+  }
+
+  // ------------------------------------------------------------------- paging
+
+  BoardPaging get _paging => ref.read(boardPagingProvider(arg));
+  set _paging(BoardPaging value) => ref.read(boardPagingProvider(arg).notifier).state = value;
+
+  /// Small boards arrive whole; large ones arrive as structure, then the
+  /// first page of every group is fetched through the active view.
+  Future<BoardDetail> _load(String boardId) async {
+    final load = await _repo.fetchAuto(boardId);
+    if (load.itemsIncluded) {
+      _paged = false;
+      _queryBody = null;
+      _paging = const BoardPaging();
+      return load.board;
+    }
+    _paged = true;
+    return _loadFirstPages(load.board, totalItems: load.itemCount);
+  }
+
+  /// The active view (or its unsaved working copy) plus quick filters, as the server query.
+  ({Map<String, dynamic> body, bool inMemory}) _serverQuery(BoardDetail board) {
+    final view = resolveActiveView(board, ref.read(activeViewIdProvider(arg)));
+    final config = ref.read(workingViewConfigProvider(arg)) ??
+        (view == null ? const ViewConfig.empty() : ViewConfig.fromJson(view.config));
+    return serverQueryFor(config, ref.read(boardFilterProvider(arg)), board.columns);
+  }
+
+  Future<BoardDetail> _loadFirstPages(BoardDetail board, {required int totalItems}) async {
+    final generation = ++_generation;
+    final query = _serverQuery(board);
+    _queryBody = query.body;
+    _paging = BoardPaging(
+      paged: true,
+      totalItems: totalItems,
+      inMemoryRefinement: query.inMemory,
+      groups: {for (final g in board.groups) g.id: const GroupPaging(loading: true)},
+    );
+
+    // A few groups at a time: boards can have dozens.
+    final pages = <String, BoardItemsPage>{};
+    for (var i = 0; i < board.groups.length; i += 4) {
+      final chunk = board.groups.skip(i).take(4).toList();
+      final results = await Future.wait([
+        for (final g in chunk) _repo.pageItems(board.id, query: query.body, groupId: g.id),
+      ]);
+      for (final (j, g) in chunk.indexed) {
+        pages[g.id] = results[j];
+      }
+    }
+    if (generation == _generation) {
+      _paging = BoardPaging(
+        paged: true,
+        totalItems: totalItems,
+        inMemoryRefinement: query.inMemory,
+        groups: {
+          for (final g in board.groups)
+            g.id: GroupPaging(
+              loaded: pages[g.id]!.items.length,
+              total: pages[g.id]!.groupTotals[g.id] ?? pages[g.id]!.total,
+              cursor: pages[g.id]!.nextCursor,
+            ),
+        },
+      );
+    }
+    return board.copyWith(groups: [
+      for (final g in board.groups) g.copyWith(items: pages[g.id]!.items),
+    ]);
+  }
+
+  void _scheduleRequery() {
+    if (!_paged) return;
+    _requery?.cancel();
+    // Debounced: Quick Find fires on every keystroke.
+    _requery = Timer(const Duration(milliseconds: 300), () => unawaited(_repage()));
+  }
+
+  /// Re-fetches the first pages when the effective query changed.
+  Future<void> _repage() async {
+    final board = _board;
+    if (!_paged || board == null) return;
+    final query = _serverQuery(board);
+    if (jsonEncode(query.body) == jsonEncode(_queryBody)) return;
+    try {
+      final paging = _paging;
+      state = AsyncData(await _loadFirstPages(board, totalItems: paging.totalItems));
+    } on ApiException {
+      // Keep what is shown; the footers offer a retry through loadMore.
+      _paging = BoardPaging(paged: true, totalItems: _paging.totalItems);
+    }
+  }
+
+  /// Appends the next page of [groupId] on a paged board; a no-op otherwise
+  /// or while that group is already loading.
+  Future<void> loadMore(String groupId) async {
+    final board = _board;
+    final body = _queryBody;
+    if (!_paged || board == null || body == null) return;
+    final page = _paging.group(groupId);
+    if (page.loading || (!page.hasMore && page.error == null)) return;
+
+    final generation = _generation;
+    _paging = _paging.withGroup(groupId, page.copyWith(loading: true, error: () => null));
+    try {
+      final result = page.hasMore
+          ? await _repo.pageItems(board.id, query: body, groupId: groupId, cursor: page.cursor)
+          // A failed first page has no cursor: start the group over.
+          : await _repo.pageItems(board.id, query: body, groupId: groupId);
+      if (generation != _generation) return;
+      final current = _board;
+      if (current == null) return;
+      final group = current.groups.where((g) => g.id == groupId).firstOrNull;
+      if (group == null) return;
+      final known = {for (final i in group.items) i.id};
+      final fresh = result.items.where((i) => !known.contains(i.id)).toList();
+      state = AsyncData(current.copyWith(groups: [
+        for (final g in current.groups) if (g.id == groupId) g.copyWith(items: [...g.items, ...fresh]) else g,
+      ]));
+      _paging = _paging.withGroup(
+        groupId,
+        GroupPaging(
+          loaded: group.items.length + fresh.length,
+          total: result.groupTotals[groupId] ?? page.total,
+          cursor: result.nextCursor,
+        ),
+      );
+    } on ApiException catch (e) {
+      if (generation != _generation) return;
+      _paging = _paging.withGroup(groupId, page.copyWith(loading: false, error: () => e.message));
+    }
   }
 
   void _onLinkChange() {
@@ -240,7 +396,7 @@ class BoardController extends AutoDisposeFamilyAsyncNotifier<BoardDetail, String
   /// resume point to the snapshot.
   Future<void> _refetch() async {
     try {
-      _adopt(await _repo.fetch(arg));
+      _adopt(await _load(arg));
     } on ApiException {
       // A failed background refetch leaves the last good state in place.
     }
@@ -315,7 +471,7 @@ class BoardController extends AutoDisposeFamilyAsyncNotifier<BoardDetail, String
   Future<void> refresh() async {
     final board = _board;
     if (board == null) return;
-    _adopt(await _repo.fetch(board.id));
+    _adopt(await _load(board.id));
   }
 
   // -------------------------------------------------------------------- items

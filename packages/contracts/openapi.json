@@ -315,54 +315,6 @@
         ]
       }
     },
-    "/v1/workspaces": {
-      "get": {
-        "operationId": "BoardsController_listWorkspaces",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Workspaces with their boards",
-        "tags": [
-          "boards"
-        ]
-      },
-      "post": {
-        "operationId": "BoardsController_createWorkspace",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateWorkspaceDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Create a workspace",
-        "tags": [
-          "boards"
-        ]
-      }
-    },
     "/v1/templates": {
       "get": {
         "operationId": "BoardsController_listTemplates",
@@ -380,7 +332,11 @@
         "summary": "Board template gallery: built-in templates followed by this account's own",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/templates/{id}": {
@@ -409,11 +365,16 @@
         "summary": "Delete an account template (author or admin)",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/boards/{id}": {
       "get": {
+        "description": "items=all (default) returns every item; items=none returns structure only (groups with empty item lists, plus itemCount/groupItemCounts); items=auto returns items only when itemCount <= maxItems (default 1000). itemsIncluded says which happened; page the rest with GET /boards/:id/items.",
         "operationId": "BoardsController_getBoard",
         "parameters": [
           {
@@ -422,6 +383,28 @@
             "in": "path",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "items",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "all",
+                "none",
+                "auto"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "maxItems",
+            "required": false,
+            "in": "query",
+            "description": "Threshold for items=auto (default 1000)",
+            "schema": {
+              "type": "number"
             }
           }
         ],
@@ -435,10 +418,14 @@
             "bearer": []
           }
         ],
-        "summary": "Full board payload: columns, groups, items (with subitems), values, members, views",
+        "summary": "Board payload: columns, groups, items (with subitems), values, members, views, item counts",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       },
       "patch": {
         "operationId": "BoardsController_updateBoard",
@@ -472,10 +459,14 @@
             "bearer": []
           }
         ],
-        "summary": "Rename a board, change its description or its type",
+        "summary": "Rename a board or change its description; owners/admins also its type, permissionMode and assignedColumnId",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       },
       "delete": {
         "operationId": "BoardsController_trashBoard",
@@ -502,7 +493,11 @@
         "summary": "Move a board to the trash (purged after 30 days unless restored)",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/boards/{id}/export.csv": {
@@ -539,7 +534,11 @@
         "summary": "Export the board as CSV, optionally through a saved view's filters/sort/columns",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/boards/{id}/visit": {
@@ -568,7 +567,11 @@
         "summary": "Record a board visit (drives Recently Visited)",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/boards/{id}/favorite": {
@@ -597,7 +600,11 @@
         "summary": "Toggle board favorite for the current user",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/boards": {
@@ -627,7 +634,11 @@
         "summary": "Create a board, optionally from a template",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/boards/{id}/archive": {
@@ -656,7 +667,11 @@
         "summary": "Archive a board (kept indefinitely, restorable)",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/boards/{id}/restore": {
@@ -685,7 +700,11 @@
         "summary": "Restore a board from the archive or the trash",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/boards/{id}/permanent": {
@@ -714,7 +733,11 @@
         "summary": "Permanently delete a trashed board (board owners / account admins)",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/boards/{id}/duplicate": {
@@ -753,7 +776,11 @@
         "summary": "Duplicate a board: structure, items and subitems, or everything incl. updates",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/boards/{id}/save-as-template": {
@@ -792,7 +819,11 @@
         "summary": "Save the board's structure (and optionally items) as an account template",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/boards/{id}/members": {
@@ -818,10 +849,14 @@
             "bearer": []
           }
         ],
-        "summary": "Board members with roles, plus whether the caller can manage them",
+        "summary": "Board members and teams with roles, plus whether the caller can manage them",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       },
       "post": {
         "operationId": "BoardsController_addBoardMember",
@@ -858,7 +893,11 @@
         "summary": "Add an account member to a board (board owners and admins)",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/boards/{id}/members/{userId}": {
@@ -905,7 +944,11 @@
         "summary": "Change a board member's role (board owners and admins)",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       },
       "delete": {
         "operationId": "BoardsController_removeBoardMember",
@@ -940,7 +983,144 @@
         "summary": "Remove someone from a board (owners/admins; anyone may remove themselves)",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/boards/{id}/teams": {
+      "post": {
+        "operationId": "BoardsController_addBoardTeam",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddBoardTeamDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add a team to a board with a role, or change its role (board owners and admins)",
+        "tags": [
+          "boards"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/boards/{id}/teams/{teamId}": {
+      "patch": {
+        "operationId": "BoardsController_changeBoardTeamRole",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "teamId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeBoardMemberRoleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change a team's role on a board (board owners and admins)",
+        "tags": [
+          "boards"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      },
+      "delete": {
+        "operationId": "BoardsController_removeBoardTeam",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "teamId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove a team from a board (board owners and admins)",
+        "tags": [
+          "boards"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/boards/{id}/groups": {
@@ -979,7 +1159,11 @@
         "summary": "Add a group to a board",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/groups/{id}": {
@@ -1018,7 +1202,11 @@
         "summary": "Rename, recolor or collapse a group",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       },
       "delete": {
         "operationId": "BoardsController_deleteGroup",
@@ -1045,7 +1233,11 @@
         "summary": "Delete a group and its items",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/groups/{id}/move": {
@@ -1084,7 +1276,11 @@
         "summary": "Reorder a group within its board",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/boards/{id}/items": {
@@ -1123,7 +1319,93 @@
         "summary": "Create an item in a group",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      },
+      "get": {
+        "operationId": "QueryController_pageItems",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "viewId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "filters",
+            "required": false,
+            "in": "query",
+            "description": "JSON {conjunction, rules}",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "JSON [{field, direction}]",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "groupId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "1..500, default 100",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Page a board's items through a view's (or inline) filters and sort, with per-group totals",
+        "tags": [
+          "query"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/boards/{id}/items/batch": {
@@ -1162,7 +1444,11 @@
         "summary": "Apply one action to many items at once (archive, trash, restore, duplicate, move, set_cell, delete_permanent)",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/items/{id}/subitems": {
@@ -1201,7 +1487,11 @@
         "summary": "Add a subitem under an item (creates the board's subitem columns on first use)",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/items/{id}": {
@@ -1240,7 +1530,11 @@
         "summary": "Rename an item (409 with the current item when `expectedVersion` is stale)",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       },
       "delete": {
         "operationId": "BoardsController_trashItem",
@@ -1267,7 +1561,11 @@
         "summary": "Move an item to the trash (purged after 30 days unless restored)",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       },
       "get": {
         "operationId": "ItemsController_getItem",
@@ -1294,7 +1592,11 @@
         "summary": "Item detail with cell values, subitems, updates and activity",
         "tags": [
           "items"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/items/{id}/move": {
@@ -1333,7 +1635,11 @@
         "summary": "Move an item within or between groups (subitems reorder among siblings)",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/items/{id}/move-preview": {
@@ -1370,7 +1676,11 @@
         "summary": "Preview how an item's columns map onto another board before moving it",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/items/{id}/move-to-board": {
@@ -1409,7 +1719,11 @@
         "summary": "Move an item (with subitems, updates and files) to another board",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/items/{id}/duplicate": {
@@ -1438,7 +1752,11 @@
         "summary": "Duplicate an item with its cell values and subitems",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/items/{id}/archive": {
@@ -1467,7 +1785,11 @@
         "summary": "Archive an item (kept indefinitely, restorable)",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/items/{id}/restore": {
@@ -1496,7 +1818,11 @@
         "summary": "Restore an item from the archive or the trash",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/items/{id}/permanent": {
@@ -1525,7 +1851,11 @@
         "summary": "Permanently delete a trashed item (board owners / account admins)",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/items/{itemId}/columns/{columnId}": {
@@ -1572,7 +1902,11 @@
         "summary": "Set or clear one cell value (409 with the current item when `expectedVersion` is stale)",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/boards/{id}/columns": {
@@ -1611,7 +1945,11 @@
         "summary": "Add a column to a board (item or subitem scope)",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/columns/{id}": {
@@ -1650,7 +1988,11 @@
         "summary": "Rename a column or change its settings/width",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       },
       "delete": {
         "operationId": "BoardsController_deleteColumn",
@@ -1677,7 +2019,54 @@
         "summary": "Delete a column and its values",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/columns/{id}/permissions": {
+      "put": {
+        "operationId": "BoardsController_setColumnPermissions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetColumnPermissionsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Restrict who can edit / see a column (board owners and admins); null lifts every restriction",
+        "tags": [
+          "boards"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/columns/{id}/move": {
@@ -1716,7 +2105,11 @@
         "summary": "Reorder a column within its scope",
         "tags": [
           "boards"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/notifications": {
@@ -1814,7 +2207,11 @@
         "summary": "Saved views of a board, in display order",
         "tags": [
           "views"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       },
       "post": {
         "operationId": "ViewsController_create",
@@ -1851,7 +2248,11 @@
         "summary": "Create a saved view (filters, sort, hidden columns, colors)",
         "tags": [
           "views"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/views/{id}": {
@@ -1890,7 +2291,11 @@
         "summary": "Rename a view, replace its config, or make it the default",
         "tags": [
           "views"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       },
       "delete": {
         "operationId": "ViewsController_remove",
@@ -1917,7 +2322,11 @@
         "summary": "Delete a view (a board keeps at least one)",
         "tags": [
           "views"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/views/{id}/move": {
@@ -1956,7 +2365,11 @@
         "summary": "Reorder a view among its board's views",
         "tags": [
           "views"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/views/{id}/duplicate": {
@@ -1985,7 +2398,11 @@
         "summary": "Duplicate a view with its config",
         "tags": [
           "views"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/me": {
@@ -2005,7 +2422,10 @@
         "summary": "Current user, profile, and account memberships",
         "tags": [
           "me"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "any": "account:read"
+        }
       },
       "patch": {
         "operationId": "UsersController_update",
@@ -2234,7 +2654,11 @@
         "summary": "Upload a file (multipart), optionally attached to an item or update",
         "tags": [
           "files"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/items/{id}/files": {
@@ -2263,7 +2687,11 @@
         "summary": "Files attached to an item (directly or via its updates)",
         "tags": [
           "files"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/files/{id}": {
@@ -2292,7 +2720,80 @@
         "summary": "Delete a file (uploader or admin)",
         "tags": [
           "files"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/files/uploads": {
+      "post": {
+        "description": "Returns a presigned PUT URL and an uploadToken. PUT the bytes with the returned headers, then call POST /files/uploads/finalize. 404 when the server stores files itself — use multipart POST /files instead.",
+        "operationId": "FilesController_createDirectUpload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DirectUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start a direct-to-bucket upload (S3 storage only)",
+        "tags": [
+          "files"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/files/uploads/finalize": {
+      "post": {
+        "operationId": "FilesController_finalizeDirectUpload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinalizeUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Verify a direct upload (size and type) and attach it",
+        "tags": [
+          "files"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/files/{id}/content": {
@@ -2313,10 +2814,14 @@
             "description": ""
           }
         },
-        "summary": "File bytes (unauthenticated, unguessable-id access)",
+        "summary": "File bytes (unauthenticated, unguessable-id access); may redirect to object storage",
         "tags": [
           "files"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/members": {
@@ -2336,7 +2841,11 @@
         "summary": "Account members, plus pending invitations for admins",
         "tags": [
           "members"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "account:read",
+          "write": "admin"
+        }
       }
     },
     "/v1/invitations": {
@@ -2366,7 +2875,11 @@
         "summary": "Invite an email to the account (admins only)",
         "tags": [
           "members"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "account:read",
+          "write": "admin"
+        }
       }
     },
     "/v1/invitations/accept": {
@@ -2396,7 +2909,11 @@
         "summary": "Accept an invitation as the signed-in user",
         "tags": [
           "members"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "account:read",
+          "write": "admin"
+        }
       }
     },
     "/v1/invitations/{id}": {
@@ -2425,7 +2942,11 @@
         "summary": "Revoke a pending invitation (admins only)",
         "tags": [
           "members"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "account:read",
+          "write": "admin"
+        }
       }
     },
     "/v1/members/{userId}": {
@@ -2464,7 +2985,11 @@
         "summary": "Change a member's role (admins only)",
         "tags": [
           "members"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "account:read",
+          "write": "admin"
+        }
       },
       "delete": {
         "operationId": "MembersController_remove",
@@ -2491,7 +3016,11 @@
         "summary": "Remove a member from the account (admins only)",
         "tags": [
           "members"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "account:read",
+          "write": "admin"
+        }
       }
     },
     "/v1/members/{userId}/deactivate": {
@@ -2520,7 +3049,11 @@
         "summary": "Deactivate a member: keeps their data, blocks their access (admins only)",
         "tags": [
           "members"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "account:read",
+          "write": "admin"
+        }
       }
     },
     "/v1/members/{userId}/reactivate": {
@@ -2549,7 +3082,767 @@
         "summary": "Reactivate a deactivated member (admins only)",
         "tags": [
           "members"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "account:read",
+          "write": "admin"
+        }
+      }
+    },
+    "/v1/teams": {
+      "get": {
+        "operationId": "TeamsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Teams of the account (guests: only their own), with member counts and your role",
+        "tags": [
+          "teams"
         ]
+      },
+      "post": {
+        "operationId": "TeamsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTeamDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a team (account admins)",
+        "tags": [
+          "teams"
+        ]
+      }
+    },
+    "/v1/teams/{id}": {
+      "get": {
+        "operationId": "TeamsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A team with its members",
+        "tags": [
+          "teams"
+        ]
+      },
+      "patch": {
+        "operationId": "TeamsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTeamDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rename a team or change its description, color or avatar (team owners and admins)",
+        "tags": [
+          "teams"
+        ]
+      },
+      "delete": {
+        "operationId": "TeamsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a team (account admins); its board memberships go with it",
+        "tags": [
+          "teams"
+        ]
+      }
+    },
+    "/v1/teams/{id}/members": {
+      "post": {
+        "operationId": "TeamsController_addMembers",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddTeamMembersDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add people to a team, or set their team role (team owners and admins)",
+        "tags": [
+          "teams"
+        ]
+      }
+    },
+    "/v1/teams/{id}/members/{userId}": {
+      "patch": {
+        "operationId": "TeamsController_changeMemberRole",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeTeamMemberRoleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change someone's team role (team owners and admins)",
+        "tags": [
+          "teams"
+        ]
+      },
+      "delete": {
+        "operationId": "TeamsController_removeMember",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove someone from a team (team owners and admins; anyone may leave)",
+        "tags": [
+          "teams"
+        ]
+      }
+    },
+    "/v1/workspaces": {
+      "get": {
+        "operationId": "WorkspacesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Workspaces you can see, with their folders and visible boards",
+        "tags": [
+          "workspaces"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      },
+      "post": {
+        "operationId": "WorkspacesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWorkspaceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a workspace (you become its owner)",
+        "tags": [
+          "workspaces"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/workspaces/{id}": {
+      "get": {
+        "operationId": "WorkspacesController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One workspace with folders, visible boards and (for members) its members",
+        "tags": [
+          "workspaces"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      },
+      "patch": {
+        "operationId": "WorkspacesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWorkspaceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rename a workspace, change its description or open/closed kind (workspace owners, admins)",
+        "tags": [
+          "workspaces"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      },
+      "delete": {
+        "operationId": "WorkspacesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "moveBoardsTo",
+            "required": false,
+            "in": "query",
+            "description": "Workspace that receives the boards",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a workspace (workspace owners, admins); 409 workspace_not_empty unless moveBoardsTo is given",
+        "tags": [
+          "workspaces"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/workspaces/{id}/members": {
+      "get": {
+        "operationId": "WorkspacesController_members",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Workspace members (anyone who can see the workspace)",
+        "tags": [
+          "workspaces"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      },
+      "post": {
+        "operationId": "WorkspacesController_addMembers",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddWorkspaceMembersDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add people to a workspace, or set their role (workspace owners, admins)",
+        "tags": [
+          "workspaces"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/workspaces/{id}/members/{userId}": {
+      "patch": {
+        "operationId": "WorkspacesController_changeMemberRole",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeWorkspaceMemberRoleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change someone's workspace role (workspace owners, admins)",
+        "tags": [
+          "workspaces"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      },
+      "delete": {
+        "operationId": "WorkspacesController_removeMember",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove someone from a workspace (owners, admins; anyone may leave)",
+        "tags": [
+          "workspaces"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/workspaces/{id}/folders": {
+      "post": {
+        "operationId": "WorkspacesController_createFolder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFolderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a folder (or a sub-folder, one level deep) in a workspace",
+        "tags": [
+          "workspaces"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/folders/{id}": {
+      "patch": {
+        "operationId": "WorkspacesController_updateFolder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateFolderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rename, recolor, re-parent or reorder a folder",
+        "tags": [
+          "workspaces"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      },
+      "delete": {
+        "operationId": "WorkspacesController_deleteFolder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a folder; its boards and sub-folders move up one level",
+        "tags": [
+          "workspaces"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/boards/{id}/move": {
+      "post": {
+        "operationId": "WorkspacesController_moveBoard",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveBoardDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Move a board to another workspace and/or folder (board owners, admins)",
+        "tags": [
+          "workspaces"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/boards/{id}/activity": {
@@ -2636,7 +3929,11 @@
         "summary": "Board activity log with filters and keyset pagination",
         "tags": [
           "activity"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/activity/{id}/undo": {
@@ -2665,6 +3962,1296 @@
         "summary": "Undo a change from the last 7 days",
         "tags": [
           "activity"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/boards/{id}/agile": {
+      "get": {
+        "operationId": "AgileController_getSettings",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Agile settings: scrum mode, estimate/status/sprint/type columns, item types, workflows",
+        "tags": [
+          "agile"
+        ]
+      },
+      "patch": {
+        "operationId": "AgileController_updateSettings",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAgileSettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change agile settings (board owners)",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/boards/{id}/agile/items": {
+      "get": {
+        "operationId": "AgileController_itemsInfo",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Per-item agile facts: type, sprint, rank, estimate, status, fix versions, missing required columns",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/boards/{id}/agile/backfill-history": {
+      "post": {
+        "operationId": "AgileController_backfill",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Import older status changes from the activity log into the status history (board owners, idempotent)",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/boards/{id}/backlog": {
+      "get": {
+        "operationId": "AgileController_backlog",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Scrum backlog: open sprints with their ranked items, then the ranked backlog",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/boards/{id}/backlog/rank": {
+      "post": {
+        "operationId": "AgileController_rank",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RankItemsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Re-rank items (as a block) in the board-wide backlog ranking",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/columns/{id}/workflow": {
+      "get": {
+        "operationId": "AgileController_getWorkflow",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A status column's workflow (null when it has none) and labels",
+        "tags": [
+          "agile"
+        ]
+      },
+      "put": {
+        "operationId": "AgileController_setWorkflow",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetWorkflowDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set a status column workflow: transitions, conditions, initial/done labels (board owners)",
+        "tags": [
+          "agile"
+        ]
+      },
+      "delete": {
+        "operationId": "AgileController_deleteWorkflow",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove a status column workflow (board owners)",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/items/{id}/transitions": {
+      "get": {
+        "operationId": "AgileController_transitions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "columnId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Allowed next status labels for the caller, per workflow status column",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/items/{id}/status-history": {
+      "get": {
+        "operationId": "AgileController_statusHistory",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "columnId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Status changes of an item, newest first",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/boards/{id}/sprints": {
+      "get": {
+        "operationId": "AgileController_listSprints",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "includeClosed",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sprints of a board with item/point totals (closed ones with includeClosed=true)",
+        "tags": [
+          "agile"
+        ]
+      },
+      "post": {
+        "operationId": "AgileController_createSprint",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSprintDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a planned sprint",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/sprints/{id}": {
+      "get": {
+        "operationId": "AgileController_getSprint",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One sprint with totals and capacity",
+        "tags": [
+          "agile"
+        ]
+      },
+      "patch": {
+        "operationId": "AgileController_updateSprint",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSprintDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Edit a sprint (name, goal, dates, capacity)",
+        "tags": [
+          "agile"
+        ]
+      },
+      "delete": {
+        "operationId": "AgileController_deleteSprint",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a planned sprint (its items return to the backlog)",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/sprints/{id}/start": {
+      "post": {
+        "operationId": "AgileController_startSprint",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartSprintDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start a planned sprint (one active per board; 409 sprint_already_active)",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/sprints/{id}/complete": {
+      "post": {
+        "operationId": "AgileController_completeSprint",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteSprintDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Complete the active sprint; unfinished items go to the backlog, a planned sprint or a new one",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/sprints/{id}/items": {
+      "post": {
+        "operationId": "AgileController_addSprintItems",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemIdsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Put items into the sprint",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/sprints/{id}/items/remove": {
+      "post": {
+        "operationId": "AgileController_removeSprintItems",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemIdsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Take items out of the sprint (back to the backlog)",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/sprints/{id}/burndown": {
+      "get": {
+        "operationId": "AgileController_burndown",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "unit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "points",
+                "count"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Burndown/burnup series (scope, completed, remaining, ideal per day) with scope changes",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/boards/{id}/releases": {
+      "get": {
+        "operationId": "AgileController_listReleases",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Versions of a board with progress",
+        "tags": [
+          "agile"
+        ]
+      },
+      "post": {
+        "operationId": "AgileController_createRelease",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateReleaseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a version",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/releases/{id}": {
+      "patch": {
+        "operationId": "AgileController_updateRelease",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateReleaseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Edit a version",
+        "tags": [
+          "agile"
+        ]
+      },
+      "delete": {
+        "operationId": "AgileController_deleteRelease",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a version (items lose that fix version)",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/releases/{id}/items": {
+      "post": {
+        "operationId": "AgileController_addReleaseItems",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemIdsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add the version as a fix version of items",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/releases/{id}/items/remove": {
+      "post": {
+        "operationId": "AgileController_removeReleaseItems",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemIdsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove the version from items",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/releases/{id}/notes": {
+      "get": {
+        "operationId": "AgileController_notes",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Release notes: items grouped by type with status, plus Markdown",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/releases/{id}/release": {
+      "post": {
+        "operationId": "AgileController_release",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReleaseVersionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mark released (422 release_has_unresolved_items unless told what to do with them)",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/releases/{id}/unrelease": {
+      "post": {
+        "operationId": "AgileController_unrelease",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mark a version unreleased again",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/items/{id}/fix-versions": {
+      "put": {
+        "operationId": "AgileController_setFixVersions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetFixVersionsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Replace an item's fix versions",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/boards/{id}/reports/velocity": {
+      "get": {
+        "operationId": "AgileController_velocity",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "unit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "points",
+                "count"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Committed vs completed per closed sprint",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/boards/{id}/reports/cumulative-flow": {
+      "get": {
+        "operationId": "AgileController_cumulativeFlow",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-10-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-10-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "columnId",
+            "required": false,
+            "in": "query",
+            "description": "Status column (default: the board's report status column)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Items per status label at the end of each day",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/boards/{id}/reports/cycle-time": {
+      "get": {
+        "operationId": "AgileController_cycleTime",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-10-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-10-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "columnId",
+            "required": false,
+            "in": "query",
+            "description": "Status column (default: the board's report status column)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cycle and lead time distribution and percentiles of items finished in the range",
+        "tags": [
+          "agile"
+        ]
+      }
+    },
+    "/v1/boards/{id}/reports/created-vs-resolved": {
+      "get": {
+        "operationId": "AgileController_createdVsResolved",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-10-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-10-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "columnId",
+            "required": false,
+            "in": "query",
+            "description": "Status column (default: the board's report status column)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Items created vs resolved per day",
+        "tags": [
+          "agile"
         ]
       }
     },
@@ -2753,7 +5340,11 @@
         "summary": "Items assigned to me, bucketed by due date",
         "tags": [
           "items"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/updates/feed": {
@@ -2791,7 +5382,11 @@
         "summary": "Company-wide update feed (top-level updates across boards)",
         "tags": [
           "items"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/items/{id}/updates": {
@@ -2830,7 +5425,10 @@
         "summary": "Post an update or a reply (notifies @mentions and the parent author)",
         "tags": [
           "items"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "any": "updates:write"
+        }
       }
     },
     "/v1/boards/{id}/updates": {
@@ -2859,7 +5457,11 @@
         "summary": "Board discussion: updates posted on the board itself",
         "tags": [
           "items"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       },
       "post": {
         "operationId": "ItemsController_addBoardUpdate",
@@ -2896,7 +5498,10 @@
         "summary": "Post to the board discussion",
         "tags": [
           "items"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "any": "updates:write"
+        }
       }
     },
     "/v1/updates/{id}": {
@@ -2935,7 +5540,10 @@
         "summary": "Edit your own update",
         "tags": [
           "items"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "any": "updates:write"
+        }
       },
       "delete": {
         "operationId": "ItemsController_deleteUpdate",
@@ -2962,7 +5570,10 @@
         "summary": "Delete an update and its replies (author or account admin)",
         "tags": [
           "items"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "any": "updates:write"
+        }
       }
     },
     "/v1/updates/{id}/reactions": {
@@ -3001,7 +5612,10 @@
         "summary": "Toggle an emoji reaction on an update",
         "tags": [
           "items"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "any": "updates:write"
+        }
       }
     },
     "/v1/updates/{id}/like": {
@@ -3030,7 +5644,15 @@
         "summary": "Toggle your like (a 👍 reaction) on an update",
         "tags": [
           "items"
-        ]
+        ],
+        "x-dayflow-deprecation": {
+          "since": "2026-11-01",
+          "sunset": "2027-05-01",
+          "replacement": "POST /v1/updates/:id/reactions with {\"emoji\":\"👍\"}"
+        },
+        "x-dayflow-token-scope": {
+          "any": "updates:write"
+        }
       }
     },
     "/v1/updates/{id}/bookmark": {
@@ -3059,7 +5681,87 @@
         "summary": "Toggle your bookmark on an update",
         "tags": [
           "items"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "any": "updates:write"
+        }
+      }
+    },
+    "/v1/boards/{id}/items/query": {
+      "post": {
+        "operationId": "QueryController_queryItems",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BoardItemsQueryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Same as GET /boards/:id/items with the query in the body (no URL length limit)",
+        "tags": [
+          "query"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/items/query": {
+      "post": {
+        "operationId": "QueryController_crossBoard",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrossBoardQueryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Items across every board the caller can see: by name, assignee, done, date range, board/workspace; keyset-paged",
+        "tags": [
+          "query"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/home/overview": {
@@ -3108,7 +5810,111 @@
         "summary": "Search boards and items by name (min 2 characters)",
         "tags": [
           "search"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/search/full": {
+      "get": {
+        "operationId": "SearchController_full",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Search text; websearch syntax (\"quoted phrase\", -exclude, or)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "types",
+            "required": false,
+            "in": "query",
+            "description": "Comma-separated subset of boards, items, cells, updates, files, people",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "boardIds",
+            "required": false,
+            "in": "query",
+            "description": "Comma-separated board ids",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "workspaceIds",
+            "required": false,
+            "in": "query",
+            "description": "Comma-separated workspace ids",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "boardTypes",
+            "required": false,
+            "in": "query",
+            "description": "Comma-separated board types: main, shareable, private",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "includeArchived",
+            "required": false,
+            "in": "query",
+            "description": "Include archived boards and items (never trashed ones)",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Per result type, 1..50 (default 10)",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Full-text search: boards, items (names and text cells), updates, files and people, ranked, with highlights",
+        "tags": [
+          "search"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/admin/account/deletion": {
@@ -3176,10 +5982,1271 @@
             "description": ""
           }
         },
-        "summary": "Health check (unauthenticated)",
+        "summary": "Liveness check (unauthenticated)",
         "tags": [
           "health"
         ]
+      }
+    },
+    "/readyz": {
+      "get": {
+        "operationId": "HealthController_ready",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Readiness check: database reachable and not shutting down (unauthenticated)",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/v1/automations/recipes": {
+      "get": {
+        "operationId": "AutomationsController_recipes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Recipe catalog: fill-in-the-blank sentences that instantiate into rules",
+        "tags": [
+          "automations"
+        ]
+      }
+    },
+    "/v1/boards/{boardId}/automations": {
+      "get": {
+        "operationId": "AutomationsController_list",
+        "parameters": [
+          {
+            "name": "boardId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The board's automation rules (anyone who can see the board)",
+        "tags": [
+          "automations"
+        ]
+      },
+      "post": {
+        "operationId": "AutomationsController_create",
+        "parameters": [
+          {
+            "name": "boardId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "example": {
+                  "trigger": {
+                    "type": "item_created",
+                    "config": {}
+                  },
+                  "actions": [
+                    {
+                      "type": "assign_creator",
+                      "columnId": "…"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a rule from a config or from a recipe (board editors)",
+        "tags": [
+          "automations"
+        ]
+      }
+    },
+    "/v1/boards/{boardId}/automations/test": {
+      "post": {
+        "operationId": "AutomationsController_testDraft",
+        "parameters": [
+          {
+            "name": "boardId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Dry-run an unsaved rule against an item: `{ rule, itemId }`",
+        "tags": [
+          "automations"
+        ]
+      }
+    },
+    "/v1/boards/{boardId}/automation-runs": {
+      "get": {
+        "operationId": "AutomationsController_boardRuns",
+        "parameters": [
+          {
+            "name": "boardId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "before",
+            "required": false,
+            "in": "query",
+            "description": "ISO timestamp: runs started before it (paging)",
+            "schema": {}
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Recent automation runs on the board, newest first",
+        "tags": [
+          "automations"
+        ]
+      }
+    },
+    "/v1/automations/{id}": {
+      "get": {
+        "operationId": "AutomationsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "automations"
+        ]
+      },
+      "patch": {
+        "operationId": "AutomationsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Partial update; the resulting rule is revalidated as a whole",
+        "tags": [
+          "automations"
+        ]
+      },
+      "delete": {
+        "operationId": "AutomationsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "automations"
+        ]
+      }
+    },
+    "/v1/automations/{id}/enable": {
+      "post": {
+        "operationId": "AutomationsController_enable",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "automations"
+        ]
+      }
+    },
+    "/v1/automations/{id}/disable": {
+      "post": {
+        "operationId": "AutomationsController_disable",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "automations"
+        ]
+      }
+    },
+    "/v1/automations/{id}/runs": {
+      "get": {
+        "operationId": "AutomationsController_runs",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "before",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The rule's run log, newest first",
+        "tags": [
+          "automations"
+        ]
+      }
+    },
+    "/v1/automations/{id}/test": {
+      "post": {
+        "operationId": "AutomationsController_test",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Dry-run the saved rule against an item: `{ itemId }` — nothing is written",
+        "tags": [
+          "automations"
+        ]
+      }
+    },
+    "/v1/api-tokens/scopes": {
+      "get": {
+        "operationId": "ApiTokensController_scopes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The scopes a token can carry, with descriptions",
+        "tags": [
+          "api tokens"
+        ]
+      }
+    },
+    "/v1/api-tokens": {
+      "get": {
+        "operationId": "ApiTokensController_list",
+        "parameters": [
+          {
+            "name": "all",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Your tokens; admins also see account tokens (and with all=true every member’s tokens)",
+        "tags": [
+          "api tokens"
+        ]
+      },
+      "post": {
+        "operationId": "ApiTokensController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateApiTokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a token. The secret (`token`) is returned once and never again.",
+        "tags": [
+          "api tokens"
+        ]
+      }
+    },
+    "/v1/api-tokens/{id}": {
+      "delete": {
+        "operationId": "ApiTokensController_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Revoke a token immediately (owner, or any token for admins)",
+        "tags": [
+          "api tokens"
+        ]
+      }
+    },
+    "/v1/webhooks/event-types": {
+      "get": {
+        "operationId": "WebhooksController_eventTypes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Event types a webhook can subscribe to",
+        "tags": [
+          "webhooks"
+        ],
+        "x-dayflow-token-scope": {
+          "any": "webhooks:write"
+        }
+      }
+    },
+    "/v1/webhooks": {
+      "get": {
+        "operationId": "WebhooksController_list",
+        "parameters": [
+          {
+            "name": "boardId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Webhooks you created (admins: every webhook in the account)",
+        "tags": [
+          "webhooks"
+        ],
+        "x-dayflow-token-scope": {
+          "any": "webhooks:write"
+        }
+      },
+      "post": {
+        "description": "The endpoint receives POST {\"challenge\":\"…\",\"type\":\"webhook.challenge\"} and must answer 2xx with {\"challenge\":\"<same value>\"}.",
+        "operationId": "WebhooksController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWebhookDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a webhook. Runs the URL challenge first; the signing `secret` is returned once.",
+        "tags": [
+          "webhooks"
+        ],
+        "x-dayflow-token-scope": {
+          "any": "webhooks:write"
+        }
+      }
+    },
+    "/v1/webhooks/{id}": {
+      "get": {
+        "operationId": "WebhooksController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One webhook",
+        "tags": [
+          "webhooks"
+        ],
+        "x-dayflow-token-scope": {
+          "any": "webhooks:write"
+        }
+      },
+      "patch": {
+        "operationId": "WebhooksController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWebhookDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change URL (re-challenged), events, description, or enable/disable",
+        "tags": [
+          "webhooks"
+        ],
+        "x-dayflow-token-scope": {
+          "any": "webhooks:write"
+        }
+      },
+      "delete": {
+        "operationId": "WebhooksController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a webhook and its delivery log",
+        "tags": [
+          "webhooks"
+        ],
+        "x-dayflow-token-scope": {
+          "any": "webhooks:write"
+        }
+      }
+    },
+    "/v1/webhooks/{id}/rotate-secret": {
+      "post": {
+        "operationId": "WebhooksController_rotate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Replace the signing secret; the new one is returned once",
+        "tags": [
+          "webhooks"
+        ],
+        "x-dayflow-token-scope": {
+          "any": "webhooks:write"
+        }
+      }
+    },
+    "/v1/webhooks/{id}/test": {
+      "post": {
+        "operationId": "WebhooksController_test",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send a signed `webhook.test` event now and return the logged delivery",
+        "tags": [
+          "webhooks"
+        ],
+        "x-dayflow-token-scope": {
+          "any": "webhooks:write"
+        }
+      }
+    },
+    "/v1/webhooks/{id}/deliveries": {
+      "get": {
+        "operationId": "WebhooksController_deliveries",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "before",
+            "required": false,
+            "in": "query",
+            "description": "Delivery id to page from",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "pending",
+                "succeeded",
+                "failed",
+                "skipped"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delivery log, newest first (status, attempts, status code, latency, truncated response)",
+        "tags": [
+          "webhooks"
+        ],
+        "x-dayflow-token-scope": {
+          "any": "webhooks:write"
+        }
+      }
+    },
+    "/v1/webhooks/{id}/deliveries/{deliveryId}": {
+      "get": {
+        "operationId": "WebhooksController_delivery",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "deliveryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One delivery including the exact body that was sent",
+        "tags": [
+          "webhooks"
+        ],
+        "x-dayflow-token-scope": {
+          "any": "webhooks:write"
+        }
+      }
+    },
+    "/v1/webhooks/{id}/deliveries/{deliveryId}/redeliver": {
+      "post": {
+        "operationId": "WebhooksController_redeliver",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "deliveryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Queue the same body again (freshly signed) as a new delivery",
+        "tags": [
+          "webhooks"
+        ],
+        "x-dayflow-token-scope": {
+          "any": "webhooks:write"
+        }
+      }
+    },
+    "/v1/imports": {
+      "post": {
+        "operationId": "ImportsController_upload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "auto",
+                      "csv",
+                      "xlsx",
+                      "jira",
+                      "monday"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload a CSV/XLSX file; returns the import with its preview (headers, samples, suggested mapping)",
+        "tags": [
+          "import & export"
+        ],
+        "x-dayflow-token-scope": {
+          "any": "boards:write"
+        }
+      },
+      "get": {
+        "operationId": "ImportsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Your 50 most recent imports",
+        "tags": [
+          "import & export"
+        ],
+        "x-dayflow-token-scope": {
+          "any": "boards:write"
+        }
+      }
+    },
+    "/v1/imports/{id}": {
+      "get": {
+        "operationId": "ImportsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "preview",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Import status and progress (poll while queued/running); ?preview=true includes the preview",
+        "tags": [
+          "import & export"
+        ],
+        "x-dayflow-token-scope": {
+          "any": "boards:write"
+        }
+      },
+      "delete": {
+        "operationId": "ImportsController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Discard an import that is not running (deletes the uploaded file)",
+        "tags": [
+          "import & export"
+        ],
+        "x-dayflow-token-scope": {
+          "any": "boards:write"
+        }
+      }
+    },
+    "/v1/imports/{id}/start": {
+      "post": {
+        "operationId": "ImportsController_start",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartImportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Confirm the mapping and start the import job",
+        "tags": [
+          "import & export"
+        ],
+        "x-dayflow-token-scope": {
+          "any": "boards:write"
+        }
+      }
+    },
+    "/v1/boards/{id}/export.xlsx": {
+      "get": {
+        "operationId": "BoardExportsController_exportNow",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "viewId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "includeUpdates",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Download the board as Excel now (boards up to EXPORT_SYNC_MAX_ITEMS items; 413 otherwise)",
+        "tags": [
+          "import & export"
+        ],
+        "x-dayflow-token-scope": {
+          "any": "boards:read"
+        }
+      }
+    },
+    "/v1/boards/{id}/exports": {
+      "post": {
+        "operationId": "BoardExportsController_request",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestExportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start a background Excel export; poll GET /exports/:id, then download",
+        "tags": [
+          "import & export"
+        ],
+        "x-dayflow-token-scope": {
+          "any": "boards:read"
+        }
+      }
+    },
+    "/v1/exports": {
+      "get": {
+        "operationId": "BoardExportsController_list",
+        "parameters": [
+          {
+            "name": "boardId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Your recent exports",
+        "tags": [
+          "import & export"
+        ],
+        "x-dayflow-token-scope": {
+          "any": "boards:read"
+        }
+      }
+    },
+    "/v1/exports/{id}": {
+      "get": {
+        "operationId": "BoardExportsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Export status",
+        "tags": [
+          "import & export"
+        ],
+        "x-dayflow-token-scope": {
+          "any": "boards:read"
+        }
+      }
+    },
+    "/v1/exports/{id}/download": {
+      "get": {
+        "operationId": "BoardExportsController_download",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The produced file (302 to object storage, or the bytes)",
+        "tags": [
+          "import & export"
+        ],
+        "x-dayflow-token-scope": {
+          "any": "boards:read"
+        }
       }
     }
   },
@@ -3361,18 +7428,6 @@
           "newPassword"
         ]
       },
-      "CreateWorkspaceDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "example": "Marketing"
-          }
-        },
-        "required": [
-          "name"
-        ]
-      },
       "CreateBoardDto": {
         "type": "object",
         "properties": {
@@ -3383,6 +7438,10 @@
           "workspaceId": {
             "type": "string",
             "description": "Defaults to the oldest workspace in the account"
+          },
+          "folderId": {
+            "type": "string",
+            "description": "A folder of that workspace; defaults to the workspace root"
           },
           "description": {
             "type": "string"
@@ -3421,6 +7480,21 @@
               "private"
             ],
             "description": "Changing visibility takes a board owner or an account admin"
+          },
+          "permissionMode": {
+            "type": "string",
+            "enum": [
+              "edit_everything",
+              "edit_content",
+              "edit_assigned_rows",
+              "view_only"
+            ],
+            "description": "What non-owner members may change (board owners and admins only)"
+          },
+          "assignedColumnId": {
+            "type": "object",
+            "nullable": true,
+            "description": "People column that decides \"assigned\" for edit_assigned_rows; null = any People column"
           }
         }
       },
@@ -3505,6 +7579,27 @@
           "role"
         ]
       },
+      "AddBoardTeamDto": {
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "string",
+            "description": "A team of this account"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "member",
+              "viewer"
+            ],
+            "default": "member"
+          }
+        },
+        "required": [
+          "teamId"
+        ]
+      },
       "CreateGroupDto": {
         "type": "object",
         "properties": {
@@ -3578,6 +7673,15 @@
             "type": "object",
             "nullable": true,
             "description": "Place after this item; null puts it first; omit to append"
+          },
+          "values": {
+            "type": "object",
+            "description": "Initial cell values keyed by item-level column id (same shapes as PUT /items/:id/columns/:columnId). Validated like cell writes, incl. status workflows and the required columns of an item type.",
+            "example": {
+              "<itemTypeColumnId>": {
+                "typeId": "bug"
+              }
+            }
           }
         },
         "required": [
@@ -3682,6 +7786,10 @@
           "groupId": {
             "type": "string",
             "description": "Group on the destination board"
+          },
+          "statusLabels": {
+            "type": "object",
+            "description": "Arriving status per destination status column ({columnId: labelId | null}); use it when the destination workflow refuses the mapped status (422 workflow_transition_not_allowed lists the allowed labels)"
           }
         },
         "required": [
@@ -3735,7 +7843,9 @@
               "item_id",
               "creation_log",
               "last_updated",
-              "auto_number"
+              "auto_number",
+              "sprint",
+              "item_type"
             ]
           },
           "title": {
@@ -3772,6 +7882,25 @@
           "width": {
             "type": "number",
             "minimum": 60
+          }
+        }
+      },
+      "SetColumnPermissionsDto": {
+        "type": "object",
+        "properties": {
+          "permissions": {
+            "type": "object",
+            "nullable": true,
+            "example": {
+              "edit": {
+                "userIds": [],
+                "teamIds": [
+                  "8f0c…"
+                ]
+              },
+              "view": null
+            },
+            "description": "`edit` / `view`: `{userIds, teamIds}` allowed besides board owners and admins, or null for no restriction. Omit or null to lift all."
           }
         }
       },
@@ -3901,6 +8030,51 @@
           "message"
         ]
       },
+      "DirectUploadDto": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "description": "Attach to this item"
+          },
+          "updateId": {
+            "type": "string",
+            "description": "Attach to this update"
+          },
+          "columnId": {
+            "type": "string",
+            "description": "With itemId: put the file in this Files column cell"
+          },
+          "fileName": {
+            "type": "string",
+            "example": "spec.pdf"
+          },
+          "mimeType": {
+            "type": "string",
+            "example": "application/pdf"
+          },
+          "sizeBytes": {
+            "type": "number",
+            "description": "Exact byte size; verified against the bucket on finalize"
+          }
+        },
+        "required": [
+          "fileName",
+          "mimeType",
+          "sizeBytes"
+        ]
+      },
+      "FinalizeUploadDto": {
+        "type": "object",
+        "properties": {
+          "uploadToken": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "uploadToken"
+        ]
+      },
       "InviteMemberDto": {
         "type": "object",
         "properties": {
@@ -3952,6 +8126,558 @@
           "role"
         ]
       },
+      "CreateTeamDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Design"
+          },
+          "description": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string",
+            "enum": [
+              "blue",
+              "purple",
+              "green",
+              "pink",
+              "amber",
+              "red",
+              "teal",
+              "indigo",
+              "grey"
+            ],
+            "default": "blue"
+          },
+          "avatarUrl": {
+            "type": "object",
+            "nullable": true,
+            "description": "/v1/files/<id>/content of an uploaded image, or an https URL"
+          },
+          "memberIds": {
+            "description": "Initial members (active account members)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateTeamDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "object",
+            "nullable": true
+          },
+          "color": {
+            "type": "string",
+            "enum": [
+              "blue",
+              "purple",
+              "green",
+              "pink",
+              "amber",
+              "red",
+              "teal",
+              "indigo",
+              "grey"
+            ]
+          },
+          "avatarUrl": {
+            "type": "object",
+            "nullable": true
+          }
+        }
+      },
+      "AddTeamMembersDto": {
+        "type": "object",
+        "properties": {
+          "userIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "member"
+            ],
+            "default": "member"
+          }
+        },
+        "required": [
+          "userIds"
+        ]
+      },
+      "ChangeTeamMemberRoleDto": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "member"
+            ]
+          }
+        },
+        "required": [
+          "role"
+        ]
+      },
+      "CreateWorkspaceDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Marketing"
+          },
+          "description": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "open",
+              "closed"
+            ],
+            "default": "open",
+            "description": "closed: only workspace members see its main boards"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateWorkspaceDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "object",
+            "nullable": true
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "open",
+              "closed"
+            ]
+          }
+        }
+      },
+      "AddWorkspaceMembersDto": {
+        "type": "object",
+        "properties": {
+          "userIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "member"
+            ],
+            "default": "member"
+          }
+        },
+        "required": [
+          "userIds"
+        ]
+      },
+      "ChangeWorkspaceMemberRoleDto": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "member"
+            ]
+          }
+        },
+        "required": [
+          "role"
+        ]
+      },
+      "CreateFolderDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Q3 launches"
+          },
+          "color": {
+            "type": "string",
+            "enum": [
+              "blue",
+              "purple",
+              "green",
+              "pink",
+              "amber",
+              "red",
+              "teal",
+              "indigo",
+              "grey"
+            ],
+            "default": "grey"
+          },
+          "parentFolderId": {
+            "type": "object",
+            "nullable": true,
+            "description": "A top-level folder of the same workspace (one level of nesting)"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateFolderDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string",
+            "enum": [
+              "blue",
+              "purple",
+              "green",
+              "pink",
+              "amber",
+              "red",
+              "teal",
+              "indigo",
+              "grey"
+            ]
+          },
+          "parentFolderId": {
+            "type": "object",
+            "nullable": true,
+            "description": "null moves the folder to the top level"
+          },
+          "position": {
+            "type": "number",
+            "description": "Sort key among folders"
+          }
+        }
+      },
+      "MoveBoardDto": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "string",
+            "description": "Target workspace (defaults to the current one)"
+          },
+          "folderId": {
+            "type": "object",
+            "nullable": true,
+            "description": "Folder in the target workspace; null = workspace root"
+          }
+        }
+      },
+      "UpdateAgileSettingsDto": {
+        "type": "object",
+        "properties": {
+          "sprintsEnabled": {
+            "type": "boolean",
+            "description": "Scrum mode: sprints + backlog (creates a Sprint column when the board has none)"
+          },
+          "estimateColumnId": {
+            "type": "object",
+            "nullable": true,
+            "description": "Number column used as the estimate (story points)"
+          },
+          "statusColumnId": {
+            "type": "object",
+            "nullable": true,
+            "description": "Status column reports measure (default: first status column)"
+          },
+          "itemTypes": {
+            "description": "Item types [{id, name, icon, color, requiredColumnIds}] (replaces the list; creates a Type column when the board has none)",
+            "example": [
+              {
+                "id": "bug",
+                "name": "Bug",
+                "icon": "bug",
+                "color": "red",
+                "requiredColumnIds": []
+              }
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "defaultItemTypeId": {
+            "type": "object",
+            "nullable": true,
+            "description": "Type given to new items created without one"
+          }
+        }
+      },
+      "RankItemsDto": {
+        "type": "object",
+        "properties": {
+          "itemIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "afterItemId": {
+            "type": "object",
+            "nullable": true,
+            "description": "Place after this item; null = top of the backlog ranking"
+          },
+          "beforeItemId": {
+            "type": "string",
+            "description": "Place before this item (when afterItemId is omitted)"
+          }
+        },
+        "required": [
+          "itemIds"
+        ]
+      },
+      "SetWorkflowDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "default": true
+          },
+          "initialLabelIds": {
+            "description": "Labels an item may start at (new items get the first). Empty = any",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "doneLabelIds": {
+            "description": "Labels that count as done (default: labels marked isDone)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "allowClear": {
+            "type": "boolean",
+            "default": false,
+            "description": "Whether a set status may be cleared"
+          },
+          "transitions": {
+            "description": "Rules [{from: labelId | \"*\", to: [labelId] | [\"*\"], conditions?: {onlyAssignees?, assigneeColumnId?, onlyBoardOwners?, requiredColumnIds?}}]",
+            "example": [
+              {
+                "from": "todo",
+                "to": [
+                  "in_progress"
+                ],
+                "conditions": {
+                  "requiredColumnIds": [
+                    "<storyPointsColumnId>"
+                  ]
+                }
+              },
+              {
+                "from": "*",
+                "to": [
+                  "todo"
+                ]
+              }
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "transitions"
+        ]
+      },
+      "CreateSprintDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Sprint 4",
+            "description": "Defaults to \"Sprint N\""
+          },
+          "goal": {
+            "type": "string"
+          },
+          "startDate": {
+            "type": "string",
+            "example": "2026-11-02"
+          },
+          "endDate": {
+            "type": "string",
+            "example": "2026-11-13"
+          },
+          "capacityPoints": {
+            "type": "number",
+            "description": "Planned capacity in story points"
+          }
+        }
+      },
+      "UpdateSprintDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "goal": {
+            "type": "object",
+            "nullable": true
+          },
+          "startDate": {
+            "type": "object",
+            "nullable": true
+          },
+          "endDate": {
+            "type": "object",
+            "nullable": true
+          },
+          "capacityPoints": {
+            "type": "object",
+            "nullable": true
+          }
+        }
+      },
+      "StartSprintDto": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "description": "Defaults to the stored start date, else today"
+          },
+          "endDate": {
+            "type": "string",
+            "description": "Required unless already set on the sprint"
+          }
+        }
+      },
+      "CompleteSprintDto": {
+        "type": "object",
+        "properties": {
+          "moveOpenItemsTo": {
+            "type": "string",
+            "description": "Where unfinished items go: 'backlog', 'new_sprint' (creates the next sprint) or a planned sprint's id",
+            "example": "backlog"
+          }
+        },
+        "required": [
+          "moveOpenItemsTo"
+        ]
+      },
+      "ItemIdsDto": {
+        "type": "object",
+        "properties": {
+          "itemIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "itemIds"
+        ]
+      },
+      "CreateReleaseDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "v1.2.0"
+          },
+          "description": {
+            "type": "string"
+          },
+          "startDate": {
+            "type": "string"
+          },
+          "releaseDate": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateReleaseDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "object",
+            "nullable": true
+          },
+          "startDate": {
+            "type": "object",
+            "nullable": true
+          },
+          "releaseDate": {
+            "type": "object",
+            "nullable": true
+          }
+        }
+      },
+      "ReleaseVersionDto": {
+        "type": "object",
+        "properties": {
+          "releaseDate": {
+            "type": "string",
+            "description": "Defaults to the planned release date, else today"
+          },
+          "unresolved": {
+            "type": "string",
+            "enum": [
+              "move",
+              "remove",
+              "keep"
+            ],
+            "description": "What to do with unresolved items: move them to `moveToReleaseId`, remove the fix version, or keep them. Required when the version has unresolved items (422 release_has_unresolved_items otherwise)."
+          },
+          "moveToReleaseId": {
+            "type": "string"
+          }
+        }
+      },
+      "SetFixVersionsDto": {
+        "type": "object",
+        "properties": {
+          "releaseIds": {
+            "description": "Replaces the item's fix versions",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "releaseIds"
+        ]
+      },
       "AddUpdateDto": {
         "type": "object",
         "properties": {
@@ -3992,6 +8718,301 @@
         "required": [
           "emoji"
         ]
+      },
+      "BoardItemsQueryDto": {
+        "type": "object",
+        "properties": {
+          "viewId": {
+            "type": "string",
+            "description": "Saved view whose filters/sort apply"
+          },
+          "filters": {
+            "type": "object",
+            "description": "Overrides the view's filters: {conjunction: \"and\"|\"or\", rules: [...]}"
+          },
+          "sort": {
+            "description": "Overrides the view's sort: [{field, direction}]",
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "groupId": {
+            "type": "string",
+            "description": "Only this group"
+          },
+          "limit": {
+            "type": "number",
+            "description": "1..500, default 100"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "nextCursor from the previous page"
+          }
+        }
+      },
+      "CrossBoardQueryDto": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "Case-insensitive substring of the item name"
+          },
+          "assigneeIds": {
+            "description": "User ids (or \"me\"); matches items where any people column has one of them",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "done": {
+            "type": "boolean",
+            "description": "true: primary status is a done label; false: it is not"
+          },
+          "dateFrom": {
+            "type": "string",
+            "example": "2026-11-01",
+            "description": "Primary date column on or after (inclusive)"
+          },
+          "dateTo": {
+            "type": "string",
+            "example": "2026-11-30",
+            "description": "Primary date column on or before (inclusive)"
+          },
+          "boardIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "workspaceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "includeSubitems": {
+            "type": "boolean",
+            "description": "Default true"
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "date",
+              "name",
+              "created_at",
+              "updated_at"
+            ],
+            "description": "Default date (missing dates last)"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ]
+          },
+          "limit": {
+            "type": "number",
+            "description": "1..500, default 100"
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "withTotal": {
+            "type": "boolean",
+            "description": "Count every match (first page only)"
+          }
+        }
+      },
+      "CreateApiTokenDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "CI sync"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "personal",
+              "account"
+            ],
+            "description": "personal (dfp_, default) or account (dfa_, admins only)"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "boards:read",
+                "boards:write",
+                "updates:write",
+                "webhooks:write",
+                "account:read",
+                "admin"
+              ]
+            }
+          },
+          "expiresInDays": {
+            "type": "number",
+            "description": "Lifetime in days (1–3650); omit for a non-expiring token"
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "Absolute expiry (ISO 8601); alternative to expiresInDays"
+          },
+          "rateLimitPerMinute": {
+            "type": "number",
+            "description": "Lower this token’s sustained limit below the platform default"
+          },
+          "rateLimitBurst": {
+            "type": "number",
+            "description": "Lower this token’s burst below the platform default"
+          }
+        },
+        "required": [
+          "name",
+          "scopes"
+        ]
+      },
+      "CreateWebhookDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "example": "https://example.com/dayflow/webhook"
+          },
+          "events": {
+            "example": [
+              "item.created",
+              "status.changed"
+            ],
+            "description": "Any of: *, item.created, subitem.created, item.renamed, item.moved, item.archived, item.deleted, item.restored, item.moved_to_board, cell.changed, status.changed, update.created, update.edited, update.deleted, group.created, group.updated, group.deleted, column.created, column.updated, column.deleted, board.updated, board.archived, board.deleted, board.restored, file.added, file.removed, member.joined, member.removed",
+            "type": "array",
+            "items": {
+              "type": "array"
+            }
+          },
+          "boardId": {
+            "type": "string",
+            "description": "Board-scoped webhook; omit for account-wide (admins only)"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "events"
+        ]
+      },
+      "UpdateWebhookDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "array"
+            }
+          },
+          "description": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "false pauses deliveries; true re-enables (and resets the failure counter)"
+          }
+        }
+      },
+      "StartImportDto": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "object",
+            "example": {
+              "newBoard": {
+                "name": "Imported tasks"
+              }
+            },
+            "description": "{ boardId } or { newBoard: { name, workspaceId?, type? } }"
+          },
+          "nameColumn": {
+            "type": "number"
+          },
+          "groupColumns": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "defaultGroup": {
+            "type": "string"
+          },
+          "parentColumn": {
+            "type": "object",
+            "nullable": true
+          },
+          "keyColumn": {
+            "type": "object",
+            "nullable": true
+          },
+          "subitemFilter": {
+            "type": "object",
+            "nullable": true
+          },
+          "dateOrder": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "DMY",
+              "MDY"
+            ]
+          },
+          "columns": {
+            "description": "[{ index, action: create|map|skip, type?, title?, columnId?, mergeIndexes? }]",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "subitemColumns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "subitemNameColumn": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "target",
+          "nameColumn",
+          "columns"
+        ]
+      },
+      "RequestExportDto": {
+        "type": "object",
+        "properties": {
+          "format": {
+            "type": "string",
+            "enum": [
+              "xlsx"
+            ]
+          },
+          "viewId": {
+            "type": "string",
+            "description": "Apply this saved view’s filters, sort and visible columns"
+          },
+          "includeUpdates": {
+            "type": "boolean",
+            "description": "Add an \"Updates\" sheet with every update on the exported items"
+          }
+        }
       }
     }
   }

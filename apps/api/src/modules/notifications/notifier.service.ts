@@ -9,7 +9,7 @@ import { describeNotification } from './notification-copy';
 export interface NotificationInput {
   accountId: string;
   userId: string;
-  type: 'mention' | 'assigned' | 'reply' | 'account_invite' | 'board_invite' | 'update_on_subscribed' | 'webhook_disabled';
+  type: 'mention' | 'assigned' | 'reply' | 'account_invite' | 'board_invite' | 'update_on_subscribed' | 'automation' | 'webhook_disabled';
   actorUserId: string | null;
   payload: Record<string, unknown>;
 }
@@ -91,7 +91,7 @@ export class NotifierService implements OnModuleInit {
     const copy = describeNotification(
       row.type,
       actorName,
-      row.payload as { boardName?: string; itemName?: string; accountName?: string; snippet?: string },
+      row.payload as { boardName?: string; itemName?: string; accountName?: string; snippet?: string; message?: string },
     );
     if (!copy) return;
 

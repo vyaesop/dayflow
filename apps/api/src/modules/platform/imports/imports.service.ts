@@ -20,7 +20,6 @@ import {
   boards,
   boardViews,
   columns,
-  columnValues,
   groups,
   items,
   userProfiles,
@@ -31,6 +30,7 @@ import type { AuthContext } from '../../../common/auth-context';
 import { BoardContextService } from '../../access/board-context.service';
 import { normalizeColumnSettings, ratingMax, type ColumnSettings } from '../../boards/column-values';
 import { presentColumn } from '../../boards/presenters';
+import { ItemWritesService } from '../../boards/item-writes.service';
 import { EventsService } from '../../events/events.service';
 import { JobsService } from '../../events/jobs.service';
 import { objectKey, STORAGE_DRIVER, type StorageDriver } from '../../files/storage/storage-driver';
@@ -60,6 +60,7 @@ const GROUP_COLORS = ['blue', 'purple', 'green', 'pink', 'amber', 'red', 'teal',
 const LIST_TYPES = new Set(['tags', 'dropdown', 'people']);
 
 type ImportRow = typeof boardImports.$inferSelect;
+type CellWrite = { columnId: string; value: Record<string, unknown>; title: string };
 
 export interface RowError {
   row: number;
@@ -126,6 +127,7 @@ export class ImportsService implements OnModuleInit {
     private readonly ctx: BoardContextService,
     private readonly events: EventsService,
     private readonly jobs: JobsService,
+    private readonly itemWrites: ItemWritesService,
   ) {}
 
   onModuleInit(): void {
@@ -513,7 +515,7 @@ export class ImportsService implements OnModuleInit {
       if (batch.length === 0) return;
       const pending = batch;
       batch = [];
-      const rowsToInsert: Array<{ id: string; line: number; name: string; groupId: string; cells: Array<{ columnId: string; value: Record<string, unknown> }> }> = [];
+      const rowsToInsert: Array<{ id: string; line: number; name: string; groupId: string; cells: CellWrite[] }> = [];
       for (const { record, groupTitle } of pending) {
         const name = (record.cells[mapping.nameColumn] ?? '').trim();
         if (!name) {
@@ -524,7 +526,7 @@ export class ImportsService implements OnModuleInit {
         const cells = this.cellsFor(record, itemPlans, coerceCtx, addError);
         rowsToInsert.push({ id: randomUUID(), line: record.line, name: name.slice(0, 500), groupId, cells });
       }
-      await this.insertItems(auth, boardId, row.id, rowsToInsert, null, { processed: processed + pending.length, total });
+      await this.insertItems(auth, boardId, row.id, rowsToInsert, null, { processed: processed + pending.length, total }, addError);
       for (const r of rowsToInsert) lineToItem.set(r.line, { id: r.id, groupId: r.groupId });
       createdItems += rowsToInsert.length;
       processed += pending.length;
@@ -551,7 +553,7 @@ export class ImportsService implements OnModuleInit {
         if (subBatch.length === 0) return;
         const pending = subBatch;
         subBatch = [];
-        const byParent = new Map<string, Array<{ id: string; line: number; name: string; groupId: string; cells: Array<{ columnId: string; value: Record<string, unknown> }> }>>();
+        const byParent = new Map<string, Array<{ id: string; line: number; name: string; groupId: string; cells: CellWrite[] }>>();
         for (const record of pending) {
           const parentLine = explicit ? record.parentLine : parentOf.get(record.line);
           const parent = parentLine !== undefined ? lineToItem.get(parentLine) : undefined;
@@ -571,7 +573,7 @@ export class ImportsService implements OnModuleInit {
         for (const [parentId, list] of byParent) {
           const start = positions.get(parentId) ?? 0;
           positions.set(parentId, start + list.length);
-          await this.insertItems(auth, boardId, row.id, list, { parentId, positionStart: start }, { processed: processed + list.length, total });
+          await this.insertItems(auth, boardId, row.id, list, { parentId, positionStart: start }, { processed: processed + list.length, total }, addError);
           createdSubitems += list.length;
         }
         processed += pending.length;
@@ -600,14 +602,14 @@ export class ImportsService implements OnModuleInit {
     plans: ColumnPlan[],
     ctxFor: (plan: ColumnPlan) => Parameters<typeof coerceCell>[2],
     addError: (e: RowError) => void,
-  ): Array<{ columnId: string; value: Record<string, unknown> }> {
-    const out: Array<{ columnId: string; value: Record<string, unknown> }> = [];
+  ): CellWrite[] {
+    const out: CellWrite[] = [];
     for (const plan of plans) {
       const raw = cellValue(record, plan.mapping.index, plan.mapping.mergeIndexes, LIST_TYPES.has(plan.type));
       if (!raw) continue;
       const { value, error } = coerceCell(plan.type, raw, ctxFor(plan));
       if (error) addError({ row: record.line, column: plan.title, message: error });
-      if (value) out.push({ columnId: plan.columnId, value });
+      if (value) out.push({ columnId: plan.columnId, value, title: plan.title });
     }
     return out;
   }
@@ -617,9 +619,10 @@ export class ImportsService implements OnModuleInit {
     auth: AuthContext,
     boardId: string,
     importId: string,
-    rows: Array<{ id: string; name: string; groupId: string; cells: Array<{ columnId: string; value: Record<string, unknown> }> }>,
+    rows: Array<{ id: string; line: number; name: string; groupId: string; cells: CellWrite[] }>,
     parent: { parentId: string; positionStart: number } | null,
     progress: { processed: number; total: number },
+    addError: (e: RowError) => void,
   ): Promise<void> {
     if (rows.length === 0) return;
     await this.events.transaction(async (tx) => {
@@ -666,8 +669,26 @@ export class ImportsService implements OnModuleInit {
           };
         }),
       );
-      const values = rows.flatMap((r) => r.cells.map((c) => ({ itemId: r.id, columnId: c.columnId, value: c.value, updatedByUserId: auth.userId })));
-      for (let i = 0; i < values.length; i += 2000) await tx.insert(columnValues).values(values.slice(i, i + 2000));
+      // Cells go through the regular write path so validation, agile workflows
+      // (allowed status transitions), status history and notifications apply.
+      // Each item writes in a savepoint; a rejected item is retried cell by cell
+      // so one invalid value only costs that cell (reported as a row error).
+      for (const r of rows) {
+        if (r.cells.length === 0) continue;
+        const writes = r.cells.map((c) => ({ itemId: r.id, columnId: c.columnId, value: c.value }));
+        try {
+          await tx.transaction((sp) => this.itemWrites.writeCellsInTx(sp, auth, boardId, writes));
+        } catch {
+          for (const w of writes) {
+            try {
+              await tx.transaction((sp) => this.itemWrites.writeCellsInTx(sp, auth, boardId, [w]));
+            } catch (err) {
+              const title = r.cells.find((c) => c.columnId === w.columnId)?.title;
+              addError({ row: r.line, column: title, message: err instanceof Error ? err.message : String(err) });
+            }
+          }
+        }
+      }
       await this.events.record(tx, auth, {
         type: 'board.updated',
         boardId,

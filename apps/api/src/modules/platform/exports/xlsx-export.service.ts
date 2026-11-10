@@ -6,6 +6,7 @@ import { Database, DRIZZLE } from '../../../db/db.module';
 import { itemIsLive } from '../../../db/live';
 import { accountMembers, boardExports, boardImports, items, updates, userProfiles } from '../../../db/schema';
 import type { AuthContext } from '../../../common/auth-context';
+import { BoardAccessService } from '../../access/board-access.service';
 import { BoardContextService } from '../../access/board-context.service';
 import { BoardsService, type BoardPayload } from '../../boards/boards.service';
 import { applyView, displayValue, visibleColumns, type QueryColumn, type QueryContext, type ViewConfig } from '../../boards/view-query';
@@ -65,6 +66,7 @@ export class XlsxExportService implements OnModuleInit {
     private readonly boards: BoardsService,
     private readonly views: ViewsService,
     private readonly ctx: BoardContextService,
+    private readonly boardAccess: BoardAccessService,
     private readonly events: EventsService,
     private readonly jobs: JobsService,
   ) {}
@@ -202,9 +204,15 @@ export class XlsxExportService implements OnModuleInit {
   async build(auth: AuthContext, boardId: string, options: ExportOptions): Promise<{ fileName: string; buffer: Buffer; itemCount: number }> {
     const board = await this.boards.getBoard(auth, boardId);
     const config: ViewConfig = options.viewId ? await this.views.configFor(boardId, options.viewId) : {};
-    const memberNames = await this.memberNames(auth.accountId, board);
-    const ctx: QueryContext = { userId: auth.userId, now: new Date(), memberNames };
-    const columns: QueryColumn[] = board.columns.map((c) => ({ id: c.id, type: c.type, title: c.title, settings: c.settings, position: c.position, scope: c.scope }));
+    const [memberNames, teamNames, redactor] = await Promise.all([
+      this.memberNames(auth.accountId, board),
+      this.boards.teamNames(auth),
+      this.boardAccess.redactorFor(auth, [boardId]),
+    ]);
+    // Column permissions: hidden columns (and their cells) never reach the file.
+    const hidden = redactor.hidden(boardId);
+    const ctx: QueryContext = { userId: auth.userId, now: new Date(), memberNames: { ...teamNames, ...memberNames }, teamIds: board.me.teamIds };
+    const columns: QueryColumn[] = board.columns.filter((c) => !hidden.has(c.id)).map((c) => ({ id: c.id, type: c.type, title: c.title, settings: c.settings, position: c.position, scope: c.scope }));
     const itemColumns = visibleColumns(columns, config, 'items');
     const subColumns = visibleColumns(columns, config, 'subitems');
     const groups = applyView(

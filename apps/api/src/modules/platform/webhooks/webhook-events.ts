@@ -72,6 +72,7 @@ export function mapDomainEvent(event: DomainEvent): MappedEvent[] {
       return [{ type, data: { itemId: p.itemId, reason } }];
     }
     case 'cell.changed': {
+      if (p.redacted) return []; // a column the webhook's creator cannot see
       const data = {
         itemId: p.itemId,
         columnId: p.columnId,
@@ -112,6 +113,7 @@ export function mapDomainEvent(event: DomainEvent): MappedEvent[] {
     case 'column.created':
       return [{ type: 'column.created', data: { column: p.column } }];
     case 'column.updated':
+      if (p.redacted) return [];
       return [{ type: 'column.updated', data: { columnId: p.columnId, patch: p.patch } }];
     case 'column.deleted':
       return [{ type: 'column.deleted', data: { columnId: p.columnId } }];

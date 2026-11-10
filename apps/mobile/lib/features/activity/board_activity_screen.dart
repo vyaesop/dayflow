@@ -7,12 +7,13 @@ import '../../core/api/api_exception.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/motion.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_avatar.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
 import '../board/board_controller.dart';
-import '../item/update_card.dart' show relativeTime;
 import '../members/members_providers.dart';
+import 'activity_text.dart';
 
 /// Loads one page of a board's activity. Indirection so tests can feed pages
 /// without an API client.
@@ -36,7 +37,17 @@ enum ActivityGroup {
   board('Board');
 
   const ActivityGroup(this.label);
+
+  /// English label; UI should use [localizedLabel].
   final String label;
+
+  String localizedLabel(AppLocalizations l10n) => switch (this) {
+        ActivityGroup.all => l10n.activityGroupAll,
+        ActivityGroup.items => l10n.activityGroupItems,
+        ActivityGroup.cells => l10n.activityGroupValues,
+        ActivityGroup.structure => l10n.activityGroupStructure,
+        ActivityGroup.board => l10n.activityGroupBoard,
+      };
 
   bool matches(ActivityEntry entry) {
     final event = entry.event;
@@ -171,17 +182,19 @@ class _BoardActivityScreenState extends ConsumerState<BoardActivityScreen> {
   }
 
   Future<void> _undo(ActivityEntry entry) async {
+    final l10n = context.l10n;
+    final change = activityBoardDescription(l10n, entry, entry.actorName ?? l10n.commonSomeone);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Undo this change?', style: Theme.of(dialogContext).textTheme.titleMedium),
+        title: Text(l10n.activityUndoTitle, style: Theme.of(dialogContext).textTheme.titleMedium),
         content: Text(
-          'This reverts "${entry.actorName ?? 'Someone'} ${entry.boardDescription}". The undo is logged too.',
+          l10n.activityUndoBody(change),
           style: Theme.of(dialogContext).textTheme.bodyMedium,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Undo')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(l10n.commonCancel)),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(l10n.activityUndo)),
         ],
       ),
     );
@@ -190,7 +203,7 @@ class _BoardActivityScreenState extends ConsumerState<BoardActivityScreen> {
       await ref.read(activityUndoProvider)(entry.id);
       ref.invalidate(boardControllerProvider(widget.boardId));
       if (!mounted) return;
-      showDfToast(context, 'Change undone');
+      showDfToast(context, context.l10n.activityChangeUndone);
       await _load(reset: true);
     } on ApiException catch (e) {
       if (mounted) showDfToast(context, e.message, icon: Icons.error_outline_rounded);
@@ -201,10 +214,11 @@ class _BoardActivityScreenState extends ConsumerState<BoardActivityScreen> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final visible = _visible;
+    final l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Activity'),
+        title: Text(l10n.activityTitle),
         leading: BackButton(onPressed: () => context.pop()),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(44),
@@ -218,7 +232,7 @@ class _BoardActivityScreenState extends ConsumerState<BoardActivityScreen> {
                   Padding(
                     padding: const EdgeInsets.only(right: DfSpacing.xs, bottom: DfSpacing.xs),
                     child: _FilterChip(
-                      label: group.label,
+                      label: group.localizedLabel(l10n),
                       selected: _group == group,
                       onTap: () => _setGroup(group),
                     ),
@@ -226,7 +240,7 @@ class _BoardActivityScreenState extends ConsumerState<BoardActivityScreen> {
                 Padding(
                   padding: const EdgeInsets.only(right: DfSpacing.xs, bottom: DfSpacing.xs),
                   child: _FilterChip(
-                    label: _actor?.fullName ?? 'Person',
+                    label: _actor?.fullName ?? l10n.activityPerson,
                     icon: Icons.person_outline_rounded,
                     selected: _actor != null,
                     onTap: _pickActor,
@@ -249,7 +263,7 @@ class _BoardActivityScreenState extends ConsumerState<BoardActivityScreen> {
                 Text(_error!, textAlign: TextAlign.center, style: text.bodySmall),
                 const SizedBox(height: DfSpacing.md),
                 DfButton(
-                  label: 'Try again',
+                  label: l10n.commonTryAgain,
                   variant: DfButtonVariant.tonal,
                   expand: false,
                   onPressed: () => _load(reset: true),
@@ -313,7 +327,7 @@ class _ActorSheet extends StatelessWidget {
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Padding(
           padding: const EdgeInsets.all(DfSpacing.md),
-          child: Align(alignment: Alignment.centerLeft, child: Text('Filter by person', style: text.titleMedium)),
+          child: Align(alignment: Alignment.centerLeft, child: Text(context.l10n.activityFilterByPerson, style: text.titleMedium)),
         ),
         Flexible(
           child: ListView(
@@ -321,7 +335,7 @@ class _ActorSheet extends StatelessWidget {
             children: [
               ListTile(
                 leading: const Icon(Icons.people_outline_rounded),
-                title: const Text('Anyone'),
+                title: Text(context.l10n.activityAnyone),
                 trailing: selected == null ? const Icon(Icons.check_rounded, color: DfColors.primary) : null,
                 onTap: () => Navigator.pop(context, const _ActorChoice(null)),
               ),
@@ -395,8 +409,9 @@ bool _showsDiff(ActivityEntry entry) =>
     entry.event == 'column_value_changed' || entry.event.endsWith('_renamed') || entry.event == 'item_moved';
 
 /// Renders a payload value compactly: primitives as-is, cell maps by their
-/// most telling key, collections as counts.
-String describeActivityValue(Object? value) {
+/// most telling key, collections as counts. English unless [l10n] is given.
+String describeActivityValue(Object? value, [AppLocalizations? l10n]) {
+  final strings = l10n ?? lookupAppLocalizations(const Locale('en'));
   switch (value) {
     case null:
       return '—';
@@ -405,38 +420,31 @@ String describeActivityValue(Object? value) {
     case num n:
       return n is double && n == n.truncateToDouble() ? n.toInt().toString() : n.toString();
     case bool b:
-      return b ? 'Yes' : 'No';
+      return b ? strings.activityValueYes : strings.activityValueNo;
     case List l:
-      return l.isEmpty ? '—' : '${l.length} value${l.length == 1 ? '' : 's'}';
+      return l.isEmpty ? '—' : strings.activityValueCount(l.length);
     case Map m:
       if (m.isEmpty) return '—';
       if (m['labelId'] != null) return '${m['labelId']}';
-      if (m['text'] != null) return describeActivityValue(m['text']);
-      if (m['number'] != null) return describeActivityValue(m['number']);
+      if (m['text'] != null) return describeActivityValue(m['text'], strings);
+      if (m['number'] != null) return describeActivityValue(m['number'], strings);
       if (m['date'] != null) {
         final time = m['time'];
         return time is String && time.isNotEmpty ? '${m['date']} $time' : '${m['date']}';
       }
       if (m['from'] != null || m['to'] != null) return '${m['from'] ?? '…'} – ${m['to'] ?? '…'}';
-      if (m['url'] != null) return describeActivityValue(m['label'] ?? m['url']);
-      if (m['address'] != null) return describeActivityValue(m['address']);
-      if (m['email'] != null) return describeActivityValue(m['email']);
-      if (m['phone'] != null) return describeActivityValue(m['phone']);
+      if (m['url'] != null) return describeActivityValue(m['label'] ?? m['url'], strings);
+      if (m['address'] != null) return describeActivityValue(m['address'], strings);
+      if (m['email'] != null) return describeActivityValue(m['email'], strings);
+      if (m['phone'] != null) return describeActivityValue(m['phone'], strings);
       if (m['rating'] != null) return '★ ${m['rating']}';
-      if (m['checked'] != null) return m['checked'] == true ? 'Checked' : 'Unchecked';
-      if (m['userIds'] is List) {
-        final n = (m['userIds'] as List).length;
-        return '$n ${n == 1 ? 'person' : 'people'}';
+      if (m['checked'] != null) {
+        return m['checked'] == true ? strings.activityValueChecked : strings.activityValueUnchecked;
       }
-      if (m['optionIds'] is List) {
-        final n = (m['optionIds'] as List).length;
-        return '$n tag${n == 1 ? '' : 's'}';
-      }
-      if (m['fileIds'] is List) {
-        final n = (m['fileIds'] as List).length;
-        return '$n file${n == 1 ? '' : 's'}';
-      }
-      return describeActivityValue(m.values.first);
+      if (m['userIds'] is List) return strings.activityValuePeople((m['userIds'] as List).length);
+      if (m['optionIds'] is List) return strings.activityValueTags((m['optionIds'] as List).length);
+      if (m['fileIds'] is List) return strings.activityValueFiles((m['fileIds'] as List).length);
+      return describeActivityValue(m.values.first, strings);
     default:
       return value.toString();
   }
@@ -452,7 +460,8 @@ class _ActivityRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final actor = entry.actorName ?? 'Someone';
+    final l10n = context.l10n;
+    final actor = entry.actorName ?? l10n.commonSomeone;
     final hasDiff = _showsDiff(entry) && (entry.payload.containsKey('from') || entry.payload.containsKey('to'));
 
     return Opacity(
@@ -465,17 +474,20 @@ class _ActivityRow extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text.rich(
-                TextSpan(children: [
-                  TextSpan(text: actor, style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
-                  TextSpan(text: ' ${entry.boardDescription}'),
-                ]),
+                TextSpan(
+                  children: activityActorSpans(
+                    (name) => activityBoardDescription(l10n, entry, name),
+                    actor,
+                    actorStyle: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                ),
                 style: text.bodyMedium,
               ),
               if (hasDiff)
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
                   child: Text(
-                    '${describeActivityValue(entry.payload['from'])} → ${describeActivityValue(entry.payload['to'])}',
+                    '${describeActivityValue(entry.payload['from'], l10n)} → ${describeActivityValue(entry.payload['to'], l10n)}',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: text.bodySmall?.copyWith(fontFamily: 'Inter'),
@@ -487,7 +499,7 @@ class _ActivityRow extends StatelessWidget {
                 runSpacing: DfSpacing.xxs,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Text(relativeTime(entry.createdAt), style: text.labelSmall),
+                  Text(DfFormat.relativeShort(context, entry.createdAt), style: text.labelSmall),
                   if (entry.columnTitle != null)
                     _Tag(
                       label: entry.columnTitle!,
@@ -496,7 +508,7 @@ class _ActivityRow extends StatelessWidget {
                     ),
                   if (entry.isUndone)
                     _Tag(
-                      label: 'Undone',
+                      label: l10n.activityUndoneTag,
                       color: DfColors.statusAmber.withValues(alpha: 0.15),
                       textColor: DfColors.statusAmber,
                     ),
@@ -511,7 +523,7 @@ class _ActivityRow extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: DfSpacing.xs),
                 minimumSize: const Size(0, 32),
               ),
-              child: const Text('Undo'),
+              child: Text(l10n.activityUndo),
             ),
         ]),
       ),
@@ -552,13 +564,14 @@ class _Footer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     if (loading) {
       return Padding(
         padding: const EdgeInsets.all(DfSpacing.md),
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)),
           const SizedBox(width: DfSpacing.xs),
-          Text('Loading…', style: text.labelMedium),
+          Text(l10n.activityLoading, style: text.labelMedium),
         ]),
       );
     }
@@ -567,16 +580,16 @@ class _Footer extends StatelessWidget {
         padding: const EdgeInsets.all(DfSpacing.md),
         child: Column(children: [
           Text(error!, textAlign: TextAlign.center, style: text.bodySmall),
-          TextButton(onPressed: onLoadMore, child: const Text('Try again')),
+          TextButton(onPressed: onLoadMore, child: Text(l10n.commonTryAgain)),
         ]),
       );
     }
     if (hasMore) {
-      return Center(child: TextButton(onPressed: onLoadMore, child: const Text('Load more')));
+      return Center(child: TextButton(onPressed: onLoadMore, child: Text(l10n.activityLoadMore)));
     }
     return Padding(
       padding: const EdgeInsets.all(DfSpacing.md),
-      child: Text('Beginning of the log', textAlign: TextAlign.center, style: text.labelSmall),
+      child: Text(l10n.activityBeginningOfLog, textAlign: TextAlign.center, style: text.labelSmall),
     );
   }
 }
@@ -598,6 +611,7 @@ class _EmptyActivity extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = context.l10n;
     return ListView(
       children: [
         const SizedBox(height: 80),
@@ -620,15 +634,13 @@ class _EmptyActivity extends StatelessWidget {
               ),
               const SizedBox(height: DfSpacing.md),
               Text(
-                filtered ? 'Nothing matches this filter' : 'No activity yet',
+                filtered ? l10n.activityEmptyFilteredTitle : l10n.activityEmptyTitle,
                 textAlign: TextAlign.center,
                 style: text.titleLarge,
               ),
               const SizedBox(height: DfSpacing.xxs),
               Text(
-                filtered
-                    ? 'Try another group or person.'
-                    : 'Every change on this board is recorded here,\nand recent ones can be undone.',
+                filtered ? l10n.activityEmptyFilteredBody : l10n.activityEmptyBody,
                 textAlign: TextAlign.center,
                 style: text.bodySmall,
               ),
@@ -637,7 +649,7 @@ class _EmptyActivity extends StatelessWidget {
                 if (loading)
                   const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                 else
-                  TextButton(onPressed: onLoadMore, child: const Text('Load older activity')),
+                  TextButton(onPressed: onLoadMore, child: Text(l10n.activityLoadOlder)),
               ],
             ]),
           ),

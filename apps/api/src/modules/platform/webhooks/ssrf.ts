@@ -42,7 +42,7 @@ function v4ToInt(ip: string): number {
 
 const BLOCKED_V4_RANGES: Cidr4[] = BLOCKED_V4.map(([base, bits]) => {
   const mask = bits === 0 ? 0 : (0xffffffff << (32 - bits)) >>> 0;
-  return [v4ToInt(base) & mask, mask];
+  return [(v4ToInt(base) & mask) >>> 0, mask];
 });
 
 function isBlockedV4(ip: string): boolean {

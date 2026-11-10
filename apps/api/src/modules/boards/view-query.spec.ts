@@ -316,6 +316,18 @@ describe('matchesRule — people', () => {
     expect(matchesRule(mine, rule('owner', 'is_none_of', ['me']), columns, anon)).toBe(true);
   });
 
+  it('counts team assignment: "me" covers my teams, team ids match directly, teams make a cell non-empty', () => {
+    const TEAM = '44444444-4444-4444-8444-444444444444';
+    const teamOnly = item({ owner: { userIds: [], teamIds: [TEAM] } });
+    const inTeam: QueryContext = { ...ctx, teamIds: [TEAM] };
+    expect(matchesRule(teamOnly, rule('owner', 'is_any_of', ['me']), columns, inTeam)).toBe(true);
+    expect(matchesRule(teamOnly, rule('owner', 'is_none_of', ['me']), columns, inTeam)).toBe(false);
+    expect(matchesRule(teamOnly, rule('owner', 'is_any_of', ['me']), columns, ctx)).toBe(false);
+    expect(matchesRule(teamOnly, rule('owner', 'is_any_of', [TEAM]), columns, ctx)).toBe(true);
+    expect(matchesRule(teamOnly, rule('owner', 'is_empty'), columns, ctx)).toBe(false);
+    expect(displayValue(columns.find((c) => c.id === 'owner')!, teamOnly, { ...ctx, memberNames: { [TEAM]: 'Design' } })).toBe('Design');
+  });
+
   it('treats an empty list as empty', () => {
     expect(matchesRule(nobody, rule('owner', 'is_empty'), columns, ctx)).toBe(true);
     expect(matchesRule(nobody, rule('votes', 'is_empty'), columns, ctx)).toBe(true);

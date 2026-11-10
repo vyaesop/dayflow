@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_avatar.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
@@ -36,6 +37,7 @@ class BatchBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final enabled = count > 0 && !busy;
+    final l10n = context.l10n;
 
     Widget action(String label, IconData icon, VoidCallback? onTap, {bool destructive = false}) {
       final color = destructive
@@ -72,12 +74,12 @@ class BatchBar extends StatelessWidget {
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(children: [
-                  if (onSetStatus != null) action('Set status', Icons.donut_large_rounded, onSetStatus),
-                  if (onAssign != null) action('Assign', Icons.person_add_alt_rounded, onAssign),
-                  action('Move', Icons.drive_file_move_outlined, onMoveToGroup),
-                  action('Duplicate', Icons.copy_rounded, onDuplicate),
-                  action('Archive', Icons.archive_outlined, onArchive),
-                  action('Delete', Icons.delete_outline_rounded, onDelete, destructive: true),
+                  if (onSetStatus != null) action(l10n.boardBatchSetStatus, Icons.donut_large_rounded, onSetStatus),
+                  if (onAssign != null) action(l10n.boardBatchAssign, Icons.person_add_alt_rounded, onAssign),
+                  action(l10n.boardMove, Icons.drive_file_move_outlined, onMoveToGroup),
+                  action(l10n.commonDuplicate, Icons.copy_rounded, onDuplicate),
+                  action(l10n.commonArchive, Icons.archive_outlined, onArchive),
+                  action(l10n.commonDelete, Icons.delete_outline_rounded, onDelete, destructive: true),
                 ]),
               ),
             ),
@@ -95,12 +97,13 @@ class BatchBar extends StatelessWidget {
 
 /// Multi-select of people. Returns the chosen user ids (possibly empty) or
 /// null when dismissed. [includeMe] adds a "Me" entry whose id is `'me'`.
+/// [title] defaults to "People".
 Future<List<String>?> showPeoplePicker(
   BuildContext context, {
   required List<BoardMember> members,
   List<String> selected = const [],
   bool includeMe = false,
-  String title = 'People',
+  String? title,
 }) {
   return showModalBottomSheet<List<String>>(
     context: context,
@@ -110,7 +113,7 @@ Future<List<String>?> showPeoplePicker(
       members: members,
       selected: selected,
       includeMe: includeMe,
-      title: title,
+      title: title ?? context.l10n.boardPeoplePickerTitle,
     ),
   );
 }
@@ -145,6 +148,7 @@ class _PeoplePickerSheetState extends State<_PeoplePickerSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Column(mainAxisSize: MainAxisSize.min, children: [
       Padding(
         padding: const EdgeInsets.all(DfSpacing.md),
@@ -156,8 +160,8 @@ class _PeoplePickerSheetState extends State<_PeoplePickerSheet> {
             CheckboxListTile(
               value: _selected.contains('me'),
               onChanged: (checked) => _toggle('me', checked),
-              title: const Text('Me'),
-              subtitle: const Text('Whoever is looking at the view'),
+              title: Text(l10n.boardPeoplePickerMe),
+              subtitle: Text(l10n.boardPeoplePickerMeSubtitle),
               secondary: const CircleAvatar(
                 radius: 16,
                 backgroundColor: DfColors.primarySubtle,
@@ -166,9 +170,9 @@ class _PeoplePickerSheetState extends State<_PeoplePickerSheet> {
               controlAffinity: ListTileControlAffinity.trailing,
             ),
           if (widget.members.isEmpty && !widget.includeMe)
-            const Padding(
-              padding: EdgeInsets.all(DfSpacing.md),
-              child: Text('No one has been added to this board yet.'),
+            Padding(
+              padding: const EdgeInsets.all(DfSpacing.md),
+              child: Text(l10n.boardPeoplePickerEmpty),
             ),
           for (final member in widget.members)
             CheckboxListTile(
@@ -182,7 +186,7 @@ class _PeoplePickerSheetState extends State<_PeoplePickerSheet> {
       ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: DfSpacing.md, vertical: DfSpacing.sm),
-        child: DfButton(label: 'Done', onPressed: () => Navigator.pop(context, _selected.toList())),
+        child: DfButton(label: l10n.commonDone, onPressed: () => Navigator.pop(context, _selected.toList())),
       ),
     ]);
   }

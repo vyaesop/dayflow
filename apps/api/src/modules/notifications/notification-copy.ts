@@ -9,6 +9,8 @@ interface CopyPayload {
   itemName?: string;
   accountName?: string;
   snippet?: string;
+  /** Automation notifications: the rendered message. */
+  message?: string;
   url?: string;
   failures?: number;
 }
@@ -48,6 +50,13 @@ export function describeNotification(
         subject: `${actor} added you to ${payload.boardName ?? 'a board'}`,
         line: `${actor} added you to the board “${payload.boardName ?? 'a board'}”.`,
       };
+    case 'automation': {
+      const message = payload.message || `Update on “${item}”`;
+      return {
+        subject: message.length > 80 ? `${message.slice(0, 77)}…` : message,
+        line: `${message}${payload.boardName ? ` (automation on ${payload.boardName})` : ''}`,
+      };
+    }
     case 'webhook_disabled':
       return {
         subject: 'A Dayflow webhook was turned off',
