@@ -29,6 +29,7 @@ import '../features/onboarding/done_screen.dart';
 import '../features/onboarding/notifications_screen.dart';
 import '../features/onboarding/onboarding_wizard_screen.dart';
 import '../features/search/search_screen.dart';
+import '../features/settings/org_settings_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/shell/app_shell.dart';
 import '../features/shell/home_shell.dart';
@@ -185,6 +186,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/settings',
             builder: (context, state) => const SettingsScreen(),
+          ),
+          GoRoute(
+            path: '/settings/organisation',
+            builder: (context, state) => const OrgSettingsScreen(),
           ),
 
           StatefulShellRoute.indexedStack(

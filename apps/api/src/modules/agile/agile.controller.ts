@@ -1,4 +1,5 @@
 import { BadRequestException, Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Put, Query, UseGuards } from '@nestjs/common';
+import { RequiresFeature } from '../settings/feature.guard';
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { CurrentAuth } from '../../common/current-auth.decorator';
 import { JwtAuthGuard } from '../../common/jwt-auth.guard';
@@ -37,6 +38,7 @@ function unitOf(raw: string | undefined): ReportUnit {
 @ApiTags('agile')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
+@RequiresFeature('agile')
 @Controller()
 export class AgileController {
   constructor(

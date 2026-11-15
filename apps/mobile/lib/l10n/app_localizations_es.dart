@@ -129,13 +129,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get navSearch => 'Buscar';
 
   @override
-  String get navUpdateFeed => 'Feed de actualizaciones';
+  String navUpdateFeed(String update, String updates, String updateCap) {
+    return 'Feed de $updates';
+  }
 
   @override
   String get navFavorites => 'Favoritos';
 
   @override
-  String get navWorkspaces => 'Espacios de trabajo';
+  String navWorkspaces(String workspacesCap) {
+    return '$workspacesCap';
+  }
 
   @override
   String get navSettings => 'Configuración';
@@ -528,7 +532,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get moreUpdateFeed => 'Feed de actualizaciones';
 
   @override
-  String get moreNewBoard => 'Nuevo tablero';
+  String moreNewBoard(String board) {
+    return 'Nuevo $board';
+  }
 
   @override
   String get moreMembers => 'Miembros e invitaciones';
@@ -778,12 +784,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get boardBackToTable => 'Volver a la tabla';
 
   @override
-  String boardViewSubtitleItems(String view, int count) {
+  String boardViewSubtitleItems(
+    String view,
+    int count,
+    String item,
+    String items,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count elementos',
-      one: '1 elemento',
+      other: '$count $items',
+      one: '1 $item',
     );
     return '$view · $_temp0';
   }
@@ -1170,16 +1181,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get boardTemplateDeleted => 'Plantilla eliminada';
 
   @override
-  String get boardNewBoardTitle => 'Nuevo tablero';
+  String boardNewBoardTitle(String board) {
+    return 'Nuevo $board';
+  }
 
   @override
-  String get boardNameLabel => 'Nombre del tablero';
+  String boardNameLabel(String board, String boardCap) {
+    return 'Nombre del $board';
+  }
 
   @override
   String get boardNameHint => 'p. ej., Seguimiento de campañas';
 
   @override
-  String get boardWorkspaceLabel => 'Espacio de trabajo';
+  String boardWorkspaceLabel(String workspaceCap) {
+    return '$workspaceCap';
+  }
 
   @override
   String get boardPrivacy => 'Privacidad';
@@ -1195,7 +1212,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Guardadas desde tableros de esta cuenta';
 
   @override
-  String get boardCreateBoard => 'Crear tablero';
+  String boardCreateBoard(String board) {
+    return 'Crear $board';
+  }
 
   @override
   String boardTemplateColumnCount(int count) {
@@ -1275,7 +1294,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get boardAddSubitem => 'Añadir subelemento';
+  String boardAddSubitem(String subitem) {
+    return 'Añadir $subitem';
+  }
 
   @override
   String get boardSubitemOptions => 'Opciones del subelemento';
@@ -2041,13 +2062,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get shellCreate => 'Crear';
 
   @override
-  String get shellNewBoard => 'Nuevo tablero';
+  String shellNewBoard(String board) {
+    return 'Nuevo $board';
+  }
 
   @override
   String get shellNewBoardSubtitle => 'Empieza desde cero o usa una plantilla';
 
   @override
-  String get shellSearchSubtitle => 'Busca un tablero o elemento por nombre';
+  String shellSearchSubtitle(String boards, String items) {
+    return 'Busca $boards y $items por nombre';
+  }
 
   @override
   String get shellSearchHint => 'Buscar en todo';
@@ -2062,7 +2087,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get shellSidebarExpand => 'Expandir barra lateral';
 
   @override
-  String get shellNoBoards => 'Aún no hay tableros';
+  String shellNoBoards(String boards) {
+    return 'Aún no hay $boards';
+  }
 
   @override
   String get shellNavigation => 'Navegación principal';
@@ -2116,12 +2143,17 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String boardScreenSubtitle(String context, int count) {
+  String boardScreenSubtitle(
+    String context,
+    int count,
+    String item,
+    String items,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count elementos',
-      one: '1 elemento',
+      other: '$count $items',
+      one: '1 $item',
     );
     return '$context · $_temp0';
   }
@@ -2212,7 +2244,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get boardMenuAddGroup => 'Añadir grupo';
+  String boardMenuAddGroup(String group) {
+    return 'Añadir $group';
+  }
 
   @override
   String get boardMenuAddColumn => 'Añadir columna';
@@ -2282,12 +2316,12 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String boardScreenItemCount(int count) {
+  String boardScreenItemCount(int count, String item, String items) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count elementos',
-      one: '1 elemento',
+      other: '$count $items',
+      one: '1 $item',
     );
     return '$_temp0';
   }
@@ -2381,10 +2415,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'El tablero ahora se puede compartir: solo para miembros';
 
   @override
-  String get boardScreenNewGroup => 'Nuevo grupo';
+  String boardScreenNewGroup(String group) {
+    return 'Nuevo $group';
+  }
 
   @override
-  String get boardScreenGroupName => 'Nombre del grupo';
+  String boardScreenGroupName(String group, String groupCap) {
+    return 'Nombre del $group';
+  }
 
   @override
   String get boardScreenWhichStatus => '¿Qué columna de estado?';
@@ -2444,10 +2482,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get boardScreenNewSubitem => 'Nuevo subelemento';
 
   @override
-  String get boardScreenSubitemName => 'Nombre del subelemento';
+  String boardScreenSubitemName(String subitem, String subitemCap) {
+    return 'Nombre del $subitem';
+  }
 
   @override
-  String get boardScreenNewItem => 'Nuevo elemento';
+  String boardScreenNewItem(String item) {
+    return 'Nuevo $item';
+  }
 
   @override
   String get boardScreenOpenItem => 'Abrir elemento';
@@ -2496,10 +2538,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get boardScreenMoveTo => 'Mover a';
 
   @override
-  String get boardScreenAddItem => 'Añadir elemento';
+  String boardScreenAddItem(String item) {
+    return 'Añadir $item';
+  }
 
   @override
-  String get boardScreenItemName => 'Nombre del elemento';
+  String boardScreenItemName(String item, String itemCap) {
+    return 'Nombre del $item';
+  }
 
   @override
   String get gridItemColumn => 'Elemento';
@@ -2634,7 +2680,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Unos pasos para sacar el máximo partido a Dayflow';
 
   @override
-  String get homeSetupCreateFirstBoard => 'Crea tu primer tablero';
+  String homeSetupCreateFirstBoard(String board) {
+    return 'Crea tu primer $board';
+  }
 
   @override
   String get homeSetupCreateFirstBoardHint =>
@@ -2656,8 +2704,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Prueba Dayflow en tu ordenador';
 
   @override
-  String get homeFavoritesEmptyTitle =>
-      'Marca con estrella los tableros que más usas';
+  String homeFavoritesEmptyTitle(String boards) {
+    return 'Marca con estrella los $boards que más usas';
+  }
 
   @override
   String get homeFavoritesEmptyBody =>
@@ -3476,19 +3525,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get itemTabColumns => 'Columnas';
 
   @override
-  String get itemTabUpdates => 'Actualizaciones';
+  String itemTabUpdates(String updatesCap) {
+    return '$updatesCap';
+  }
 
   @override
-  String itemTabUpdatesCount(int count) {
-    return 'Actualizaciones ($count)';
+  String itemTabUpdatesCount(int count, String updatesCap) {
+    return '$updatesCap ($count)';
   }
 
   @override
   String get itemTabFiles => 'Archivos';
 
   @override
-  String itemTabSubitemsCount(int count) {
-    return 'Subelementos ($count)';
+  String itemTabSubitemsCount(int count, String subitemsCap) {
+    return '$subitemsCap ($count)';
   }
 
   @override
@@ -3554,4 +3605,209 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get itemSetShort => 'Establecer';
+
+  @override
+  String get termWorkspace => 'espacio de trabajo';
+
+  @override
+  String get termWorkspaces => 'espacios de trabajo';
+
+  @override
+  String get termBoard => 'tablero';
+
+  @override
+  String get termBoards => 'tableros';
+
+  @override
+  String get termGroup => 'grupo';
+
+  @override
+  String get termGroups => 'grupos';
+
+  @override
+  String get termItem => 'elemento';
+
+  @override
+  String get termItems => 'elementos';
+
+  @override
+  String get termSubitem => 'subelemento';
+
+  @override
+  String get termSubitems => 'subelementos';
+
+  @override
+  String get termUpdate => 'actualización';
+
+  @override
+  String get termUpdates => 'actualizaciones';
+
+  @override
+  String get orgSettingsTitle => 'Configuración de la organización';
+
+  @override
+  String get orgSettingsEntrySubtitle =>
+      'Marca, terminología, región y funciones';
+
+  @override
+  String get orgReadOnly =>
+      'Solo los administradores pueden cambiar esta configuración.';
+
+  @override
+  String get orgBranding => 'Marca';
+
+  @override
+  String get orgDisplayName => 'Nombre visible';
+
+  @override
+  String get orgLogo => 'Logotipo';
+
+  @override
+  String get orgLogoUpload => 'Subir logotipo';
+
+  @override
+  String get orgLogoRemove => 'Quitar logotipo';
+
+  @override
+  String get orgPrimaryColor => 'Color principal';
+
+  @override
+  String get orgAccentColor => 'Color de acento';
+
+  @override
+  String get orgColorHint => '#RRGGBB, vacío para el predeterminado';
+
+  @override
+  String get orgColorInvalid => 'Usa un color #RRGGBB';
+
+  @override
+  String orgContrastLow(String ratio, String min) {
+    return 'Contraste $ratio:1 con texto blanco, se necesita $min:1';
+  }
+
+  @override
+  String orgContrastOk(String ratio) {
+    return 'Contraste $ratio:1 con texto blanco';
+  }
+
+  @override
+  String get orgLoginMessage => 'Mensaje de la pantalla de inicio de sesión';
+
+  @override
+  String get orgTerminology => 'Terminología';
+
+  @override
+  String get orgTerminologyHint =>
+      'Cambia el nombre de los sustantivos principales para toda la organización. Deja un campo vacío para usar el predeterminado.';
+
+  @override
+  String get orgTerminologyLanguage => 'Términos para';
+
+  @override
+  String get orgSingular => 'Singular';
+
+  @override
+  String get orgPlural => 'Plural';
+
+  @override
+  String get orgLocale => 'Idioma y región';
+
+  @override
+  String get orgDefaultLanguage => 'Idioma predeterminado';
+
+  @override
+  String get orgTimezone => 'Zona horaria';
+
+  @override
+  String get orgTimezoneHint => 'Nombre IANA, p. ej. Africa/Addis_Ababa';
+
+  @override
+  String get orgCalendar => 'Calendario';
+
+  @override
+  String get orgCalendarGregorian => 'Gregoriano';
+
+  @override
+  String get orgCalendarEthiopian => 'Etíope';
+
+  @override
+  String get orgCalendarBoth => 'Ambos';
+
+  @override
+  String get orgWeekStart => 'La semana empieza el';
+
+  @override
+  String get orgWeekMonday => 'Lunes';
+
+  @override
+  String get orgWeekSunday => 'Domingo';
+
+  @override
+  String get orgWeekSaturday => 'Sábado';
+
+  @override
+  String get orgDateFormat => 'Formato de fecha';
+
+  @override
+  String get orgNumberFormat => 'Formato numérico';
+
+  @override
+  String get orgFormatLocale => 'Según el idioma';
+
+  @override
+  String get orgCurrency => 'Moneda predeterminada';
+
+  @override
+  String get orgCurrencyHint => 'Código ISO 4217, p. ej. ETB';
+
+  @override
+  String get orgFeatures => 'Funciones';
+
+  @override
+  String get orgFeaturesHint =>
+      'Los módulos desactivados se ocultan en la app y el servidor los rechaza.';
+
+  @override
+  String get orgFeatureAutomations => 'Automatizaciones';
+
+  @override
+  String get orgFeatureAgile => 'Ágil: sprints e informes';
+
+  @override
+  String get orgFeatureTimeTracking => 'Control de tiempo';
+
+  @override
+  String get orgFeatureFormulas => 'Fórmulas';
+
+  @override
+  String get orgFeaturePublicApi => 'API pública y tokens';
+
+  @override
+  String get orgFeatureWebhooks => 'Webhooks';
+
+  @override
+  String get orgFeatureImportExport => 'Importar y exportar';
+
+  @override
+  String get orgFeatureSso => 'Inicio de sesión único';
+
+  @override
+  String get orgSave => 'Guardar cambios';
+
+  @override
+  String get orgSaved => 'Configuración de la organización guardada';
+
+  @override
+  String get languageAmharic => 'አማርኛ (amárico)';
+
+  @override
+  String get settingsTimezone => 'Zona horaria';
+
+  @override
+  String get settingsCalendarDisplay => 'Calendario';
+
+  @override
+  String settingsFollowOrg(String value) {
+    return 'Predeterminado de la organización ($value)';
+  }
 }

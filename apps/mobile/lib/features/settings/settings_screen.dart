@@ -7,9 +7,11 @@ import '../../core/api/api_client.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/models/models.dart';
+import '../../core/settings/org_settings.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
 import '../../l10n/locale_controller.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/layout/adaptive.dart';
 import '../../ui/widgets/df_avatar.dart';
 import '../../ui/widgets/df_button.dart';
@@ -88,6 +90,40 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  /// Personal time zone; empty follows the organisation's.
+  Future<void> _editTimezone() async {
+    final l10n = context.l10n;
+    final current = context.org.userTimezone ?? '';
+    final value = await promptForText(context, title: l10n.settingsTimezone, initial: current, hint: l10n.orgTimezoneHint);
+    if (value == null || value.trim() == current) return;
+    await _patch({'timezone': value.trim().isEmpty ? null : value.trim()});
+    ref.invalidate(orgSettingsProvider);
+  }
+
+  /// Personal calendar display; "organisation default" clears the override.
+  Future<void> _editCalendar() async {
+    final l10n = context.l10n;
+    final org = context.org;
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          for (final option in const ['', 'gregorian', 'ethiopian', 'both'])
+            ListTile(
+              title: Text(option.isEmpty
+                  ? l10n.settingsFollowOrg(calendarLabel(l10n, org.locale.calendar))
+                  : calendarLabel(l10n, option)),
+              trailing: (org.userCalendar ?? '') == option ? const Icon(Icons.check_rounded) : null,
+              onTap: () => Navigator.pop(sheetContext, option),
+            ),
+        ]),
+      ),
+    );
+    if (picked == null || picked == (org.userCalendar ?? '')) return;
+    await _patch({'calendarDisplay': picked.isEmpty ? null : picked});
+    ref.invalidate(orgSettingsProvider);
   }
 
   Future<void> _editName(Me me) async {
@@ -332,6 +368,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               _EditRow(label: l10n.settingsEmail, value: me.email, onTap: null),
               const Divider(height: 1),
               _EditRow(label: l10n.settingsPassword, value: l10n.settingsChange, onTap: _changePassword),
+              const Divider(height: 1),
+              _EditRow(
+                label: l10n.settingsTimezone,
+                value: context.org.userTimezone ?? l10n.settingsFollowOrg(context.org.locale.timezone),
+                onTap: _editTimezone,
+              ),
+              const Divider(height: 1),
+              _EditRow(
+                label: l10n.settingsCalendarDisplay,
+                value: context.org.userCalendar != null
+                    ? calendarLabel(l10n, context.org.userCalendar!)
+                    : l10n.settingsFollowOrg(calendarLabel(l10n, context.org.locale.calendar)),
+                onTap: _editCalendar,
+              ),
             ]),
           ),
           const SizedBox(height: DfSpacing.md),
@@ -397,6 +447,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 label: l10n.settingsMembers,
                 value: l10n.settingsManage,
                 onTap: () => context.push('/members'),
+              ),
+              const Divider(height: 1),
+              _EditRow(
+                label: l10n.orgSettingsTitle,
+                value: me.account.role == 'admin' ? l10n.settingsManage : '',
+                onTap: () => context.push('/settings/organisation'),
               ),
             ]),
           ),
@@ -518,3 +574,10 @@ class _EditRow extends StatelessWidget {
     );
   }
 }
+
+/// "Gregorian" / "Ethiopian" / "Both".
+String calendarLabel(AppLocalizations l10n, String calendar) => switch (calendar) {
+      'ethiopian' => l10n.orgCalendarEthiopian,
+      'both' => l10n.orgCalendarBoth,
+      _ => l10n.orgCalendarGregorian,
+    };

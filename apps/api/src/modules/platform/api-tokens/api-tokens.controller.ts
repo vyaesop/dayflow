@@ -1,4 +1,5 @@
 import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
+import { RequiresFeature } from '../../settings/feature.guard';
 import { ApiBearerAuth, ApiOperation, ApiProperty, ApiPropertyOptional, ApiQuery, ApiTags } from '@nestjs/swagger';
 import {
   ArrayMaxSize,
@@ -73,6 +74,7 @@ export class CreateApiTokenDto {
 @ApiTags('api tokens')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
+@RequiresFeature('public_api')
 @Controller('api-tokens')
 export class ApiTokensController {
   constructor(private readonly tokens: ApiTokensService) {}

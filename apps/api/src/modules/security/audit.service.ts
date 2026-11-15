@@ -36,6 +36,7 @@ export const AUDIT_ACTIONS = [
   'member.provisioned_jit',
   'account.deletion_scheduled',
   'account.deletion_cancelled',
+  'account.settings_updated',
   'security.policy_updated',
   'sso.config_updated',
   'sso.config_deleted',

@@ -7,6 +7,7 @@ import '../../core/auth/auth_controller.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/widgets/df_avatar.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
@@ -56,7 +57,7 @@ class _KanbanScreenState extends ConsumerState<KanbanScreen> {
             children: [
               Text(board.name, maxLines: 1, overflow: TextOverflow.ellipsis),
               Text(
-                l10n.boardViewSubtitleItems(view?.name ?? l10n.boardViewTypeKanban, board.itemCount),
+                l10n.boardViewSubtitleItems(view?.name ?? l10n.boardViewTypeKanban, board.itemCount, context.term.item.one, context.term.item.many),
                 style: text.labelSmall,
               ),
             ],

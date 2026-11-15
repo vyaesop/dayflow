@@ -5,6 +5,7 @@ import '../../core/models/models.dart';
 import '../../core/theme/motion.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import 'cell_editors.dart' show cellChip;
 
 /// "N subitems · M done" toggle shown on a parent row.
@@ -253,7 +254,7 @@ class SubitemRows extends StatelessWidget {
               child: Row(children: [
                 const Icon(Icons.add_rounded, size: 16, color: DfColors.textTertiary),
                 const SizedBox(width: DfSpacing.xs),
-                Text(context.l10n.boardAddSubitem, style: text.bodySmall),
+                Text(context.l10n.boardAddSubitem(context.term.subitem.one), style: text.bodySmall),
               ]),
             ),
           ),

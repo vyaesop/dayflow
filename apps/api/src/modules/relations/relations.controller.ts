@@ -1,4 +1,5 @@
 import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import { RequiresFeature } from '../settings/feature.guard';
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import { Inject } from '@nestjs/common';
@@ -77,6 +78,7 @@ export class RelationsController {
   // ----------------------------------------------------------- formulas
 
   @Get('formulas/functions')
+  @RequiresFeature('formulas')
   @ApiOperation({ summary: 'The formula functions with their arity, for editors' })
   functions() {
     return Object.entries(FUNCTIONS).map(([name, spec]) => ({
@@ -89,6 +91,7 @@ export class RelationsController {
   }
 
   @Post('boards/:id/formulas/validate')
+  @RequiresFeature('formulas')
   @ApiOperation({ summary: 'Check a formula against this board without saving it (400 with the error, or its canonical form and type)' })
   async validateFormula(@CurrentAuth() auth: AuthContext, @Param('id', ParseUUIDPipe) boardId: string, @Body() dto: ValidateFormulaDto) {
     await this.ctx.visibleBoard(auth, boardId);
@@ -110,6 +113,7 @@ export class RelationsController {
   // ----------------------------------------------------- time tracking
 
   @Get('items/:id/columns/:columnId/time-entries')
+  @RequiresFeature('time_tracking')
   @ApiOperation({ summary: 'Time entries of one time tracking cell, oldest first, plus its value' })
   listEntries(
     @CurrentAuth() auth: AuthContext,
@@ -120,18 +124,21 @@ export class RelationsController {
   }
 
   @Post('items/:id/columns/:columnId/timer/start')
+  @RequiresFeature('time_tracking')
   @ApiOperation({ summary: 'Start your timer on this item (409 when it is already running)' })
   startTimer(@CurrentAuth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Param('columnId', ParseUUIDPipe) columnId: string) {
     return this.time.start(auth, id, columnId);
   }
 
   @Post('items/:id/columns/:columnId/timer/stop')
+  @RequiresFeature('time_tracking')
   @ApiOperation({ summary: 'Stop your running timer on this item (409 when none is running)' })
   stopTimer(@CurrentAuth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Param('columnId', ParseUUIDPipe) columnId: string) {
     return this.time.stop(auth, id, columnId);
   }
 
   @Post('items/:id/columns/:columnId/time-entries')
+  @RequiresFeature('time_tracking')
   @ApiOperation({ summary: 'Add a manual time entry (start + end or duration, optional note)' })
   addEntry(
     @CurrentAuth() auth: AuthContext,
@@ -143,12 +150,14 @@ export class RelationsController {
   }
 
   @Patch('time-entries/:id')
+  @RequiresFeature('time_tracking')
   @ApiOperation({ summary: 'Edit a time entry (owner, board owners, admins)' })
   updateEntry(@CurrentAuth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateTimeEntryDto) {
     return this.time.update(auth, id, dto);
   }
 
   @Delete('time-entries/:id')
+  @RequiresFeature('time_tracking')
   @ApiOperation({ summary: 'Delete a time entry (owner, board owners, admins)' })
   deleteEntry(@CurrentAuth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string) {
     return this.time.remove(auth, id);

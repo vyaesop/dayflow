@@ -1,4 +1,4 @@
-import { BadRequestException, Inject, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, Logger, Optional, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { and, eq, gt, isNull, lt, or, sql } from 'drizzle-orm';
 import { createHash } from 'node:crypto';
@@ -9,6 +9,7 @@ import { EventsService } from '../events/events.service';
 import { AuditService } from '../security/audit.service';
 import { MemberProvisioningService } from '../security/member-provisioning.service';
 import { SessionService, type AuthSession } from '../auth/session.service';
+import { SettingsService } from '../settings/settings.service';
 import { emailDomain } from './domain-verification';
 import { OidcError, pkceChallenge, randomToken } from './oidc';
 import { OidcService } from './oidc.service';
@@ -68,6 +69,7 @@ export class SsoLoginService {
     private readonly events: EventsService,
     private readonly audit: AuditService,
     config: ConfigService<Env, true>,
+    @Optional() private readonly settings?: SettingsService,
   ) {
     this.returnUrls = config
       .get('SSO_RETURN_URLS', { infer: true })
@@ -84,6 +86,8 @@ export class SsoLoginService {
     if (!domain) return { sso: false };
     const conn = await this.configs.connectionForDomain(domain);
     if (!conn?.enabled) return { sso: false };
+    // The organisation switched the SSO module off: fall back to its other login methods.
+    if (this.settings && !(await this.settings.isEnabled(conn.accountId, 'sso'))) return { sso: false };
 
     const returnTo = this.validateReturnTo(input.returnTo);
     if (input.clientChallenge !== undefined && !/^[A-Za-z0-9_-]{43}$/.test(input.clientChallenge)) {

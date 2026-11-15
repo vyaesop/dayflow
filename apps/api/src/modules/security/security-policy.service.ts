@@ -2,7 +2,7 @@ import { BadRequestException, ForbiddenException, Inject, Injectable } from '@ne
 import { JwtService } from '@nestjs/jwt';
 import { eq, inArray } from 'drizzle-orm';
 import { Database, DRIZZLE } from '../../db/db.module';
-import { accountSecurityPolicies, ssoConnections, userMfa } from '../../db/schema';
+import { accountSecurityPolicies, accountSettings, ssoConnections, userMfa } from '../../db/schema';
 import type { AuthContext, MfaChallengePayload } from '../../common/auth-context';
 import { AuditService } from './audit.service';
 import { canonicalizeCidrList, ipAllowed, normalizeIp } from './cidr';
@@ -111,10 +111,23 @@ export class SecurityPolicyService {
   async ssoEnforcement(accountIds: string[]): Promise<Map<string, SsoEnforcement>> {
     if (accountIds.length === 0) return new Map();
     const rows = await this.db
-      .select({ accountId: ssoConnections.accountId, enabled: ssoConnections.enabled, enforce: ssoConnections.enforce })
+      .select({
+        accountId: ssoConnections.accountId,
+        enabled: ssoConnections.enabled,
+        enforce: ssoConnections.enforce,
+        features: accountSettings.features,
+      })
       .from(ssoConnections)
+      .leftJoin(accountSettings, eq(accountSettings.accountId, ssoConnections.accountId))
       .where(inArray(ssoConnections.accountId, accountIds));
-    return new Map(rows.map((r) => [r.accountId, { enabled: r.enabled, enforce: r.enabled && r.enforce }]));
+    // An organisation that switched the SSO module off is never SSO-enforced (no lock-out).
+    const ssoOn = (features: unknown) => (features as Record<string, unknown> | null)?.sso !== false;
+    return new Map(
+      rows.map((r) => {
+        const enabled = r.enabled && ssoOn(r.features);
+        return [r.accountId, { enabled, enforce: enabled && r.enforce }];
+      }),
+    );
   }
 
   /**

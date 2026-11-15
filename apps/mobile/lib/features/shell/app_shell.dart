@@ -7,6 +7,7 @@ import '../../core/models/models.dart';
 import '../../core/theme/motion.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/layout/breakpoints.dart';
 import '../../ui/layout/keyboard.dart';
 import '../../ui/widgets/df_avatar.dart';
@@ -31,7 +32,8 @@ class ShellDestination {
   final String path;
   final IconData icon;
   final IconData selectedIcon;
-  final String Function(AppLocalizations l10n) label;
+  /// Built per context so organisation nouns (context.term) apply.
+  final String Function(BuildContext context) label;
 
   /// Other path prefixes that highlight this destination.
   final List<String> alsoMatches;
@@ -47,31 +49,31 @@ final shellDestinations = <ShellDestination>[
     path: '/home',
     icon: Icons.home_outlined,
     selectedIcon: Icons.home_rounded,
-    label: (l10n) => l10n.navHome,
+    label: (c) => c.l10n.navHome,
   ),
   ShellDestination(
     path: '/my-work',
     icon: Icons.work_outline_rounded,
     selectedIcon: Icons.work_rounded,
-    label: (l10n) => l10n.navMyWork,
+    label: (c) => c.l10n.navMyWork,
   ),
   ShellDestination(
     path: '/notifications',
     icon: Icons.notifications_none_rounded,
     selectedIcon: Icons.notifications_rounded,
-    label: (l10n) => l10n.navNotifications,
+    label: (c) => c.l10n.navNotifications,
   ),
   ShellDestination(
     path: '/search',
     icon: Icons.search_rounded,
     selectedIcon: Icons.search_rounded,
-    label: (l10n) => l10n.navSearch,
+    label: (c) => c.l10n.navSearch,
   ),
   ShellDestination(
     path: '/feed',
     icon: Icons.dynamic_feed_outlined,
     selectedIcon: Icons.dynamic_feed_rounded,
-    label: (l10n) => l10n.navUpdateFeed,
+    label: (c) => c.l10n.navUpdateFeed(c.term.update.one, c.term.update.many, c.term.update.oneCap),
   ),
 ];
 
@@ -79,7 +81,7 @@ final _moreDestination = ShellDestination(
   path: '/more',
   icon: Icons.more_horiz_rounded,
   selectedIcon: Icons.more_horiz_rounded,
-  label: (l10n) => l10n.navMore,
+  label: (c) => c.l10n.navMore,
   alsoMatches: const ['/members', '/support', '/archive'],
 );
 
@@ -87,7 +89,7 @@ final _settingsDestination = ShellDestination(
   path: '/settings',
   icon: Icons.settings_outlined,
   selectedIcon: Icons.settings_rounded,
-  label: (l10n) => l10n.navSettings,
+  label: (c) => c.l10n.navSettings,
 );
 
 /// Chrome around every signed-in page, chosen by window size:
@@ -200,7 +202,7 @@ class _RailLayout extends StatelessWidget {
                               NavigationRailDestination(
                                 icon: Icon(d.icon),
                                 selectedIcon: Icon(d.selectedIcon),
-                                label: Text(d.label(l10n)),
+                                label: Text(d.label(context)),
                               ),
                           ],
                         ),
@@ -301,11 +303,11 @@ class DfSidebar extends ConsumerWidget {
             height: 56,
             child: Row(children: [
               const SizedBox(width: DfSpacing.md + 4),
-              const DfLogoMark(size: 24),
+              DfOrgLogo(logoUrl: context.org.branding.logoUrl, size: 24),
               if (!collapsed) ...[
                 const SizedBox(width: DfSpacing.xs),
                 Expanded(
-                  child: Text(l10n.appTitle, maxLines: 1, overflow: TextOverflow.clip, style: text.titleMedium),
+                  child: Text(context.org.branding.displayName ?? l10n.appTitle, maxLines: 1, overflow: TextOverflow.clip, style: text.titleMedium),
                 ),
               ] else
                 const Spacer(),
@@ -316,7 +318,7 @@ class DfSidebar extends ConsumerWidget {
             child: _SidebarTile(
               key: const ValueKey('sidebar-new-board'),
               icon: Icons.add_rounded,
-              label: l10n.shellNewBoard,
+              label: l10n.shellNewBoard(context.term.board.one),
               collapsed: collapsed,
               emphasized: true,
               onTap: () => context.push('/boards-new'),
@@ -331,7 +333,7 @@ class DfSidebar extends ConsumerWidget {
                   _SidebarTile(
                     key: ValueKey('sidebar-${d.path}'),
                     icon: d.matches(location) ? d.selectedIcon : d.icon,
-                    label: d.label(l10n),
+                    label: d.label(context),
                     collapsed: collapsed,
                     selected: d.matches(location),
                     onTap: () => goToDestination(context, d.path),
@@ -352,7 +354,7 @@ class DfSidebar extends ConsumerWidget {
                 _SidebarTile(
                   key: ValueKey('sidebar-${d.path}'),
                   icon: d.matches(location) ? d.selectedIcon : d.icon,
-                  label: d.label(l10n),
+                  label: d.label(context),
                   collapsed: collapsed,
                   selected: d.matches(location),
                   onTap: () => goToDestination(context, d.path),
@@ -383,7 +385,7 @@ class DfSidebar extends ConsumerWidget {
         _SectionLabel(l10n.navFavorites),
         for (final board in favorites) _BoardTile(board: board, location: location, keyPrefix: 'fav'),
       ],
-      _SectionLabel(l10n.navWorkspaces),
+      _SectionLabel(l10n.navWorkspaces(context.term.workspace.manyCap)),
       for (final workspace in workspaces) _WorkspaceSection(workspace: workspace, location: location),
     ];
   }
@@ -443,7 +445,7 @@ class _WorkspaceSectionState extends State<_WorkspaceSection> {
                   if (workspace.boards.isEmpty)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(DfSpacing.sm + 4, DfSpacing.xxs, DfSpacing.sm, DfSpacing.xs),
-                      child: Text(context.l10n.shellNoBoards, style: Theme.of(context).textTheme.bodySmall),
+                      child: Text(context.l10n.shellNoBoards(context.term.board.many), style: Theme.of(context).textTheme.bodySmall),
                     ),
                   for (final board in workspace.boards)
                     _BoardTile(board: board, location: widget.location, keyPrefix: 'ws'),

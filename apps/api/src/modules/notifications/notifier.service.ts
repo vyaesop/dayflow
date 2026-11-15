@@ -1,9 +1,10 @@
-import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, Logger, OnModuleInit, Optional } from '@nestjs/common';
 import { and, eq, isNull } from 'drizzle-orm';
 import { Database, DRIZZLE, type Executor } from '../../db/db.module';
 import { notificationPrefs, notifications, userProfiles, users } from '../../db/schema';
 import { JobsService } from '../events/jobs.service';
 import { MailService } from '../mail/mail.service';
+import { SettingsService } from '../settings/settings.service';
 import { describeNotification } from './notification-copy';
 
 export interface NotificationInput {
@@ -35,6 +36,7 @@ export class NotifierService implements OnModuleInit {
     @Inject(DRIZZLE) private readonly db: Database,
     private readonly mail: MailService,
     private readonly jobs: JobsService,
+    @Optional() private readonly settings?: SettingsService,
   ) {}
 
   onModuleInit(): void {
@@ -63,6 +65,7 @@ export class NotifierService implements OnModuleInit {
     const [row] = await this.db
       .select({
         id: notifications.id,
+        accountId: notifications.accountId,
         type: notifications.type,
         actorUserId: notifications.actorUserId,
         payload: notifications.payload,
@@ -96,7 +99,9 @@ export class NotifierService implements OnModuleInit {
     if (!copy) return;
 
     // Throws on provider failure → the job is retried with backoff.
-    await this.mail.sendNotificationEmail(row.email, copy.subject, copy.line);
+    // Sent in the organisation's name and colours (Settings → Branding).
+    const brand = (await this.settings?.brandFor(row.accountId)) ?? undefined;
+    await this.mail.sendNotificationEmail(row.email, copy.subject, copy.line, brand);
     await this.db
       .update(notifications)
       .set({ emailSentAt: new Date() })

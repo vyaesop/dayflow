@@ -8,6 +8,7 @@ import '../../core/models/models.dart';
 import '../../core/theme/motion.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/widgets/df_avatar.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
@@ -171,8 +172,8 @@ class HomeScreen extends ConsumerWidget {
 }
 
 /// Localized title of an onboarding step (`SetupStep.label` is English-only).
-String setupStepLabel(AppLocalizations l10n, String step) => switch (step) {
-      'create_first_board' => l10n.homeSetupCreateFirstBoard,
+String setupStepLabel(AppLocalizations l10n, String step, Terms terms) => switch (step) {
+      'create_first_board' => l10n.homeSetupCreateFirstBoard(terms.board.one),
       'get_started_basics' => l10n.homeSetupGetStartedBasics,
       'unlock_full_experience' => l10n.homeSetupUnlockFullExperience,
       _ => step,
@@ -222,7 +223,7 @@ class _SetupCard extends ConsumerWidget {
                 const SizedBox(width: DfSpacing.xs),
                 Expanded(
                   child: Text(
-                    setupStepLabel(l10n, step.step),
+                    setupStepLabel(l10n, step.step, context.term),
                     style: step.done
                         ? text.bodyMedium?.copyWith(
                             color: DfColors.textTertiary,
@@ -273,7 +274,7 @@ class _FavoritesSection extends ConsumerWidget {
               const Icon(Icons.star_border_rounded, color: Colors.white, size: 30),
               const SizedBox(height: DfSpacing.xs),
               Text(
-                l10n.homeFavoritesEmptyTitle,
+                l10n.homeFavoritesEmptyTitle(context.term.board.many),
                 style: text.titleMedium?.copyWith(color: Colors.white),
               ),
               const SizedBox(height: DfSpacing.xxs),
@@ -326,7 +327,7 @@ class _WorkspacesSection extends StatelessWidget {
         Row(children: [
           const Icon(Icons.workspaces_outlined, size: 20, color: DfColors.textSecondary),
           const SizedBox(width: DfSpacing.xxs),
-          Text(context.l10n.navWorkspaces, style: Theme.of(context).textTheme.titleMedium),
+          Text(context.l10n.navWorkspaces(context.term.workspace.manyCap), style: Theme.of(context).textTheme.titleMedium),
         ]),
         const SizedBox(height: DfSpacing.xs),
         for (final workspace in workspaces) ...[

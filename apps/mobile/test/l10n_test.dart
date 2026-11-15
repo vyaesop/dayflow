@@ -45,7 +45,10 @@ void main() {
         final en = template[key];
         final other = arb[key];
         if (en is! String || other is! String) continue;
-        if (!_placeholders(other).containsAll(_placeholders(en).where((p) => !_icuKeywords.contains(p)))) {
+        // Terminology nouns may take another form per language ("{boardCap} name" /
+        // "Nombre del {board}"): any form of the same noun counts.
+        if (!_placeholders(other).map(_nounFamily).toSet().containsAll(
+            _placeholders(en).where((p) => !_icuKeywords.contains(p)).map(_nounFamily))) {
           mismatched.add(key);
         }
       }
@@ -93,3 +96,9 @@ void main() {
 
 /// Words inside `{x, plural, =1{...} other{...}}` that the regex can catch.
 const _icuKeywords = {'other', 'zero', 'one', 'two', 'few', 'many'};
+
+/// `boardsCap`, `boards`, `boardCap` → `board`; other placeholders unchanged.
+String _nounFamily(String placeholder) {
+  final m = RegExp(r'^(workspace|board|group|item|subitem|update)s?(Cap)?$').firstMatch(placeholder);
+  return m == null ? placeholder : m.group(1)!;
+}

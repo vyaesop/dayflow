@@ -278,7 +278,7 @@ class _BoardGridState extends ConsumerState<_BoardGrid> {
 
   Future<void> _addBelow(_ItemGridRow row) async {
     final l10n = context.l10n;
-    final name = await promptForText(context, title: l10n.boardScreenNewItem, hint: l10n.boardScreenItemName);
+    final name = await promptForText(context, title: l10n.boardScreenNewItem(context.term.item.one), hint: l10n.boardScreenItemName(context.term.item.one, context.term.item.oneCap));
     if (name == null || name.isEmpty || !mounted) return;
     await _guard(
       context,

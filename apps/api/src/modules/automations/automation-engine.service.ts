@@ -1,4 +1,5 @@
-import { HttpException, Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { HttpException, Inject, Injectable, Logger, OnModuleInit, Optional } from '@nestjs/common';
+import { SettingsService } from '../settings/settings.service';
 import { and, desc, eq, gte, inArray, ne, sql } from 'drizzle-orm';
 import { Database, DRIZZLE, type Executor } from '../../db/db.module';
 import { itemIsLive } from '../../db/live';
@@ -102,7 +103,13 @@ export class AutomationEngine implements OnModuleInit {
     private readonly itemWrites: ItemWritesService,
     private readonly itemsService: ItemsService,
     private readonly notifier: NotifierService,
+    @Optional() private readonly settings?: SettingsService,
   ) {}
+
+  /** The organisation switched automations off (Settings → Features): rules stay, nothing fires. */
+  private async switchedOff(accountId: string): Promise<boolean> {
+    return !!this.settings && !(await this.settings.isEnabled(accountId, 'automations'));
+  }
 
   onModuleInit(): void {
     this.events.subscribe(
@@ -145,6 +152,7 @@ export class AutomationEngine implements OnModuleInit {
   /** Fan-out: one run job per rule whose trigger this event fires, plus date-arrives scheduling. */
   async dispatch(event: DomainEvent): Promise<void> {
     if (!event.boardId) return;
+    if (await this.switchedOff(event.accountId)) return;
     const triggerTypes: string[] = [...(EVENT_TRIGGERS[event.type] ?? [])];
     const schedulesDates = event.type === 'cell.changed' || event.type === 'item.created';
     if (schedulesDates) triggerTypes.push('date_arrives');
@@ -283,6 +291,7 @@ export class AutomationEngine implements OnModuleInit {
    * resumes after the last completed action.
    */
   async execute(rule: RuleRow, occurrence: Occurrence, job?: JobContext): Promise<void> {
+    if (await this.switchedOff(rule.accountId)) return;
     const [claimed] = await this.db
       .insert(automationRuns)
       .values({

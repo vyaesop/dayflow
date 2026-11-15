@@ -14,6 +14,7 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
+import { RequiresFeature } from '../settings/feature.guard';
 import { ApiBearerAuth, ApiOperation, ApiProperty, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import {
@@ -210,6 +211,7 @@ export class SsoLoginController {
 @ApiTags('sso')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
+@RequiresFeature('sso')
 @Controller('admin/sso')
 export class SsoAdminController {
   constructor(private readonly configs: SsoConfigService) {}

@@ -6,9 +6,11 @@ import 'package:intl/intl.dart';
 import 'app/router.dart';
 import 'core/errors/error_reporting.dart';
 import 'core/realtime/realtime_client.dart';
+import 'core/settings/org_settings.dart';
 import 'core/theme/theme.dart';
 import 'l10n/l10n.dart';
 import 'l10n/locale_controller.dart';
+import 'l10n/terminology.dart';
 
 // Every uncaught error (framework, platform, zone) is logged in debug and
 // forwarded to the reporter configured by --dart-define=SENTRY_DSN.
@@ -54,11 +56,15 @@ class _DayflowAppState extends ConsumerState<DayflowApp> {
   Widget build(BuildContext context) {
     final router = ref.watch(routerProvider);
     final locale = ref.watch(appLocaleProvider);
+    // Loaded at session start; branding, nouns and feature flags apply app-wide.
+    final org = ref.watch(orgSettingsProvider).valueOrNull ?? OrgSettings.defaults;
+    final primary = org.branding.primary;
+    final accent = org.branding.accent;
     return MaterialApp.router(
       onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,
-      theme: dayflowLightTheme(),
-      darkTheme: dayflowDarkTheme(),
+      theme: dayflowLightTheme(primary: primary, accent: accent),
+      darkTheme: dayflowDarkTheme(primary: primary, accent: accent),
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
@@ -66,7 +72,7 @@ class _DayflowAppState extends ConsumerState<DayflowApp> {
       builder: (context, child) {
         // `intl` formatters without an explicit locale follow the app's.
         Intl.defaultLocale = context.localeTag;
-        return child ?? const SizedBox.shrink();
+        return OrgScope(settings: org, child: child ?? const SizedBox.shrink());
       },
     );
   }

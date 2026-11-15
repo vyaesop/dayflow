@@ -1,4 +1,5 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import { RequiresFeature } from '../../settings/feature.guard';
 import { ApiBearerAuth, ApiOperation, ApiProperty, ApiPropertyOptional, ApiQuery, ApiTags } from '@nestjs/swagger';
 import {
   ArrayMaxSize,
@@ -76,6 +77,7 @@ export class UpdateWebhookDto {
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
 @ApiTokenScope('webhooks:write')
+@RequiresFeature('webhooks')
 @Controller('webhooks')
 export class WebhooksController {
   constructor(private readonly webhooks: WebhooksService) {}
