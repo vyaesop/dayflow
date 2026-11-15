@@ -58,8 +58,9 @@ defaults filled in, plus the caller's own overrides. API tokens need
 | | `currency` | ISO 4217 (`ETB`) | `USD` |
 | features | each flag | boolean | `true` |
 
-The calendar setting is stored and exposed only. Ethiopian calendar
-conversion and display are separate work.
+`calendar` drives Ethiopian-calendar display, pickers, date presets, report
+roll-ups and the `ET*` formula functions; dates are always stored Gregorian.
+See [ethiopian-calendar.md](ethiopian-calendar.md).
 
 ## `PATCH /account/settings` (admin)
 
@@ -140,6 +141,10 @@ back on restores the module as it was.
 * **Agile reports:** day buckets (cumulative flow, created vs resolved,
   cycle-time range) and the default "last 30 days" window use the
   organisation's time zone.
+* **Date presets** (saved views, `POST /boards/:id/items/query`, exports):
+  resolve in the requester's effective calendar (`ethiopian`/`both` → EC
+  months, quarters and years), the organisation's `weekStart`, and the
+  user's or organisation's time zone when one is set.
 * **Notification emails:** the subject is prefixed `[<displayName>]` and the
   header shows the organisation's name, logo and primary colour.
 

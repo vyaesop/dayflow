@@ -51,6 +51,15 @@ export interface QueryContext {
    * matches items assigned to one of them ("assigned to me" counts teams).
    */
   teamIds?: string[];
+  /**
+   * How date presets resolve for the requester (see common/ethiopian-calendar):
+   * `ethiopian` makes "this month" the current EC month (Pagume included),
+   * quarters/years EC ones. Default Gregorian, weeks from Monday, process-local day.
+   */
+  calendar?: 'gregorian' | 'ethiopian';
+  weekStart?: 'monday' | 'sunday' | 'saturday';
+  /** IANA zone that decides "today"; absent = the API process's local day. */
+  timeZone?: string;
 }
 
 export interface StatusLabel {

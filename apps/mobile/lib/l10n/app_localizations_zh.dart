@@ -3653,4 +3653,66 @@ class AppLocalizationsZh extends AppLocalizations {
   String settingsFollowOrg(String value) {
     return '组织默认值（$value）';
   }
+
+  @override
+  String get datePresetThisQuarter => '本季度';
+
+  @override
+  String get datePresetLastQuarter => '上季度';
+
+  @override
+  String get datePresetNextQuarter => '下季度';
+
+  @override
+  String get datePresetThisYear => '今年';
+
+  @override
+  String get datePresetLastYear => '去年';
+
+  @override
+  String get datePresetNextYear => '明年';
+
+  @override
+  String get datePresetThisEfy => '本财年 (EFY)';
+
+  @override
+  String get datePresetLastEfy => '上一财年 (EFY)';
+
+  @override
+  String get datePresetNextEfy => '下一财年 (EFY)';
+
+  @override
+  String get datePresetThisEfyQuarter => '本 EFY 季度';
+
+  @override
+  String get datePresetLastEfyQuarter => '上一 EFY 季度';
+
+  @override
+  String get datePresetNextEfyQuarter => '下一 EFY 季度';
+
+  @override
+  String get ecClockDay => '白天';
+
+  @override
+  String get ecClockNight => '夜间';
+
+  @override
+  String get ecPickerChooseMonth => '选择月份';
+
+  @override
+  String get ecPickerPreviousMonth => '上个月';
+
+  @override
+  String get ecPickerNextMonth => '下个月';
+
+  @override
+  String get ecPickerPreviousYear => '上一年';
+
+  @override
+  String get ecPickerNextYear => '下一年';
+
+  @override
+  String ecPickerGregorianHint(String date) {
+    return '公历：$date';
+  }
 }

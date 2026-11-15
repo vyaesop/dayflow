@@ -11,7 +11,6 @@
 library;
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../../core/models/models.dart';
 import '../../../l10n/l10n.dart';
@@ -214,7 +213,7 @@ Comparable<Object>? peopleSortKey(BoardItem item, BoardColumn column, ViewContex
 DateRangeSummary dateRangeSummary(String from, String to, String? locale) {
   String label(String ymd) {
     final parsed = DateTime.tryParse(ymd);
-    return parsed == null ? ymd : DateFormat.MMMd(locale).format(parsed);
+    return parsed == null ? ymd : formatCompactDay(parsed, locale: locale);
   }
   return DateRangeSummary(from: from, to: to, formatted: from == to ? label(from) : '${label(from)} – ${label(to)}');
 }

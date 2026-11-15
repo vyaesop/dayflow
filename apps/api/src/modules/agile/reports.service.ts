@@ -10,6 +10,7 @@ import {
   daysBetween,
   distribution,
   flowTimes,
+  groupDaysByPeriod,
   sprintSeries,
   velocitySummary,
   type ItemTimeline,
@@ -19,6 +20,7 @@ import {
   type VelocityEntry,
 } from './reports';
 import { doneLabelsOf } from './workflow';
+import { fiscalPeriodOf } from '../../common/ethiopian-calendar';
 import { SettingsService } from '../settings/settings.service';
 import { localDateIn, zonedTimeToUtc } from '../automations/automation-time';
 
@@ -114,12 +116,16 @@ export class ReportsService {
       .where(and(eq(sprints.boardId, boardId), eq(sprints.state, 'closed')))
       .orderBy(desc(sprints.completedAt))
       .limit(Math.min(Math.max(limit, 1), 50));
+    // Ethiopian-calendar organisations get each sprint's EFY quarter for grouping.
+    const calendar = (await this.settings?.calendarFor(auth.accountId)) === 'ethiopian' ? 'ethiopian' : null;
+    const tz = calendar ? await this.tz(auth.accountId) : null;
     const entries: VelocityEntry[] = [];
     for (const sprint of rows.reverse()) {
       let cache = sprint.report as SprintReportCache | null;
       if (cache?.version !== 1) cache = await this.computeSprintReport(this.db, sprint, sprint.completedAt ?? new Date());
       const series = cache[unit];
       entries.push({
+        ...(calendar && sprint.completedAt ? { period: fiscalPeriodOf(localDateIn(sprint.completedAt, tz!), calendar) } : {}),
         sprintId: sprint.id,
         name: sprint.name,
         startedAt: sprint.startedAt?.toISOString() ?? null,
@@ -233,7 +239,7 @@ export class ReportsService {
   }
 
   /** Items created vs resolved (moved into a done label from a not-done one) per day, with the open trend. */
-  async createdVsResolved(auth: AuthContext, boardId: string, query: { from?: string; to?: string; columnId?: string }) {
+  async createdVsResolved(auth: AuthContext, boardId: string, query: { from?: string; to?: string; columnId?: string; groupBy?: 'day' | 'month' | 'quarter' }) {
     await this.ctx.visibleBoard(auth, boardId);
     const column = await this.reportColumn(boardId, query.columnId);
     const tz = await this.tz(auth.accountId);
@@ -280,7 +286,11 @@ export class ReportsService {
         cumulativeResolved: resolvedTotal,
       };
     });
-    return { columnId: column.id, from, to, doneLabelIds: done, totals: { created: createdTotal, resolved: resolvedTotal }, days };
+    const base = { columnId: column.id, from, to, doneLabelIds: done, totals: { created: createdTotal, resolved: resolvedTotal }, days };
+    if (query.groupBy !== 'month' && query.groupBy !== 'quarter') return base;
+    // Ethiopian-calendar organisations roll up by EC month / EFY quarter.
+    const calendar = (await this.settings?.calendarFor(auth.accountId)) ?? 'gregorian';
+    return { ...base, calendar, groupBy: query.groupBy, periods: groupDaysByPeriod(days, calendar, query.groupBy) };
   }
 
   // ---------------------------------------------------------------- shared

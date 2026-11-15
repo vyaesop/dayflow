@@ -17,6 +17,7 @@ import { objectKey, STORAGE_DRIVER, type StorageDriver } from '../../files/stora
 import { ViewsService } from '../../views/views.service';
 import { memberAuth } from '../member-auth';
 import { platformConfig } from '../platform-config';
+import { SettingsService } from '../../settings/settings.service';
 
 export const EXPORT_QUEUE = 'exports.run';
 export const EXPORT_CLEANUP_QUEUE = 'exports.cleanup';
@@ -70,6 +71,7 @@ export class XlsxExportService implements OnModuleInit {
     private readonly boardAccess: BoardAccessService,
     private readonly events: EventsService,
     private readonly jobs: JobsService,
+    private readonly settings: SettingsService,
   ) {}
 
   onModuleInit(): void {
@@ -212,7 +214,11 @@ export class XlsxExportService implements OnModuleInit {
     ]);
     // Column permissions: hidden columns (and their cells) never reach the file.
     const hidden = redactor.hidden(boardId);
-    const ctx: QueryContext = { userId: auth.userId, now: new Date(), memberNames: { ...teamNames, ...memberNames }, teamIds: board.me.teamIds };
+    const ctx: QueryContext = {
+      userId: auth.userId,
+      now: new Date(),
+      ...(await this.settings.presetOptionsFor(auth.accountId, auth.userId)),
+      memberNames: { ...teamNames, ...memberNames }, teamIds: board.me.teamIds };
     const columns: QueryColumn[] = board.columns.filter((c) => !hidden.has(c.id)).map((c) => ({ id: c.id, type: c.type, title: c.title, settings: c.settings, position: c.position, scope: c.scope }));
     const itemColumns = visibleColumns(columns, config, 'items');
     const subColumns = visibleColumns(columns, config, 'subitems');

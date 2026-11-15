@@ -7,6 +7,7 @@ import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
 import '../../ui/widgets/df_avatar.dart';
 import '../../ui/widgets/df_button.dart';
+import '../../ui/widgets/df_date_picker.dart';
 import '../../ui/widgets/df_misc.dart';
 import '../../ui/widgets/df_text_field.dart';
 import '../../l10n/l10n.dart';
@@ -53,14 +54,15 @@ String? validatePhone(String raw, {AppLocalizations? l10n}) {
   return RegExp(r'\d').hasMatch(value) ? null : t.cellPhoneInvalid;
 }
 
-/// "Jan 3 – Mar 9"; falls back to the raw strings when they do not parse.
-/// [locale] (e.g. `context.localeTag`) localizes the month names.
-String formatTimelineLabel(String from, String to, {String? locale}) {
+/// "Jan 3 – Mar 9" ("Tir 25 – Megabit 30" in the Ethiopian calendar); falls
+/// back to the raw strings when they do not parse. [locale] (e.g.
+/// `context.localeTag`) localizes the month names; [prefs] defaults to
+/// [CalendarPrefs.current].
+String formatTimelineLabel(String from, String to, {String? locale, CalendarPrefs? prefs}) {
   final a = DateTime.tryParse(from);
   final b = DateTime.tryParse(to);
   if (a == null || b == null) return '$from – $to';
-  final f = DateFormat.MMMd(locale);
-  return '${f.format(a)} – ${f.format(b)}';
+  return '${formatCompactDay(a, locale: locale, prefs: prefs)} – ${formatCompactDay(b, locale: locale, prefs: prefs)}';
 }
 
 /// "★★★☆☆" — [rating] filled stars out of [max].
@@ -143,7 +145,7 @@ Future<CellEditResult> editDateCell(CellEditRequest r) async {
   final existing = current?['date'] as String?;
   final existingTime = current?['time'] as String?;
   final initial = existing != null ? DateTime.tryParse(existing) : null;
-  final picked = await showDatePicker(
+  final picked = await showDfDatePicker(
     context: context,
     initialDate: initial ?? DateTime.now(),
     firstDate: DateTime(2000),
@@ -898,7 +900,7 @@ class _TimelineEditorState extends State<_TimelineEditor> {
   String? _error;
 
   Future<void> _pick({required bool start}) async {
-    final picked = await showDatePicker(
+    final picked = await showDfDatePicker(
       context: context,
       initialDate: (start ? _from : (_to ?? _from)) ?? DateTime.now(),
       firstDate: DateTime(2000),
@@ -1201,7 +1203,7 @@ Widget? timelineCellChip(CellChipRequest r) {
   if (DateTime.tryParse(from) == null || DateTime.tryParse(to) == null) return null;
   return _MetaChip(
     icon: Icons.date_range_rounded,
-    label: formatTimelineLabel(from, to, locale: r.context.localeTag),
+    label: formatTimelineLabel(from, to, locale: r.context.localeTag, prefs: CalendarPrefs.of(r.context)),
   );
 }
 

@@ -112,6 +112,13 @@ Text functions count Unicode code points (`LEN("🚀") = 1`, combining marks cou
 | `ADD_DAYS(date, n)` | |
 | `YEAR`, `MONTH`, `DAY`, `WEEKNUM` | WEEKNUM is ISO-8601 |
 | `DATEVALUE(text)` | `YYYY-MM-DD` or `YYYY-MM-DD[T ]HH:mm[:ss]`, else `#VALUE!` |
+| `ETDATE(date[, style])` | the date in the Ethiopian calendar as text: `"Megabit 22, 2018"`; style `"translit"` (default), `"geez"` (`"መጋቢት 22, 2018"`) or `"english"` (approximate Gregorian month name); other styles → `#VALUE!` |
+| `ETYEAR(date)`, `ETMONTH(date)`, `ETDAY(date)` | Ethiopian year, month (1–13; 13 = Pagume) and day |
+| `EFY(date)` | Ethiopian fiscal year (Hamle 1 – Sene 30), numbered by the EC year it ends in: `EFY("2024-07-08")` = 2017 |
+
+The Ethiopian functions read the stored (Gregorian) date's calendar day; they
+work the same whatever the organisation's calendar setting. See
+[ethiopian-calendar.md](ethiopian-calendar.md).
 
 ## Save-time validation
 

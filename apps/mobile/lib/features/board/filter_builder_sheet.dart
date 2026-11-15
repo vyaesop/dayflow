@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_button.dart';
+import '../../ui/widgets/df_date_picker.dart';
 import 'batch_bar.dart' show showPeoplePicker;
 import 'cell_editors.dart' show promptForText;
 import 'columns_sheet.dart' show columnTypeIcon;
@@ -97,7 +97,7 @@ String _choiceLabel(BoardColumn? column, String id) {
 
 String _dateLabel(String ymd, String? locale) {
   final parsed = DateTime.tryParse(ymd);
-  return parsed == null ? ymd : DateFormat.MMMd(locale).format(parsed);
+  return parsed == null ? ymd : formatCompactDay(parsed, locale: locale);
 }
 
 List<String> _asList(Object? value) {
@@ -666,7 +666,7 @@ class _DateValueEditor extends StatelessWidget {
             title: Text(isSpecific ? _dateLabel(current!, locale) : l10n.filterSheetPickSpecificDay),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () async {
-              final picked = await showDatePicker(
+              final picked = await showDfDatePicker(
                 context: context,
                 initialDate: (isSpecific ? DateTime.tryParse(current!) : null) ?? DateTime.now(),
                 firstDate: DateTime(2000),
@@ -701,7 +701,7 @@ class _BetweenEditorState extends State<_BetweenEditor> {
 
   Future<void> _pick(bool isFrom) async {
     final existing = isFrom ? _from : _to;
-    final picked = await showDatePicker(
+    final picked = await showDfDatePicker(
       context: context,
       initialDate: (existing == null ? null : DateTime.tryParse(existing)) ?? DateTime.now(),
       firstDate: DateTime(2000),

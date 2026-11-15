@@ -10,6 +10,7 @@ import 'dart:ui' show Locale;
 
 import 'package:intl/intl.dart';
 
+import '../../core/calendar/ethiopian_calendar.dart';
 import '../../core/models/models.dart';
 import '../../l10n/l10n.dart';
 import 'column_types/column_type_definition.dart';
@@ -333,6 +334,18 @@ const datePresets = [
   'this_month',
   'last_month',
   'next_month',
+  'this_quarter',
+  'last_quarter',
+  'next_quarter',
+  'this_year',
+  'last_year',
+  'next_year',
+  'this_efy',
+  'last_efy',
+  'next_efy',
+  'this_efy_quarter',
+  'last_efy_quarter',
+  'next_efy_quarter',
   'past',
   'future',
 ];
@@ -351,6 +364,18 @@ String datePresetLabel(String preset, {AppLocalizations? l10n}) {
     'this_month' => t.datePresetThisMonth,
     'last_month' => t.datePresetLastMonth,
     'next_month' => t.datePresetNextMonth,
+    'this_quarter' => t.datePresetThisQuarter,
+    'last_quarter' => t.datePresetLastQuarter,
+    'next_quarter' => t.datePresetNextQuarter,
+    'this_year' => t.datePresetThisYear,
+    'last_year' => t.datePresetLastYear,
+    'next_year' => t.datePresetNextYear,
+    'this_efy' => t.datePresetThisEfy,
+    'last_efy' => t.datePresetLastEfy,
+    'next_efy' => t.datePresetNextEfy,
+    'this_efy_quarter' => t.datePresetThisEfyQuarter,
+    'last_efy_quarter' => t.datePresetLastEfyQuarter,
+    'next_efy_quarter' => t.datePresetNextEfyQuarter,
     'past' => t.datePresetPast,
     'future' => t.datePresetFuture,
     _ => preset,
@@ -361,34 +386,58 @@ String datePresetLabel(String preset, {AppLocalizations? l10n}) {
 String formatYmd(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-/// Resolves a preset to an inclusive `YYYY-MM-DD` range in the local calendar
-/// of [now]. Weeks start on Monday. A value that is not a preset is treated
-/// as a literal date and becomes a one-day range.
-({String from, String to}) resolveDateRange(String preset, DateTime now) {
-  final today = DateTime(now.year, now.month, now.day);
-  DateTime day(int offset) => DateTime(today.year, today.month, today.day + offset);
-  ({String from, String to}) range(DateTime a, DateTime b) => (from: formatYmd(a), to: formatYmd(b));
-  ({String from, String to}) week(int weekOffset) {
-    final monday = day(-(today.weekday - DateTime.monday) + weekOffset * 7);
-    return range(monday, DateTime(monday.year, monday.month, monday.day + 6));
+/// Resolves a preset to an inclusive `YYYY-MM-DD` range for the calendar day
+/// of [now] — the twin of the API's `resolveDateRange`. Weeks start on
+/// [weekStart] (`monday`/`sunday`/`saturday`). With [calendar] `ethiopian`
+/// months, quarters and years are Ethiopian (Pagume is its own month; Q4 =
+/// Sene–Pagume). `*_efy*` presets are Ethiopian fiscal years/quarters for
+/// every calendar. A value that is not a preset is treated as a literal date
+/// and becomes a one-day range.
+({String from, String to}) resolveDateRange(String preset, DateTime now, {String calendar = 'gregorian', String weekStart = 'monday'}) {
+  final today = dateTimeToJdn(now);
+  final ec = calendar == 'ethiopian';
+  JdnRange gcMonths(int delta, int months) {
+    final gc = jdnToGc(today);
+    final index = gc.year * 12 + ((gc.month - 1) ~/ months) * months + delta * months;
+    final year = (index / 12).floor();
+    final from = gcToJdn(CalDate(year, index - year * 12 + 1, 1));
+    final next = index + months;
+    final nextYear = (next / 12).floor();
+    return JdnRange(from, gcToJdn(CalDate(nextYear, next - nextYear * 12 + 1, 1)) - 1);
   }
-  ({String from, String to}) month(int monthOffset) {
-    final first = DateTime(today.year, today.month + monthOffset, 1);
-    return range(first, DateTime(first.year, first.month + 1, 0));
+  JdnRange week(int delta) {
+    final w = weekRange(today, weekStart);
+    return JdnRange(w.from + 7 * delta, w.to + 7 * delta);
   }
+  JdnRange month(int delta) => ec ? ecMonthRange(today, delta) : gcMonths(delta, 1);
+  JdnRange quarter(int delta) => ec ? ecQuarterRange(today, delta) : gcMonths(delta, 3);
+  JdnRange year(int delta) => ec ? ecYearRange(today, delta) : gcMonths(delta, 12);
+  ({String from, String to}) day(int offset) => JdnRange(today + offset, today + offset).iso;
 
   return switch (preset) {
-    'today' => range(today, today),
-    'yesterday' => range(day(-1), day(-1)),
-    'tomorrow' => range(day(1), day(1)),
-    'this_week' => week(0),
-    'last_week' => week(-1),
-    'next_week' => week(1),
-    'this_month' => month(0),
-    'last_month' => month(-1),
-    'next_month' => month(1),
-    'past' => (from: '0001-01-01', to: formatYmd(day(-1))),
-    'future' => (from: formatYmd(day(1)), to: '9999-12-31'),
+    'today' => day(0),
+    'yesterday' => day(-1),
+    'tomorrow' => day(1),
+    'this_week' => week(0).iso,
+    'last_week' => week(-1).iso,
+    'next_week' => week(1).iso,
+    'this_month' => month(0).iso,
+    'last_month' => month(-1).iso,
+    'next_month' => month(1).iso,
+    'this_quarter' => quarter(0).iso,
+    'last_quarter' => quarter(-1).iso,
+    'next_quarter' => quarter(1).iso,
+    'this_year' => year(0).iso,
+    'last_year' => year(-1).iso,
+    'next_year' => year(1).iso,
+    'this_efy' => efyRange(efyOfJdn(today)).iso,
+    'last_efy' => efyRange(efyOfJdn(today) - 1).iso,
+    'next_efy' => efyRange(efyOfJdn(today) + 1).iso,
+    'this_efy_quarter' => efyQuarterRangeOf(today).iso,
+    'last_efy_quarter' => efyQuarterRangeOf(today, -1).iso,
+    'next_efy_quarter' => efyQuarterRangeOf(today, 1).iso,
+    'past' => (from: '0001-01-01', to: jdnToIso(today - 1)),
+    'future' => (from: jdnToIso(today + 1), to: '9999-12-31'),
     _ => (from: preset, to: preset),
   };
 }
@@ -404,9 +453,12 @@ class ViewContext {
     this.memberNames = const {},
     this.groupIdByItemId = const {},
     this.indexByItemId = const {},
+    this.calendar = 'gregorian',
+    this.weekStart = 'monday',
   });
 
-  factory ViewContext.forBoard(BoardDetail board, {String? meUserId, DateTime? now}) {
+  factory ViewContext.forBoard(BoardDetail board, {String? meUserId, DateTime? now, CalendarPrefs? calendar}) {
+    final prefs = calendar ?? CalendarPrefs.current;
     final groupIds = <String, String>{};
     for (final group in board.groups) {
       for (final item in group.items) {
@@ -422,6 +474,8 @@ class ViewContext {
       memberNames: {for (final m in board.members) m.userId: m.fullName},
       groupIdByItemId: groupIds,
       indexByItemId: autoNumberIndex(board),
+      calendar: prefs.presetCalendar,
+      weekStart: prefs.weekStart,
     );
   }
 
@@ -436,6 +490,12 @@ class ViewContext {
 
   /// itemId → 1-based position among top-level items (`auto_number`).
   final Map<String, int> indexByItemId;
+
+  /// How date presets resolve: `gregorian` or `ethiopian` (EC months …).
+  final String calendar;
+
+  /// `monday` / `sunday` / `saturday`.
+  final String weekStart;
 }
 
 /// Top-level items in board order (groups then positions as delivered).
@@ -542,13 +602,13 @@ bool matchesRule(BoardItem item, FilterRule rule, List<BoardColumn> columns, Vie
       if (op == 'is_between') {
         final bounds = _betweenBounds(rule.value);
         if (bounds == null) return false;
-        final from = resolveDateRange(bounds.$1, ctx.now).from;
-        final to = resolveDateRange(bounds.$2, ctx.now).to;
+        final from = resolveDateRange(bounds.$1, ctx.now, calendar: ctx.calendar, weekStart: ctx.weekStart).from;
+        final to = resolveDateRange(bounds.$2, ctx.now, calendar: ctx.calendar, weekStart: ctx.weekStart).to;
         return date.compareTo(from) >= 0 && date.compareTo(to) <= 0;
       }
       final preset = rule.value?.toString();
       if (preset == null || preset.isEmpty) return false;
-      final range = resolveDateRange(preset, ctx.now);
+      final range = resolveDateRange(preset, ctx.now, calendar: ctx.calendar, weekStart: ctx.weekStart);
       return switch (op) {
         'is' => date.compareTo(range.from) >= 0 && date.compareTo(range.to) <= 0,
         'is_before' => date.compareTo(range.from) < 0,

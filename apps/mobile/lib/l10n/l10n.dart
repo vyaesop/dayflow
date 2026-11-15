@@ -1,8 +1,11 @@
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
+import '../core/calendar/calendar_prefs.dart';
+import '../core/calendar/ethiopian_calendar.dart';
 import 'app_localizations.dart';
 
+export '../core/calendar/calendar_prefs.dart' show CalendarPrefs;
 export 'app_localizations.dart';
 
 /// Languages the app ships translations for, in picker order. The codes are
@@ -45,20 +48,34 @@ Locale? supportedLocaleFor(String? code) {
 /// over hand-built patterns like `DateFormat('MMM d')`, which hard-code the
 /// English field order.
 abstract final class DfFormat {
-  /// "Mar 4" / "4 mar" / "3月4日".
-  static String monthDay(BuildContext context, DateTime date) => DateFormat.MMMd(context.localeTag).format(date);
+  /// "Mar 4" / "4 mar" / "3月4日"; "Meskerem 12" in the Ethiopian calendar,
+  /// "Meskerem 12 · Sep 22" in `both`.
+  static String monthDay(BuildContext context, DateTime date) =>
+      formatMonthDay(date, locale: context.localeTag, prefs: CalendarPrefs.of(context));
 
-  /// "Mar 4, 2026" / "4 mar 2026" / "2026年3月4日".
-  static String date(BuildContext context, DateTime date) => DateFormat.yMMMd(context.localeTag).format(date);
+  /// "Mar 4, 2026" / "4 mar 2026" / "2026年3月4日"; "Meskerem 12, 2017" in the
+  /// Ethiopian calendar, "Meskerem 12, 2017 · Sep 22, 2024" in `both`.
+  static String date(BuildContext context, DateTime date) =>
+      formatFullDate(date, locale: context.localeTag, prefs: CalendarPrefs.of(context));
 
-  /// Month day, adding the year only when it is not the current one.
+  /// Month day, adding the year only when it is not the current one (the
+  /// current EC year in the Ethiopian calendar).
   static String shortDate(BuildContext context, DateTime date, {DateTime? now}) {
     final today = now ?? DateTime.now();
-    return date.year == today.year ? monthDay(context, date) : DfFormat.date(context, date);
+    final prefs = CalendarPrefs.of(context);
+    final sameYear = prefs.ethiopian ? ecOfDateTime(date).year == ecOfDateTime(today).year : date.year == today.year;
+    return sameYear ? monthDay(context, date) : DfFormat.date(context, date);
   }
 
-  /// "March 2026" / "marzo de 2026" / "2026年3月".
-  static String monthYear(BuildContext context, DateTime date) => DateFormat.yMMMM(context.localeTag).format(date);
+  /// "March 2026" / "marzo de 2026" / "2026年3月"; "Meskerem 2017" (the EC
+  /// month of [date]) in the Ethiopian calendar.
+  static String monthYear(BuildContext context, DateTime date) {
+    if (CalendarPrefs.of(context).ethiopian) {
+      final ec = ecOfDateTime(date);
+      return ecMonthYear(ec.year, ec.month, locale: context.localeTag);
+    }
+    return DateFormat.yMMMM(context.localeTag).format(date);
+  }
 
   /// "Mon" / "lun" / "周一".
   static String weekdayShort(BuildContext context, DateTime date) => DateFormat.E(context.localeTag).format(date);
@@ -66,9 +83,18 @@ abstract final class DfFormat {
   /// "3:05 PM" / "15:05".
   static String time(BuildContext context, DateTime date) => DateFormat.jm(context.localeTag).format(date);
 
-  /// "Mar 4, 3:05 PM".
-  static String dateTime(BuildContext context, DateTime date) =>
-      DateFormat.MMMd(context.localeTag).add_jm().format(date);
+  /// "Mar 4, 3:05 PM" ("Meskerem 12, 3:05 PM" in the Ethiopian calendar).
+  static String dateTime(BuildContext context, DateTime date) {
+    if (!CalendarPrefs.of(context).ethiopian) return DateFormat.MMMd(context.localeTag).add_jm().format(date);
+    return '${ecMonthDay(date, locale: context.localeTag)}, ${time(context, date)}';
+  }
+
+  /// Ethiopian clock time: "1:30 (day)" for 07:30. Optional; [time] stays the default.
+  static String ethiopianTime(BuildContext context, DateTime date) {
+    final t = toEthiopianTime(date.hour, date.minute);
+    final l10n = context.l10n;
+    return '${t.hour}:${t.minute.toString().padLeft(2, '0')} ${t.night ? l10n.ecClockNight : l10n.ecClockDay}';
+  }
 
   /// Grouped number: "12,345.5" / "12.345,5".
   static String number(BuildContext context, num value, {int? decimals}) {
@@ -108,4 +134,31 @@ abstract final class DfFormat {
     if (delta.inDays < 7) return l10n.timeDaysShort(delta.inDays);
     return shortDate(context, at, now: now);
   }
+}
+
+// ------------------------------------------------------ calendar-aware helpers
+
+/// [DfFormat.monthDay] without a BuildContext ([prefs] defaults to [CalendarPrefs.current]).
+String formatMonthDay(DateTime date, {String? locale, CalendarPrefs? prefs}) {
+  final p = prefs ?? CalendarPrefs.current;
+  final gc = DateFormat.MMMd(locale).format(date);
+  if (!p.ethiopian) return gc;
+  final ec = ecMonthDay(date, locale: locale);
+  return p.both ? '$ec · $gc' : ec;
+}
+
+/// [DfFormat.date] without a BuildContext ([prefs] defaults to [CalendarPrefs.current]).
+String formatFullDate(DateTime date, {String? locale, CalendarPrefs? prefs}) {
+  final p = prefs ?? CalendarPrefs.current;
+  final gc = DateFormat.yMMMd(locale).format(date);
+  if (!p.ethiopian) return gc;
+  final ec = ecFullDate(date, locale: locale);
+  return p.both ? '$ec · $gc' : ec;
+}
+
+/// A compact day label for ranges and chips: "Mar 4" or "Meskerem 12" (no
+/// secondary Gregorian label, to keep "from – to" short).
+String formatCompactDay(DateTime date, {String? locale, CalendarPrefs? prefs}) {
+  final p = prefs ?? CalendarPrefs.current;
+  return p.ethiopian ? ecMonthDay(date, locale: locale) : DateFormat.MMMd(locale).format(date);
 }

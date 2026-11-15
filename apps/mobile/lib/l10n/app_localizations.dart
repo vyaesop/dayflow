@@ -6161,6 +6161,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Organisation default ({value})'**
   String settingsFollowOrg(String value);
+
+  /// No description provided for @datePresetThisQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'This quarter'**
+  String get datePresetThisQuarter;
+
+  /// No description provided for @datePresetLastQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'Last quarter'**
+  String get datePresetLastQuarter;
+
+  /// No description provided for @datePresetNextQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'Next quarter'**
+  String get datePresetNextQuarter;
+
+  /// No description provided for @datePresetThisYear.
+  ///
+  /// In en, this message translates to:
+  /// **'This year'**
+  String get datePresetThisYear;
+
+  /// No description provided for @datePresetLastYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Last year'**
+  String get datePresetLastYear;
+
+  /// No description provided for @datePresetNextYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Next year'**
+  String get datePresetNextYear;
+
+  /// Date filter preset: the current Ethiopian fiscal year (Hamle 1 – Sene 30). Keep the EFY abbreviation.
+  ///
+  /// In en, this message translates to:
+  /// **'This fiscal year (EFY)'**
+  String get datePresetThisEfy;
+
+  /// No description provided for @datePresetLastEfy.
+  ///
+  /// In en, this message translates to:
+  /// **'Last fiscal year (EFY)'**
+  String get datePresetLastEfy;
+
+  /// No description provided for @datePresetNextEfy.
+  ///
+  /// In en, this message translates to:
+  /// **'Next fiscal year (EFY)'**
+  String get datePresetNextEfy;
+
+  /// No description provided for @datePresetThisEfyQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'This EFY quarter'**
+  String get datePresetThisEfyQuarter;
+
+  /// No description provided for @datePresetLastEfyQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'Last EFY quarter'**
+  String get datePresetLastEfyQuarter;
+
+  /// No description provided for @datePresetNextEfyQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'Next EFY quarter'**
+  String get datePresetNextEfyQuarter;
+
+  /// No description provided for @ecClockDay.
+  ///
+  /// In en, this message translates to:
+  /// **'day'**
+  String get ecClockDay;
+
+  /// No description provided for @ecClockNight.
+  ///
+  /// In en, this message translates to:
+  /// **'night'**
+  String get ecClockNight;
+
+  /// No description provided for @ecPickerChooseMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose month'**
+  String get ecPickerChooseMonth;
+
+  /// No description provided for @ecPickerPreviousMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get ecPickerPreviousMonth;
+
+  /// No description provided for @ecPickerNextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get ecPickerNextMonth;
+
+  /// No description provided for @ecPickerPreviousYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous year'**
+  String get ecPickerPreviousYear;
+
+  /// No description provided for @ecPickerNextYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Next year'**
+  String get ecPickerNextYear;
+
+  /// Secondary Gregorian date under the Ethiopian date picker selection.
+  ///
+  /// In en, this message translates to:
+  /// **'Gregorian: {date}'**
+  String ecPickerGregorianHint(String date);
 }
 
 class _AppLocalizationsDelegate

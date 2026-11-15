@@ -3778,4 +3778,66 @@ class AppLocalizationsEn extends AppLocalizations {
   String settingsFollowOrg(String value) {
     return 'Organisation default ($value)';
   }
+
+  @override
+  String get datePresetThisQuarter => 'This quarter';
+
+  @override
+  String get datePresetLastQuarter => 'Last quarter';
+
+  @override
+  String get datePresetNextQuarter => 'Next quarter';
+
+  @override
+  String get datePresetThisYear => 'This year';
+
+  @override
+  String get datePresetLastYear => 'Last year';
+
+  @override
+  String get datePresetNextYear => 'Next year';
+
+  @override
+  String get datePresetThisEfy => 'This fiscal year (EFY)';
+
+  @override
+  String get datePresetLastEfy => 'Last fiscal year (EFY)';
+
+  @override
+  String get datePresetNextEfy => 'Next fiscal year (EFY)';
+
+  @override
+  String get datePresetThisEfyQuarter => 'This EFY quarter';
+
+  @override
+  String get datePresetLastEfyQuarter => 'Last EFY quarter';
+
+  @override
+  String get datePresetNextEfyQuarter => 'Next EFY quarter';
+
+  @override
+  String get ecClockDay => 'day';
+
+  @override
+  String get ecClockNight => 'night';
+
+  @override
+  String get ecPickerChooseMonth => 'Choose month';
+
+  @override
+  String get ecPickerPreviousMonth => 'Previous month';
+
+  @override
+  String get ecPickerNextMonth => 'Next month';
+
+  @override
+  String get ecPickerPreviousYear => 'Previous year';
+
+  @override
+  String get ecPickerNextYear => 'Next year';
+
+  @override
+  String ecPickerGregorianHint(String date) {
+    return 'Gregorian: $date';
+  }
 }

@@ -169,14 +169,22 @@ describe('view compiler ≡ applyView (differential)', () => {
     carol = await addMember(alice, 'member');
   });
 
-  const boards = [
+  const boards: Array<{ label: string; items: number; emptiness: number; calendar?: 'ethiopian'; weekStart?: 'sunday' }> = [
     { label: 'dense board', items: 180, emptiness: 0.25 },
     { label: 'sparse board', items: 90, emptiness: 0.7 },
+    // The requester sees the Ethiopian calendar: month/quarter/year presets are
+    // EC ones (Pagume its own month) and weeks start on the org's Sunday.
+    { label: 'ethiopian-calendar board', items: 120, emptiness: 0.3, calendar: 'ethiopian', weekStart: 'sunday' },
   ];
 
   for (const [index, spec] of boards.entries()) {
     it(`${spec.label}: ${CONFIGS_PER_BOARD} random configs agree (seed ${SEED + index})`, { timeout: 600_000 }, async () => {
       const rng = new Rng(SEED + index);
+      if (spec.calendar) {
+        expectStatus(await alice.call('PATCH', '/v1/me', { calendarDisplay: spec.calendar }), 200);
+        expectStatus(await alice.call('PATCH', '/v1/account/settings', { locale: { weekStart: spec.weekStart } }), 200);
+      }
+      const presetCtx = spec.calendar ? { calendar: spec.calendar, weekStart: spec.weekStart } : {};
       const fx = await buildBoard(alice, [bob, carol], rng, { items: spec.items, emptiness: spec.emptiness });
       const board = expectStatus(await alice.call<BoardJson>('GET', `/v1/boards/${fx.boardId}`), 200).body;
       const columns: QueryColumn[] = board.columns.map((c) => ({ ...c }));
@@ -205,7 +213,7 @@ describe('view compiler ≡ applyView (differential)', () => {
       for (let n = 0; n < CONFIGS_PER_BOARD; n++) {
         const config = validateViewConfig(randomConfig(rng, fx, columns), columns, fx.groupIds);
         const groupId = rng.chance(0.2) ? rng.pick(fx.groupIds) : undefined;
-        const applied = applyView(groups, config, columns, { userId: alice.userId, now: new Date(), memberNames });
+        const applied = applyView(groups, config, columns, { userId: alice.userId, now: new Date(), memberNames, ...presetCtx });
         const scoped = groupId ? applied.filter((g) => g.id === groupId) : applied;
         const expected = scoped.flatMap((g) => g.items.map((i) => i.id));
 
@@ -227,6 +235,10 @@ describe('view compiler ≡ applyView (differential)', () => {
       expect(nonEmpty).toBeGreaterThan(CONFIGS_PER_BOARD * 0.4);
       expect(partial).toBeGreaterThan(CONFIGS_PER_BOARD * 0.2);
       expect(sorted).toBeGreaterThan(CONFIGS_PER_BOARD * 0.2);
+      if (spec.calendar) {
+        expectStatus(await alice.call('PATCH', '/v1/me', { calendarDisplay: null }), 200);
+        expectStatus(await alice.call('PATCH', '/v1/account/settings', { locale: { weekStart: null } }), 200);
+      }
     });
   }
 });

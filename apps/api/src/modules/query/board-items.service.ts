@@ -34,6 +34,7 @@ import {
   type KeyValue,
   type ViewSqlRefs,
 } from './view-sql';
+import { SettingsService } from '../settings/settings.service';
 
 export const DEFAULT_PAGE_SIZE = 100;
 export const MAX_PAGE_SIZE = 500;
@@ -118,6 +119,7 @@ export class BoardItemsService {
     private readonly capabilities: QueryCapabilitiesService,
     private readonly boardAccess: BoardAccessService,
     private readonly relations: RelationsService,
+    private readonly settings: SettingsService,
   ) {}
 
   async page(auth: AuthContext, boardId: string, query: BoardItemsQuery): Promise<BoardItemsPage> {
@@ -155,6 +157,8 @@ export class BoardItemsService {
     const queryCtx: QueryContext = {
       userId: auth.userId,
       now: new Date(),
+      // Date presets follow the requester's calendar (EC months, EFY …), week start and zone.
+      ...(await this.settings.presetOptionsFor(auth.accountId, auth.userId)),
       // Board members, the same names the CSV export sorts people by.
       memberNames: Object.fromEntries(memberRows.map((m) => [m.userId, m.fullName])),
       // "me" in a People filter also matches the caller's teams.
