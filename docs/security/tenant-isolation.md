@@ -72,7 +72,8 @@ production — see [DEPLOY.md](../../DEPLOY.md#database-roles-and-row-level-secu
   `domain_events`, `feedback`, `notifications`, `api_tokens`, `webhooks`,
   `board_imports`, `board_exports`, `item_links`, `audit_log`,
   `account_security_policies`, `account_settings`, `sso_connections`, `sso_domains`,
-  `sso_login_states`, `scim_tokens`, `scim_external_ids` (+ `accounts`,
+  `sso_login_states`, `scim_tokens`, `scim_external_ids`, `installed_packs`
+  (migration 0015) (+ `accounts`,
   `templates`).
 - Tables that got a denormalised `account_id` (backfilled, `NOT NULL`, set by
   a `BEFORE INSERT OR UPDATE OF <parent key>` trigger from the parent, so

@@ -6430,6 +6430,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Gregorian: {date}'**
   String ecPickerGregorianHint(String date);
+
+  /// No description provided for @packsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Solution packs'**
+  String get packsTitle;
+
+  /// No description provided for @packsEntrySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Install, upgrade and export ready-made setups'**
+  String get packsEntrySubtitle;
+
+  /// No description provided for @packsAdminOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only admins can manage solution packs.'**
+  String get packsAdminOnly;
+
+  /// No description provided for @packsTabGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get packsTabGallery;
+
+  /// No description provided for @packsTabInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed'**
+  String get packsTabInstalled;
+
+  /// No description provided for @packsTabExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get packsTabExport;
+
+  /// No description provided for @packsTemplateBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Template'**
+  String get packsTemplateBadge;
+
+  /// No description provided for @packsVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String packsVersion(String version);
+
+  /// No description provided for @packsNounCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 {one}} other{{count} {many}}}'**
+  String packsNounCount(int count, String one, String many);
+
+  /// No description provided for @packsColumnCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 column} other{{count} columns}}'**
+  String packsColumnCount(int count);
+
+  /// No description provided for @packsViewCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 view} other{{count} views}}'**
+  String packsViewCount(int count);
+
+  /// No description provided for @packsAutomationCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 automation} other{{count} automations}}'**
+  String packsAutomationCount(int count);
+
+  /// No description provided for @packsWorkflowCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 workflow} other{{count} workflows}}'**
+  String packsWorkflowCount(int count);
+
+  /// No description provided for @packsTeamCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 team} other{{count} teams}}'**
+  String packsTeamCount(int count);
+
+  /// No description provided for @packsFolderCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 folder} other{{count} folders}}'**
+  String packsFolderCount(int count);
+
+  /// No description provided for @packsPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get packsPreview;
+
+  /// No description provided for @packsInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get packsInstall;
+
+  /// No description provided for @packsUpgradeTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to {version}'**
+  String packsUpgradeTo(String version);
+
+  /// No description provided for @packsImportFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Install from file…'**
+  String get packsImportFile;
+
+  /// No description provided for @packsInvalidFile.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a solution pack.'**
+  String get packsInvalidFile;
+
+  /// No description provided for @packsPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Install {name}?'**
+  String packsPreviewTitle(String name);
+
+  /// No description provided for @packsUpgradeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade {name} from {from} to {to}?'**
+  String packsUpgradeTitle(String name, String from, String to);
+
+  /// No description provided for @packsWillCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Will create'**
+  String get packsWillCreate;
+
+  /// No description provided for @packsNothingNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing new to add.'**
+  String get packsNothingNew;
+
+  /// No description provided for @packsMissingFeatures.
+  ///
+  /// In en, this message translates to:
+  /// **'Switched off in this organisation: {features}. Turn them on in Organisation settings first.'**
+  String packsMissingFeatures(String features);
+
+  /// No description provided for @packsConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'A {noun} named “{name}” already exists.'**
+  String packsConflict(String noun, String name);
+
+  /// No description provided for @packsRenameOnConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Create with a new name instead'**
+  String get packsRenameOnConflict;
+
+  /// No description provided for @packsRenamedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be created as “{name}”.'**
+  String packsRenamedTo(String name);
+
+  /// No description provided for @packsIncludeSampleItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Add sample {items}'**
+  String packsIncludeSampleItems(String items);
+
+  /// No description provided for @packsSettingsChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes organisation settings: {sections}'**
+  String packsSettingsChange(String sections);
+
+  /// No description provided for @packsUpgradeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'An upgrade only adds what is new. Everything you changed, and all your data, stays as it is.'**
+  String get packsUpgradeNote;
+
+  /// No description provided for @packsSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted since the last install, not recreated: {list}'**
+  String packsSkipped(String list);
+
+  /// No description provided for @packsInstalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing…'**
+  String get packsInstalling;
+
+  /// No description provided for @packsInstalledToast.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} installed'**
+  String packsInstalledToast(String name);
+
+  /// No description provided for @packsNoneInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'No packs installed yet.'**
+  String get packsNoneInstalled;
+
+  /// No description provided for @packsInstalledOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed {date}'**
+  String packsInstalledOn(String date);
+
+  /// No description provided for @packsUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date'**
+  String get packsUpToDate;
+
+  /// No description provided for @packsExportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose {workspaces} and {boards} to package as a pack another organisation can install. People, files and links between {items} are not included.'**
+  String packsExportHint(String workspaces, String boards, String items);
+
+  /// No description provided for @packsExportName.
+  ///
+  /// In en, this message translates to:
+  /// **'Pack name'**
+  String get packsExportName;
+
+  /// No description provided for @packsExportVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get packsExportVersion;
+
+  /// No description provided for @packsExportIncludeItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Include {items}'**
+  String packsExportIncludeItems(String items);
+
+  /// No description provided for @packsExportIncludeSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Include terminology, region and feature settings'**
+  String get packsExportIncludeSettings;
+
+  /// No description provided for @packsExportButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Export pack'**
+  String get packsExportButton;
+
+  /// No description provided for @packsExportSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Pack saved'**
+  String get packsExportSaved;
+
+  /// No description provided for @packsExportCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Pack copied to the clipboard'**
+  String get packsExportCopied;
+
+  /// No description provided for @packsExportNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one {workspace} or {board}.'**
+  String packsExportNothing(String workspace, String board);
+
+  /// No description provided for @packsExportDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported {boards}'**
+  String packsExportDone(String boards);
+
+  /// No description provided for @packsRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get packsRetry;
 }
 
 class _AppLocalizationsDelegate

@@ -34,10 +34,16 @@ export interface AgileBlueprint {
 }
 
 /** Instantiates a blueprint on a freshly created board (inside its creation transaction). */
-export async function applyAgileBlueprint(tx: Executor, boardId: string, blueprint: AgileBlueprint | undefined): Promise<void> {
+export async function applyAgileBlueprint(
+  tx: Executor,
+  boardId: string,
+  blueprint: AgileBlueprint | undefined,
+  /** How the blueprint names columns: by title (templates, the default) or by id (solution packs, keys already mapped). */
+  refersBy: 'title' | 'id' = 'title',
+): Promise<void> {
   if (!blueprint) return;
   const cols = await tx.select().from(columns).where(and(eq(columns.boardId, boardId), eq(columns.scope, 'items')));
-  const byTitle = (title: string | undefined) => (title ? cols.find((c) => c.title === title) : undefined);
+  const byTitle = (title: string | undefined) => (title ? cols.find((c) => (refersBy === 'id' ? c.id : c.title) === title) : undefined);
   const idsOf = (titles: string[] | undefined) =>
     (titles ?? []).map((t) => byTitle(t)?.id).filter((id): id is string => !!id);
 
@@ -85,13 +91,21 @@ export async function applyAgileBlueprint(tx: Executor, boardId: string, bluepri
 }
 
 /** The board's agile configuration as a title-based blueprint (save as template). */
-export async function exportAgileBlueprint(exec: Executor, boardId: string): Promise<AgileBlueprint | undefined> {
+export async function exportAgileBlueprint(
+  exec: Executor,
+  boardId: string,
+  /** How to name a column in the blueprint (default: its title). Solution-pack export passes its key. */
+  nameOf?: (column: { id: string; title: string }) => string | undefined,
+): Promise<AgileBlueprint | undefined> {
   const [row] = await exec.select({ boardId: boardAgileSettings.boardId }).from(boardAgileSettings).where(eq(boardAgileSettings.boardId, boardId)).limit(1);
   const workflowRows = await exec.select().from(statusWorkflows).where(eq(statusWorkflows.boardId, boardId));
   if (!row && workflowRows.length === 0) return undefined;
   const settings = await loadAgileSettings(exec, boardId);
   const cols = await exec.select({ id: columns.id, title: columns.title }).from(columns).where(eq(columns.boardId, boardId));
-  const title = (id: string | null) => (id ? cols.find((c) => c.id === id)?.title : undefined);
+  const title = (id: string | null) => {
+    const column = id ? cols.find((c) => c.id === id) : undefined;
+    return column ? (nameOf ? nameOf(column) : column.title) : undefined;
+  };
   const titles = (ids: string[] | undefined) => (ids ?? []).map((id) => title(id)).filter((t): t is string => !!t);
   return {
     sprintsEnabled: settings.sprintsEnabled,

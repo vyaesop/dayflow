@@ -1,0 +1,451 @@
+{
+  "format": "dayflow.pack",
+  "formatVersion": 1,
+  "manifest": {
+    "id": "dayflow.government-pmo",
+    "name": "Government programme / PMO",
+    "version": "1.0.0",
+    "description": "A programme management office for public-sector programmes: programmes → projects → deliverables, milestones and stage gates, a risk register and a stakeholder log, with a project status workflow and a few automations.",
+    "author": "Dayflow",
+    "minPlatformVersion": "0.1.0",
+    "requiredFeatures": ["automations"],
+    "locales": ["en", "es", "zh"],
+    "kind": "solution",
+    "icon": "briefcase",
+    "accentColor": "teal",
+    "sortOrder": 10
+  },
+  "teams": [
+    { "key": "pmo", "name": "Programme office", "description": "Runs the programme: reporting, governance, risk.", "color": "teal" },
+    { "key": "project_managers", "name": "Project managers", "description": "Own projects and their deliverables.", "color": "blue" },
+    { "key": "sponsors", "name": "Executive sponsors", "description": "Senior responsible owners; read-only oversight.", "color": "purple" }
+  ],
+  "workspaces": [
+    {
+      "key": "programme_office",
+      "name": "Programme office",
+      "description": "Portfolio, delivery and governance boards of the programme.",
+      "kind": "open",
+      "folders": [
+        { "key": "delivery", "name": "Delivery", "color": "blue" },
+        { "key": "governance", "name": "Governance", "color": "purple" }
+      ]
+    }
+  ],
+  "boards": [
+    {
+      "key": "programmes",
+      "name": "Programmes",
+      "description": "One row per programme or workstream, with its owner, timeline, budget and health.",
+      "workspace": "programme_office",
+      "columns": [
+        {
+          "key": "health",
+          "type": "status",
+          "title": "Health",
+          "settings": {
+            "labels": [
+              { "id": "on_track", "label": "On track", "color": "green", "isDone": false },
+              { "id": "at_risk", "label": "At risk", "color": "amber", "isDone": false },
+              { "id": "off_track", "label": "Off track", "color": "red", "isDone": false },
+              { "id": "complete", "label": "Complete", "color": "teal", "isDone": true }
+            ]
+          }
+        },
+        { "key": "owner", "type": "people", "title": "Senior responsible owner" },
+        { "key": "timeline", "type": "timeline", "title": "Timeline" },
+        { "key": "budget", "type": "number", "title": "Budget", "settings": { "summary": "sum", "decimals": 0 } },
+        { "key": "objective", "type": "long_text", "title": "Objective" }
+      ],
+      "groups": [
+        { "key": "active", "title": "Active", "color": "green" },
+        { "key": "planned", "title": "Planned", "color": "blue" },
+        { "key": "closed", "title": "Closed", "color": "teal" }
+      ],
+      "views": [
+        { "key": "main", "type": "table", "name": "Main table", "isDefault": true, "config": {} },
+        { "key": "by_health", "type": "kanban", "name": "By health", "config": { "laneColumnId": "health" } },
+        { "key": "overview", "type": "dashboard", "name": "Programme overview", "config": {} }
+      ],
+      "teamRoles": [
+        { "team": "pmo", "role": "owner" },
+        { "team": "sponsors", "role": "viewer" }
+      ],
+      "items": [
+        { "name": "Example programme", "group": "active", "cells": { "health": { "labelId": "on_track" }, "budget": { "number": 1000000 } } }
+      ]
+    },
+    {
+      "key": "projects",
+      "name": "Projects",
+      "description": "Projects of the programmes, each moving through a controlled status workflow.",
+      "workspace": "programme_office",
+      "folder": "delivery",
+      "permissionMode": "edit_content",
+      "assignedColumn": "manager",
+      "columns": [
+        {
+          "key": "status",
+          "type": "status",
+          "title": "Status",
+          "settings": {
+            "labels": [
+              { "id": "not_started", "label": "Not started", "color": "grey", "isDone": false },
+              { "id": "in_progress", "label": "In progress", "color": "amber", "isDone": false },
+              { "id": "on_hold", "label": "On hold", "color": "purple", "isDone": false },
+              { "id": "under_review", "label": "Under review", "color": "blue", "isDone": false },
+              { "id": "completed", "label": "Completed", "color": "green", "isDone": true }
+            ]
+          }
+        },
+        { "key": "programme", "type": "connect_boards", "title": "Programme", "settings": { "boardIds": ["programmes"] } },
+        {
+          "key": "programme_health",
+          "type": "mirror",
+          "title": "Programme health",
+          "settings": { "connectColumnId": "programme", "targets": { "programmes": "programmes.health" } }
+        },
+        { "key": "manager", "type": "people", "title": "Project manager" },
+        { "key": "timeline", "type": "timeline", "title": "Timeline" },
+        {
+          "key": "priority",
+          "type": "status",
+          "title": "Priority",
+          "settings": {
+            "labels": [
+              { "id": "high", "label": "High", "color": "red", "isDone": false },
+              { "id": "medium", "label": "Medium", "color": "amber", "isDone": false },
+              { "id": "low", "label": "Low", "color": "blue", "isDone": false }
+            ]
+          }
+        },
+        { "key": "budget", "type": "number", "title": "Budget", "settings": { "summary": "sum", "decimals": 0 } },
+        { "key": "spent", "type": "number", "title": "Spent", "settings": { "summary": "sum", "decimals": 0 } },
+        { "key": "remaining", "type": "formula", "title": "Remaining", "settings": { "formula": "{budget} - {spent}" } },
+        { "key": "progress", "type": "progress", "title": "Progress", "settings": { "columns": [{ "columnId": "status", "weight": 1 }] } }
+      ],
+      "groups": [
+        { "key": "initiation", "title": "Initiation", "color": "purple" },
+        { "key": "delivery", "title": "Delivery", "color": "blue" },
+        { "key": "closing", "title": "Closing", "color": "green" }
+      ],
+      "views": [
+        { "key": "main", "type": "table", "name": "Main table", "isDefault": true, "config": {} },
+        { "key": "board", "type": "kanban", "name": "Status board", "config": { "laneColumnId": "status" } },
+        { "key": "schedule", "type": "calendar", "name": "Schedule", "config": { "dateColumnId": "timeline" } },
+        {
+          "key": "high_priority",
+          "type": "table",
+          "name": "High priority, open",
+          "config": {
+            "filters": {
+              "conjunction": "and",
+              "rules": [
+                { "id": "r1", "field": "priority", "operator": "is_any_of", "value": ["high"] },
+                { "id": "r2", "field": "status", "operator": "is_none_of", "value": ["completed"] }
+              ]
+            },
+            "sort": [{ "field": "timeline", "direction": "asc" }]
+          }
+        }
+      ],
+      "agile": {
+        "statusColumn": "status",
+        "workflows": [
+          {
+            "column": "status",
+            "initialLabelIds": ["not_started"],
+            "doneLabelIds": ["completed"],
+            "transitions": [
+              { "from": "not_started", "to": ["in_progress"], "conditions": { "requiredColumns": ["manager", "timeline"] } },
+              { "from": "in_progress", "to": ["under_review", "on_hold"] },
+              { "from": "on_hold", "to": ["in_progress"] },
+              { "from": "under_review", "to": ["completed", "in_progress"], "conditions": { "onlyBoardOwners": true } },
+              { "from": "completed", "to": ["in_progress"], "conditions": { "onlyBoardOwners": true } }
+            ]
+          }
+        ]
+      },
+      "automations": [
+        {
+          "key": "completed_to_closing",
+          "name": "Move completed projects to Closing",
+          "trigger": { "type": "status_changed", "config": { "columnId": "status", "toLabelId": "completed" } },
+          "actions": [{ "type": "move_to_group", "groupId": "closing" }]
+        },
+        {
+          "key": "notify_on_hold",
+          "name": "Tell the project manager when a project is put on hold",
+          "trigger": { "type": "status_changed", "config": { "columnId": "status", "toLabelId": "on_hold" } },
+          "actions": [
+            { "type": "notify", "recipients": { "peopleColumnIds": ["manager"] }, "message": "{item.name} was put on hold." }
+          ]
+        }
+      ],
+      "teamRoles": [
+        { "team": "pmo", "role": "owner" },
+        { "team": "project_managers", "role": "member" },
+        { "team": "sponsors", "role": "viewer" }
+      ]
+    },
+    {
+      "key": "deliverables",
+      "name": "Deliverables",
+      "description": "What each project hands over, with owners, due dates and approval.",
+      "workspace": "programme_office",
+      "folder": "delivery",
+      "columns": [
+        {
+          "key": "status",
+          "type": "status",
+          "title": "Status",
+          "settings": {
+            "labels": [
+              { "id": "draft", "label": "Draft", "color": "grey", "isDone": false },
+              { "id": "in_review", "label": "In review", "color": "amber", "isDone": false },
+              { "id": "approved", "label": "Approved", "color": "green", "isDone": true },
+              { "id": "rejected", "label": "Rejected", "color": "red", "isDone": false }
+            ]
+          }
+        },
+        { "key": "project", "type": "connect_boards", "title": "Project", "settings": { "boardIds": ["projects"] } },
+        { "key": "owner", "type": "people", "title": "Owner" },
+        { "key": "due", "type": "date", "title": "Due date" },
+        { "key": "depends_on", "type": "dependency", "title": "Depends on", "settings": { "mode": "flexible", "dateColumnId": "due" } },
+        { "key": "evidence", "type": "files", "title": "Evidence" }
+      ],
+      "groups": [
+        { "key": "this_quarter", "title": "This quarter", "color": "blue" },
+        { "key": "next_quarter", "title": "Next quarter", "color": "purple" },
+        { "key": "done", "title": "Approved", "color": "green" }
+      ],
+      "views": [
+        { "key": "main", "type": "table", "name": "Main table", "isDefault": true, "config": {} },
+        { "key": "calendar", "type": "calendar", "name": "Due dates", "config": { "dateColumnId": "due" } }
+      ],
+      "automations": [
+        {
+          "key": "due_reminder",
+          "name": "Remind the owner three days before a deliverable is due",
+          "trigger": { "type": "date_arrives", "config": { "columnId": "due", "offsetDays": -3 } },
+          "conditions": {
+            "conjunction": "and",
+            "rules": [{ "id": "c1", "field": "status", "operator": "is_none_of", "value": ["approved"] }]
+          },
+          "actions": [
+            { "type": "notify", "recipients": { "peopleColumnIds": ["owner"] }, "message": "{item.name} is due in three days." }
+          ]
+        },
+        {
+          "key": "approved_to_done",
+          "name": "File approved deliverables",
+          "trigger": { "type": "status_changed", "config": { "columnId": "status", "toLabelId": "approved" } },
+          "actions": [{ "type": "move_to_group", "groupId": "done" }]
+        }
+      ],
+      "teamRoles": [
+        { "team": "pmo", "role": "owner" },
+        { "team": "project_managers", "role": "member" }
+      ]
+    },
+    {
+      "key": "milestones",
+      "name": "Milestones and stage gates",
+      "description": "Key dates and gate reviews across the programme.",
+      "workspace": "programme_office",
+      "folder": "delivery",
+      "columns": [
+        {
+          "key": "status",
+          "type": "status",
+          "title": "Status",
+          "settings": {
+            "labels": [
+              { "id": "upcoming", "label": "Upcoming", "color": "blue", "isDone": false },
+              { "id": "met", "label": "Met", "color": "green", "isDone": true },
+              { "id": "missed", "label": "Missed", "color": "red", "isDone": false }
+            ]
+          }
+        },
+        { "key": "date", "type": "date", "title": "Date" },
+        { "key": "project", "type": "connect_boards", "title": "Project", "settings": { "boardIds": ["projects"] } },
+        {
+          "key": "gate",
+          "type": "dropdown",
+          "title": "Gate",
+          "settings": {
+            "options": [
+              { "id": "business_case", "label": "Business case", "color": "purple" },
+              { "id": "design", "label": "Design approval", "color": "blue" },
+              { "id": "go_live", "label": "Go-live", "color": "green" },
+              { "id": "closure", "label": "Closure", "color": "grey" }
+            ]
+          }
+        }
+      ],
+      "groups": [
+        { "key": "upcoming", "title": "Upcoming", "color": "blue" },
+        { "key": "past", "title": "Past", "color": "teal" }
+      ],
+      "views": [
+        { "key": "main", "type": "table", "name": "Main table", "isDefault": true, "config": { "sort": [{ "field": "date", "direction": "asc" }] } },
+        { "key": "calendar", "type": "calendar", "name": "Calendar", "config": { "dateColumnId": "date" } }
+      ],
+      "teamRoles": [
+        { "team": "pmo", "role": "owner" },
+        { "team": "sponsors", "role": "viewer" }
+      ]
+    },
+    {
+      "key": "risks",
+      "name": "Risk register",
+      "description": "Risks and issues with likelihood × impact scoring, owners and mitigations.",
+      "workspace": "programme_office",
+      "folder": "governance",
+      "columns": [
+        {
+          "key": "status",
+          "type": "status",
+          "title": "Status",
+          "settings": {
+            "labels": [
+              { "id": "open", "label": "Open", "color": "red", "isDone": false },
+              { "id": "mitigating", "label": "Mitigating", "color": "amber", "isDone": false },
+              { "id": "closed", "label": "Closed", "color": "green", "isDone": true }
+            ]
+          }
+        },
+        {
+          "key": "category",
+          "type": "dropdown",
+          "title": "Category",
+          "settings": {
+            "options": [
+              { "id": "financial", "label": "Financial", "color": "amber" },
+              { "id": "schedule", "label": "Schedule", "color": "blue" },
+              { "id": "legal", "label": "Legal / regulatory", "color": "purple" },
+              { "id": "operational", "label": "Operational", "color": "teal" },
+              { "id": "reputational", "label": "Reputational", "color": "pink" }
+            ]
+          }
+        },
+        { "key": "likelihood", "type": "rating", "title": "Likelihood", "settings": { "max": 5 } },
+        { "key": "impact", "type": "rating", "title": "Impact", "settings": { "max": 5 } },
+        { "key": "score", "type": "formula", "title": "Score", "settings": { "formula": "{likelihood} * {impact}" } },
+        { "key": "owner", "type": "people", "title": "Risk owner" },
+        { "key": "project", "type": "connect_boards", "title": "Project", "settings": { "boardIds": ["projects"] } },
+        { "key": "mitigation", "type": "long_text", "title": "Mitigation" },
+        { "key": "review", "type": "date", "title": "Next review" }
+      ],
+      "groups": [
+        { "key": "risks", "title": "Risks", "color": "red" },
+        { "key": "issues", "title": "Issues", "color": "amber" },
+        { "key": "closed", "title": "Closed", "color": "green" }
+      ],
+      "views": [
+        { "key": "main", "type": "table", "name": "Main table", "isDefault": true, "config": { "sort": [{ "field": "score", "direction": "desc" }] } },
+        { "key": "by_status", "type": "kanban", "name": "By status", "config": { "laneColumnId": "status" } },
+        {
+          "key": "open_risks",
+          "type": "table",
+          "name": "Open risks",
+          "config": { "filters": { "conjunction": "and", "rules": [{ "id": "f1", "field": "status", "operator": "is_none_of", "value": ["closed"] }] } }
+        }
+      ],
+      "automations": [
+        {
+          "key": "closed_risks",
+          "name": "Move closed risks to Closed",
+          "trigger": { "type": "status_changed", "config": { "columnId": "status", "toLabelId": "closed" } },
+          "actions": [{ "type": "move_to_group", "groupId": "closed" }]
+        },
+        {
+          "key": "new_risk_open",
+          "name": "New risks start Open",
+          "trigger": { "type": "item_created", "config": {} },
+          "actions": [{ "type": "set_column", "columnId": "status", "value": { "labelId": "open" } }]
+        }
+      ],
+      "teamRoles": [
+        { "team": "pmo", "role": "owner" },
+        { "team": "project_managers", "role": "member" },
+        { "team": "sponsors", "role": "viewer" }
+      ],
+      "items": [
+        {
+          "name": "Example: key supplier delivers late",
+          "group": "risks",
+          "cells": {
+            "status": { "labelId": "open" },
+            "category": { "optionIds": ["schedule"] },
+            "likelihood": { "rating": 3 },
+            "impact": { "rating": 4 },
+            "mitigation": { "text": "Agree interim milestones and a fallback supplier." }
+          }
+        }
+      ]
+    },
+    {
+      "key": "stakeholders",
+      "name": "Stakeholder log",
+      "description": "Who has a stake in the programme, their influence and interest, and how engagement is going.",
+      "workspace": "programme_office",
+      "folder": "governance",
+      "columns": [
+        { "key": "organisation", "type": "text", "title": "Organisation" },
+        { "key": "role", "type": "text", "title": "Role" },
+        {
+          "key": "influence",
+          "type": "dropdown",
+          "title": "Influence",
+          "settings": {
+            "options": [
+              { "id": "high", "label": "High", "color": "red" },
+              { "id": "medium", "label": "Medium", "color": "amber" },
+              { "id": "low", "label": "Low", "color": "blue" }
+            ]
+          }
+        },
+        {
+          "key": "interest",
+          "type": "dropdown",
+          "title": "Interest",
+          "settings": {
+            "options": [
+              { "id": "high", "label": "High", "color": "red" },
+              { "id": "medium", "label": "Medium", "color": "amber" },
+              { "id": "low", "label": "Low", "color": "blue" }
+            ]
+          }
+        },
+        {
+          "key": "engagement",
+          "type": "status",
+          "title": "Engagement",
+          "settings": {
+            "labels": [
+              { "id": "to_engage", "label": "To engage", "color": "grey", "isDone": false },
+              { "id": "engaged", "label": "Engaged", "color": "green", "isDone": false },
+              { "id": "concerns", "label": "Has concerns", "color": "amber", "isDone": false },
+              { "id": "champion", "label": "Champion", "color": "teal", "isDone": true }
+            ]
+          }
+        },
+        { "key": "contact_owner", "type": "people", "title": "Relationship owner" },
+        { "key": "email", "type": "email", "title": "Email" },
+        { "key": "last_contact", "type": "date", "title": "Last contact" },
+        { "key": "notes", "type": "long_text", "title": "Notes" }
+      ],
+      "groups": [
+        { "key": "government", "title": "Government", "color": "blue" },
+        { "key": "partners", "title": "Partners and suppliers", "color": "purple" },
+        { "key": "public", "title": "Public and community", "color": "green" }
+      ],
+      "views": [
+        { "key": "main", "type": "table", "name": "Main table", "isDefault": true, "config": {} },
+        { "key": "engagement", "type": "kanban", "name": "Engagement", "config": { "laneColumnId": "engagement" } }
+      ],
+      "teamRoles": [{ "team": "pmo", "role": "owner" }]
+    }
+  ]
+}

@@ -12,5 +12,6 @@ import { AutomationsService } from './automations.service';
   imports: [BoardsModule, ItemsModule, NotificationsModule],
   controllers: [AutomationsController],
   providers: [AutomationContextService, AutomationEngine, AutomationsService],
+  exports: [AutomationEngine],
 })
 export class AutomationsModule {}

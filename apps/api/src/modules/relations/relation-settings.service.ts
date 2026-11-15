@@ -50,12 +50,23 @@ export class RelationSettingsService {
     scope: string,
     settings: Record<string, unknown>,
     columnId?: string,
+    /**
+     * Solution-pack installs run inside one transaction: `exec` is that
+     * transaction, and `trustedBoardIds` are boards it created (the caller
+     * already owns them, and they are invisible outside the transaction).
+     */
+    opts: { exec?: Executor; trustedBoardIds?: ReadonlySet<string> } = {},
   ): Promise<Record<string, unknown>> {
     if (!RELATION_COLUMN_TYPES.has(type)) return settings;
+    const db = opts.exec ?? this.db;
+    const trusted = opts.trustedBoardIds ?? new Set<string>();
+    const visible = async (id: string) => {
+      if (!trusted.has(id)) await this.ctx.visibleBoard(auth, id);
+    };
     if (ITEMS_ONLY.has(type) && scope !== 'items') {
       throw new BadRequestException(`${type} columns belong to top-level items`);
     }
-    const boardColumns = await this.db
+    const boardColumns = await db
       .select()
       .from(columns)
       .where(eq(columns.boardId, boardId))
@@ -79,9 +90,9 @@ export class RelationSettingsService {
 
       case 'connect_boards': {
         const boardIds = (out.boardIds as string[]) ?? [];
-        for (const id of boardIds) await this.ctx.visibleBoard(auth, id);
+        for (const id of boardIds) await visible(id);
         if (typeof out.pairedColumnId === 'string') {
-          const [paired] = await this.db.select().from(columns).where(eq(columns.id, out.pairedColumnId)).limit(1);
+          const [paired] = await db.select().from(columns).where(eq(columns.id, out.pairedColumnId)).limit(1);
           const pairedBoards = paired ? ((settingsOf(paired).boardIds as string[] | undefined) ?? []) : [];
           if (
             !paired ||
@@ -115,13 +126,13 @@ export class RelationSettingsService {
         if (!connect) throw new BadRequestException('connectColumnId must be a connect-boards column of this board');
         const connected = (settingsOf(connect).boardIds as string[] | undefined) ?? [];
         const targetIds = Object.values(targets);
-        const targetCols = targetIds.length ? await this.db.select().from(columns).where(inArray(columns.id, targetIds)) : [];
+        const targetCols = targetIds.length ? await db.select().from(columns).where(inArray(columns.id, targetIds)) : [];
         let kind: MirrorKind | null = null;
         for (const [targetBoardId, targetColumnId] of Object.entries(targets)) {
           if (!connected.includes(targetBoardId)) {
             throw new BadRequestException(`Board ${targetBoardId} is not connected through that column`);
           }
-          await this.ctx.visibleBoard(auth, targetBoardId);
+          await visible(targetBoardId);
           const target = targetCols.find((c) => c.id === targetColumnId);
           if (!target || target.boardId !== targetBoardId || target.scope !== 'items') {
             throw new BadRequestException(`Column ${targetColumnId} is not on board ${targetBoardId}`);

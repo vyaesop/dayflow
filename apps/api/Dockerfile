@@ -48,6 +48,8 @@ RUN npm ci --omit=dev --workspace @dayflow/api --include-workspace-root --no-aud
 COPY --from=build /app/apps/api/dist apps/api/dist
 COPY --from=build /app/apps/api/dist-scripts apps/api/dist-scripts
 COPY apps/api/drizzle apps/api/drizzle
+# Built-in solution packs (board templates included), read at runtime.
+COPY apps/api/packs apps/api/packs
 COPY apps/api/scripts/backup.mjs apps/api/scripts/backup.mjs
 
 # Local-disk uploads (STORAGE_DRIVER=local) need a writable, mountable path;

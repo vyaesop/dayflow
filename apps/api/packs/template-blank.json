@@ -1,0 +1,68 @@
+{
+  "format": "dayflow.pack",
+  "formatVersion": 1,
+  "manifest": {
+    "id": "dayflow.template.blank",
+    "name": "Blank board",
+    "version": "1.0.0",
+    "description": "Start from scratch with a Status column and two groups.",
+    "author": "Dayflow",
+    "requiredFeatures": [],
+    "locales": [
+      "en"
+    ],
+    "kind": "template",
+    "icon": "grid",
+    "accentColor": "indigo",
+    "sortOrder": 10
+  },
+  "boards": [
+    {
+      "key": "blank",
+      "name": "Blank board",
+      "description": "Start from scratch with a Status column and two groups.",
+      "columns": [
+        {
+          "key": "status",
+          "type": "status",
+          "title": "Status",
+          "settings": {
+            "labels": [
+              {
+                "id": "working",
+                "label": "Working on it",
+                "color": "amber",
+                "isDone": false
+              },
+              {
+                "id": "done",
+                "label": "Done",
+                "color": "green",
+                "isDone": true
+              },
+              {
+                "id": "stuck",
+                "label": "Stuck",
+                "color": "red",
+                "isDone": false
+              }
+            ]
+          }
+        }
+      ],
+      "groups": [
+        {
+          "key": "group_1",
+          "title": "Group 1",
+          "color": "blue"
+        },
+        {
+          "key": "group_2",
+          "title": "Group 2",
+          "color": "purple"
+        }
+      ],
+      "items": []
+    }
+  ]
+}
