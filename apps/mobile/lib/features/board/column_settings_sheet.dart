@@ -9,6 +9,8 @@ import '../../ui/widgets/df_text_field.dart';
 import 'cell_editors.dart';
 import 'column_types/column_type_registry.dart';
 import 'view_engine.dart' show colorTokenLabel;
+import '../approvals/approval_settings_sheet.dart' show editApprovalSettings;
+import 'column_types/money_types.dart' show currencySettingsOf;
 
 const _labelColors = ['amber', 'green', 'red', 'blue', 'purple', 'pink', 'teal', 'indigo', 'grey'];
 
@@ -45,7 +47,12 @@ class _Choice {
 /// dropdown / tags columns, the labels or options list.
 ///
 /// Returns the full merged `settings` map ready to PATCH, or null if cancelled.
-Future<Map<String, dynamic>?> editColumnSettings(BuildContext context, BoardColumn column) async {
+Future<Map<String, dynamic>?> editColumnSettings(BuildContext context, BoardColumn column, {BoardDetail? board}) async {
+  if (column.type == 'approval' && board != null) {
+    // Steps reference the board's people, teams and columns: their own sheet.
+    final changes = await editApprovalSettings(context, column, board);
+    return changes == null ? null : mergeColumnSettings(column.settings, changes);
+  }
   final isStatus = column.type == 'status';
   final hasChoices = isStatus || column.type == 'dropdown' || column.type == 'tags';
   final raw = !hasChoices
@@ -96,6 +103,11 @@ class _ColumnSettingsSheetState extends State<_ColumnSettingsSheet> {
       _numberSummaryModes.contains(column.summaryMode) ? column.summaryMode! : 'sum';
   late int _ratingMax = column.ratingMax;
   late bool _showFooterSummary = column.summaryMode != 'none';
+  late final TextEditingController _currency =
+      TextEditingController(text: column.type == 'currency' ? currencySettingsOf(column).currency : '');
+  late int _currencyDecimals = column.type == 'currency' ? currencySettingsOf(column).decimals : 2;
+  late String _currencyDisplay = column.type == 'currency' ? currencySettingsOf(column).display : 'symbol';
+  late String _budgetRole = (column.type == 'currency' ? currencySettingsOf(column).budgetRole : null) ?? 'none';
 
   static int? _readDecimals(Object? raw) {
     if (raw is! num) return null;
@@ -107,6 +119,7 @@ class _ColumnSettingsSheetState extends State<_ColumnSettingsSheet> {
   void dispose() {
     _description.dispose();
     _unit.dispose();
+    _currency.dispose();
     super.dispose();
   }
 
@@ -166,6 +179,17 @@ class _ColumnSettingsSheetState extends State<_ColumnSettingsSheet> {
         changes['summary'] = _numberSummary;
       case 'rating':
         changes['max'] = _ratingMax;
+      case 'currency':
+        final code = _currency.text.trim().toUpperCase();
+        if (!RegExp(r'^[A-Z]{3}$').hasMatch(code)) {
+          showDfToast(context, l10n.currencySettingsCodeInvalid, icon: Icons.info_outline_rounded);
+          return;
+        }
+        changes['currency'] = code;
+        changes['decimals'] = _currencyDecimals;
+        changes['display'] = _currencyDisplay;
+        changes['budgetRole'] = _budgetRole == 'none' ? null : _budgetRole;
+        changes['summary'] = _showFooterSummary ? null : 'none';
       default:
         if (ColumnTypes.of(column.type).hasFooterSummaryToggle) {
           changes['summary'] = _showFooterSummary ? null : 'none';
@@ -304,6 +328,49 @@ class _ColumnSettingsSheetState extends State<_ColumnSettingsSheet> {
             decoration: InputDecoration(labelText: l10n.colSettingsMaxStars),
             items: [for (var n = 1; n <= 10; n++) DropdownMenuItem(value: n, child: Text('$n'))],
             onChanged: (v) => setState(() => _ratingMax = v ?? 5),
+          ),
+        ];
+
+      case 'currency':
+        return [
+          const SizedBox(height: DfSpacing.sm),
+          DfTextField(controller: _currency, label: l10n.currencySettingsCode, hint: 'ETB'),
+          const SizedBox(height: DfSpacing.sm),
+          DropdownButtonFormField<int>(
+            initialValue: _currencyDecimals,
+            decoration: InputDecoration(labelText: l10n.colSettingsDecimals),
+            items: [for (var d = 0; d <= 6; d++) DropdownMenuItem(value: d, child: Text('$d'))],
+            onChanged: (v) => setState(() => _currencyDecimals = v ?? 2),
+          ),
+          const SizedBox(height: DfSpacing.sm),
+          Text(l10n.currencySettingsDisplay, style: text.labelMedium),
+          SegmentedButton<String>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(value: 'symbol', label: Text(l10n.currencyDisplaySymbol)),
+              ButtonSegment(value: 'code', label: Text(l10n.currencyDisplayCode)),
+            ],
+            selected: {_currencyDisplay},
+            onSelectionChanged: (s) => setState(() => _currencyDisplay = s.first),
+          ),
+          const SizedBox(height: DfSpacing.sm),
+          DropdownButtonFormField<String>(
+            initialValue: _budgetRole,
+            decoration: InputDecoration(labelText: l10n.currencySettingsBudgetRole),
+            items: [
+              DropdownMenuItem(value: 'none', child: Text(l10n.budgetRoleNone)),
+              DropdownMenuItem(value: 'budget', child: Text(l10n.budgetRoleBudget)),
+              DropdownMenuItem(value: 'committed', child: Text(l10n.budgetRoleCommitted)),
+              DropdownMenuItem(value: 'actual', child: Text(l10n.budgetRoleActual)),
+            ],
+            onChanged: (v) => setState(() => _budgetRole = v ?? 'none'),
+          ),
+          SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.colSettingsShowFooterSummary),
+            subtitle: Text(l10n.colSettingsFooterHintCurrency, style: text.bodySmall),
+            value: _showFooterSummary,
+            onChanged: (v) => setState(() => _showFooterSummary = v),
           ),
         ];
 

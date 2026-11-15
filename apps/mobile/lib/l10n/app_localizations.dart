@@ -6718,6 +6718,468 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry'**
   String get packsRetry;
+
+  /// No description provided for @colTypeApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Approval'**
+  String get colTypeApproval;
+
+  /// No description provided for @boardColumnTypeApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'approval'**
+  String get boardColumnTypeApproval;
+
+  /// No description provided for @colTypeCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get colTypeCurrency;
+
+  /// No description provided for @boardColumnTypeCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'currency'**
+  String get boardColumnTypeCurrency;
+
+  /// No description provided for @colSettingsFooterHintCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Total per currency under each group'**
+  String get colSettingsFooterHintCurrency;
+
+  /// No description provided for @approvalStateNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not started'**
+  String get approvalStateNotStarted;
+
+  /// No description provided for @approvalStatePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get approvalStatePending;
+
+  /// No description provided for @approvalStateApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get approvalStateApproved;
+
+  /// No description provided for @approvalStateRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get approvalStateRejected;
+
+  /// No description provided for @approvalStateWithdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawn'**
+  String get approvalStateWithdrawn;
+
+  /// No description provided for @approvalStepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {count}'**
+  String approvalStepOf(int step, int count);
+
+  /// No description provided for @approvalChipPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{step}/{count} · {name}'**
+  String approvalChipPending(int step, int count, String name);
+
+  /// No description provided for @approvalSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit for approval'**
+  String get approvalSubmit;
+
+  /// No description provided for @approvalSubmitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit this {item} for approval'**
+  String approvalSubmitHint(String item);
+
+  /// No description provided for @approvalResubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Resubmit'**
+  String get approvalResubmit;
+
+  /// No description provided for @approvalApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get approvalApprove;
+
+  /// No description provided for @approvalReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get approvalReject;
+
+  /// No description provided for @approvalWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw'**
+  String get approvalWithdraw;
+
+  /// No description provided for @approvalReassign.
+  ///
+  /// In en, this message translates to:
+  /// **'Reassign'**
+  String get approvalReassign;
+
+  /// No description provided for @approvalReassignTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reassign approvers of this step'**
+  String get approvalReassignTitle;
+
+  /// No description provided for @approvalCommentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment (optional)'**
+  String get approvalCommentHint;
+
+  /// No description provided for @approvalCommentRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a comment to reject'**
+  String get approvalCommentRequired;
+
+  /// No description provided for @approvalRuleAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Any one approver'**
+  String get approvalRuleAny;
+
+  /// No description provided for @approvalRuleAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All approvers'**
+  String get approvalRuleAll;
+
+  /// No description provided for @approvalRound.
+  ///
+  /// In en, this message translates to:
+  /// **'Round {round}'**
+  String approvalRound(int round);
+
+  /// No description provided for @approvalDecisionApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} approved'**
+  String approvalDecisionApproved(String name);
+
+  /// No description provided for @approvalDecisionRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} rejected'**
+  String approvalDecisionRejected(String name);
+
+  /// No description provided for @approvalWaitingFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for {names}'**
+  String approvalWaitingFor(String names);
+
+  /// No description provided for @approvalSubmittedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitted by {name}'**
+  String approvalSubmittedBy(String name);
+
+  /// No description provided for @approvalDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String approvalDue(String date);
+
+  /// No description provided for @approvalOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get approvalOverdue;
+
+  /// No description provided for @approvalHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous rounds'**
+  String get approvalHistory;
+
+  /// No description provided for @approvalNoSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Add approval steps in the column settings first.'**
+  String get approvalNoSteps;
+
+  /// No description provided for @approvalLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked while the approval is pending'**
+  String get approvalLocked;
+
+  /// No description provided for @approvalSettingsSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get approvalSettingsSteps;
+
+  /// No description provided for @approvalSettingsAddStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Add step'**
+  String get approvalSettingsAddStep;
+
+  /// No description provided for @approvalSettingsStepName.
+  ///
+  /// In en, this message translates to:
+  /// **'Step name'**
+  String get approvalSettingsStepName;
+
+  /// No description provided for @approvalSettingsApprovers.
+  ///
+  /// In en, this message translates to:
+  /// **'Approvers'**
+  String get approvalSettingsApprovers;
+
+  /// No description provided for @approvalSettingsTeams.
+  ///
+  /// In en, this message translates to:
+  /// **'Teams'**
+  String get approvalSettingsTeams;
+
+  /// No description provided for @approvalSettingsPeopleColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'People columns of the {item}'**
+  String approvalSettingsPeopleColumns(String item);
+
+  /// No description provided for @approvalSettingsRoles.
+  ///
+  /// In en, this message translates to:
+  /// **'Board roles'**
+  String get approvalSettingsRoles;
+
+  /// No description provided for @approvalSettingsRoleOwners.
+  ///
+  /// In en, this message translates to:
+  /// **'Board owners'**
+  String get approvalSettingsRoleOwners;
+
+  /// No description provided for @approvalSettingsRoleMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Board members'**
+  String get approvalSettingsRoleMembers;
+
+  /// No description provided for @approvalSettingsRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule'**
+  String get approvalSettingsRule;
+
+  /// No description provided for @approvalSettingsDueDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Due in days (optional)'**
+  String get approvalSettingsDueDays;
+
+  /// No description provided for @approvalSettingsOnReject.
+  ///
+  /// In en, this message translates to:
+  /// **'When rejected'**
+  String get approvalSettingsOnReject;
+
+  /// No description provided for @approvalSettingsOnRejectStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop until resubmitted'**
+  String get approvalSettingsOnRejectStop;
+
+  /// No description provided for @approvalSettingsOnRejectRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to step 1'**
+  String get approvalSettingsOnRejectRestart;
+
+  /// No description provided for @approvalSettingsLockColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock columns while pending'**
+  String get approvalSettingsLockColumns;
+
+  /// No description provided for @approvalSettingsRequireComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Require a comment to reject'**
+  String get approvalSettingsRequireComment;
+
+  /// No description provided for @approvalSettingsAllowSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitter may approve their own request'**
+  String get approvalSettingsAllowSelf;
+
+  /// No description provided for @approvalSettingsNeedApprover.
+  ///
+  /// In en, this message translates to:
+  /// **'Every step needs a name and at least one approver'**
+  String get approvalSettingsNeedApprover;
+
+  /// No description provided for @myWorkAwaitingApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting my approval'**
+  String get myWorkAwaitingApproval;
+
+  /// No description provided for @notificationsApprovalRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} asks for your approval of \"{item}\"'**
+  String notificationsApprovalRequested(String actor, String item);
+
+  /// No description provided for @notificationsApprovalReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Your approval of \"{item}\" is overdue'**
+  String notificationsApprovalReminder(String item);
+
+  /// No description provided for @notificationsApprovalApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{item}\" was approved'**
+  String notificationsApprovalApproved(String item);
+
+  /// No description provided for @notificationsApprovalRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} rejected \"{item}\"'**
+  String notificationsApprovalRejected(String actor, String item);
+
+  /// No description provided for @activityApprovalSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} submitted {column} for approval'**
+  String activityApprovalSubmit(String actor, String column);
+
+  /// No description provided for @activityApprovalResubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} resubmitted {column}'**
+  String activityApprovalResubmit(String actor, String column);
+
+  /// No description provided for @activityApprovalApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} approved {column}'**
+  String activityApprovalApprove(String actor, String column);
+
+  /// No description provided for @activityApprovalReject.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} rejected {column}'**
+  String activityApprovalReject(String actor, String column);
+
+  /// No description provided for @activityApprovalWithdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} withdrew {column}'**
+  String activityApprovalWithdraw(String actor, String column);
+
+  /// No description provided for @activityApprovalReassign.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} reassigned approvers of {column}'**
+  String activityApprovalReassign(String actor, String column);
+
+  /// No description provided for @currencyEnterAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount, e.g. 1250.50'**
+  String get currencyEnterAmount;
+
+  /// No description provided for @currencySettingsCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency (ISO 4217)'**
+  String get currencySettingsCode;
+
+  /// No description provided for @currencySettingsCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a 3-letter code such as ETB'**
+  String get currencySettingsCodeInvalid;
+
+  /// No description provided for @currencySettingsDisplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get currencySettingsDisplay;
+
+  /// No description provided for @currencyDisplaySymbol.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbol'**
+  String get currencyDisplaySymbol;
+
+  /// No description provided for @currencyDisplayCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get currencyDisplayCode;
+
+  /// No description provided for @currencySettingsBudgetRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget reporting'**
+  String get currencySettingsBudgetRole;
+
+  /// No description provided for @budgetRoleNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not reported'**
+  String get budgetRoleNone;
+
+  /// No description provided for @budgetRoleBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget'**
+  String get budgetRoleBudget;
+
+  /// No description provided for @budgetRoleCommitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Committed'**
+  String get budgetRoleCommitted;
+
+  /// No description provided for @budgetRoleActual.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual'**
+  String get budgetRoleActual;
+
+  /// No description provided for @budgetAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get budgetAvailable;
+
+  /// No description provided for @budgetPerGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Per {group}'**
+  String budgetPerGroup(String group);
+
+  /// No description provided for @budgetEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark currency columns as Budget, Committed or Actual to see the roll-up.'**
+  String get budgetEmpty;
 }
 
 class _AppLocalizationsDelegate

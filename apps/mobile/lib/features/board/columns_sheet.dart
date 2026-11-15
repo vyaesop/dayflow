@@ -169,7 +169,7 @@ class _ColumnsSheetState extends ConsumerState<_ColumnsSheet> {
   }
 
   Future<void> _settings(BoardColumn column) async {
-    final settings = await editColumnSettings(context, column);
+    final settings = await editColumnSettings(context, column, board: ref.read(boardControllerProvider(widget.boardId)).value);
     if (settings == null) return;
     await _guard(() => _controller.updateColumnSettings(column.id, settings));
   }

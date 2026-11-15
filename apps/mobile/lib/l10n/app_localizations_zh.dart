@@ -4039,4 +4039,277 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get packsRetry => '重试';
+
+  @override
+  String get colTypeApproval => '审批';
+
+  @override
+  String get boardColumnTypeApproval => '审批';
+
+  @override
+  String get colTypeCurrency => '货币';
+
+  @override
+  String get boardColumnTypeCurrency => '货币';
+
+  @override
+  String get colSettingsFooterHintCurrency => '每个分组按货币合计';
+
+  @override
+  String get approvalStateNotStarted => '未开始';
+
+  @override
+  String get approvalStatePending => '待审批';
+
+  @override
+  String get approvalStateApproved => '已批准';
+
+  @override
+  String get approvalStateRejected => '已驳回';
+
+  @override
+  String get approvalStateWithdrawn => '已撤回';
+
+  @override
+  String approvalStepOf(int step, int count) {
+    return '第 $step 步，共 $count 步';
+  }
+
+  @override
+  String approvalChipPending(int step, int count, String name) {
+    return '$step/$count · $name';
+  }
+
+  @override
+  String get approvalSubmit => '提交审批';
+
+  @override
+  String approvalSubmitHint(String item) {
+    return '提交此$item进行审批';
+  }
+
+  @override
+  String get approvalResubmit => '重新提交';
+
+  @override
+  String get approvalApprove => '批准';
+
+  @override
+  String get approvalReject => '驳回';
+
+  @override
+  String get approvalWithdraw => '撤回';
+
+  @override
+  String get approvalReassign => '重新分配';
+
+  @override
+  String get approvalReassignTitle => '重新分配此步骤的审批人';
+
+  @override
+  String get approvalCommentHint => '备注（可选）';
+
+  @override
+  String get approvalCommentRequired => '驳回需填写备注';
+
+  @override
+  String get approvalRuleAny => '任一审批人';
+
+  @override
+  String get approvalRuleAll => '全部审批人';
+
+  @override
+  String approvalRound(int round) {
+    return '第 $round 轮';
+  }
+
+  @override
+  String approvalDecisionApproved(String name) {
+    return '$name 已批准';
+  }
+
+  @override
+  String approvalDecisionRejected(String name) {
+    return '$name 已驳回';
+  }
+
+  @override
+  String approvalWaitingFor(String names) {
+    return '等待 $names';
+  }
+
+  @override
+  String approvalSubmittedBy(String name) {
+    return '由 $name 提交';
+  }
+
+  @override
+  String approvalDue(String date) {
+    return '截止 $date';
+  }
+
+  @override
+  String get approvalOverdue => '已逾期';
+
+  @override
+  String get approvalHistory => '历史轮次';
+
+  @override
+  String get approvalNoSteps => '请先在列设置中添加审批步骤。';
+
+  @override
+  String get approvalLocked => '审批进行中，已锁定';
+
+  @override
+  String get approvalSettingsSteps => '步骤';
+
+  @override
+  String get approvalSettingsAddStep => '添加步骤';
+
+  @override
+  String get approvalSettingsStepName => '步骤名称';
+
+  @override
+  String get approvalSettingsApprovers => '审批人';
+
+  @override
+  String get approvalSettingsTeams => '团队';
+
+  @override
+  String approvalSettingsPeopleColumns(String item) {
+    return '$item的人员列';
+  }
+
+  @override
+  String get approvalSettingsRoles => '看板角色';
+
+  @override
+  String get approvalSettingsRoleOwners => '看板所有者';
+
+  @override
+  String get approvalSettingsRoleMembers => '看板成员';
+
+  @override
+  String get approvalSettingsRule => '规则';
+
+  @override
+  String get approvalSettingsDueDays => '期限天数（可选）';
+
+  @override
+  String get approvalSettingsOnReject => '被驳回时';
+
+  @override
+  String get approvalSettingsOnRejectStop => '停止，直到重新提交';
+
+  @override
+  String get approvalSettingsOnRejectRestart => '返回第 1 步';
+
+  @override
+  String get approvalSettingsLockColumns => '审批中锁定的列';
+
+  @override
+  String get approvalSettingsRequireComment => '驳回时必须填写备注';
+
+  @override
+  String get approvalSettingsAllowSelf => '提交人可审批自己的申请';
+
+  @override
+  String get approvalSettingsNeedApprover => '每个步骤都需要名称和至少一个审批人';
+
+  @override
+  String get myWorkAwaitingApproval => '待我审批';
+
+  @override
+  String notificationsApprovalRequested(String actor, String item) {
+    return '$actor 请你审批“$item”';
+  }
+
+  @override
+  String notificationsApprovalReminder(String item) {
+    return '你对“$item”的审批已逾期';
+  }
+
+  @override
+  String notificationsApprovalApproved(String item) {
+    return '“$item”已获批准';
+  }
+
+  @override
+  String notificationsApprovalRejected(String actor, String item) {
+    return '$actor 驳回了“$item”';
+  }
+
+  @override
+  String activityApprovalSubmit(String actor, String column) {
+    return '$actor 提交了$column审批';
+  }
+
+  @override
+  String activityApprovalResubmit(String actor, String column) {
+    return '$actor 重新提交了$column';
+  }
+
+  @override
+  String activityApprovalApprove(String actor, String column) {
+    return '$actor 批准了$column';
+  }
+
+  @override
+  String activityApprovalReject(String actor, String column) {
+    return '$actor 驳回了$column';
+  }
+
+  @override
+  String activityApprovalWithdraw(String actor, String column) {
+    return '$actor 撤回了$column';
+  }
+
+  @override
+  String activityApprovalReassign(String actor, String column) {
+    return '$actor 重新分配了$column的审批人';
+  }
+
+  @override
+  String get currencyEnterAmount => '请输入金额，例如 1250.50';
+
+  @override
+  String get currencySettingsCode => '货币（ISO 4217）';
+
+  @override
+  String get currencySettingsCodeInvalid => '请使用三位字母代码，如 ETB';
+
+  @override
+  String get currencySettingsDisplay => '显示';
+
+  @override
+  String get currencyDisplaySymbol => '符号';
+
+  @override
+  String get currencyDisplayCode => '代码';
+
+  @override
+  String get currencySettingsBudgetRole => '预算报表';
+
+  @override
+  String get budgetRoleNone => '不计入';
+
+  @override
+  String get budgetRoleBudget => '预算';
+
+  @override
+  String get budgetRoleCommitted => '已承诺';
+
+  @override
+  String get budgetRoleActual => '实际';
+
+  @override
+  String get budgetAvailable => '可用';
+
+  @override
+  String budgetPerGroup(String group) {
+    return '按$group';
+  }
+
+  @override
+  String get budgetEmpty => '将货币列标记为预算、已承诺或实际即可查看汇总。';
 }

@@ -42,6 +42,12 @@ String notificationText(AppLocalizations l10n, AppNotification n) {
     'update_on_subscribed' => l10n.notificationsNewUpdate(n.itemName),
     'board_invite' => l10n.notificationsBoardInvite(actor, n.boardName),
     'account_invite' => l10n.notificationsAccountInvite(actor),
+    'approval' => switch (n.payload['kind']) {
+        'reminder' => l10n.notificationsApprovalReminder(n.itemName),
+        'approved' => l10n.notificationsApprovalApproved(n.itemName),
+        'rejected' => l10n.notificationsApprovalRejected(actor, n.itemName),
+        _ => l10n.notificationsApprovalRequested(actor, n.itemName),
+      },
     _ => n.type.replaceAll('_', ' '),
   };
 }

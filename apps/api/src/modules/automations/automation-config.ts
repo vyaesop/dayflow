@@ -25,6 +25,10 @@ export const TRIGGER_TYPES = [
   'recurring',
   'item_archived',
   'file_version_added',
+  // Approval columns (modules/approvals).
+  'approval_approved',
+  'approval_rejected',
+  'approval_step_reached',
 ] as const;
 export type TriggerType = (typeof TRIGGER_TYPES)[number];
 
@@ -41,6 +45,7 @@ export const ACTION_TYPES = [
   'archive_item',
   'delete_item',
   'create_update',
+  'submit_for_approval',
 ] as const;
 export type ActionType = (typeof ACTION_TYPES)[number];
 
@@ -62,6 +67,7 @@ export const ITEM_ACTIONS: ReadonlySet<ActionType> = new Set([
   'archive_item',
   'delete_item',
   'create_update',
+  'submit_for_approval',
 ]);
 /** An archived item can only be talked about, trashed, or followed by a new item. */
 const ARCHIVED_ITEM_ACTIONS: ReadonlySet<ActionType> = new Set(['notify', 'create_item', 'delete_item']);
@@ -110,6 +116,13 @@ const triggerSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('item_archived'), config: z.object({}).strict().default({}) }),
   // A new version of a file on the item (uploaded or restored); optionally only in one Files column.
   z.object({ type: z.literal('file_version_added'), config: z.object({ columnId: id.optional() }).strict().default({}) }),
+  z.object({ type: z.literal('approval_approved'), config: z.object({ columnId: id }).strict() }),
+  z.object({ type: z.literal('approval_rejected'), config: z.object({ columnId: id }).strict() }),
+  z.object({
+    type: z.literal('approval_step_reached'),
+    /** `step`: 0-based step index; omitted = any step. */
+    config: z.object({ columnId: id, step: z.number().int().min(0).max(99).optional() }).strict(),
+  }),
 ]);
 
 const dynamicSchema = z.discriminatedUnion('kind', [
@@ -157,6 +170,7 @@ const actionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('archive_item') }).strict(),
   z.object({ type: z.literal('delete_item') }).strict(),
   z.object({ type: z.literal('create_update'), body: template }).strict(),
+  z.object({ type: z.literal('submit_for_approval'), columnId: id }).strict(),
 ]);
 
 const conditionsSchema = z
@@ -357,6 +371,17 @@ function validateTrigger(trigger: TriggerSpec, shape: BoardShape): TriggerSpec {
       requireType(column, ['files'], `${path}.columnId`);
       return trigger;
     }
+    case 'approval_approved':
+    case 'approval_rejected':
+      requireType(columnIn(shape, trigger.config.columnId, `${path}.columnId`), ['approval'], `${path}.columnId`);
+      return trigger;
+    case 'approval_step_reached': {
+      const column = columnIn(shape, trigger.config.columnId, `${path}.columnId`);
+      requireType(column, ['approval'], `${path}.columnId`);
+      const steps = ((column.settings as { steps?: unknown[] } | null)?.steps ?? []).length;
+      if (trigger.config.step !== undefined && trigger.config.step >= steps) fail(`column "${column.title}" has no step ${trigger.config.step + 1}`, `${path}.step`);
+      return trigger;
+    }
     case 'recurring': {
       const c = trigger.config;
       if (c.frequency === 'weekly' && !c.weekdays?.length) fail('a weekly schedule needs at least one weekday', `${path}.weekdays`);
@@ -446,6 +471,9 @@ function validateAction(action: ActionSpec, index: number, trigger: TriggerSpec,
     }
     case 'create_update':
       validateTemplate(action.body, shape, `${path}.body`);
+      return action;
+    case 'submit_for_approval':
+      requireType(columnIn(shape, action.columnId, `${path}.columnId`, itemScope), ['approval'], `${path}.columnId`);
       return action;
     default:
       return action;

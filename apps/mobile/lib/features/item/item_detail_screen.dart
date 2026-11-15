@@ -17,6 +17,8 @@ import '../../ui/widgets/df_misc.dart';
 import '../activity/activity_text.dart';
 import '../board/board_controller.dart';
 import '../board/cell_editors.dart';
+import '../board/column_types/column_type_registry.dart';
+import '../board/column_types/column_type_definition.dart' show CellDetailPanelRequest;
 import '../members/members_providers.dart';
 import 'file_versions_sheet.dart';
 import 'item_repository.dart';
@@ -329,6 +331,18 @@ class _ColumnsTab extends ConsumerWidget {
       children: [
         for (final (index, column) in item.columns.indexed)
           Builder(builder: (context) {
+            final panel = ColumnTypes.of(column.type).detailPanel(CellDetailPanelRequest(
+              context: context,
+              column: column,
+              itemId: item.id,
+              value: boardItem.values[column.id] as Map<String, dynamic>?,
+              members: members,
+              onChanged: () {
+                onChanged();
+                ref.invalidate(boardControllerProvider(item.boardId));
+              },
+            ));
+            if (panel != null) return Padding(padding: const EdgeInsets.only(bottom: DfSpacing.xs), child: panel);
             final editable = item.canEdit && !column.isReadOnly;
             return Padding(
               padding: const EdgeInsets.only(bottom: DfSpacing.xs),

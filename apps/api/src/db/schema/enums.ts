@@ -53,6 +53,9 @@ export const columnType = pgEnum('column_type', [
   'formula',
   'time_tracking',
   'progress',
+  // Approval chains (modules/approvals) and money (docs/api/currency.md).
+  'approval',
+  'currency',
 ]);
 /** Which item level a column belongs to: the board's items or their subitems. */
 export const columnScope = pgEnum('column_scope', ['items', 'subitems']);
@@ -68,6 +71,8 @@ export const notificationType = pgEnum('notification_type', [
   'automation',
   // Developer platform: a webhook was turned off after repeated delivery failures.
   'webhook_disabled',
+  // Approval columns: a request to approve, a reminder, or the outcome (`payload.kind`).
+  'approval',
 ]);
 export const activityEvent = pgEnum('activity_event', [
   'item_created',
@@ -97,5 +102,7 @@ export const activityEvent = pgEnum('activity_event', [
   'activity_undone',
   'file_version_added',
   'file_version_restored',
+  // Approval column actions (submit, approve, reject, …); never undoable.
+  'approval_action',
 ]);
 export const useFor = pgEnum('use_for', ['work', 'personal', 'school']);

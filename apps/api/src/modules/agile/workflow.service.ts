@@ -105,7 +105,13 @@ export class WorkflowService {
       const ids = cells.get(id)?.userIds;
       peopleByColumn.set(id, Array.isArray(ids) ? (ids as string[]) : []);
     }
+    const approvalColumns = await exec
+      .select({ id: columns.id })
+      .from(columns)
+      .where(and(eq(columns.boardId, item.boardId), eq(columns.type, 'approval')));
+    const approvedColumnIds = new Set(approvalColumns.filter(({ id }) => cells.get(id)?.state === 'approved').map(({ id }) => id));
     return {
+      approvedColumnIds,
       filledColumnIds: new Set(cells.keys()),
       peopleByColumn,
       actorUserId: actor.userId,
@@ -220,6 +226,8 @@ function describeFailures(failures: ConditionFailure[]): string {
           return `fill in ${f.columnIds.length} required column(s) first`;
         case 'blocked':
           return `finish the ${f.blockerIds.length} item(s) blocking this one first`;
+        case 'approval_required':
+          return `get ${f.columnIds.length} approval(s) approved first`;
       }
     })
     .join('; ');

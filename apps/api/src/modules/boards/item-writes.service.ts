@@ -33,6 +33,7 @@ import { LinksService } from '../relations/links.service';
 import { RelationsService } from '../relations/relations.service';
 import { LINK_COLUMN_TYPES } from '../relations/computed';
 import { copyItemConnections, moveItemRelations } from '../relations/relations-transfer';
+import { assertColumnUnlocked } from '../approvals/approval-locks';
 
 export type BatchAction = 'archive' | 'trash' | 'restore' | 'duplicate' | 'move' | 'set_cell' | 'delete_permanent';
 
@@ -1067,7 +1068,8 @@ export class ItemWritesService {
       .from(columnValues)
       .innerJoin(columns, eq(columnValues.columnId, columns.id))
       .where(eq(columnValues.itemId, fromItemId));
-    const copyable = rows.filter((r) => r.type !== 'files');
+    // Approval requests are not duplicated: the copy starts not started.
+    const copyable = rows.filter((r) => r.type !== 'files' && r.type !== 'approval');
     if (copyable.length) {
       await exec.insert(columnValues).values(
         copyable.map((v) => ({ itemId: toItemId, columnId: v.columnId, value: v.value, updatedByUserId: auth.userId })),
@@ -1126,6 +1128,8 @@ export class ItemWritesService {
       .where(itemVersionGuard(item.id, expectedVersion))
       .returning({ version: items.version });
     if (!stamped) throw new StaleVersionError(item.id);
+    // Columns locked by a pending approval refuse edits (409 approval_locked).
+    await assertColumnUnlocked(exec, item, column.id);
 
     if (linkCell) {
       // Connect/dependency cells are item links, not stored cells.

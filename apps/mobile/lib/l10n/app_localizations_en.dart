@@ -4174,4 +4174,282 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get packsRetry => 'Retry';
+
+  @override
+  String get colTypeApproval => 'Approval';
+
+  @override
+  String get boardColumnTypeApproval => 'approval';
+
+  @override
+  String get colTypeCurrency => 'Currency';
+
+  @override
+  String get boardColumnTypeCurrency => 'currency';
+
+  @override
+  String get colSettingsFooterHintCurrency =>
+      'Total per currency under each group';
+
+  @override
+  String get approvalStateNotStarted => 'Not started';
+
+  @override
+  String get approvalStatePending => 'Pending';
+
+  @override
+  String get approvalStateApproved => 'Approved';
+
+  @override
+  String get approvalStateRejected => 'Rejected';
+
+  @override
+  String get approvalStateWithdrawn => 'Withdrawn';
+
+  @override
+  String approvalStepOf(int step, int count) {
+    return 'Step $step of $count';
+  }
+
+  @override
+  String approvalChipPending(int step, int count, String name) {
+    return '$step/$count · $name';
+  }
+
+  @override
+  String get approvalSubmit => 'Submit for approval';
+
+  @override
+  String approvalSubmitHint(String item) {
+    return 'Submit this $item for approval';
+  }
+
+  @override
+  String get approvalResubmit => 'Resubmit';
+
+  @override
+  String get approvalApprove => 'Approve';
+
+  @override
+  String get approvalReject => 'Reject';
+
+  @override
+  String get approvalWithdraw => 'Withdraw';
+
+  @override
+  String get approvalReassign => 'Reassign';
+
+  @override
+  String get approvalReassignTitle => 'Reassign approvers of this step';
+
+  @override
+  String get approvalCommentHint => 'Comment (optional)';
+
+  @override
+  String get approvalCommentRequired => 'Add a comment to reject';
+
+  @override
+  String get approvalRuleAny => 'Any one approver';
+
+  @override
+  String get approvalRuleAll => 'All approvers';
+
+  @override
+  String approvalRound(int round) {
+    return 'Round $round';
+  }
+
+  @override
+  String approvalDecisionApproved(String name) {
+    return '$name approved';
+  }
+
+  @override
+  String approvalDecisionRejected(String name) {
+    return '$name rejected';
+  }
+
+  @override
+  String approvalWaitingFor(String names) {
+    return 'Waiting for $names';
+  }
+
+  @override
+  String approvalSubmittedBy(String name) {
+    return 'Submitted by $name';
+  }
+
+  @override
+  String approvalDue(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String get approvalOverdue => 'Overdue';
+
+  @override
+  String get approvalHistory => 'Previous rounds';
+
+  @override
+  String get approvalNoSteps =>
+      'Add approval steps in the column settings first.';
+
+  @override
+  String get approvalLocked => 'Locked while the approval is pending';
+
+  @override
+  String get approvalSettingsSteps => 'Steps';
+
+  @override
+  String get approvalSettingsAddStep => 'Add step';
+
+  @override
+  String get approvalSettingsStepName => 'Step name';
+
+  @override
+  String get approvalSettingsApprovers => 'Approvers';
+
+  @override
+  String get approvalSettingsTeams => 'Teams';
+
+  @override
+  String approvalSettingsPeopleColumns(String item) {
+    return 'People columns of the $item';
+  }
+
+  @override
+  String get approvalSettingsRoles => 'Board roles';
+
+  @override
+  String get approvalSettingsRoleOwners => 'Board owners';
+
+  @override
+  String get approvalSettingsRoleMembers => 'Board members';
+
+  @override
+  String get approvalSettingsRule => 'Rule';
+
+  @override
+  String get approvalSettingsDueDays => 'Due in days (optional)';
+
+  @override
+  String get approvalSettingsOnReject => 'When rejected';
+
+  @override
+  String get approvalSettingsOnRejectStop => 'Stop until resubmitted';
+
+  @override
+  String get approvalSettingsOnRejectRestart => 'Back to step 1';
+
+  @override
+  String get approvalSettingsLockColumns => 'Lock columns while pending';
+
+  @override
+  String get approvalSettingsRequireComment => 'Require a comment to reject';
+
+  @override
+  String get approvalSettingsAllowSelf =>
+      'Submitter may approve their own request';
+
+  @override
+  String get approvalSettingsNeedApprover =>
+      'Every step needs a name and at least one approver';
+
+  @override
+  String get myWorkAwaitingApproval => 'Awaiting my approval';
+
+  @override
+  String notificationsApprovalRequested(String actor, String item) {
+    return '$actor asks for your approval of \"$item\"';
+  }
+
+  @override
+  String notificationsApprovalReminder(String item) {
+    return 'Your approval of \"$item\" is overdue';
+  }
+
+  @override
+  String notificationsApprovalApproved(String item) {
+    return '\"$item\" was approved';
+  }
+
+  @override
+  String notificationsApprovalRejected(String actor, String item) {
+    return '$actor rejected \"$item\"';
+  }
+
+  @override
+  String activityApprovalSubmit(String actor, String column) {
+    return '$actor submitted $column for approval';
+  }
+
+  @override
+  String activityApprovalResubmit(String actor, String column) {
+    return '$actor resubmitted $column';
+  }
+
+  @override
+  String activityApprovalApprove(String actor, String column) {
+    return '$actor approved $column';
+  }
+
+  @override
+  String activityApprovalReject(String actor, String column) {
+    return '$actor rejected $column';
+  }
+
+  @override
+  String activityApprovalWithdraw(String actor, String column) {
+    return '$actor withdrew $column';
+  }
+
+  @override
+  String activityApprovalReassign(String actor, String column) {
+    return '$actor reassigned approvers of $column';
+  }
+
+  @override
+  String get currencyEnterAmount => 'Enter an amount, e.g. 1250.50';
+
+  @override
+  String get currencySettingsCode => 'Currency (ISO 4217)';
+
+  @override
+  String get currencySettingsCodeInvalid => 'Use a 3-letter code such as ETB';
+
+  @override
+  String get currencySettingsDisplay => 'Show';
+
+  @override
+  String get currencyDisplaySymbol => 'Symbol';
+
+  @override
+  String get currencyDisplayCode => 'Code';
+
+  @override
+  String get currencySettingsBudgetRole => 'Budget reporting';
+
+  @override
+  String get budgetRoleNone => 'Not reported';
+
+  @override
+  String get budgetRoleBudget => 'Budget';
+
+  @override
+  String get budgetRoleCommitted => 'Committed';
+
+  @override
+  String get budgetRoleActual => 'Actual';
+
+  @override
+  String get budgetAvailable => 'Available';
+
+  @override
+  String budgetPerGroup(String group) {
+    return 'Per $group';
+  }
+
+  @override
+  String get budgetEmpty =>
+      'Mark currency columns as Budget, Committed or Actual to see the roll-up.';
 }

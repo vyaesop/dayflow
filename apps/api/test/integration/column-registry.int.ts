@@ -95,7 +95,7 @@ describe('column type registry: SQL ≡ in-memory per type and operator', () => 
         if (kind === 'number') return scalars.length ? [rng.pick(scalars), 0] : [0];
         if (op === 'is_any_of' || op === 'is_none_of') {
           const ids = scalars.filter((v): v is string => typeof v === 'string');
-          return [rng.subset(ids, 2), kind === 'people' ? ['me'] : ['nope']];
+          return [rng.subset(ids, 2), kind === 'people' || filter.resolvesMe ? ['me'] : ['nope']];
         }
         const texts = scalars.filter((v): v is string => typeof v === 'string');
         return texts.length ? [rng.pick(texts), rng.pick(texts).slice(0, 2).toUpperCase()] : ['x'];

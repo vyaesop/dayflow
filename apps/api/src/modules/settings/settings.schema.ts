@@ -203,18 +203,21 @@ const terminologyPatch = z
 
 const localePatch = z
   .object({
-    defaultLanguage: z.enum(LANGUAGES),
-    timezone: z.string().refine(isValidTimeZone, 'must be an IANA time zone such as Africa/Addis_Ababa'),
-    calendar: z.enum(CALENDARS),
-    weekStart: z.enum(WEEK_STARTS),
-    dateFormat: z.enum(DATE_FORMATS),
-    numberFormat: z.enum(NUMBER_FORMATS),
-    currency: z.string().refine(isValidCurrency, 'must be an ISO 4217 code such as ETB'),
+    defaultLanguage: z.enum(LANGUAGES).nullable(),
+    timezone: z.string().refine(isValidTimeZone, 'must be an IANA time zone such as Africa/Addis_Ababa').nullable(),
+    calendar: z.enum(CALENDARS).nullable(),
+    weekStart: z.enum(WEEK_STARTS).nullable(),
+    dateFormat: z.enum(DATE_FORMATS).nullable(),
+    numberFormat: z.enum(NUMBER_FORMATS).nullable(),
+    currency: z.string().refine(isValidCurrency, 'must be an ISO 4217 code such as ETB').nullable(),
   })
   .partial()
   .strict();
 
-const featuresPatch = z.object(Object.fromEntries(FEATURES.map((f) => [f, z.boolean()])) as Record<Feature, z.ZodBoolean>).partial().strict();
+const featuresPatch = z
+  .object(Object.fromEntries(FEATURES.map((f) => [f, z.boolean().nullable()])) as Record<Feature, z.ZodNullable<z.ZodBoolean>>)
+  .partial()
+  .strict();
 
 export const settingsPatchSchema = z
   .object({ branding: brandingPatch, terminology: terminologyPatch, locale: localePatch, features: featuresPatch })
@@ -281,8 +284,9 @@ export function mergeSettings(stored: StoredSettings, patch: SettingsPatch): Sto
     if (v === null) delete branding[k as keyof Branding];
     else (branding as Record<string, unknown>)[k] = v;
   }
-  const locale = { ...stored.locale, ...(patch.locale ?? {}) };
-  const features = { ...stored.features, ...(patch.features ?? {}) };
+  // `null` resets a key to its default, as for branding.
+  const locale = withoutNulls({ ...stored.locale, ...(patch.locale ?? {}) }) as StoredSettings['locale'];
+  const features = withoutNulls({ ...stored.features, ...(patch.features ?? {}) }) as StoredSettings['features'];
   const terminology: Terminology = JSON.parse(JSON.stringify(stored.terminology ?? {}));
   for (const [loc, nouns] of Object.entries(patch.terminology ?? {})) {
     const l = loc as keyof Terminology;
@@ -368,4 +372,8 @@ export function storedFromRow(row: { branding: unknown; terminology: unknown; lo
     locale: obj(row.locale) as Partial<LocaleDefaults>,
     features: features as Partial<Features>,
   };
+}
+
+function withoutNulls<T extends Record<string, unknown>>(value: T): Partial<T> {
+  return Object.fromEntries(Object.entries(value).filter(([, v]) => v !== null)) as Partial<T>;
 }

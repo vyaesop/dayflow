@@ -10,6 +10,7 @@ import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
+import '../approvals/approvals.dart';
 import '../home/home_providers.dart';
 import '../../ui/layout/adaptive.dart';
 
@@ -105,7 +106,10 @@ class MyWorkScreen extends ConsumerWidget {
             (title: l10n.myWorkNoDate, items: visible(work.noDate), accent: DfColors.textTertiary),
             if (showDone) (title: l10n.myWorkDone, items: visible(work.done), accent: DfColors.success),
           ];
-          final isEmpty = buckets.every((b) => b.items.isEmpty);
+          final approvals = [
+            for (final a in work.awaitingApproval) AwaitingApproval.fromJson(a),
+          ].where((a) => !hiddenBoards.contains(a.boardId)).toList();
+          final isEmpty = buckets.every((b) => b.items.isEmpty) && approvals.isEmpty;
 
           return RefreshIndicator(
             onRefresh: () async {
@@ -117,6 +121,7 @@ class MyWorkScreen extends ConsumerWidget {
                 : ListView(
                     padding: const EdgeInsets.only(bottom: DfSpacing.xxl),
                     children: [
+                      AwaitingApprovalSection(items: approvals),
                       for (final bucket in buckets)
                         _Bucket(title: bucket.title, items: bucket.items, accent: bucket.accent),
                     ],

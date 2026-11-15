@@ -32,6 +32,8 @@ export interface TransitionConditions {
   requiredColumnIds?: string[];
   /** Refused while an item that `blocks` this one (an item link) is not done. */
   notBlocked?: boolean;
+  /** Approval columns that must be `approved` first ("requires approval"). */
+  approvedColumnIds?: string[];
 }
 
 export interface TransitionRule {
@@ -58,7 +60,8 @@ export type ConditionFailure =
   | { kind: 'only_assignees' }
   | { kind: 'only_board_owners' }
   | { kind: 'required_columns'; columnIds: string[] }
-  | { kind: 'blocked'; blockerIds: string[] };
+  | { kind: 'blocked'; blockerIds: string[] }
+  | { kind: 'approval_required'; columnIds: string[] };
 
 export type TransitionCode = 'workflow_transition_not_allowed' | 'workflow_condition_failed';
 
@@ -84,6 +87,8 @@ export interface TransitionContext {
   skipActorConditions?: boolean;
   /** Items blocking this one (blocks links) whose status is not done. */
   openBlockerIds?: readonly string[];
+  /** Approval columns of the item whose request is approved. */
+  approvedColumnIds?: ReadonlySet<string>;
 }
 
 function asStringList(raw: unknown, field: string): string[] {
@@ -175,6 +180,11 @@ function normalizeConditions(
   }
   if (required.length) out.requiredColumnIds = required;
   if (input.notBlocked === true) out.notBlocked = true;
+  const approvals = asStringList(input.approvedColumnIds, `${field}.approvedColumnIds`);
+  for (const id of approvals) {
+    if (boardColumns.get(id)?.type !== 'approval') throw new BadRequestException(`${field}.approvedColumnIds: "${id}" is not an approval column on this board`);
+  }
+  if (approvals.length) out.approvedColumnIds = approvals;
   return Object.keys(out).length ? out : undefined;
 }
 
@@ -211,6 +221,8 @@ function conditionFailures(conditions: TransitionConditions | undefined, ctx: Tr
   const missing = (conditions.requiredColumnIds ?? []).filter((id) => !ctx.filledColumnIds.has(id));
   if (missing.length) failures.push({ kind: 'required_columns', columnIds: missing });
   if (conditions.notBlocked && ctx.openBlockerIds?.length) failures.push({ kind: 'blocked', blockerIds: [...ctx.openBlockerIds] });
+  const unapproved = (conditions.approvedColumnIds ?? []).filter((id) => !ctx.approvedColumnIds?.has(id));
+  if (unapproved.length) failures.push({ kind: 'approval_required', columnIds: unapproved });
   return failures;
 }
 

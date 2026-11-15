@@ -64,6 +64,27 @@ class CellEditRequest {
   final ItemRepository? files;
 }
 
+/// What an item-card panel gets ([ColumnTypeDefinition.detailPanel]).
+class CellDetailPanelRequest {
+  const CellDetailPanelRequest({
+    required this.context,
+    required this.column,
+    required this.itemId,
+    required this.value,
+    required this.members,
+    required this.onChanged,
+  });
+
+  final BuildContext context;
+  final BoardColumn column;
+  final String itemId;
+  final Map<String, dynamic>? value;
+  final List<BoardMember> members;
+
+  /// Call after the panel changed the item on the server (refetch).
+  final VoidCallback onChanged;
+}
+
 abstract class ColumnTypeDefinition {
   const ColumnTypeDefinition(this.id);
 
@@ -98,6 +119,10 @@ abstract class ColumnTypeDefinition {
   /// Cell renderer: the value as a compact chip, or null when unset.
   Widget? chip(CellChipRequest r) => null;
 
+  /// A full-width panel that replaces the cell row in the item card (e.g. an
+  /// approval's steps and actions), or null for the ordinary row.
+  Widget? detailPanel(CellDetailPanelRequest r) => null;
+
   /// Cell editor: opens the type's editor and returns the new value.
   Future<CellEditResult> edit(CellEditRequest r) => editUnsupportedCell(r);
 
@@ -109,6 +134,14 @@ abstract class ColumnTypeDefinition {
 
   /// Raw text of a text-kind cell.
   Object? textValue(Map<String, dynamic> cell) => cell['text'];
+
+  /// The values a choice filter offers for this type (instead of the
+  /// column's status labels / options), or null.
+  List<({String id, String label, String? color})>? filterOptions(BoardColumn column, AppLocalizations l10n) => null;
+
+  /// Choice ids that include people (an approval's awaited approvers): the
+  /// dynamic `me` in a filter matches the viewer, as for People columns.
+  bool get resolvesMe => false;
 
   /// Selected label/option ids of a choice-kind cell.
   List<String> choiceIds(Map<String, dynamic> cell) => asStringList(cell['optionIds']);

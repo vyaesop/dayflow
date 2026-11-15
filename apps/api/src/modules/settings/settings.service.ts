@@ -128,6 +128,11 @@ export class SettingsService {
     };
   }
 
+  /** The organisation's default currency (ISO 4217) — new currency columns start with it. */
+  async currencyFor(accountId: string): Promise<string> {
+    return (await this.stored(accountId)).stored.locale.currency ?? DEFAULT_LOCALE.currency;
+  }
+
   async brandFor(accountId: string): Promise<OrgBrand | null> {
     const [account] = await this.db
       .select({ name: accounts.name, logoUrl: accounts.logoUrl })

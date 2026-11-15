@@ -7,6 +7,7 @@ import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_date_picker.dart';
 import 'batch_bar.dart' show showPeoplePicker;
 import 'cell_editors.dart' show promptForText;
+import 'column_types/column_type_registry.dart';
 import 'columns_sheet.dart' show columnTypeIcon;
 import 'view_engine.dart';
 
@@ -60,7 +61,11 @@ String ruleValueLabel(BoardDetail board, List<BoardMember> members, FilterRule r
   switch (kind) {
     case FieldKind.choice:
       final ids = _asList(value);
-      final names = ids.map((id) => _choiceLabel(column, id)).toList();
+      final typeOptions = column == null ? null : ColumnTypes.of(column.type).filterOptions(column, t);
+      final names = ids
+          .map((id) => typeOptions?.where((o) => o.id == id).firstOrNull?.label ??
+              (id == 'me' ? t.filterSheetMe : _choiceLabel(column, id)))
+          .toList();
       return _joinNames(names, t);
     case FieldKind.people:
       final names = _asList(value)
@@ -489,12 +494,12 @@ Future<({Object? value})?> editRuleValue(
 
     case FieldKind.choice:
       if (column == null) return null;
-      final options = column.type == 'status'
+      final options = ColumnTypes.of(column.type).filterOptions(column, l10n) ?? (column.type == 'status'
           ? [for (final l in column.statusLabels) (id: l.id, label: l.label, color: l.color)]
           : [
               for (final o in column.options)
                 (id: o['id'] as String, label: o['label']?.toString() ?? '', color: o['color']?.toString()),
-            ];
+            ]);
       final picked = await _pickMany(
         context,
         title: column.title,

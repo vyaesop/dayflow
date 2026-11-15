@@ -36,6 +36,9 @@ import { neighboursFor, needsRebalance, positionAtEnd, positionBetween, rebalanc
 import { presentColumn, presentGroup } from './presenters';
 import { findTemplate, type BoardTemplate, type TemplateColumn } from './templates.catalog';
 import { RelationSettingsService } from '../relations/relation-settings.service';
+import { columnTypes } from '../columns/registry';
+import type { ColumnSettingsEnv } from '../columns/column-type';
+import { SettingsService } from '../settings/settings.service';
 import { copyBoardLinks, remapRelationSettings } from '../relations/relations-transfer';
 
 const GROUP_COLORS = ['blue', 'purple', 'green', 'pink', 'amber', 'red', 'teal', 'indigo'];
@@ -76,7 +79,51 @@ export class BoardWritesService {
     private readonly boardAccess: BoardAccessService,
     private readonly ctx: BoardContextService,
     private readonly relationSettings: RelationSettingsService,
+    private readonly orgSettings: SettingsService,
   ) {}
+
+  /** Database-backed settings checks of the column's type (ColumnTypeDefinition.prepareSettings). */
+  private async prepareTypeSettings(
+    auth: AuthContext,
+    boardId: string,
+    type: string,
+    scope: string,
+    settings: ColumnSettings,
+    columnId?: string,
+  ): Promise<ColumnSettings> {
+    const prepare = columnTypes.find(type)?.prepareSettings;
+    if (!prepare) return settings;
+    const env: ColumnSettingsEnv = {
+      accountId: auth.accountId,
+      boardId,
+      scope,
+      columnId,
+      defaultCurrency: () => this.orgSettings.currencyFor(auth.accountId),
+      boardColumns: () =>
+        this.db.select({ id: columns.id, type: columns.type, title: columns.title, scope: columns.scope }).from(columns).where(eq(columns.boardId, boardId)),
+      activeMemberIds: async (userIds) => {
+        if (!userIds.length) return new Set();
+        const rows = await this.db
+          .select({ id: accountMembers.userId })
+          .from(accountMembers)
+          .where(and(eq(accountMembers.accountId, auth.accountId), eq(accountMembers.status, 'active'), inArray(accountMembers.userId, userIds)));
+        return new Set(rows.map((r) => r.id));
+      },
+      accountTeamIds: async (teamIds) => {
+        if (!teamIds.length) return new Set();
+        const rows = await this.db
+          .select({ id: teams.id })
+          .from(teams)
+          .where(and(eq(teams.accountId, auth.accountId), inArray(teams.id, teamIds)));
+        return new Set(rows.map((r) => r.id));
+      },
+    };
+    // Common keys (summary, description) survive the type's own preparation.
+    const common: ColumnSettings = {};
+    if (settings.summary !== undefined) common.summary = settings.summary;
+    if (settings.description !== undefined) common.description = settings.description;
+    return { ...(await prepare(settings, env)), ...common };
+  }
 
   // -------------------------------------------------------------------- boards
 
@@ -412,7 +459,8 @@ export class BoardWritesService {
             value: v.value,
             updatedByUserId: auth.userId,
           }));
-        const filesColumnIds = new Set(cols.filter((c) => c.type === 'files').map((c) => columnIdMap.get(c.id)!));
+        // Approval state belongs to the source items' requests; copies start not started.
+        const filesColumnIds = new Set(cols.filter((c) => c.type === 'files' || c.type === 'approval').map((c) => columnIdMap.get(c.id)!));
         const insertable = copiedValues.filter((v) => !filesColumnIds.has(v.columnId));
         // Chunked: a multi-row insert binds a parameter per field, and the
         // protocol caps a statement at 65,535 of them.
@@ -518,7 +566,7 @@ export class BoardWritesService {
       this.db.select().from(groups).where(eq(groups.boardId, boardId)).orderBy(asc(groups.position)),
     ]);
     const titleById = new Map(cols.map((c) => [c.id, c.title]));
-    const filesColumnIds = new Set(cols.filter((c) => c.type === 'files').map((c) => c.id));
+    const filesColumnIds = new Set(cols.filter((c) => c.type === 'files' || c.type === 'approval').map((c) => c.id));
 
     const blueprintItems: BoardTemplate['items'] = [];
     if (dto.includeItems) {
@@ -740,7 +788,13 @@ export class BoardWritesService {
       boardId,
       dto.type,
       scope,
-      dto.settings ? normalizeColumnSettings(dto.type, dto.settings) : defaultSettingsFor(dto.type),
+      await this.prepareTypeSettings(
+        auth,
+        boardId,
+        dto.type,
+        scope,
+        dto.settings ? normalizeColumnSettings(dto.type, dto.settings) : defaultSettingsFor(dto.type),
+      ),
     );
     return this.events.transaction(async (tx) => {
       const [inserted] = await tx
@@ -783,7 +837,7 @@ export class BoardWritesService {
         column.boardId,
         column.type,
         column.scope,
-        normalizeColumnSettings(column.type, dto.settings),
+        await this.prepareTypeSettings(auth, column.boardId, column.type, column.scope, normalizeColumnSettings(column.type, dto.settings), column.id),
         column.id,
       );
     }

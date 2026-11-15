@@ -10,7 +10,7 @@ const _knownTypes = [
   'status', 'people', 'date', 'text', 'number', 'tags', 'dropdown', 'checkbox', 'timeline', 'vote', //
   'location', 'link', 'long_text', 'email', 'phone', 'files', 'rating', 'item_id', 'creation_log',
   'last_updated', 'auto_number', 'sprint', 'item_type', 'dependency', 'connect_boards', 'mirror',
-  'formula', 'time_tracking', 'progress',
+  'formula', 'time_tracking', 'progress', 'approval', 'currency',
 ];
 
 void main() {

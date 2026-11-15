@@ -26,6 +26,7 @@ export const EVENT_TRIGGERS: Partial<Record<DomainEventType, TriggerType[]>> = {
   'update.created': ['update_posted'],
   'file.version_added': ['file_version_added'],
   'file.version_restored': ['file_version_added'],
+  'approval.changed': ['approval_approved', 'approval_rejected', 'approval_step_reached'],
 };
 
 /** Causation depth of an event: how many automation hops produced it (0 = a person). */
@@ -154,6 +155,14 @@ export function matchesTrigger(trigger: TriggerSpec, event: Pick<DomainEvent, 't
       if (event.type !== 'file.version_added' && event.type !== 'file.version_restored') return false;
       if (typeof p.itemId !== 'string') return false;
       return !trigger.config.columnId || p.columnId === trigger.config.columnId;
+    case 'approval_approved':
+    case 'approval_rejected':
+      if (event.type !== 'approval.changed' || p.columnId !== trigger.config.columnId) return false;
+      return p.outcome === (trigger.type === 'approval_approved' ? 'approved' : 'rejected');
+    case 'approval_step_reached':
+      if (event.type !== 'approval.changed' || p.columnId !== trigger.config.columnId) return false;
+      if (typeof p.stepReached !== 'number') return false;
+      return trigger.config.step === undefined || p.stepReached === trigger.config.step;
     default:
       // date_arrives and recurring are driven by the clock, never by an event.
       return false;

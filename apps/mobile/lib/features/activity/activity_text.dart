@@ -43,6 +43,7 @@ String activityDescription(AppLocalizations l10n, ActivityEntry entry, String ac
     'file_version_added' => l10n.activityFileVersionAdded(actor, _int(payload['versionNumber']), p('fileName')),
     'file_version_restored' => l10n.activityFileVersionRestored(
         actor, _int(payload['restoredFromVersionNumber']), _int(payload['versionNumber']), p('fileName')),
+    'approval_action' => approvalActivityText(l10n, entry.payload, actor),
     _ => l10n.activityOther(actor, entry.event.replaceAll('_', ' ')),
   };
 }
@@ -91,4 +92,17 @@ List<InlineSpan> activityActorSpans(
       if (parts[i].isNotEmpty) TextSpan(text: parts[i], style: style),
     ],
   ];
+}
+
+/// "Ann approved Sign-off" — an approval column action (`approval_action`).
+String approvalActivityText(AppLocalizations l10n, Map<String, dynamic> payload, String actor) {
+  final column = '${payload['columnTitle'] ?? ''}';
+  return switch (payload['action']) {
+    'resubmit' => l10n.activityApprovalResubmit(actor, column),
+    'approve' => l10n.activityApprovalApprove(actor, column),
+    'reject' => l10n.activityApprovalReject(actor, column),
+    'withdraw' => l10n.activityApprovalWithdraw(actor, column),
+    'reassign' => l10n.activityApprovalReassign(actor, column),
+    _ => l10n.activityApprovalSubmit(actor, column),
+  };
 }

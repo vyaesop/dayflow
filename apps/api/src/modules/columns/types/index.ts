@@ -1,7 +1,9 @@
 import type { ColumnTypeDefinition } from '../column-type';
 import { itemTypeType, sprintType } from './agile';
+import { approvalType } from './approval';
 import { checkboxType } from './checkbox';
 import { connectBoardsType } from './connect-boards';
+import { currencyType } from './currency';
 import { dateType } from './date';
 import { dependencyType } from './dependency';
 import { dropdownType } from './dropdown';
@@ -60,4 +62,6 @@ export const COLUMN_TYPE_DEFINITIONS: readonly ColumnTypeDefinition[] = [
   formulaType,
   timeTrackingType,
   progressType,
+  approvalType,
+  currencyType,
 ];

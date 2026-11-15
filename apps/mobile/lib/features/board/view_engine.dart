@@ -582,7 +582,9 @@ bool matchesRule(BoardItem item, FilterRule rule, List<BoardColumn> columns, Vie
         selected = _choiceIdsOf(item, column!);
       }
       final wanted = _asStringList(rule.value)
-          .map((v) => kind == FieldKind.people && v == 'me' ? ctx.meUserId : v)
+          .map((v) => v == 'me' && (kind == FieldKind.people || (column != null && ColumnTypes.of(column.type).resolvesMe))
+              ? ctx.meUserId
+              : v)
           .whereType<String>()
           .toSet();
       final overlaps = selected.any(wanted.contains);
@@ -838,6 +840,22 @@ class CheckboxSummary extends ColumnSummary {
 class PeopleSummary extends ColumnSummary {
   const PeopleSummary({required this.distinct});
   final int distinct;
+}
+
+/// One currency's total in a money footer (exact decimal string).
+class MoneyTotal {
+  const MoneyTotal({required this.currency, required this.amount, required this.decimals});
+  final String currency;
+  final String amount;
+  final int decimals;
+}
+
+/// Currency column footer: one total per currency — different currencies
+/// are never added together. Formatted by the widget (org number format).
+class CurrencySummary extends ColumnSummary {
+  const CurrencySummary({required this.totals, this.display = 'symbol'});
+  final List<MoneyTotal> totals;
+  final String display;
 }
 
 class DateRangeSummary extends ColumnSummary {

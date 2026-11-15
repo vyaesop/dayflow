@@ -88,6 +88,8 @@ function randomRule(rng: Rng, fx: Fixture, columns: QueryColumn[], id: number): 
       else if (kind === 'people') pool = [...fx.userIds, 'me'];
       else if (column?.type === 'status') {
         pool = [...((column.settings as { labels: Array<{ id: string }> }).labels.map((l) => l.id)), 'deleted-label', 'nope'];
+      } else if (column?.type === 'approval') {
+        pool = ['not_started', 'pending', 'approved', 'rejected', 'step:0', 'step:1', 'step:01', 'me', ...fx.userIds];
       } else pool = ['opt-a', 'opt-b', 'opt-c', 'opt-gone'];
       rule.value = rng.subset(pool, 3);
       return rule;
@@ -98,7 +100,7 @@ function randomRule(rng: Rng, fx: Fixture, columns: QueryColumn[], id: number): 
     case 'gte':
     case 'lt':
     case 'lte': {
-      const n = column?.type === 'rating' ? rng.int(0, 6) : column?.type === 'number' && fx.numberSamples.length && rng.chance(0.6)
+      const n = column?.type === 'rating' ? rng.int(0, 6) : (column?.type === 'number' || column?.type === 'currency') && fx.numberSamples.length && rng.chance(0.6)
         ? rng.pick(fx.numberSamples)
         : rng.int(-30, 300);
       rule.value = n;

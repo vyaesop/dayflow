@@ -250,7 +250,7 @@ export class XlsxExportService implements OnModuleInit {
       header.font = { bold: true };
       header.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEFF1F5' } };
       for (const item of group.items) {
-        sheet.addRow([item.name, ...itemColumns.map((c) => cellFor(c, item, ctx))]);
+        applyFormats(sheet.addRow([item.name, ...itemColumns.map((c) => cellFor(c, item, ctx))]), 2, itemColumns, item);
         itemCount += 1;
         exportedItemIds.push(item.id);
         const subs = subitemsByParent.get(item.id) ?? [];
@@ -258,7 +258,7 @@ export class XlsxExportService implements OnModuleInit {
           const subHeader = sheet.addRow(['Subitems', 'Name', ...subColumns.map((c) => c.title)]);
           subHeader.font = { italic: true, bold: true };
           for (const sub of subs) {
-            sheet.addRow(['', sub.name, ...subColumns.map((c) => cellFor(c, sub, ctx))]);
+            applyFormats(sheet.addRow(['', sub.name, ...subColumns.map((c) => cellFor(c, sub, ctx))]), 3, subColumns, sub);
             itemCount += 1;
             exportedItemIds.push(sub.id);
           }
@@ -334,6 +334,14 @@ function cellFor(column: QueryColumn, item: Parameters<typeof displayValue>[1], 
   const value = item.values[column.id] as Record<string, unknown> | null | undefined;
   const native = columnTypes.find(column.type)?.exportNumber?.(value ?? null);
   return typeof native === 'number' ? native : displayValue(column, item, ctx);
+}
+
+/** Number formats of native-number cells (e.g. currency: `#,##0.00 "ETB"`); `first` is the 1-based cell of columns[0]. */
+function applyFormats(row: ExcelJS.Row, first: number, columns: QueryColumn[], item: Parameters<typeof displayValue>[1]): void {
+  columns.forEach((column, i) => {
+    const format = columnTypes.find(column.type)?.exportFormat?.((item.values[column.id] ?? null) as Record<string, unknown> | null, column);
+    if (format) row.getCell(first + i).numFmt = format;
+  });
 }
 
 function sheetName(name: string): string {

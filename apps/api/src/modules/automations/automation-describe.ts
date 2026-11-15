@@ -73,6 +73,14 @@ export function describeTrigger(trigger: TriggerSpec, shape: BoardShape): string
     }
     case 'item_archived':
       return 'When an item is archived';
+    case 'approval_approved':
+      return `When ${columnTitle(shape, trigger.config.columnId)} is approved`;
+    case 'approval_rejected':
+      return `When ${columnTitle(shape, trigger.config.columnId)} is rejected`;
+    case 'approval_step_reached':
+      return trigger.config.step === undefined
+        ? `When ${columnTitle(shape, trigger.config.columnId)} reaches a new step`
+        : `When ${columnTitle(shape, trigger.config.columnId)} reaches step ${trigger.config.step + 1}`;
   }
 }
 
@@ -111,6 +119,8 @@ export function describeAction(action: ActionSpec, shape: BoardShape): string {
       return 'delete the item';
     case 'create_update':
       return 'post an update';
+    case 'submit_for_approval':
+      return `submit ${columnTitle(shape, action.columnId)} for approval`;
   }
 }
 

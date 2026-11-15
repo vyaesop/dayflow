@@ -62,6 +62,13 @@ export const AUDIT_ACTIONS = [
   'api_token.revoked',
   'file.version_deleted',
   'file.lock_broken',
+  // Approval column decisions (target = the item; metadata = column, step, round, comment).
+  'approval.submitted',
+  'approval.resubmitted',
+  'approval.approved',
+  'approval.rejected',
+  'approval.withdrawn',
+  'approval.reassigned',
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

@@ -65,6 +65,9 @@ colours from the label palette). Rules:
 - A move is allowed when any matching rule's conditions all pass. Writing the current label is a no-op. From no status, `initialLabelIds` are always open (empty = any label). Clearing needs `allowClear`.
 - New items (and subitems, for subitem-scope columns) start at the first initial label.
 - Labels deleted from the column are pruned from the workflow automatically.
+- Conditions: `requiredColumnIds`, `onlyAssignees` (+ `assigneeColumnId`), `onlyBoardOwners`, `notBlocked`, and
+  `approvedColumnIds` — approval columns whose request must be `approved` first ("requires approval approved",
+  failure `{"kind":"approval_required","columnIds":[…]}`; applies to automations too). See [approvals.md](approvals.md).
 
 **Violations** → 422:
 ```json

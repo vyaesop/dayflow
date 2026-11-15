@@ -36,11 +36,13 @@ apps/api/src/modules/columns/
 | `id`, `storage` (`cell` / `item` / `computed` / `links`) | `COMPUTED_COLUMN_TYPES`, `LINK_COLUMN_TYPES`, the SQL fallback reason |
 | `capabilities` — `editable`, `filterable`, `sortable`, `groupable` (kanban lanes), `schedulable` (calendar `dateColumnId`, formula `#start`/`#end`) | `isReadOnlyColumnType`, `validateViewConfig` |
 | `defaultSettings()`, `normalizeSettings(input)` | `defaultSettingsFor`, `normalizeColumnSettings` (which adds the common `summary`/`description` keys) |
+| `prepareSettings(settings, env)` (optional, async) | column create/update (`BoardWritesService`): database checks and org defaults — referenced users, teams and columns exist, the org currency. `env` is a `ColumnSettingsEnv` |
 | `normalizeValue(raw, settings)` | `normalizeColumnValue` (cell writes, automations, bulk writes). `null`/`undefined` never reach it; they clear the cell. Read-only types throw. |
-| `filter` — `kind(column)`, `value(cell, item, column, kind)`, optional `sortKey(value, column, ctx)` | `view-query.ts`: filtering, sorting and conditional colours (the specification) |
+| `filter` — `kind(column)`, `value(cell, item, column, kind)`, optional `sortKey(value, column, ctx)`, optional `resolvesMe` (choice ids that include people: `me` expands to the viewer and their teams) | `view-query.ts`: filtering, sorting and conditional colours (the specification) |
 | `sql` — fragments `text` / `date` / `number` / `hasIds` / `idProbes` / `checked`, plus an optional `sortKey`, **or** `'in-memory'` | `query/view-sql.ts` (paged items endpoint). `'in-memory'` makes `compileView` return `{ ok: false }` and the view is evaluated by `applyView` |
 | `display(cell, column, item, ctx)` | CSV export, Excel, automation templates |
 | `exportNumber(cell)` | Excel: keeps the cell a native number |
+| `exportFormat(cell, column)` | Excel: the number format of that native number (currency: `#,##0.00 "ETB"`) |
 | `searchKey: 'text'` | full-text search over cells (only `text` is covered by the GIN index) |
 | `formula` — `type(settings, part)`, `value({cell, raw, item, settings, part, memberNames})` | formula type-checking (`refType`) and evaluation (`referenceValue`) |
 | `mirror` — `kind`, `number` / `text` / `span` | mirror columns that target this type |
@@ -139,6 +141,8 @@ behaviour of an unknown type:
 | `chip(CellChipRequest)`, `edit(CellEditRequest)` | cell rendering and editing in the grid, item card, item detail and subitems (`cell_editors.dart`) |
 | `fieldKind`, `textValue` / `choiceIds` / `dateValue` / `numberValue`, `sortKey` | client filter engine (`view_engine.dart`) |
 | `summarize(column, items, locale:)`, `hasFooterSummaryToggle`, `footerHint(l10n)` | footer summaries, column settings sheet |
+| `detailPanel(CellDetailPanelRequest)` | item card: a full-width panel instead of the cell row (approval) |
+| `filterOptions(column, l10n)`, `resolvesMe` | filter builder values of a choice kind; `me` in choice filters |
 
 `chip` and `edit` implementations live as public functions in
 `cell_editors.dart`, for example `statusCellChip` and `editStatusCell`,
@@ -166,6 +170,13 @@ Run `flutter gen-l10n` in `apps/mobile` and commit the regenerated
 `lib/l10n/app_localizations*.dart`.
 
 ## Worked example: an `approval` column
+
+> The real `approval` and `currency` types now ship (see
+> [approvals.md](../api/approvals.md), [currency.md](../api/currency.md)).
+> The approval type is read-only for cell writes — its actions are endpoints —
+> and uses `prepareSettings`, `resolvesMe`, and on the client
+> `detailPanel` (item-card panel) and `filterOptions` (choice values offered
+> by the filter builder). The sketch below remains as a minimal example.
 
 The column holds a reviewer decision: `{decision: 'approved' | 'rejected' |
 'pending', by?: userId, at?: ISO timestamp}`. It filters like a choice and

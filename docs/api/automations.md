@@ -92,6 +92,9 @@ Unknown keys are rejected. `timezone` is an IANA zone (default `UTC`; accounts h
 | `recurring` | `{ frequency: "daily"\|"weekly"\|"monthly", time, weekdays?, dayOfMonth? }` | On a schedule. `weekdays` 0 = Sunday…6, required for weekly; `dayOfMonth` 1–31 (short months use their last day), required for monthly. No item: the first item action must follow a `create_item`, which becomes "the item" |
 | `file_version_added` | `{ columnId? }` | A new version of a file on the item is uploaded or restored (optionally only in one Files column) — see file-versions.md |
 | `item_archived` | `{}` | An item is archived. Only `notify`, `create_item` and `delete_item` may follow |
+| `approval_approved` | `{ columnId }` (approval) | The approval's last step was approved ([approvals.md](approvals.md)) |
+| `approval_rejected` | `{ columnId }` (approval) | A round was rejected (also with "back to step 1", which immediately starts the next round) |
+| `approval_step_reached` | `{ columnId, step? }` (approval) | A step started (`step` is 0-based; omitted = any step, including step 1 on submit) |
 
 DST: a time that does not exist (spring-forward gap) runs right after the jump (02:30 → 03:30); a repeated time (fall-back) runs at its first occurrence. A missed recurring slot (worker down) runs once late, never as a backlog.
 
@@ -115,6 +118,7 @@ Exactly the saved-view filter shape from `boards/view-query.ts` — `{ conjuncti
 | `archive_item` | — | Must be last |
 | `delete_item` | — | Moves to trash. Must be last |
 | `create_update` | `body` (template, markdown-lite) | Posted as the rule's creator |
+| `submit_for_approval` | `columnId` (approval) | Submits as the rule's creator (resubmits a rejected request); skipped when already pending or approved. The creator needs edit rights on the item |
 
 **Templates** (`message`, `name`, `body`): `{item.name}`, `{item.id}` (`#serial`), `{group.name}`, `{board.name}`, `{column:<columnId>}` (cell as text — status label, people names, dates…), `{user.name}` (who triggered; empty for schedules), `{update.text}` (for `update_posted`). Unknown placeholders are left as typed. Recipe default messages contain `{column:<status>}`-style markers meaning "the column chosen for that field"; the API replaces them with the chosen column id when building from a recipe (in defaults and in text the client sends).
 

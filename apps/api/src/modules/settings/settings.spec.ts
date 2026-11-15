@@ -137,3 +137,19 @@ describe('FeatureGuard', () => {
     await expect(off.canActivate(contextFor(undefined, auth))).resolves.toBe(true);
   });
 });
+
+describe('resetting locale and feature keys', () => {
+  it('treats null as "back to the default", as the docs promise', () => {
+    let s = mergeSettings(EMPTY_SETTINGS, parseSettingsPatch({ locale: { weekStart: 'sunday', currency: 'ETB' }, features: { automations: false } }));
+    expect(s.locale.weekStart).toBe('sunday');
+    expect(s.features.automations).toBe(false);
+
+    s = mergeSettings(s, parseSettingsPatch({ locale: { weekStart: null }, features: { automations: null } }));
+    expect('weekStart' in s.locale).toBe(false);
+    expect(s.locale.currency).toBe('ETB');
+    expect('automations' in s.features).toBe(false);
+    const resolved = resolveSettings({ account, stored: s, user: { language: 'en', timezone: null, calendarDisplay: null }, canEdit: true, updatedAt: null });
+    expect(resolved.features.automations).toBe(DEFAULT_FEATURES.automations);
+    expect(resolved.locale.weekStart).toBe('monday');
+  });
+});

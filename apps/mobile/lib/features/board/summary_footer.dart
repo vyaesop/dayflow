@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
+import 'column_types/money_types.dart' show formatMoney;
 import 'view_engine.dart';
 
 /// Footer under a group's items: one compact line per visible column that
@@ -85,6 +87,7 @@ class SummaryValue extends StatelessWidget {
         line('${DfFormat.number(context, checked)}/${DfFormat.number(context, total)}'),
       PeopleSummary(:final distinct) => line(l10n.summaryFooterPeople(distinct)),
       DateRangeSummary(:final formatted) => line(formatted),
+      CurrencySummary(:final totals, :final display) => line('Σ ${totals.map((t) => formatMoney(t.amount, t.currency, decimals: t.decimals, display: display, numberFormat: context.org.effective.numberFormat, locale: context.localeTag)).join(' · ')}'),
       StatusSummary() => StatusBattery(column: column, summary: summary as StatusSummary),
     };
   }

@@ -161,6 +161,12 @@ export interface ColumnFilterDefinition {
   value(cell: CellValue | null, item: QueryItem, column: QueryColumn, kind: FieldKind): FilterCell;
   /** Overrides the kind-default sort key. */
   sortKey?(value: FilterCell, column: QueryColumn, ctx: QueryContext): SortKey;
+  /**
+   * Choice kinds whose ids include people/team ids (e.g. an approval's
+   * pending approvers): the dynamic `me` in an `is_any_of`/`is_none_of`
+   * filter expands to the viewer and their teams, as it does for People.
+   */
+  readonly resolvesMe?: boolean;
 }
 
 /** What a formula `{column}` reference reads from this type. */
@@ -185,6 +191,26 @@ export interface ColumnMirrorDefinition {
   text?(cell: CellValue, settings: unknown): string | null;
   /** Date-kind targets: the cell's span. */
   span?(cell: CellValue): { from: string; to: string } | null;
+}
+
+/**
+ * What `prepareSettings` may look up: the account and board a column is
+ * saved on. Implemented by the column write path (BoardWritesService).
+ */
+export interface ColumnSettingsEnv {
+  accountId: string;
+  boardId: string;
+  scope: string;
+  /** The column being updated; undefined on create. */
+  columnId?: string;
+  /** The organisation's default currency (Settings → Locale), e.g. `ETB`. */
+  defaultCurrency(): Promise<string>;
+  /** Columns of the board (both scopes). */
+  boardColumns(): Promise<Array<{ id: string; type: string; title: string; scope: string }>>;
+  /** Of `userIds`, the active members of the account. */
+  activeMemberIds(userIds: string[]): Promise<Set<string>>;
+  /** Of `teamIds`, the teams of the account. */
+  accountTeamIds(teamIds: string[]): Promise<Set<string>>;
 }
 
 export interface ColumnCapabilities {
@@ -214,6 +240,13 @@ export interface ColumnTypeDefinition {
    */
   normalizeSettings?(input: Record<string, unknown>): ColumnSettings;
   /**
+   * Settings checks that need the database (referenced users, teams and
+   * columns exist; organisation defaults). Runs after `normalizeSettings` /
+   * `defaultSettings` when a column is created or its settings change;
+   * throws BadRequestException.
+   */
+  prepareSettings?(settings: ColumnSettings, env: ColumnSettingsEnv): Promise<ColumnSettings>;
+  /**
    * Validates and canonicalises a written cell (`raw` is never null/undefined
    * here). Returns null to clear the cell; throws BadRequestException.
    * Read-only types throw.
@@ -232,6 +265,8 @@ export interface ColumnTypeDefinition {
   display(cell: CellValue | null, column: QueryColumn, item: QueryItem, ctx: QueryContext): string;
   /** Excel: a native number for the cell, or null to use `display`. */
   exportNumber?(cell: CellValue | null): number | null;
+  /** Excel: the number format of an `exportNumber` cell (e.g. `#,##0.00 "ETB"`), or null for the default. */
+  exportFormat?(cell: CellValue | null, column: QueryColumn): string | null;
   /**
    * Full-text search: the jsonb key holding searchable text. Only `text` is
    * indexed (column_values_text_search_idx), so that is the only valid key.

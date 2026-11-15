@@ -120,6 +120,13 @@
       "when": 1794763373281,
       "tag": "0016_solution_packs",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1794763422290,
+      "tag": "0017_approval_currency",
+      "breakpoints": true
     }
   ]
 }
