@@ -31,6 +31,7 @@ import { EventsService } from '../events/events.service';
 import { NotifierService } from '../notifications/notifier.service';
 import { ItemQueryService } from '../query/item-query.service';
 import { RelationsService } from '../relations/relations.service';
+import { ApprovalsService, type AwaitingApproval } from '../approvals/approvals.service';
 import { docToPlainText, mentionsIn, normalizeStoredDoc, parseMarkdownLite, serializeDoc, type Doc } from './rich-text';
 
 /** Emoji the API accepts as reactions, in picker order. */
@@ -119,6 +120,7 @@ export class ItemsService {
     private readonly itemQuery: ItemQueryService,
     private readonly events: EventsService,
     private readonly relations: RelationsService,
+    private readonly approvals: ApprovalsService,
   ) {}
 
   async getItem(auth: AuthContext, itemId: string): Promise<ItemDetailPayload> {
@@ -727,8 +729,13 @@ export class ItemsService {
     noDate: MyWorkItem[];
     done: MyWorkItem[];
     doneCount: number;
+    /** Pending approvals whose current step awaits the caller (directly or through a team). */
+    awaitingApproval: AwaitingApproval[];
   }> {
-    const rows = await this.itemQuery.all(auth, { assigneeIds: [auth.userId], sort: 'date' });
+    const [rows, awaitingApproval] = await Promise.all([
+      this.itemQuery.all(auth, { assigneeIds: [auth.userId], sort: 'date' }),
+      this.approvals.awaitingMe(auth),
+    ]);
 
     const buckets = this.emptyMyWork();
     const today = startOfDay(new Date());
@@ -767,7 +774,7 @@ export class ItemsService {
       else if (due < weekEnd) buckets.thisWeek.push(entry);
       else buckets.later.push(entry);
     }
-    return buckets;
+    return { ...buckets, awaitingApproval };
   }
 
   private emptyMyWork() {

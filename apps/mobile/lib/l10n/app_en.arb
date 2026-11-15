@@ -2804,5 +2804,262 @@
         "type": "String"
       }
     }
-  }
+  },
+  "colTypeApproval": "Approval",
+  "boardColumnTypeApproval": "approval",
+  "colTypeCurrency": "Currency",
+  "boardColumnTypeCurrency": "currency",
+  "colSettingsFooterHintCurrency": "Total per currency under each group",
+  "approvalStateNotStarted": "Not started",
+  "approvalStatePending": "Pending",
+  "approvalStateApproved": "Approved",
+  "approvalStateRejected": "Rejected",
+  "approvalStateWithdrawn": "Withdrawn",
+  "approvalStepOf": "Step {step} of {count}",
+  "@approvalStepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalChipPending": "{step}/{count} · {name}",
+  "@approvalChipPending": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalSubmit": "Submit for approval",
+  "approvalSubmitHint": "Submit this {item} for approval",
+  "@approvalSubmitHint": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalResubmit": "Resubmit",
+  "approvalApprove": "Approve",
+  "approvalReject": "Reject",
+  "approvalWithdraw": "Withdraw",
+  "approvalReassign": "Reassign",
+  "approvalReassignTitle": "Reassign approvers of this step",
+  "approvalCommentHint": "Comment (optional)",
+  "approvalCommentRequired": "Add a comment to reject",
+  "approvalRuleAny": "Any one approver",
+  "approvalRuleAll": "All approvers",
+  "approvalRound": "Round {round}",
+  "@approvalRound": {
+    "placeholders": {
+      "round": {
+        "type": "int"
+      }
+    }
+  },
+  "approvalDecisionApproved": "{name} approved",
+  "@approvalDecisionApproved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalDecisionRejected": "{name} rejected",
+  "@approvalDecisionRejected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalWaitingFor": "Waiting for {names}",
+  "@approvalWaitingFor": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalSubmittedBy": "Submitted by {name}",
+  "@approvalSubmittedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalDue": "Due {date}",
+  "@approvalDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalOverdue": "Overdue",
+  "approvalHistory": "Previous rounds",
+  "approvalNoSteps": "Add approval steps in the column settings first.",
+  "approvalLocked": "Locked while the approval is pending",
+  "approvalSettingsSteps": "Steps",
+  "approvalSettingsAddStep": "Add step",
+  "approvalSettingsStepName": "Step name",
+  "approvalSettingsApprovers": "Approvers",
+  "approvalSettingsTeams": "Teams",
+  "approvalSettingsPeopleColumns": "People columns of the {item}",
+  "@approvalSettingsPeopleColumns": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalSettingsRoles": "Board roles",
+  "approvalSettingsRoleOwners": "Board owners",
+  "approvalSettingsRoleMembers": "Board members",
+  "approvalSettingsRule": "Rule",
+  "approvalSettingsDueDays": "Due in days (optional)",
+  "approvalSettingsOnReject": "When rejected",
+  "approvalSettingsOnRejectStop": "Stop until resubmitted",
+  "approvalSettingsOnRejectRestart": "Back to step 1",
+  "approvalSettingsLockColumns": "Lock columns while pending",
+  "approvalSettingsRequireComment": "Require a comment to reject",
+  "approvalSettingsAllowSelf": "Submitter may approve their own request",
+  "approvalSettingsNeedApprover": "Every step needs a name and at least one approver",
+  "myWorkAwaitingApproval": "Awaiting my approval",
+  "notificationsApprovalRequested": "{actor} asks for your approval of \"{item}\"",
+  "@notificationsApprovalRequested": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsApprovalReminder": "Your approval of \"{item}\" is overdue",
+  "@notificationsApprovalReminder": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsApprovalApproved": "\"{item}\" was approved",
+  "@notificationsApprovalApproved": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsApprovalRejected": "{actor} rejected \"{item}\"",
+  "@notificationsApprovalRejected": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "activityApprovalSubmit": "{actor} submitted {column} for approval",
+  "@activityApprovalSubmit": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "activityApprovalResubmit": "{actor} resubmitted {column}",
+  "@activityApprovalResubmit": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "activityApprovalApprove": "{actor} approved {column}",
+  "@activityApprovalApprove": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "activityApprovalReject": "{actor} rejected {column}",
+  "@activityApprovalReject": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "activityApprovalWithdraw": "{actor} withdrew {column}",
+  "@activityApprovalWithdraw": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "activityApprovalReassign": "{actor} reassigned approvers of {column}",
+  "@activityApprovalReassign": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "currencyEnterAmount": "Enter an amount, e.g. 1250.50",
+  "currencySettingsCode": "Currency (ISO 4217)",
+  "currencySettingsCodeInvalid": "Use a 3-letter code such as ETB",
+  "currencySettingsDisplay": "Show",
+  "currencyDisplaySymbol": "Symbol",
+  "currencyDisplayCode": "Code",
+  "currencySettingsBudgetRole": "Budget reporting",
+  "budgetRoleNone": "Not reported",
+  "budgetRoleBudget": "Budget",
+  "budgetRoleCommitted": "Committed",
+  "budgetRoleActual": "Actual",
+  "budgetAvailable": "Available",
+  "budgetPerGroup": "Per {group}",
+  "@budgetPerGroup": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetEmpty": "Mark currency columns as Budget, Committed or Actual to see the roll-up."
 }

@@ -294,7 +294,8 @@ export function matchesRule(
     case 'people':
     case 'group': {
       if (!Array.isArray(rule.value)) return false;
-      const wanted = kind === 'people' ? resolvePeople(strArray(rule.value), ctx) : strArray(rule.value);
+      const expandsMe = kind === 'people' || !!columnTypes.find(columnById(rule.field, columns)?.type ?? '')?.filter?.resolvesMe;
+      const wanted = expandsMe ? resolvePeople(strArray(rule.value), ctx) : strArray(rule.value);
       const have = Array.isArray(value) ? value : [];
       const overlap = have.some((id) => wanted.includes(id));
       if (op === 'is_any_of') return overlap;

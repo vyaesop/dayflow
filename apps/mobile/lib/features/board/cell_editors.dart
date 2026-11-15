@@ -13,6 +13,8 @@ import '../../l10n/l10n.dart';
 import '../item/item_repository.dart';
 import 'column_types/column_type_definition.dart';
 import 'column_types/column_type_registry.dart';
+import 'column_types/money_types.dart' show canonicalMoney, currencySettingsOf, formatMoney;
+import '../../l10n/terminology.dart';
 import 'view_engine.dart' show formatNumberCell, l10nOrEnglish;
 
 export 'column_types/column_type_definition.dart' show CellChipRequest, CellEditRequest;
@@ -1230,6 +1232,42 @@ Widget? numberCellChip(CellChipRequest r) {
     icon: Icons.numbers_rounded,
     label: formatNumberCell(r.column, number, locale: r.context.localeTag),
   );
+}
+
+Widget? currencyCellChip(CellChipRequest r) {
+  final amount = r.value?['amount'];
+  if (amount is! String) return null;
+  final s = currencySettingsOf(r.column);
+  return _MetaChip(
+    icon: Icons.payments_outlined,
+    mono: true,
+    label: formatMoney(
+      amount,
+      r.value?['currency'] as String? ?? s.currency,
+      decimals: s.decimals,
+      display: s.display,
+      numberFormat: r.context.org.effective.numberFormat,
+      locale: r.context.localeTag,
+    ),
+  );
+}
+
+/// Amount in the column's currency (or the cell's own), kept as an exact decimal string.
+Future<CellEditResult> editCurrencyCell(CellEditRequest r) async {
+  final l10n = r.context.l10n;
+  final s = currencySettingsOf(r.column);
+  final currency = r.current?['currency'] as String? ?? s.currency;
+  final value = await promptForText(
+    r.context,
+    title: '${r.column.title} ($currency)',
+    initial: r.current?['amount'] as String? ?? '',
+    hint: '1250.50',
+    keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+    validator: (raw) => raw.trim().isEmpty || canonicalMoney(raw, s.decimals) != null ? null : l10n.currencyEnterAmount,
+  );
+  if (value == null) return _dismissed;
+  if (value.trim().isEmpty) return _set(null);
+  return _set({'amount': canonicalMoney(value, s.decimals), 'currency': currency});
 }
 
 Widget? linkCellChip(CellChipRequest r) {

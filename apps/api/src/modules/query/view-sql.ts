@@ -280,7 +280,8 @@ class Compiler {
       case 'group': {
         if (!Array.isArray(rule.value)) return FALSE;
         const ids = stringArray(rule.value);
-        const wanted = kind === 'people' ? this.resolvePeople(ids) : ids;
+        const expandsMe = kind === 'people' || (!!column && !!columnTypes.find(column.type)?.filter?.resolvesMe);
+        const wanted = expandsMe ? this.resolvePeople(ids) : ids;
         const overlap = this.overlaps(rule.field, column, wanted);
         if (op === 'is_any_of') return overlap;
         if (op === 'is_none_of') return sql`not ${bool(overlap)}`;

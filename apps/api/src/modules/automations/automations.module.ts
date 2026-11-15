@@ -1,3 +1,4 @@
+import { ApprovalsModule } from '../approvals/approvals.module';
 import { Module } from '@nestjs/common';
 import { BoardsModule } from '../boards/boards.module';
 import { ItemsModule } from '../items/items.module';
@@ -9,7 +10,7 @@ import { AutomationsService } from './automations.service';
 
 /** Board automations ("When X, if Y, then Z") on the event backbone. */
 @Module({
-  imports: [BoardsModule, ItemsModule, NotificationsModule],
+  imports: [BoardsModule, ItemsModule, NotificationsModule, ApprovalsModule],
   controllers: [AutomationsController],
   providers: [AutomationContextService, AutomationEngine, AutomationsService],
 })

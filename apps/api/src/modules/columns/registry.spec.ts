@@ -63,7 +63,7 @@ describe('column type registry', () => {
 
   it('refuses to start when definitions and the enum disagree', () => {
     expect(() => new ColumnTypeRegistry(COLUMN_TYPE_DEFINITIONS.slice(1))).toThrow(/missing definitions: status/);
-    expect(() => new ColumnTypeRegistry(COLUMN_TYPE_DEFINITIONS, [...columnType.enumValues, 'approval'])).toThrow(/approval/);
+    expect(() => new ColumnTypeRegistry(COLUMN_TYPE_DEFINITIONS, [...columnType.enumValues, 'not_a_type'])).toThrow(/not_a_type/);
     expect(() => new ColumnTypeRegistry([...COLUMN_TYPE_DEFINITIONS, COLUMN_TYPE_DEFINITIONS[0]])).toThrow(/twice/);
   });
 

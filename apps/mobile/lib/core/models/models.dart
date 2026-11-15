@@ -1230,7 +1230,12 @@ class MyWork {
     required this.noDate,
     required this.done,
     required this.doneCount,
+    this.awaitingApproval = const [],
   });
+
+  /// Raw `awaitingApproval` rows (pending approvals whose current step awaits
+  /// me), parsed by `features/approvals` (`AwaitingApproval.fromJson`).
+  final List<Map<String, dynamic>> awaitingApproval;
 
   final List<MyWorkItem> overdue;
   final List<MyWorkItem> today;
@@ -1259,6 +1264,10 @@ class MyWork {
       noDate: bucket('noDate'),
       done: bucket('done'),
       doneCount: json['doneCount'] as int? ?? 0,
+      awaitingApproval: [
+        for (final a in json['awaitingApproval'] as List<dynamic>? ?? const [])
+          if (a is Map<String, dynamic>) a,
+      ],
     );
   }
 }

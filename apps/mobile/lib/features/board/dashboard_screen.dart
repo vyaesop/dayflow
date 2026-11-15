@@ -9,6 +9,7 @@ import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
 import 'board_controller.dart';
+import 'budget_card.dart';
 import 'dashboard_data.dart';
 import 'view_engine.dart' show ViewConfig, ViewContext, applyView;
 
@@ -95,6 +96,10 @@ class DashboardScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(DfSpacing.md),
             children: [
               _StatRow(data: data),
+              if (boardHasBudgetColumns(board)) ...[
+                const SizedBox(height: DfSpacing.md),
+                BudgetCard(boardId: boardId),
+              ],
               if (data.statusSlices.isNotEmpty) ...[
                 const SizedBox(height: DfSpacing.md),
                 _StatusBattery(data: data),

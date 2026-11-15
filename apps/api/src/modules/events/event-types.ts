@@ -33,6 +33,28 @@ export interface DomainEventPayloads {
   };
 
   /**
+   * An approval column action (modules/approvals). Recorded with the
+   * `cell.changed` of the same write; automations trigger on it
+   * (`approval_approved`, `approval_rejected`, `approval_step_reached`).
+   * Steps are 0-based.
+   */
+  'approval.changed': {
+    itemId: string;
+    columnId: string;
+    action: 'submit' | 'resubmit' | 'approve' | 'reject' | 'withdraw' | 'reassign';
+    state: string;
+    step: number | null;
+    round: number;
+    previousState: string;
+    previousStep: number | null;
+    /** The step that started with this action. */
+    stepReached: number | null;
+    /** The outcome of a round this action closed. */
+    outcome: 'approved' | 'rejected' | 'withdrawn' | null;
+    decision?: { userId: string; decision: 'approved' | 'rejected'; comment?: string };
+  };
+
+  /**
    * Item links (see modules/relations). Recorded on the source item's board
    * and, when different, on the target item's board too.
    */

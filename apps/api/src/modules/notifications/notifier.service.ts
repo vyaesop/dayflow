@@ -10,7 +10,7 @@ import { describeNotification } from './notification-copy';
 export interface NotificationInput {
   accountId: string;
   userId: string;
-  type: 'mention' | 'assigned' | 'reply' | 'account_invite' | 'board_invite' | 'update_on_subscribed' | 'automation' | 'webhook_disabled';
+  type: 'mention' | 'assigned' | 'reply' | 'account_invite' | 'board_invite' | 'update_on_subscribed' | 'automation' | 'webhook_disabled' | 'approval';
   actorUserId: string | null;
   payload: Record<string, unknown>;
 }

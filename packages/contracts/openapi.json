@@ -5778,6 +5778,356 @@
         "x-dayflow-feature": "agile"
       }
     },
+    "/v1/items/{itemId}/approvals/{columnId}": {
+      "get": {
+        "operationId": "ApprovalsController_get",
+        "parameters": [
+          {
+            "name": "itemId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "columnId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The approval (state, steps, decisions, rounds) and what the caller may do",
+        "tags": [
+          "approvals"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/items/{itemId}/approvals/{columnId}/submit": {
+      "post": {
+        "operationId": "ApprovalsController_submit",
+        "parameters": [
+          {
+            "name": "itemId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "columnId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Submit the item for approval (starts round 1 at step 1)",
+        "tags": [
+          "approvals"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/items/{itemId}/approvals/{columnId}/resubmit": {
+      "post": {
+        "operationId": "ApprovalsController_resubmit",
+        "parameters": [
+          {
+            "name": "itemId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "columnId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Resubmit a rejected request (a new round from step 1)",
+        "tags": [
+          "approvals"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/items/{itemId}/approvals/{columnId}/approve": {
+      "post": {
+        "operationId": "ApprovalsController_approve",
+        "parameters": [
+          {
+            "name": "itemId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "columnId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprovalCommentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Approve the current step (awaited approvers only)",
+        "tags": [
+          "approvals"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/items/{itemId}/approvals/{columnId}/reject": {
+      "post": {
+        "operationId": "ApprovalsController_reject",
+        "parameters": [
+          {
+            "name": "itemId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "columnId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApprovalCommentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reject the request (awaited approvers only)",
+        "tags": [
+          "approvals"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/items/{itemId}/approvals/{columnId}/withdraw": {
+      "post": {
+        "operationId": "ApprovalsController_withdraw",
+        "parameters": [
+          {
+            "name": "itemId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "columnId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Withdraw a pending request (submitter or board owner)",
+        "tags": [
+          "approvals"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/items/{itemId}/approvals/{columnId}/reassign": {
+      "post": {
+        "operationId": "ApprovalsController_reassign",
+        "parameters": [
+          {
+            "name": "itemId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "columnId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReassignApprovalDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Replace the current step's awaited approvers (board owners)",
+        "tags": [
+          "approvals"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/boards/{id}/budget-summary": {
+      "get": {
+        "operationId": "BudgetController_summary",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Budget vs committed vs actual per currency, for the board and each group (currency columns with a budget role)",
+        "tags": [
+          "boards"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
     "/v1/archive": {
       "get": {
         "operationId": "ArchiveController_listArchive",
@@ -9423,7 +9773,9 @@
               "mirror",
               "formula",
               "time_tracking",
-              "progress"
+              "progress",
+              "approval",
+              "currency"
             ]
           },
           "title": {
@@ -10271,6 +10623,32 @@
         "required": [
           "releaseIds"
         ]
+      },
+      "ApprovalCommentDto": {
+        "type": "object",
+        "properties": {
+          "comment": {
+            "type": "string",
+            "description": "Shown with the decision; required to reject when the column says so"
+          }
+        }
+      },
+      "ReassignApprovalDto": {
+        "type": "object",
+        "properties": {
+          "userIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "teamIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
       },
       "AddUpdateDto": {
         "type": "object",

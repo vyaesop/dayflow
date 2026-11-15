@@ -31,6 +31,8 @@ export const ALL_TYPES = [
   'creation_log',
   'last_updated',
   'auto_number',
+  'approval',
+  'currency',
 ] as const;
 
 export interface FixtureColumn {
@@ -287,6 +289,23 @@ function randomCell(
     case 'files': {
       const n = rng.int(0, 3);
       return n ? { fileIds: Array.from({ length: n }, () => rng.uuid()) } : undefined;
+    }
+    case 'currency': {
+      const amount = rng.pick(['0.00', '12.50', '-3.25', '1000000.00', '0.10', '99999999999.99', `${rng.int(-500, 500)}.${rng.int(10, 99)}`]);
+      numberSamples.push(Number(amount));
+      return { amount, currency: rng.pick(['ETB', 'ETB', 'USD']) };
+    }
+    case 'approval': {
+      const state = rng.pick(['not_started', 'pending', 'pending', 'approved', 'rejected']);
+      const pending = state === 'pending';
+      return {
+        state,
+        step: state === 'not_started' ? null : rng.int(0, 2),
+        round: state === 'not_started' ? rng.int(0, 1) : rng.int(1, 3),
+        awaitingUserIds: pending ? rng.subset(userIds, 2) : [],
+        awaitingTeamIds: pending && rng.chance(0.3) ? [rng.uuid()] : [],
+        rounds: [],
+      };
     }
     default:
       // item_id, creation_log, last_updated, auto_number: derived, never stored.

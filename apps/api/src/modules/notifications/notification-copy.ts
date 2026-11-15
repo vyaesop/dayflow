@@ -13,6 +13,10 @@ interface CopyPayload {
   message?: string;
   url?: string;
   failures?: number;
+  /** Approval notifications: requested | reminder | approved | rejected | withdrawn. */
+  kind?: string;
+  stepName?: string;
+  comment?: string;
 }
 
 export function describeNotification(
@@ -56,6 +60,24 @@ export function describeNotification(
         subject: message.length > 80 ? `${message.slice(0, 77)}…` : message,
         line: `${message}${payload.boardName ? ` (automation on ${payload.boardName})` : ''}`,
       };
+    }
+    case 'approval': {
+      const step = payload.stepName ? ` (${payload.stepName})` : '';
+      switch (payload.kind) {
+        case 'requested':
+          return { subject: `Approval needed: ${item}`, line: `${actor} asks for your approval of “${item}”${step}${board}.` };
+        case 'reminder':
+          return { subject: `Reminder: approval overdue for ${item}`, line: `Your approval of “${item}”${step}${board} is overdue.` };
+        case 'approved':
+          return { subject: `Approved: ${item}`, line: `“${item}”${board} was approved.` };
+        case 'rejected':
+          return {
+            subject: `Rejected: ${item}`,
+            line: `${actor} rejected “${item}”${step}${board}${payload.comment ? `: “${payload.comment}”` : '.'}`,
+          };
+        default:
+          return null;
+      }
     }
     case 'webhook_disabled':
       return {

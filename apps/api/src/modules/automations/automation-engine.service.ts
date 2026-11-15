@@ -11,6 +11,7 @@ import { EventsService } from '../events/events.service';
 import { isEventOf, type AutomationVia, type DomainEvent, type EventActor } from '../events/event-types';
 import { JobsService, type JobContext } from '../events/jobs.service';
 import { ItemsService } from '../items/items.service';
+import { ApprovalsService } from '../approvals/approvals.service';
 import { NotifierService } from '../notifications/notifier.service';
 import {
   AutomationConfigError,
@@ -103,6 +104,7 @@ export class AutomationEngine implements OnModuleInit {
     private readonly itemWrites: ItemWritesService,
     private readonly itemsService: ItemsService,
     private readonly notifier: NotifierService,
+    private readonly approvals: ApprovalsService,
     @Optional() private readonly settings?: SettingsService,
   ) {}
 
@@ -114,7 +116,7 @@ export class AutomationEngine implements OnModuleInit {
   onModuleInit(): void {
     this.events.subscribe(
       'automations.dispatch',
-      ['item.created', 'cell.changed', 'item.moved', 'item.deleted', 'update.created'],
+      ['item.created', 'cell.changed', 'item.moved', 'item.deleted', 'update.created', 'approval.changed'],
       (event) => this.dispatch(event),
       { maxAttempts: 8, when: (e) => e.boardId !== null },
     );
@@ -542,6 +544,12 @@ export class AutomationEngine implements OnModuleInit {
       case 'delete_item':
         await this.itemWrites.trashItem(auth, needItem().id);
         return { outcome: { itemId: needItem().id }, recorded: false };
+      case 'submit_for_approval': {
+        const target = needItem();
+        const res = await this.approvals.submitFromAutomation(auth, target.id, action.columnId);
+        await refresh();
+        return { outcome: res.submitted ? { itemId: target.id, columnId: action.columnId, state: res.state } : { skipped: `approval is ${res.state}` }, recorded: false };
+      }
       case 'create_update': {
         const target = needItem();
         const body = (await this.render(action.body, ctx)).slice(0, 10_000) || '(automation)';

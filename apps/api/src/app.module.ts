@@ -12,6 +12,8 @@ import { AccessModule } from './modules/access/access.module';
 import { ActivityModule } from './modules/activity/activity.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { AgileModule } from './modules/agile/agile.module';
+import { ApprovalsModule } from './modules/approvals/approvals.module';
+import { BudgetModule } from './modules/budget/budget.service';
 import { ArchiveModule } from './modules/archive/archive.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { AutomationsModule } from './modules/automations/automations.module';
@@ -74,6 +76,8 @@ import { WorkspacesModule } from './modules/workspaces/workspaces.module';
     ViewsModule,
     ActivityModule,
     AgileModule,
+    ApprovalsModule,
+    BudgetModule,
     ArchiveModule,
     ItemsModule,
     FilesModule,

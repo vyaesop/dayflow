@@ -57,6 +57,13 @@ export const AUDIT_ACTIONS = [
   'export.audit_log_csv',
   'api_token.created',
   'api_token.revoked',
+  // Approval column decisions (target = the item; metadata = column, step, round, comment).
+  'approval.submitted',
+  'approval.resubmitted',
+  'approval.approved',
+  'approval.rejected',
+  'approval.withdrawn',
+  'approval.reassigned',
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

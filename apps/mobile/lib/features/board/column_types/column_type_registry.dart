@@ -8,7 +8,9 @@ library;
 import 'board_info_types.dart';
 import 'choice_types.dart';
 import 'column_type_definition.dart';
+import 'approval_type.dart';
 import 'date_types.dart';
+import 'money_types.dart';
 import 'number_types.dart';
 import 'people_types.dart';
 import 'simple_types.dart';
@@ -27,6 +29,8 @@ abstract final class ColumnTypes {
     TextColumnType(),
     LongTextColumnType(),
     NumberColumnType(),
+    CurrencyColumnType(),
+    ApprovalColumnType(),
     CheckboxColumnType(),
     DropdownColumnType(),
     TagsColumnType(),
