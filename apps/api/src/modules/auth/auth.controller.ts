@@ -1,4 +1,5 @@
 import { Body, Controller, Headers, HttpCode, Post, Req, UseGuards } from '@nestjs/common';
+import { RlsBypass } from '../../db/rls-bypass';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
@@ -32,6 +33,7 @@ export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
   @Post('otp/request')
+  @RlsBypass('auth.otp')
   @HttpCode(200)
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @ApiOperation({ summary: 'Send a 6-digit verification code to an email address' })
@@ -40,6 +42,7 @@ export class AuthController {
   }
 
   @Post('otp/verify')
+  @RlsBypass('auth.otp')
   @HttpCode(200)
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({ summary: 'Verify an OTP code; returns a signup token or the account picker payload' })
@@ -48,6 +51,7 @@ export class AuthController {
   }
 
   @Post('signup/complete')
+  @RlsBypass('auth.signup')
   @HttpCode(201)
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({ summary: 'Create the user + account after OTP verification and the onboarding wizard' })
@@ -56,6 +60,7 @@ export class AuthController {
   }
 
   @Post('login/select')
+  @RlsBypass('auth.login')
   @HttpCode(200)
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @ApiOperation({ summary: 'Choose an account to log in (after OTP verify for an existing user)' })
@@ -64,6 +69,7 @@ export class AuthController {
   }
 
   @Post('login/password')
+  @RlsBypass('auth.login')
   @HttpCode(200)
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({ summary: 'Log in with email + password; may answer 2fa_required with a challenge token' })
@@ -72,6 +78,7 @@ export class AuthController {
   }
 
   @Post('login/2fa')
+  @RlsBypass('auth.login')
   @HttpCode(200)
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({ summary: 'Second login step: TOTP or recovery code for a 2fa challenge (or the first code of a required setup)' })
@@ -80,6 +87,7 @@ export class AuthController {
   }
 
   @Post('login/2fa/setup')
+  @RlsBypass('auth.login')
   @HttpCode(200)
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({ summary: 'When an account requires 2FA and the user has none: start setup with the challenge token' })
@@ -88,6 +96,7 @@ export class AuthController {
   }
 
   @Post('google')
+  @RlsBypass('auth.login')
   @HttpCode(200)
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({ summary: 'Log in / sign up with a Google ID token' })
@@ -96,6 +105,7 @@ export class AuthController {
   }
 
   @Post('refresh')
+  @RlsBypass('auth.refresh')
   @HttpCode(200)
   @Throttle({ default: { limit: 30, ttl: 60_000 } })
   @ApiOperation({ summary: 'Rotate the refresh token and mint a new access token' })
@@ -104,6 +114,7 @@ export class AuthController {
   }
 
   @Post('logout')
+  @RlsBypass('auth.logout')
   @HttpCode(204)
   @ApiOperation({ summary: 'Sign out: revokes the refresh token and its session' })
   async logout(@Body() dto: RefreshDto, @Req() req: Request): Promise<void> {
@@ -111,6 +122,7 @@ export class AuthController {
   }
 
   @Post('switch')
+  @RlsBypass('auth.switch-account')
   @HttpCode(200)
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()

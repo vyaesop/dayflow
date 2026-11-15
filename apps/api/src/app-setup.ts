@@ -2,6 +2,7 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule, type OpenAPIObject } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { requestIdMiddleware } from './common/request-context';
+import { tenantScopeMiddleware } from './db/tenant-scope';
 import { MetricsService } from './modules/observability/metrics.service';
 import { mountPublicOpenApi } from './modules/platform/docs/public-openapi';
 
@@ -19,6 +20,8 @@ export function configureApp(app: INestApplication): OpenAPIObject | null {
   // Request id first, so every later middleware, log line and error carries it;
   // metrics next, so the latency histogram covers the whole pipeline.
   app.use(requestIdMiddleware);
+  // The request's database tenant scope (row-level security); guards bind the account.
+  app.use(tenantScopeMiddleware);
   app.use(app.get(MetricsService).middleware());
   app.use(helmet());
   app.setGlobalPrefix('v1', { exclude: ['healthz', 'readyz', 'metrics', 'invite/:token'] });

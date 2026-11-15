@@ -2,6 +2,7 @@ import { CanActivate, ExecutionContext, Injectable, Optional, UnauthorizedExcept
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import type { Request } from 'express';
+import { bindRequestAccount } from '../db/tenant-scope';
 import { SessionGate } from '../modules/security/session-gate.service';
 import { authenticateApiToken, type ApiTokenRequest } from './api-token-auth';
 import { AccessTokenPayload, AuthContext, parseClientId } from './auth-context';
@@ -32,6 +33,7 @@ export class JwtAuthGuard implements CanActivate {
         clientId: parseClientId(request.headers['x-client-id']),
         actorType: 'token',
       };
+      bindRequestAccount(request.auth.accountId);
       // Tokens obey the same membership status, current role and IP allowlist as sessions.
       await this.gate?.check(request);
       return true;
@@ -50,6 +52,8 @@ export class JwtAuthGuard implements CanActivate {
     } catch {
       throw new UnauthorizedException('Invalid or expired token');
     }
+    // Row-level security: from here on this request sees only its account's rows.
+    bindRequestAccount(request.auth.accountId);
     await this.gate?.check(request);
     return true;
   }

@@ -3,6 +3,7 @@ import { and, eq, sql } from 'drizzle-orm';
 import { hostname } from 'node:os';
 import { randomBytes } from 'node:crypto';
 import { Database, DRIZZLE, type Executor } from '../../db/db.module';
+import { withRlsBypass } from '../../db/tenant-scope';
 import { jobs } from '../../db/schema';
 import { afterFailure, backoffDelayMs, latestOccurrence, type Recurrence } from './queue-logic';
 import { CommitScope } from './commit-scope';
@@ -153,6 +154,12 @@ export class JobsService {
    * of processes.
    */
   async drain(options: { maxJobs?: number; concurrency?: number; deadline?: number; workerId?: string } = {}): Promise<DrainResult> {
+    // The queue spans every account. Event subscribers narrow back to the
+    // event's account (EventsService.subscribe); other handlers run bypassed.
+    return withRlsBypass('jobs.worker', () => this.drainBatches(options));
+  }
+
+  private async drainBatches(options: { maxJobs?: number; concurrency?: number; deadline?: number; workerId?: string }): Promise<DrainResult> {
     const result: DrainResult = { claimed: 0, succeeded: 0, retried: 0, dead: 0 };
     const maxJobs = options.maxJobs ?? 100;
     const concurrency = Math.max(1, options.concurrency ?? 5);

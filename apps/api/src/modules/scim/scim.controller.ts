@@ -27,6 +27,7 @@ import { ApiBearerAuth, ApiExcludeController, ApiOperation, ApiTags } from '@nes
 import type { Request, Response } from 'express';
 import type { Observable } from 'rxjs';
 import { CurrentAuth } from '../../common/current-auth.decorator';
+import { bindRequestAccount, withRlsBypass } from '../../db/tenant-scope';
 import { JwtAuthGuard } from '../../common/jwt-auth.guard';
 import type { AuthContext } from '../../common/auth-context';
 import { ipAllowed, normalizeIp } from '../security/cidr';
@@ -45,8 +46,12 @@ export class ScimAuthGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const req = context.switchToHttp().getRequest<ScimRequest>();
     const header = req.headers.authorization ?? '';
-    const accountId = header.startsWith('Bearer ') ? await this.scim.authenticate(header.slice(7).trim()) : null;
+    // The token is looked up across accounts (it is what names the account).
+    const accountId = header.startsWith('Bearer ')
+      ? await withRlsBypass('scim.token-lookup', () => this.scim.authenticate(header.slice(7).trim()))
+      : null;
     if (!accountId) throw new HttpException({ schemas: [SCHEMA_ERROR], status: '401', detail: 'Invalid SCIM token' }, 401);
+    bindRequestAccount(accountId);
     const ip = normalizeIp(req.ip ?? req.socket?.remoteAddress);
     // The account's IP allowlist applies to the provisioning client too.
     if (!ipAllowed(ip, await this.policy.allowlistFor(accountId))) {

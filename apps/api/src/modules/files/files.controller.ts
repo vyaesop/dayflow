@@ -11,6 +11,7 @@ import {
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
+import { RlsBypass } from '../../db/rls-bypass';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiProperty, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
@@ -149,6 +150,7 @@ export class FilesController {
    * attachment (see files.policy.ts).
    */
   @Get('files/:id/content')
+  @RlsBypass('files.capability-url')
   @ApiOperation({ summary: 'File bytes (unauthenticated, unguessable-id access); may redirect to object storage' })
   async content(@Param('id', ParseUUIDPipe) id: string, @Res() res: Response) {
     const content = await this.files.content(id);

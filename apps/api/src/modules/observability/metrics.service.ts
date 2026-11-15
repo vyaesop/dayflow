@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
 import { collectDefaultMetrics, Gauge, Histogram, Registry } from 'prom-client';
 import { DB_POOL, type DbPool } from '../../db/db.module';
+import { rlsBypassCounts } from '../../db/tenant-scope';
 
 /**
  * The route *template* a request matched (`/v1/boards/:id`), never the raw
@@ -49,6 +50,16 @@ export class MetricsService {
     poolGauge('db_pool_connections', 'Open connections in the database pool', () => pool.totalCount);
     poolGauge('db_pool_connections_idle', 'Idle connections in the database pool', () => pool.idleCount);
     poolGauge('db_pool_requests_waiting', 'Queries waiting for a free pool connection', () => pool.waitingCount);
+    // Every entry into a row-level-security bypass, by its named reason (audit trail for DB_RLS=enforce).
+    new Gauge({
+      name: 'db_rls_bypass_total',
+      help: 'Row-level security bypass entries since start, by reason',
+      labelNames: ['reason'],
+      registers: [this.registry],
+      collect() {
+        for (const [reason, n] of rlsBypassCounts()) this.set({ reason }, n);
+      },
+    });
   }
 
   observeRequest(method: string, route: string, statusCode: number, seconds: number): void {

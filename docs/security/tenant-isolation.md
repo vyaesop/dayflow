@@ -2,7 +2,8 @@
 
 Dayflow is multi-tenant: every account (organisation) shares one Postgres
 database. This document records how accounts are kept apart, how that is
-tested, and why Postgres row-level security (RLS) is **not** enabled yet.
+tested, and how Postgres row-level security (RLS) backs the application's
+checks up at the database level.
 
 ## How isolation works today
 
@@ -50,61 +51,136 @@ Runs in `npm run test:int -w @dayflow/api` on every CI run:
 Only the two capability-URL routes above are excluded, each with its reason
 in the test's `EXCLUDED` table. A new exclusion needs a security review.
 
-## Decision: no Postgres RLS for now
+## Row-level security (`DB_RLS=enforce`)
 
-RLS (an `app.account_id` setting per request, policies on every tenant table,
-a non-owner application role and a bypass role for migrations/jobs) was
-evaluated and **deferred**. It is the right long-term defence in depth for a
-platform hosting many government organisations, but in this codebase it
-cannot be added safely as a switch:
+Application checks are the primary control; RLS is the backstop that makes a
+single missed `account_id` filter harmless. It is switched by `DB_RLS`
+(`off` by default, `enforce` in the integration suite and, after rollout,
+production — see [DEPLOY.md](../../DEPLOY.md#database-roles-and-row-level-security-db_rls)).
 
-1. **Every request would need its own transaction.** `SET LOCAL` only lives
-   inside a transaction, and a plain `SET` on a pooled connection leaks to
-   the next request — and on Neon's pooled (PgBouncer transaction-mode)
-   endpoint session settings do not survive between statements at all. All
-   services use the injected pool-wide `db` and fire independent queries in
-   parallel (`Promise.all` in `getBoard`, `getItem`, search…); routing them
-   through one request transaction (AsyncLocalStorage + a proxied Drizzle
-   instance) serialises them on one connection and holds a pool connection
-   for the whole request, including slow S3 uploads and mail.
-2. **Nested transactions.** Writes use `EventsService.transaction()` (outbox +
-   after-commit hook via `CommitScope`). Inside a request transaction these
-   become savepoints, and the after-commit announcement would fire before the
-   outer commit — realtime would publish uncommitted changes. That machinery
-   would have to be redesigned.
-3. **Legitimately cross-tenant paths.** Login and signup resolve users by
-   email across accounts, account switching lists every membership, invite
-   acceptance reads an invitation before membership exists, the job worker
-   and maintenance purge work across accounts, and the realtime LISTEN
-   connection loads events of every account. Each needs the bypass role or a
-   carefully scoped `SECURITY DEFINER` function — a large, error-prone
-   surface to retrofit, and a missed path fails as an outage, not a test.
-4. **Cost.** Policies on `items`/`column_values` must reach the account via a
-   join to `boards` (those tables have no `account_id`), adding a subquery to
-   the hottest queries, or a schema change denormalising `account_id` onto
-   ~10 tables with backfills.
+### Policies (migration `0013_row_level_security`)
 
-A half-built RLS behind `DB_RLS=enforce` that only covers some paths would
-give false assurance, so none was shipped.
+- Every tenant table has `ENABLE` + `FORCE ROW LEVEL SECURITY` and one
+  policy, `tenant_isolation`:
+  `USING / WITH CHECK (dayflow_rls_visible(account_id))`, where
+  `dayflow_rls_visible(acc)` is an inlinable SQL function:
+  `acc = current_setting('app.account_id')::uuid OR current_setting('app.rls_bypass') = 'on'`.
+  `accounts` uses its `id`; `templates` additionally shows shared
+  (`account_id is null`) rows read-only.
+- Tables with their own `account_id`: `account_members`, `teams`,
+  `invitations`, `workspaces`, `folders`, `boards`, `automation_rules`,
+  `domain_events`, `feedback`, `notifications`, `api_tokens`, `webhooks`,
+  `board_imports`, `board_exports`, `item_links`, `audit_log`,
+  `account_security_policies`, `sso_connections`, `sso_domains`,
+  `sso_login_states`, `scim_tokens`, `scim_external_ids` (+ `accounts`,
+  `templates`).
+- Tables that got a denormalised `account_id` (backfilled, `NOT NULL`, set by
+  a `BEFORE INSERT OR UPDATE OF <parent key>` trigger from the parent, so
+  application inserts are unchanged and policies are a plain equality, with
+  no join on the hot path): from the board — `items`, `groups`, `columns`,
+  `board_views`, `board_members`, `board_team_members`, `board_favorites`,
+  `recent_visits`, `board_agile_settings`, `status_workflows`, `sprints`,
+  `item_ranks`, `releases`, `item_status_history`, `automation_runs`,
+  `updates`, `activity_log`; from the item — `column_values`,
+  `sprint_scope_changes`, `item_fix_versions`, `time_entries`; `files`
+  (board, else item, else update); `workspace_members` (workspace),
+  `team_members` (team), `update_reactions` / `update_bookmarks` (update),
+  `webhook_deliveries` (webhook). The trigger's parent lookup is itself under
+  RLS, so a row can only be attached to a parent in the caller's account.
+  The column is deliberately not in the Drizzle schema: the database owns it.
+- Not tenant-scoped (no RLS): global identity and auth infrastructure —
+  `users`, `user_profiles`, `otp_codes`, `otp_throttle`, `refresh_tokens`,
+  `user_sessions`, `user_mfa`, `mfa_recovery_codes`, `password_history`,
+  `sso_handoff_codes`, `notification_prefs`, `device_tokens` — plus the
+  `jobs` queue and ephemeral `board_presence`.
+- The migration role (table owner) has an explicit `owner_maintenance`
+  allow-all policy so migrations and `DB_RLS=off` deployments keep working;
+  the API in `enforce` mode connects as `dayflow_app` (no ownership, no
+  `BYPASSRLS`) and refuses to start otherwise.
 
-### Recommended path when RLS is taken on
+### Tenant context (`src/db/tenant-scope.ts`, `src/db/rls-pool.ts`)
 
-1. Denormalise `account_id` onto `items`, `column_values`, `groups`,
-   `columns`, `updates`, `files`, `activity_log`, `domain_events`, `board_*`
-   tables (backfill + NOT NULL), so policies are a plain equality.
-2. Introduce a request-scoped executor (`AsyncLocalStorage`) that runs each
-   authenticated request in one transaction with
-   `select set_config('app.account_id', $1, true)`; make
-   `EventsService.transaction()` use savepoints and defer its after-commit
-   hook to the outer commit. Works identically on node-postgres and Neon
-   (transaction-local settings survive transaction-mode pooling).
-3. Create `dayflow_app` (no `BYPASSRLS`, not table owner) for the API and
-   `dayflow_admin` (`BYPASSRLS`) for migrations, the job worker, maintenance
-   and the LISTEN connection; auth flows that must cross accounts use narrow
-   `SECURITY DEFINER` functions.
-4. Policies `using (account_id = current_setting('app.account_id', true)::uuid)`
-   on every tenant table; roll out with `DB_RLS=off|enforce`, first enforce in
-   staging with this sweep test running against the `dayflow_app` role.
+The app pool is wrapped so every query runs in a transaction that first sets
+`app.account_id` / `app.rls_bypass` **transaction-locally** from an
+`AsyncLocalStorage` scope:
 
-Until then, the sweep test is the guard: it must stay green and must never
-gain an exclusion without review.
+- a plain `pool.query` becomes `BEGIN; set_config(…)` (one round trip),
+  the statement, then `COMMIT`;
+- a Drizzle transaction gets the settings appended to its own `BEGIN`
+  (no extra round trip). Nested transactions are savepoints as before.
+
+Why per checkout rather than one transaction per request: it is the only
+option that is correct on node-postgres, a direct Neon connection *and* the
+Neon pooler (PgBouncer transaction mode drops session state, so a session
+`SET` could even leak to another client), and it changes nothing else:
+parallel queries keep their own connections, no connection is held across
+S3/mail calls, a failed statement does not abort the rest of the request,
+and `EventsService.transaction()`'s outbox and after-commit hook are
+untouched (the concerns that blocked the earlier per-request design).
+
+Scopes:
+
+- **HTTP**: `tenantScopeMiddleware` opens an empty scope (no tenant rows);
+  `JwtAuthGuard` (sessions and API tokens) and `ScimAuthGuard` bind the
+  authenticated account.
+- **Background**: `runAsAccount(id, fn)`, `runWithoutTenant(reason, fn)`
+  (global tables only) and `withRlsBypass(reason, fn)`.
+- A query with **no scope at all** throws (`outside a tenant scope`), so a
+  new entrypoint that forgot one fails loudly instead of silently reading
+  nothing.
+
+### Bypass paths (all named; counted in `db_rls_bypass_total{reason}`)
+
+Route-level `@RlsBypass(reason)` (the handler does its own checks, as before):
+
+| Reason | Routes | Why |
+|---|---|---|
+| `auth.otp`, `auth.signup`, `auth.login`, `auth.refresh`, `auth.logout` | `POST /v1/auth/otp/*`, `signup/complete`, `login/*`, `google`, `refresh`, `logout` | precede an account: resolve users and memberships across accounts, create accounts |
+| `auth.switch-account` | `POST /v1/auth/switch` | reads the caller's membership in the *target* account |
+| `sso.login`, `sso.metadata` | `/v1/auth/sso/start`, `oidc/callback`, `saml/:accountId/acs`, `saml/:accountId/metadata`, `exchange` | domain-to-account discovery, IdP callbacks before a session exists |
+| `invite.page`, `invite.accept` | `GET /invite/:token`, `POST /v1/invitations/accept` | the invitation belongs to an account the user is not (yet) in |
+| `files.capability-url` | `GET /v1/files/:id/content` | unauthenticated capability URL (122-bit id) |
+
+Call-site `withRlsBypass(reason, …)`:
+
+| Reason | Where | Why |
+|---|---|---|
+| `api-token.lookup` | `ApiTokensService.authenticate` | the token names its account |
+| `scim.token-lookup` | `ScimAuthGuard` | the SCIM token names its account |
+| `jobs.worker` | `JobsService.drain` (inline worker, `worker.ts`, cron drain endpoint) | the queue spans accounts; event subscribers are narrowed back with `runAsAccount(event.accountId)` |
+| `realtime.fan-out`, `realtime.catch-up` | `EventStream` | loads NOTIFY'd events of every account; the gateway then fans out per account under `runAsAccount` |
+
+Not a bypass but outside requests: WebSocket subscribe/unsubscribe/close run
+under `runAsAccount(conn.auth.accountId)`; presence heartbeats under
+`runWithoutTenant`. Migrations run as the owner. The LISTEN connection runs
+no table queries.
+
+Adding a bypass needs the same review as a sweep exclusion; prefer wrapping
+the one query that needs it.
+
+### Tests
+
+- `test/integration/row-level-security.int.ts` proves the database, not the
+  app, blocks access: as `dayflow_app` with A's context, deliberately
+  unfiltered `select/update/delete` see none of B's rows, inserting B-tagged
+  rows (or children under B's board) fails, no context sees nothing, and only
+  the explicit bypass sees everything. It also checks that every table
+  carrying `account_id` (except the listed auth tables) has RLS enabled,
+  forced and a policy, so a new tenant table without a policy fails CI.
+- The whole integration suite, including the cross-tenant sweep, runs with
+  `DB_RLS=enforce` as `dayflow_app` (`INT_DB_RLS=off` runs it the old way).
+
+### Overhead
+
+OVERHEAD_PLACEHOLDER
+
+### Not covered (yet)
+
+- `users`/`user_profiles` are global: a missed membership filter could still
+  expose another account's member names/emails. A membership-based policy
+  is possible but changes behaviour for former members' authored content.
+- Bypassed routes (sign-in, SSO, invitations) and generic job handlers
+  (email, webhook delivery, imports/exports, maintenance) still rely on
+  application checks alone.
+- A bypass started inside an already open transaction does not widen it
+  (settings are fixed at `BEGIN`); wrap the transaction instead.

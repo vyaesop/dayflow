@@ -15,6 +15,7 @@ import { EventStream, type PresenceSignal } from '../events/event-stream.service
 import { EventsService } from '../events/events.service';
 import { isContiguous, isOriginConnection, planLiveDelivery, planReplay } from '../events/queue-logic';
 import { PresenceService } from './presence.service';
+import { runAsAccount, runWithoutTenant } from '../../db/tenant-scope';
 
 /** How long a connection's hidden-column set for a board is reused before it is recomputed. */
 const HIDDEN_TTL_MS = 10_000;
@@ -132,13 +133,15 @@ export class RealtimeGateway implements OnModuleDestroy {
       for (const conn of this.connections) {
         if (!conn.alive) {
           conn.socket.terminate();
-          void this.drop(conn);
+          void runAsAccount(conn.auth.accountId, () => this.drop(conn));
           continue;
         }
         conn.alive = false;
         conn.socket.ping();
       }
-      this.presence.heartbeat().catch((err) => this.logger.warn(`Presence heartbeat failed: ${(err as Error).message}`));
+      runWithoutTenant('realtime.presence-heartbeat', () => this.presence.heartbeat()).catch((err) =>
+        this.logger.warn(`Presence heartbeat failed: ${(err as Error).message}`),
+      );
     }, 30_000);
 
     this.logger.log('Realtime gateway listening on /v1/realtime');
@@ -150,7 +153,7 @@ export class RealtimeGateway implements OnModuleDestroy {
     for (const conn of this.connections) conn.socket.close();
     this.connections.clear();
     this.server?.close();
-    await this.presence.clearInstance().catch(() => undefined);
+    await runWithoutTenant('realtime.shutdown', () => this.presence.clearInstance()).catch(() => undefined);
   }
 
   /** Connections currently subscribed to a board, for diagnostics. */
@@ -167,7 +170,8 @@ export class RealtimeGateway implements OnModuleDestroy {
   private onEvents(events: DomainEvent[]): void {
     const ordered = events.filter((e) => e.boardId && e.seq !== null).sort((a, b) => a.seq! - b.seq!);
     for (const event of ordered) {
-      this.onBoard(event.boardId!, () => this.fanout(event));
+      // Fan-out reads (gap ranges, hidden columns) see only the event's account.
+      this.onBoard(event.boardId!, () => runAsAccount(event.accountId, () => this.fanout(event)));
     }
   }
 
@@ -407,18 +411,18 @@ export class RealtimeGateway implements OnModuleDestroy {
       const boardId = message.boardId;
       if (message.action === 'subscribe') {
         const sinceSeq = typeof message.sinceSeq === 'number' ? message.sinceSeq : undefined;
-        void this.subscribe(conn, boardId, sinceSeq).catch((err) =>
+        void runAsAccount(conn.auth.accountId, () => this.subscribe(conn, boardId, sinceSeq)).catch((err) =>
           this.logger.warn(`Subscribe to ${boardId} failed: ${(err as Error).message}`),
         );
       }
       if (message.action === 'unsubscribe') {
-        void this.unsubscribe(conn, boardId).catch(() => undefined);
+        void runAsAccount(conn.auth.accountId, () => this.unsubscribe(conn, boardId)).catch(() => undefined);
       }
     });
 
-    socket.on('close', () => void this.drop(conn));
+    socket.on('close', () => void runAsAccount(conn.auth.accountId, () => this.drop(conn)));
     socket.on('error', () => {
-      void this.drop(conn);
+      void runAsAccount(conn.auth.accountId, () => this.drop(conn));
       socket.terminate();
     });
 
@@ -426,7 +430,7 @@ export class RealtimeGateway implements OnModuleDestroy {
 
     // A board can be pre-selected on the handshake for a one-frame startup.
     const initial = new URL(request.url ?? '/', 'http://localhost').searchParams.get('boardId');
-    if (initial) void this.subscribe(conn, initial, undefined).catch(() => undefined);
+    if (initial) void runAsAccount(conn.auth.accountId, () => this.subscribe(conn, initial, undefined)).catch(() => undefined);
   }
 
   private send(conn: Connection, frame: Record<string, unknown>): void {
