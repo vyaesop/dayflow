@@ -237,7 +237,7 @@ describe('view compiler ≡ applyView (differential)', () => {
       expect(sorted).toBeGreaterThan(CONFIGS_PER_BOARD * 0.2);
       if (spec.calendar) {
         expectStatus(await alice.call('PATCH', '/v1/me', { calendarDisplay: null }), 200);
-        expectStatus(await alice.call('PATCH', '/v1/account/settings', { locale: { weekStart: null } }), 200);
+        expectStatus(await alice.call('PATCH', '/v1/account/settings', { locale: { weekStart: 'monday' } }), 200);
       }
     });
   }
