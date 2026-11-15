@@ -10,6 +10,7 @@ import '../../ui/widgets/df_misc.dart';
 import 'board_controller.dart';
 import 'cell_editors.dart';
 import 'column_settings_sheet.dart';
+import 'column_types/column_type_registry.dart';
 import 'view_engine.dart';
 
 /// One entry of the "Add column" picker.
@@ -26,62 +27,19 @@ class ColumnTypeEntry {
   String label(AppLocalizations l10n) => columnTypeLabel(type, l10n: l10n);
 }
 
-/// Column types in the order the contract's picker lists them (§1).
-const columnTypeCatalog = <ColumnTypeEntry>[
-  ColumnTypeEntry(type: 'status', icon: Icons.donut_large_rounded),
-  ColumnTypeEntry(type: 'people', icon: Icons.person_outline_rounded),
-  ColumnTypeEntry(type: 'date', icon: Icons.event_rounded),
-  ColumnTypeEntry(type: 'timeline', icon: Icons.date_range_rounded),
-  ColumnTypeEntry(type: 'text', icon: Icons.notes_rounded),
-  ColumnTypeEntry(type: 'long_text', icon: Icons.subject_rounded),
-  ColumnTypeEntry(type: 'number', icon: Icons.numbers_rounded),
-  ColumnTypeEntry(type: 'checkbox', icon: Icons.check_box_outlined),
-  ColumnTypeEntry(type: 'dropdown', icon: Icons.arrow_drop_down_circle_outlined),
-  ColumnTypeEntry(type: 'tags', icon: Icons.sell_outlined),
-  ColumnTypeEntry(type: 'link', icon: Icons.link_rounded),
-  ColumnTypeEntry(type: 'email', icon: Icons.alternate_email_rounded),
-  ColumnTypeEntry(type: 'phone', icon: Icons.phone_outlined),
-  ColumnTypeEntry(type: 'location', icon: Icons.place_outlined),
-  ColumnTypeEntry(type: 'files', icon: Icons.attach_file_rounded),
-  ColumnTypeEntry(type: 'rating', icon: Icons.star_border_rounded),
-  ColumnTypeEntry(type: 'vote', icon: Icons.thumb_up_alt_outlined),
-  ColumnTypeEntry(type: 'item_id', icon: Icons.tag_rounded, boardInfo: true),
-  ColumnTypeEntry(type: 'creation_log', icon: Icons.history_rounded, boardInfo: true),
-  ColumnTypeEntry(type: 'last_updated', icon: Icons.update_rounded, boardInfo: true),
-  ColumnTypeEntry(type: 'auto_number', icon: Icons.format_list_numbered_rounded, boardInfo: true),
+/// Column types in the order the contract's picker lists them (§1), taken
+/// from the column type registry.
+final columnTypeCatalog = <ColumnTypeEntry>[
+  for (final type in ColumnTypes.pickable)
+    ColumnTypeEntry(type: type.id, icon: type.pickerIcon!, boardInfo: type.boardInfo),
 ];
 
-IconData columnTypeIcon(String type) =>
-    columnTypeCatalog.where((t) => t.type == type).firstOrNull?.icon ?? Icons.view_column_outlined;
+IconData columnTypeIcon(String type) => ColumnTypes.of(type).icon;
 
 /// Display name of a column type ("long_text" -> "Long text"). Pass [l10n]
 /// from widgets; without it the English name is returned.
 String columnTypeLabel(String type, {AppLocalizations? l10n}) {
-  final t = l10nOrEnglish(l10n);
-  return switch (type) {
-    'status' => t.colTypeStatus,
-    'people' => t.colTypePeople,
-    'date' => t.colTypeDate,
-    'timeline' => t.colTypeTimeline,
-    'text' => t.colTypeText,
-    'long_text' => t.colTypeLongText,
-    'number' => t.colTypeNumber,
-    'checkbox' => t.colTypeCheckbox,
-    'dropdown' => t.colTypeDropdown,
-    'tags' => t.colTypeTags,
-    'link' => t.colTypeLink,
-    'email' => t.colTypeEmail,
-    'phone' => t.colTypePhone,
-    'location' => t.colTypeLocation,
-    'files' => t.colTypeFiles,
-    'rating' => t.colTypeRating,
-    'vote' => t.colTypeVote,
-    'item_id' => t.colTypeItemId,
-    'creation_log' => t.colTypeCreationLog,
-    'last_updated' => t.colTypeLastUpdated,
-    'auto_number' => t.colTypeAutoNumber,
-    _ => type.replaceAll('_', ' '),
-  };
+  return ColumnTypes.of(type).label(l10nOrEnglish(l10n));
 }
 
 /// Type picker followed by a name prompt. Returns null when dismissed.

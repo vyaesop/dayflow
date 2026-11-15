@@ -1,5 +1,8 @@
 import { sql, type SQL } from 'drizzle-orm';
 import { items } from '../../db/schema';
+import type { ColumnSqlDefinition, SortKeyType, SqlReadContext } from '../columns/column-type';
+import { bool, lowerIcu } from '../columns/helpers';
+import { columnTypes } from '../columns/registry';
 import {
   fieldKind,
   isDatePreset,
@@ -55,7 +58,10 @@ import {
  * progress, time tracking): their values are computed at read time from
  * links, other boards and time entries (modules/relations), so a view that
  * filters or sorts on one is evaluated by `applyView` over the computed
- * board payload.
+ * board payload. Which types those are is declared by each column type
+ * definition (`sql: 'in-memory'`, modules/columns); the per-type fragments
+ * (where a text/date/number/id list lives) come from the definitions too, and
+ * this file owns only the kind-generic operator logic.
  */
 
 export interface SqlCapabilities {
@@ -73,7 +79,7 @@ export interface ViewSqlRefs {
   autoNumber(): SQL;
 }
 
-export type SortKeyType = 'text' | 'number' | 'date';
+export type { SortKeyType };
 
 export interface CompiledSortKey {
   expr: SQL;
@@ -97,17 +103,18 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 /** Thrown inside the compiler when a construct has no exact SQL form; becomes `{ ok: false }`. */
 class Unsupported extends Error {}
 
-/** Mirrors relations/computed.ts COMPUTED_COLUMN_TYPES (kept literal to avoid a module cycle). */
-const READ_TIME_TYPES = new Set(['connect_boards', 'dependency', 'mirror', 'formula', 'progress', 'time_tracking']);
-
-function assertStored(column: QueryColumn | undefined): void {
-  if (column && READ_TIME_TYPES.has(column.type)) {
-    throw new Unsupported(`${column.type} values are computed at read time, not stored`);
+/** The SQL fragments of a column's type; unsupported (→ in-memory) for read-time types. */
+function sqlOf(column: QueryColumn): ColumnSqlDefinition {
+  const def = columnTypes.find(column.type);
+  if (!def) return {};
+  if (def.sql === 'in-memory') {
+    throw new Unsupported(
+      def.storage === 'computed' || def.storage === 'links'
+        ? `${column.type} values are computed at read time, not stored`
+        : `${column.type} has no SQL form`,
+    );
   }
-}
-
-function lowerIcu(text: SQL): SQL {
-  return sql`lower((${text}) collate ${ICU})`;
+  return def.sql;
 }
 
 function isNotEmptyText(text: SQL): SQL {
@@ -116,20 +123,6 @@ function isNotEmptyText(text: SQL): SQL {
 
 function isEmptyText(text: SQL): SQL {
   return sql`coalesce(${text}, '') = ''`;
-}
-
-/** Length of a jsonb array of ids, 0 for anything that is not an array. */
-function arrayLength(json: SQL): SQL {
-  return sql`(case when jsonb_typeof(${json}) = 'array' then jsonb_array_length(${json}) else 0 end)`;
-}
-
-/**
- * NULL → false. Needed only where a result is negated: NOT NULL is NULL, so
- * "not any of" over an empty cell would otherwise drop a row `applyView`
- * keeps.
- */
-function bool(expr: SQL): SQL {
-  return sql`coalesce((${expr}), false)`;
 }
 
 /**
@@ -162,25 +155,6 @@ function columnById(field: string, columns: QueryColumn[]): QueryColumn | undefi
   return columns.find((c) => c.id === field);
 }
 
-/** The JSON key holding a text-kind column's string. */
-const TEXT_KEY: Record<string, string> = {
-  text: 'text',
-  long_text: 'text',
-  email: 'email',
-  phone: 'phone',
-  link: 'url',
-  location: 'address',
-};
-
-/** The JSON key holding a choice/people/files column's id list (status is a single `labelId`). */
-const ID_LIST_KEY: Record<string, string> = {
-  dropdown: 'optionIds',
-  tags: 'optionIds',
-  people: 'userIds',
-  vote: 'userIds',
-  files: 'fileIds',
-};
-
 class Compiler {
   constructor(
     private readonly columns: QueryColumn[],
@@ -193,64 +167,49 @@ class Compiler {
     if (!this.caps.icu) throw new Unsupported(`${what} needs ICU collations, which this database lacks`);
   }
 
-  private localDay(timestamp: SQL): SQL {
-    if (!this.caps.timeZone) {
-      throw new Unsupported('creation log / last updated need the API time zone, which this database does not know');
-    }
-    return sql`to_char(${timestamp} at time zone ${this.caps.timeZone}, 'YYYY-MM-DD')`;
+  /** What a type's SQL fragments read from. */
+  private reader(column: QueryColumn): SqlReadContext {
+    return {
+      column,
+      ctx: this.ctx,
+      cell: () => this.refs.cell(column.id),
+      autoNumber: () => this.refs.autoNumber(),
+      localDay: (timestamp) => {
+        if (!this.caps.timeZone) {
+          throw new Unsupported('creation log / last updated need the API time zone, which this database does not know');
+        }
+        return sql`to_char(${timestamp} at time zone ${this.caps.timeZone}, 'YYYY-MM-DD')`;
+      },
+      requireIcu: (what) => this.requireIcu(what),
+    };
+  }
+
+  /** A fragment the type's filter kind requires; a definition lacking it cannot be compiled. */
+  private fragment<K extends keyof ColumnSqlDefinition>(column: QueryColumn, key: K): NonNullable<ColumnSqlDefinition[K]> {
+    const fn = sqlOf(column)[key];
+    if (!fn) throw new Unsupported(`no ${key} reading for ${column.type}`);
+    return fn as NonNullable<ColumnSqlDefinition[K]>;
   }
 
   /** The text a text-kind field compares on (`name` or a text column). */
   private textOf(field: string, column: QueryColumn | undefined): SQL {
     if (field === 'name') return sql`${items.name}`;
-    const key = TEXT_KEY[column!.type];
-    return sql`(${this.refs.cell(column!.id)} ->> ${sql.raw(`'${key}'`)})`;
+    return this.fragment(column!, 'text')(this.reader(column!));
   }
 
   /** The `YYYY-MM-DD` string a date-kind column compares on. */
   private dateOf(column: QueryColumn): SQL {
-    switch (column.type) {
-      case 'date':
-        return sql`(${this.refs.cell(column.id)} ->> 'date')`;
-      case 'timeline':
-        return sql`(${this.refs.cell(column.id)} ->> 'from')`;
-      case 'creation_log':
-        return this.localDay(sql`${items.createdAt}`);
-      case 'last_updated':
-        return this.localDay(sql`${items.updatedAt}`);
-      default:
-        throw new Unsupported(`no date reading for ${column.type}`);
-    }
+    return this.fragment(column, 'date')(this.reader(column));
   }
 
   /** The number a number-kind column compares on, as float8 (NULL when empty). */
   private numberOf(column: QueryColumn): SQL {
-    switch (column.type) {
-      case 'number':
-      case 'rating': {
-        const v = this.refs.cell(column.id);
-        const key = sql.raw(`'${column.type}'`);
-        return sql`(case when jsonb_typeof(${v} -> ${key}) = 'number' then (${v} ->> ${key})::float8 end)`;
-      }
-      case 'item_id':
-        return sql`(${items.serial})::float8`;
-      case 'auto_number':
-        return sql`(${this.refs.autoNumber()})::float8`;
-      default:
-        throw new Unsupported(`no number reading for ${column.type}`);
-    }
+    return this.fragment(column, 'number')(this.reader(column));
   }
 
   /** "Has at least one id" for choice/people/files columns. */
   private hasIds(column: QueryColumn): SQL {
-    const v = this.refs.cell(column.id);
-    if (column.type === 'status') return sql`(jsonb_typeof(${v} -> 'labelId') = 'string')`;
-    const key = sql.raw(`'${ID_LIST_KEY[column.type]}'`);
-    // People cells may assign teams too (`teamIds`), mirroring view-query.ts.
-    if (column.type === 'people') {
-      return sql`(${arrayLength(sql`(${v} -> ${key})`)} > 0 or ${arrayLength(sql`(${v} -> 'teamIds')`)} > 0)`;
-    }
-    return sql`(${arrayLength(sql`(${v} -> ${key})`)} > 0)`;
+    return this.fragment(column, 'hasIds')(this.reader(column));
   }
 
   /** True when the cell is empty in the `isEmptyCell` sense. */
@@ -278,15 +237,10 @@ class Compiler {
     if (field === 'group') {
       return positive(sql`${items.groupId}::text = any(${sql.param(wanted)}::text[])`);
     }
-    const v = this.refs.cell(column!.id);
     // Containment keeps these on the jsonb_path_ops GIN index.
-    const probes = wanted.flatMap((id) => {
-      const doc = column!.type === 'status' ? { labelId: id } : { [ID_LIST_KEY[column!.type]]: [id] };
-      const probe = sql`${v} @> ${JSON.stringify(doc)}::jsonb`;
-      // A wanted id may also be a team assigned in a People cell.
-      return column!.type === 'people' ? [probe, sql`${v} @> ${JSON.stringify({ teamIds: [id] })}::jsonb`] : [probe];
-    });
-    return or(probes);
+    const probe = this.fragment(column!, 'idProbes');
+    const r = this.reader(column!);
+    return or(wanted.flatMap((id) => probe(r, id)));
   }
 
   rule(rule: Pick<FilterRule, 'field' | 'operator' | 'value'>): SQL {
@@ -294,7 +248,7 @@ class Compiler {
     if (!kind) return FALSE;
     if (!operatorsFor(kind).includes(rule.operator)) return FALSE;
     const column = columnById(rule.field, this.columns);
-    assertStored(column);
+    if (column) sqlOf(column);
     const op = rule.operator;
 
     if (op === 'is_empty') return bool(this.isEmpty(rule.field, column, kind));
@@ -379,7 +333,7 @@ class Compiler {
       }
 
       case 'checkbox': {
-        const checked = sql`${this.refs.cell(column!.id)} -> 'checked' = 'true'::jsonb`;
+        const checked = this.fragment(column!, 'checked')(this.reader(column!));
         if (op === 'is_checked') return positive(checked);
         if (op === 'is_not_checked') return sql`not ${bool(checked)}`;
         return FALSE;
@@ -422,54 +376,12 @@ class Compiler {
 
     const column = columnById(rule.field, this.columns);
     if (!column) return null;
-    assertStored(column);
+    const fragments = sqlOf(column);
     const kind = fieldKind(rule.field, this.columns);
     if (!kind) return null;
-    const v = () => this.refs.cell(column.id);
 
-    switch (column.type) {
-      case 'status': {
-        const ids = labelIds(column);
-        return {
-          expr: sql`(case when jsonb_typeof(${v()} -> 'labelId') = 'string' then coalesce(array_position(${sql.param(ids)}::text[], ${v()} ->> 'labelId') - 1, ${ids.length})::float8 end)`,
-          direction,
-          type: 'number',
-        };
-      }
-      case 'dropdown':
-      case 'tags': {
-        const ids = optionIds(column);
-        return {
-          expr: sql`(case when ${this.hasIds(column)} then coalesce(array_position(${sql.param(ids)}::text[], ${v()} -> 'optionIds' ->> 0) - 1, ${ids.length})::float8 end)`,
-          direction,
-          type: 'number',
-        };
-      }
-      case 'people':
-      case 'vote': {
-        this.requireIcu('Sorting by people');
-        // JS sorts on the first of [...userIds, ...teamIds] (teams only on People cells).
-        const first =
-          column.type === 'people'
-            ? sql`coalesce(${v()} -> 'userIds' ->> 0, ${v()} -> 'teamIds' ->> 0)`
-            : sql`(${v()} -> 'userIds' ->> 0)`;
-        const names = JSON.stringify(this.ctx.memberNames ?? {});
-        return {
-          expr: sql`(case when ${this.hasIds(column)} then ${lowerIcu(sql`coalesce(${names}::jsonb ->> ${first}, ${first})`)} end)`,
-          direction,
-          type: 'text',
-        };
-      }
-      case 'checkbox':
-        // Unchecked is a value, not a gap.
-        return {
-          expr: sql`(case when ${bool(sql`${v()} -> 'checked' = 'true'::jsonb`)} then 0 else 1 end)::float8`,
-          direction,
-          type: 'number',
-        };
-      case 'files':
-        return { expr: sql`nullif(${arrayLength(sql`(${v()} -> 'fileIds')`)}, 0)::float8`, direction, type: 'number' };
-    }
+    // Type-specific keys (label/option order, member names, checkbox, file count).
+    if (fragments.sortKey) return { ...fragments.sortKey(this.reader(column)), direction };
 
     switch (kind) {
       case 'text':
@@ -483,18 +395,6 @@ class Compiler {
         return null;
     }
   }
-}
-
-function labelIds(column: QueryColumn): Array<string | null> {
-  const labels = (column.settings as { labels?: unknown } | null)?.labels;
-  if (!Array.isArray(labels)) return [];
-  return labels.map((l) => (typeof (l as { id?: unknown })?.id === 'string' ? (l as { id: string }).id : null));
-}
-
-function optionIds(column: QueryColumn): Array<string | null> {
-  const options = (column.settings as { options?: unknown } | null)?.options;
-  if (!Array.isArray(options)) return [];
-  return options.map((o) => (typeof (o as { id?: unknown })?.id === 'string' ? (o as { id: string }).id : null));
 }
 
 /** A preset or a literal `YYYY-MM-DD` as an inclusive range; null for anything else (mirrors view-query). */

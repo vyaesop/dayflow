@@ -17,6 +17,7 @@ import {
   workspaces,
 } from '../../db/schema';
 import type { AuthContext } from '../../common/auth-context';
+import { columnTypes } from '../columns/registry';
 import { BoardAccessService } from '../access/board-access.service';
 import type { SearchType } from '../query/dto/query.dto';
 import { HL_START, HL_STOP, parseSearchQuery, prefixLexeme, toHighlight, type Highlight } from './search-text';
@@ -101,6 +102,18 @@ export interface FullSearchResults {
     highlight: Highlight;
   }>;
 }
+
+/**
+ * Column types whose cells full-text search reads (`searchKey: 'text'` on the
+ * type definition), as constant SQL literals so the plan matches the partial
+ * GIN index on `value ->> 'text'`.
+ */
+const SEARCHABLE_TYPES = sql.raw(
+  columnTypes
+    .ids((d) => d.searchKey === 'text')
+    .map((t) => `'${t}'`)
+    .join(', '),
+);
 
 const ALL_TYPES: SearchType[] = ['boards', 'items', 'cells', 'updates', 'files', 'people'];
 /** Names: mark every hit. */
@@ -387,7 +400,7 @@ export class SearchService {
           boardScope,
           itemScope,
           sql`${columnValues.value} ? 'text'`,
-          sql`${columns.type} in ('text', 'long_text')`,
+          sql`${columns.type} in (${SEARCHABLE_TYPES})`,
           sql`${doc} @@ ${tsq}`,
           hidden.length ? sql`not (${columns.id} = any(${sql.param(hidden)}::uuid[]))` : undefined,
         ),

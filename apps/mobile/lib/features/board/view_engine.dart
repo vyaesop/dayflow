@@ -12,6 +12,8 @@ import 'package:intl/intl.dart';
 
 import '../../core/models/models.dart';
 import '../../l10n/l10n.dart';
+import 'column_types/column_type_definition.dart';
+import 'column_types/column_type_registry.dart';
 
 /// [l10n], or the English strings when a caller has no localizations at hand
 /// (unit tests, pure helpers).
@@ -274,16 +276,8 @@ FieldKind? fieldKindFor(String field, List<BoardColumn> columns) {
   return fieldKindForType(column.type);
 }
 
-FieldKind? fieldKindForType(String type) => switch (type) {
-      'text' || 'long_text' || 'email' || 'phone' || 'link' || 'location' => FieldKind.text,
-      'status' || 'dropdown' || 'tags' => FieldKind.choice,
-      'people' || 'vote' => FieldKind.people,
-      'date' || 'timeline' || 'creation_log' || 'last_updated' => FieldKind.date,
-      'number' || 'rating' || 'item_id' || 'auto_number' => FieldKind.number,
-      'checkbox' => FieldKind.checkbox,
-      'files' => FieldKind.files,
-      _ => null,
-    };
+/// Filter kind of a column type (see [ColumnTypeDefinition.fieldKind]).
+FieldKind? fieldKindForType(String type) => ColumnTypes.of(type).fieldKind;
 
 List<String> operatorsFor(FieldKind kind) => switch (kind) {
       FieldKind.text => const ['contains', 'not_contains', 'is', 'is_not', 'is_empty', 'is_not_empty'],
@@ -455,84 +449,39 @@ Map<String, int> autoNumberIndex(BoardDetail board) {
 
 // ---------- Value extraction ----------
 
-Map<String, dynamic>? _cell(BoardItem item, String columnId) {
-  final raw = item.values[columnId];
-  return raw is Map<String, dynamic> ? raw : null;
-}
+// Per-type reads come from the column type's definition (column_types/).
 
 /// Tolerant reads of the new item fields so this module compiles whether the
 /// coordinator declares them nullable or not.
-DateTime? _asDateTime(Object? v) => v is DateTime ? v : (v is String ? DateTime.tryParse(v) : null);
-num? _asNum(Object? v) => v is num ? v : (v is String ? num.tryParse(v.trim()) : null);
+DateTime? _asDateTime(Object? v) => asDateTime(v);
+num? _asNum(Object? v) => asNum(v);
 List<BoardItem> _subitemsOf(BoardItem item) => _asItemList(item.subitems);
 List<BoardItem> _asItemList(Object? v) => v is List<BoardItem> ? v : const [];
 String _scopeOf(BoardColumn column) => _asScope(column.scope);
 String _asScope(Object? v) => v is String && v.isNotEmpty ? v : 'items';
 
-List<String> _asStringList(Object? v) {
-  if (v is List) return [for (final e in v) if (e != null) e.toString()];
-  if (v is String && v.isNotEmpty) return [v];
-  return const [];
-}
+List<String> _asStringList(Object? v) => asStringList(v);
 
-/// Text-ish cell value, or null when empty.
-String? _textOf(BoardItem item, BoardColumn? column) {
-  if (column == null) return item.name;
-  final cell = _cell(item, column.id);
-  if (cell == null) return null;
-  final raw = switch (column.type) {
-    'link' => cell['url'] ?? cell['label'],
-    'email' => cell['email'],
-    'phone' => cell['phone'],
-    'location' => cell['address'],
-    _ => cell['text'],
-  };
-  final text = raw?.toString();
-  return text == null || text.isEmpty ? null : text;
-}
+/// Text-ish cell value, or null when empty. A null [column] means the item
+/// name.
+String? _textOf(BoardItem item, BoardColumn? column) =>
+    column == null ? item.name : ColumnTypes.of(column.type).textOf(item, column);
 
 /// Selected label/option ids of a choice cell.
-List<String> _choiceIdsOf(BoardItem item, BoardColumn column) {
-  final cell = _cell(item, column.id);
-  if (cell == null) return const [];
-  if (column.type == 'status') {
-    final id = cell['labelId'];
-    return id is String && id.isNotEmpty ? [id] : const [];
-  }
-  return _asStringList(cell['optionIds']);
-}
+List<String> _choiceIdsOf(BoardItem item, BoardColumn column) => ColumnTypes.of(column.type).choiceIdsOf(item, column);
 
-List<String> _userIdsOf(BoardItem item, BoardColumn column) => _asStringList(_cell(item, column.id)?['userIds']);
+List<String> _userIdsOf(BoardItem item, BoardColumn column) => cellUserIds(item, column);
 
 /// `YYYY-MM-DD` of a date-kind cell in the local calendar, or null.
-String? _dateOf(BoardItem item, BoardColumn column) {
-  switch (column.type) {
-    case 'creation_log':
-      final at = _asDateTime(item.createdAt);
-      return at == null ? null : formatYmd(at.toLocal());
-    case 'last_updated':
-      final at = _asDateTime(item.updatedAt);
-      return at == null ? null : formatYmd(at.toLocal());
-    case 'timeline':
-      final from = _cell(item, column.id)?['from'];
-      return from is String && from.isNotEmpty ? from : null;
-    default:
-      final date = _cell(item, column.id)?['date'];
-      return date is String && date.isNotEmpty ? date : null;
-  }
-}
+String? _dateOf(BoardItem item, BoardColumn column) => ColumnTypes.of(column.type).dateOf(item, column);
 
 /// Numeric value of a number-kind cell, or null.
-num? _numberOf(BoardItem item, BoardColumn column, ViewContext ctx) => switch (column.type) {
-      'item_id' => _asNum(item.serial),
-      'auto_number' => ctx.indexByItemId[item.id],
-      'rating' => _asNum(_cell(item, column.id)?['rating']),
-      _ => _asNum(_cell(item, column.id)?['number']),
-    };
+num? _numberOf(BoardItem item, BoardColumn column, ViewContext ctx) =>
+    ColumnTypes.of(column.type).numberOf(item, column, ctx);
 
-bool _isChecked(BoardItem item, BoardColumn column) => _cell(item, column.id)?['checked'] == true;
+bool _isChecked(BoardItem item, BoardColumn column) => cellChecked(item, column);
 
-List<String> _fileIdsOf(BoardItem item, BoardColumn column) => _asStringList(_cell(item, column.id)?['fileIds']);
+List<String> _fileIdsOf(BoardItem item, BoardColumn column) => cellFileIds(item, column);
 
 // ---------- Filtering ----------
 
@@ -677,46 +626,7 @@ Comparable<Object>? _sortKey(BoardItem item, String field, List<BoardColumn> col
   }
   final column = columns.where((c) => c.id == field).firstOrNull;
   if (column == null) return null;
-  switch (column.type) {
-    case 'status':
-      final id = _choiceIdsOf(item, column).firstOrNull;
-      if (id == null) return null;
-      final index = column.statusLabels.indexWhere((l) => l.id == id);
-      return index < 0 ? null : index;
-    case 'dropdown':
-    case 'tags':
-      final id = _choiceIdsOf(item, column).firstOrNull;
-      if (id == null) return null;
-      final options = (column.settings['options'] as List<dynamic>? ?? const []);
-      final index = options.indexWhere((o) => o is Map && o['id'] == id);
-      return index < 0 ? null : index;
-    case 'people':
-    case 'vote':
-      final id = _userIdsOf(item, column).firstOrNull;
-      return id == null ? null : (ctx.memberNames[id] ?? id).toLowerCase();
-    case 'checkbox':
-      return _isChecked(item, column) ? 0 : 1;
-    case 'files':
-      final files = _fileIdsOf(item, column);
-      return files.isEmpty ? null : files.length;
-    case 'date':
-      final cell = _cell(item, column.id);
-      final date = _dateOf(item, column);
-      if (date == null) return null;
-      final time = cell?['time'];
-      return time is String && time.isNotEmpty ? '$date $time' : date;
-    case 'timeline':
-    case 'creation_log':
-    case 'last_updated':
-      return _dateOf(item, column);
-    case 'number':
-    case 'rating':
-    case 'item_id':
-    case 'auto_number':
-      return _numberOf(item, column, ctx);
-    default:
-      return _textOf(item, column)?.toLowerCase();
-  }
+  return ColumnTypes.of(column.type).sortKey(item, column, ctx);
 }
 
 /// Contract sort: rules in order, missing values last in both directions,
@@ -887,90 +797,7 @@ class DateRangeSummary extends ColumnSummary {
 /// number and date formatting of `formatted`; null uses the `intl` default.
 ColumnSummary? summarize(BoardColumn column, List<BoardItem> items, {String? locale}) {
   if (column.settings['summary'] == 'none') return null;
-  switch (column.type) {
-    case 'number':
-      final values = [for (final i in items) ?_asNum(_cell(i, column.id)?['number'])];
-      if (values.isEmpty) return null;
-      final mode = column.settings['summary'] as String? ?? 'sum';
-      final num value = switch (mode) {
-        'avg' => values.fold<num>(0, (s, v) => s + v) / values.length,
-        'min' => values.reduce((a, b) => a < b ? a : b),
-        'max' => values.reduce((a, b) => a > b ? a : b),
-        'count' => values.length,
-        _ => values.fold<num>(0, (s, v) => s + v),
-      };
-      final formatted = mode == 'count'
-          ? NumberFormat.decimalPattern(locale).format(value)
-          : formatNumberCell(column, value, locale: locale);
-      return NumberSummary(value: value, mode: mode == 'count' ? 'count' : _numberMode(mode), formatted: formatted);
-
-    case 'rating':
-      final values = [for (final i in items) ?_asNum(_cell(i, column.id)?['rating'])];
-      if (values.isEmpty) return null;
-      final average = values.fold<num>(0, (s, v) => s + v) / values.length;
-      final averageLabel = (NumberFormat.decimalPattern(locale)
-            ..minimumFractionDigits = 1
-            ..maximumFractionDigits = 1)
-          .format(average);
-      return RatingSummary(average: average, formatted: '★ $averageLabel');
-
-    case 'status':
-      if (items.isEmpty) return null;
-      final counts = <String, int>{};
-      for (final item in items) {
-        final id = _choiceIdsOf(item, column).firstOrNull;
-        if (id != null) counts[id] = (counts[id] ?? 0) + 1;
-      }
-      final ordered = <String, int>{};
-      for (final label in column.statusLabels) {
-        final count = counts.remove(label.id);
-        if (count != null) ordered[label.id] = count;
-      }
-      ordered.addAll(counts); // labels no longer in settings keep their count
-      return StatusSummary(counts: ordered, total: items.length);
-
-    case 'checkbox':
-      if (items.isEmpty) return null;
-      return CheckboxSummary(checked: items.where((i) => _isChecked(i, column)).length, total: items.length);
-
-    case 'people':
-      final distinct = {for (final i in items) ..._userIdsOf(i, column)};
-      return distinct.isEmpty ? null : PeopleSummary(distinct: distinct.length);
-
-    case 'date':
-      final dates = [for (final i in items) ?_dateOf(i, column)]..sort();
-      return dates.isEmpty ? null : _dateRange(dates.first, dates.last, locale);
-
-    case 'timeline':
-      final froms = <String>[];
-      final tos = <String>[];
-      for (final item in items) {
-        final cell = _cell(item, column.id);
-        final from = cell?['from'];
-        final to = cell?['to'];
-        if (from is String && from.isNotEmpty) froms.add(from);
-        if (to is String && to.isNotEmpty) tos.add(to);
-      }
-      if (froms.isEmpty && tos.isEmpty) return null;
-      froms.sort();
-      tos.sort();
-      final from = froms.isEmpty ? tos.first : froms.first;
-      final to = tos.isEmpty ? froms.last : tos.last;
-      return _dateRange(from, to, locale);
-
-    default:
-      return null;
-  }
-}
-
-String _numberMode(String mode) => const {'sum', 'avg', 'min', 'max'}.contains(mode) ? mode : 'sum';
-
-DateRangeSummary _dateRange(String from, String to, String? locale) {
-  String label(String ymd) {
-    final parsed = DateTime.tryParse(ymd);
-    return parsed == null ? ymd : DateFormat.MMMd(locale).format(parsed);
-  }
-  return DateRangeSummary(from: from, to: to, formatted: from == to ? label(from) : '${label(from)} – ${label(to)}');
+  return ColumnTypes.of(column.type).summarize(column, items, locale: locale);
 }
 
 /// Formats a number cell per the column's `unit`, `unitPosition` and

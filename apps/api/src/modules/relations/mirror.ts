@@ -1,3 +1,5 @@
+import { columnTypes } from '../columns/registry';
+
 /**
  * Mirror column aggregation — pure. A mirror shows one column of the items
  * linked through a connect-boards column, reduced to a single cell.
@@ -21,33 +23,9 @@ export const DEFAULT_MIRROR_AGGREGATION: Record<MirrorKind, string> = {
   text: 'join',
 };
 
-/** The mirror kind of a target column type; null when it cannot be mirrored. */
+/** The mirror kind of a target column type (its definition's `mirror.kind`); null when it cannot be mirrored. */
 export function mirrorKindOf(columnType: string): MirrorKind | null {
-  switch (columnType) {
-    case 'number':
-    case 'rating':
-    case 'vote':
-    case 'checkbox':
-      return 'number';
-    case 'status':
-      return 'status';
-    case 'date':
-    case 'timeline':
-      return 'date';
-    case 'people':
-      return 'people';
-    case 'text':
-    case 'long_text':
-    case 'email':
-    case 'phone':
-    case 'link':
-    case 'location':
-    case 'dropdown':
-    case 'tags':
-      return 'text';
-    default:
-      return null;
-  }
+  return columnTypes.find(columnType)?.mirror?.kind ?? null;
 }
 
 export interface MirrorSource {
@@ -87,19 +65,7 @@ function strings(v: unknown): string[] {
 }
 
 function numberOf(source: MirrorSource): number | null {
-  const cell = rec(source.value);
-  switch (source.column.type) {
-    case 'number':
-      return typeof cell?.number === 'number' ? cell.number : null;
-    case 'rating':
-      return typeof cell?.rating === 'number' ? cell.rating : null;
-    case 'vote':
-      return cell ? strings(cell.userIds).length : null;
-    case 'checkbox':
-      return cell?.checked === true ? 1 : 0;
-    default:
-      return null;
-  }
+  return columnTypes.find(source.column.type)?.mirror?.number?.(rec(source.value)) ?? null;
 }
 
 function statusOf(source: MirrorSource): StatusEntry | null {
@@ -112,37 +78,13 @@ function statusOf(source: MirrorSource): StatusEntry | null {
 function spanOf(source: MirrorSource): { from: string; to: string } | null {
   const cell = rec(source.value);
   if (!cell) return null;
-  if (source.column.type === 'date') return typeof cell.date === 'string' ? { from: cell.date, to: cell.date } : null;
-  if (typeof cell.from === 'string' && typeof cell.to === 'string') return { from: cell.from, to: cell.to };
-  return null;
+  return columnTypes.find(source.column.type)?.mirror?.span?.(cell) ?? null;
 }
 
 function textOf(source: MirrorSource): string | null {
   const cell = rec(source.value);
   if (!cell) return null;
-  switch (source.column.type) {
-    case 'text':
-    case 'long_text':
-      return typeof cell.text === 'string' ? cell.text : null;
-    case 'email':
-      return typeof cell.email === 'string' ? cell.email : null;
-    case 'phone':
-      return typeof cell.phone === 'string' ? cell.phone : null;
-    case 'link':
-      return typeof cell.url === 'string' ? cell.url : null;
-    case 'location':
-      return typeof cell.address === 'string' ? cell.address : null;
-    case 'dropdown':
-    case 'tags': {
-      const options = (rec(source.column.settings)?.options ?? []) as Array<{ id: string; label: string }>;
-      const labels = strings(cell.optionIds)
-        .map((id) => (Array.isArray(options) ? options.find((o) => o.id === id)?.label : undefined))
-        .filter((l): l is string => !!l);
-      return labels.length ? labels.join(', ') : null;
-    }
-    default:
-      return null;
-  }
+  return columnTypes.find(source.column.type)?.mirror?.text?.(cell, source.column.settings) ?? null;
 }
 
 function formatNumber(n: number): string {

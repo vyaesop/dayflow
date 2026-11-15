@@ -29,6 +29,7 @@ import 'board_paging.dart';
 import 'board_repository.dart';
 import 'cell_editors.dart';
 import 'columns_sheet.dart';
+import 'column_types/column_type_registry.dart';
 import 'conditional_colors_sheet.dart';
 import 'create_board_screen.dart' show boardTypeOptions;
 import 'filter_builder_sheet.dart';

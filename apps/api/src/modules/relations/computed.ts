@@ -9,32 +9,26 @@
  */
 import { conflictingBlockers, spanOfCell, type Span } from './dependency-shift';
 import {
-  dateFromParts,
   evaluateFormula,
   findFormulaCycle,
   floatingFromInstant,
-  formulaCellValue,
-  type FormulaCell,
   type FormulaValue,
   makeDate,
   NAME_REF,
-  parseIsoDate,
   type PreparedFormula,
   prepareFormula,
   presentFormulaValue,
   type ResolvedRef,
 } from './formula';
+import { columnTypes } from '../columns/registry';
 import { aggregateMirror, type MirrorKind, type MirrorSource, type MirrorValue } from './mirror';
 
-export const LINK_COLUMN_TYPES: ReadonlySet<string> = new Set(['connect_boards', 'dependency']);
-export const COMPUTED_COLUMN_TYPES: ReadonlySet<string> = new Set([
-  'connect_boards',
-  'dependency',
-  'mirror',
-  'formula',
-  'time_tracking',
-  'progress',
-]);
+/** Link-backed types (`storage: 'links'`): writes land in item_links. */
+export const LINK_COLUMN_TYPES: ReadonlySet<string> = new Set(columnTypes.ids((d) => d.storage === 'links'));
+/** Types whose values are produced here at read time (`storage: 'computed' | 'links'`). */
+export const COMPUTED_COLUMN_TYPES: ReadonlySet<string> = new Set(
+  columnTypes.ids((d) => d.storage === 'computed' || d.storage === 'links'),
+);
 
 export interface ComputeColumn {
   id: string;
@@ -220,17 +214,6 @@ function mirrorValue(column: ComputeColumn, item: ComputeItem, data: BoardRelati
 
 // ----------------------------------------------------------------- formulas
 
-function labelOf(settings: unknown, key: 'labels' | 'options', id: unknown): string | null {
-  const list = rec(settings)?.[key];
-  if (!Array.isArray(list)) return null;
-  const hit = (list as Array<{ id: string; label: string }>).find((l) => l.id === id);
-  return hit?.label ?? null;
-}
-
-function strings(v: unknown): string[] {
-  return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
-}
-
 /** The formula value of a reference for one item (stored or already computed). */
 export function referenceValue(
   column: ComputeColumn | undefined,
@@ -242,79 +225,16 @@ export function referenceValue(
   if (ref.columnId === NAME_REF) return item.name;
   if (!column) return null;
   const raw = COMPUTED_COLUMN_TYPES.has(column.type) ? computed[column.id] : item.values[column.id];
-  const cell = rec(raw);
-
-  switch (column.type) {
-    case 'number':
-      return typeof cell?.number === 'number' ? cell.number : null;
-    case 'rating':
-      return typeof cell?.rating === 'number' ? cell.rating : null;
-    case 'vote':
-      return strings(cell?.userIds).length;
-    case 'files':
-      return strings(cell?.fileIds).length;
-    case 'item_id':
-      return item.serial ?? null;
-    case 'auto_number':
-      return item.autoNumber ?? null;
-    case 'checkbox':
-      return cell?.checked === true;
-    case 'date':
-      return typeof cell?.date === 'string' ? dateFromParts(cell.date, typeof cell.time === 'string' ? cell.time : null) : null;
-    case 'creation_log':
-      return item.createdAt ? floatingFromInstant(new Date(item.createdAt)) : null;
-    case 'last_updated':
-      return item.updatedAt ? floatingFromInstant(new Date(item.updatedAt)) : null;
-    case 'timeline': {
-      if (typeof cell?.from !== 'string' || typeof cell?.to !== 'string') return null;
-      if (ref.part === 'start') return parseIsoDate(cell.from);
-      if (ref.part === 'end') return parseIsoDate(cell.to);
-      return `${cell.from} - ${cell.to}`;
-    }
-    case 'status':
-      return labelOf(column.settings, 'labels', cell?.labelId);
-    case 'dropdown':
-    case 'tags':
-      return strings(cell?.optionIds)
-        .map((id) => labelOf(column.settings, 'options', id))
-        .filter((l): l is string => !!l)
-        .join(', ');
-    case 'people':
-      return strings(cell?.userIds)
-        .map((id) => ctx.memberNames?.[id] ?? '')
-        .filter(Boolean)
-        .join(', ');
-    case 'text':
-    case 'long_text':
-      return typeof cell?.text === 'string' ? cell.text : null;
-    case 'email':
-      return typeof cell?.email === 'string' ? cell.email : null;
-    case 'phone':
-      return typeof cell?.phone === 'string' ? cell.phone : null;
-    case 'link':
-      return typeof cell?.url === 'string' ? cell.url : null;
-    case 'location':
-      return typeof cell?.address === 'string' ? cell.address : null;
-    case 'formula':
-      return formulaCellValue((raw ?? null) as FormulaCell | null);
-    case 'progress':
-      return typeof cell?.percent === 'number' ? cell.percent : null;
-    case 'time_tracking':
-      return typeof cell?.totalSeconds === 'number' ? Math.round((cell.totalSeconds / 3600) * 1e6) / 1e6 : null;
-    case 'mirror': {
-      if (!cell) return null;
-      if (cell.kind === 'number') return typeof cell.number === 'number' ? cell.number : null;
-      if (cell.kind === 'date') return typeof cell.from === 'string' ? parseIsoDate(cell.from) : null;
-      return typeof cell.display === 'string' ? cell.display : null;
-    }
-    case 'connect_boards':
-    case 'dependency': {
-      const items = Array.isArray(cell?.items) ? (cell!.items as Array<{ name: string }>) : [];
-      return items.map((i) => i.name).join(', ');
-    }
-    default:
-      return null;
-  }
+  const formula = columnTypes.find(column.type)?.formula;
+  if (!formula) return null;
+  return formula.value({
+    cell: rec(raw),
+    raw,
+    item,
+    settings: column.settings,
+    part: ref.part,
+    memberNames: ctx.memberNames,
+  });
 }
 
 /** Per board: the formula columns parsed once, in dependency order. */

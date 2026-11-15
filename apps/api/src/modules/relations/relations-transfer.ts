@@ -1,7 +1,7 @@
 import { and, eq, inArray, ne, or, sql } from 'drizzle-orm';
 import type { Executor } from '../../db/db.module';
 import { columns, itemLinks, items, timeEntries } from '../../db/schema';
-import { remapFormulaRefs } from './formula';
+import { columnTypes } from '../columns/registry';
 
 /**
  * What happens to links, link-backed and computed columns when items move
@@ -35,46 +35,15 @@ function settingsOf(raw: unknown): Record<string, unknown> {
   return typeof raw === 'object' && raw !== null ? { ...(raw as Record<string, unknown>) } : {};
 }
 
-/** Settings of a duplicated column, with column (and self-board) ids remapped. */
+/** Settings of a duplicated column, with column (and self-board) ids remapped (per type definition). */
 export function remapRelationSettings(
   type: string,
   raw: unknown,
   columnIdMap: Map<string, string>,
   boardIdMap: Map<string, string>,
 ): unknown {
-  const s = settingsOf(raw);
-  const col = (id: unknown) => (typeof id === 'string' ? (columnIdMap.get(id) ?? id) : id);
-  switch (type) {
-    case 'formula':
-      if (typeof s.formula === 'string') s.formula = remapFormulaRefs(s.formula, columnIdMap);
-      return s;
-    case 'dependency':
-      if (s.dateColumnId) s.dateColumnId = col(s.dateColumnId);
-      return s;
-    case 'progress':
-      if (Array.isArray(s.columns)) {
-        s.columns = (s.columns as Array<{ columnId: string; weight: number }>).map((c) => ({ ...c, columnId: col(c.columnId) as string }));
-      }
-      return s;
-    case 'mirror': {
-      if (s.connectColumnId) s.connectColumnId = col(s.connectColumnId);
-      const targets = settingsOf(s.targets);
-      const next: Record<string, unknown> = {};
-      for (const [boardId, columnId] of Object.entries(targets)) {
-        const mappedBoard = boardIdMap.get(boardId);
-        next[mappedBoard ?? boardId] = mappedBoard ? col(columnId) : columnId;
-      }
-      s.targets = next;
-      return s;
-    }
-    case 'connect_boards':
-      if (Array.isArray(s.boardIds)) s.boardIds = (s.boardIds as string[]).map((id) => boardIdMap.get(id) ?? id);
-      delete s.pairedColumnId;
-      delete s.twoWay;
-      return s;
-    default:
-      return raw;
-  }
+  const remap = columnTypes.find(type)?.transfer.remapSettings;
+  return remap ? remap(raw, columnIdMap, boardIdMap) : raw;
 }
 
 /** Move to board: re-homes the moving items' connect links and time entries through the column mapping. */

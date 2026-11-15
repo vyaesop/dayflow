@@ -1,5 +1,8 @@
 import { BadRequestException } from '@nestjs/common';
 import { z } from 'zod';
+import type { FieldKind, FilterCell, QueryColumn, QueryContext, QueryItem } from '../columns/column-type';
+import { formatLocalDay, num, rec as record, strArray } from '../columns/helpers';
+import { columnTypes } from '../columns/registry';
 
 /**
  * The saved-view query engine: filters, sorting, column visibility and
@@ -32,9 +35,14 @@ import { z } from 'zod';
  *   linked items' names (`relation` kind; restricted links count towards
  *   "not empty" but never match a name), time tracking by total seconds,
  *   progress by percent.
+ *
+ * Per-type behaviour (filter kind, the comparable value, sort overrides,
+ * display) comes from the column type registry (modules/columns); this file
+ * owns only the kind-generic operator semantics.
  */
 
-export type FieldKind = 'text' | 'choice' | 'people' | 'date' | 'number' | 'checkbox' | 'group' | 'files' | 'relation';
+export type { FieldKind, QueryColumn, QueryContext, QueryItem } from '../columns/column-type';
+export { formatDuration, formatLocalDay } from '../columns/helpers';
 
 export interface FilterRule {
   id: string;
@@ -72,45 +80,11 @@ export interface ViewConfig {
   dateColumnId?: string;
 }
 
-export interface QueryColumn {
-  id: string;
-  type: string;
-  title: string;
-  settings: unknown;
-  position: number;
-  scope?: string;
-}
-
-export interface QueryItem {
-  id: string;
-  name: string;
-  position: number;
-  values: Record<string, unknown>;
-  serial?: number;
-  createdAt?: string;
-  updatedAt?: string;
-  groupId?: string;
-  /** 1-based index in board order; stamped by `applyView`. */
-  autoNumber?: number;
-}
-
 export interface QueryGroup {
   id: string;
   title: string;
   position: number;
   items: QueryItem[];
-}
-
-export interface QueryContext {
-  userId: string | null;
-  now: Date;
-  /** Display names by user id — and by team id, for team assignments in People cells. */
-  memberNames?: Record<string, string>;
-  /**
-   * The current user's teams: the dynamic `me` in a People filter also
-   * matches items assigned to one of them ("assigned to me" counts teams).
-   */
-  teamIds?: string[];
 }
 
 export const COLOR_PALETTE = ['blue', 'purple', 'green', 'pink', 'amber', 'red', 'teal', 'indigo', 'grey'] as const;
@@ -132,66 +106,8 @@ export type DatePreset = (typeof DATE_PRESETS)[number];
 
 export const SORT_META_FIELDS = ['name', 'created_at', 'updated_at', 'serial'] as const;
 
-const KIND_BY_TYPE: Record<string, FieldKind> = {
-  text: 'text',
-  long_text: 'text',
-  email: 'text',
-  phone: 'text',
-  link: 'text',
-  location: 'text',
-  status: 'choice',
-  dropdown: 'choice',
-  tags: 'choice',
-  people: 'people',
-  vote: 'people',
-  date: 'date',
-  timeline: 'date',
-  creation_log: 'date',
-  last_updated: 'date',
-  number: 'number',
-  rating: 'number',
-  item_id: 'number',
-  auto_number: 'number',
-  checkbox: 'checkbox',
-  files: 'files',
-  connect_boards: 'relation',
-  dependency: 'relation',
-  time_tracking: 'number',
-  progress: 'number',
-};
-
-/** Formula and mirror columns filter by what they compute, recorded in their settings. */
-function computedKind(column: QueryColumn): FieldKind | null {
-  const settings = (column.settings ?? {}) as Record<string, unknown>;
-  if (column.type === 'formula') {
-    switch (settings.resultType) {
-      case 'number':
-        return 'number';
-      case 'date':
-        return 'date';
-      case 'boolean':
-        return 'checkbox';
-      default:
-        return 'text';
-    }
-  }
-  if (column.type === 'mirror') {
-    switch (settings.resultKind) {
-      case 'number':
-        return 'number';
-      case 'date':
-        return 'date';
-      case 'people':
-        return 'people';
-      default:
-        return 'text';
-    }
-  }
-  return null;
-}
-
 function kindOfColumn(column: QueryColumn): FieldKind | null {
-  return KIND_BY_TYPE[column.type] ?? computedKind(column);
+  return columnTypes.find(column.type)?.filter?.kind(column) ?? null;
 }
 
 const OPERATORS: Record<FieldKind, string[]> = {
@@ -232,15 +148,6 @@ export function isDatePreset(value: unknown): value is DatePreset {
 // ---------------------------------------------------------------------------
 // Dates
 // ---------------------------------------------------------------------------
-
-function pad2(n: number): string {
-  return n < 10 ? `0${n}` : String(n);
-}
-
-/** `YYYY-MM-DD` of a Date in the local calendar. */
-export function formatLocalDay(d: Date): string {
-  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-}
 
 function localMidnight(d: Date): Date {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -304,34 +211,11 @@ function dateTarget(value: unknown, now: Date): { from: string; to: string } | n
   return null;
 }
 
-/** Local calendar day of an ISO timestamp; null when absent or unparsable. */
-function localDayOf(iso: string | undefined): string | null {
-  if (!iso) return null;
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? null : formatLocalDay(d);
-}
-
 // ---------------------------------------------------------------------------
 // Cell reading
 // ---------------------------------------------------------------------------
 
-type Cell = string | number | boolean | string[] | null;
-
-function record(raw: unknown): Record<string, unknown> | null {
-  return typeof raw === 'object' && raw !== null && !Array.isArray(raw) ? (raw as Record<string, unknown>) : null;
-}
-
-function str(v: unknown): string | null {
-  return typeof v === 'string' ? v : null;
-}
-
-function num(v: unknown): number | null {
-  return typeof v === 'number' && Number.isFinite(v) ? v : null;
-}
-
-function strArray(v: unknown): string[] {
-  return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
-}
+type Cell = FilterCell;
 
 /** The comparable value of a field on an item, normalised per kind. */
 function cellValue(field: string, columns: QueryColumn[], item: QueryItem): Cell {
@@ -340,91 +224,10 @@ function cellValue(field: string, columns: QueryColumn[], item: QueryItem): Cell
 
   const column = columnById(field, columns);
   if (!column) return null;
-  const cell = record(item.values[column.id]);
-
-  switch (column.type) {
-    case 'text':
-    case 'long_text':
-      return str(cell?.text);
-    case 'email':
-      return str(cell?.email);
-    case 'phone':
-      return str(cell?.phone);
-    case 'link':
-      return str(cell?.url);
-    case 'location':
-      return str(cell?.address);
-    case 'status':
-      return typeof cell?.labelId === 'string' ? [cell.labelId] : [];
-    case 'dropdown':
-    case 'tags':
-      return strArray(cell?.optionIds);
-    case 'people':
-      // People cells may assign teams too (`teamIds`); team ids join the
-      // user ids so `is_any_of` matches either and `is_empty` sees both.
-      return [...strArray(cell?.userIds), ...strArray(cell?.teamIds)];
-    case 'vote':
-      return strArray(cell?.userIds);
-    case 'files':
-      return strArray(cell?.fileIds);
-    case 'date':
-      return str(cell?.date);
-    case 'timeline':
-      return str(cell?.from);
-    case 'creation_log':
-      return localDayOf(item.createdAt);
-    case 'last_updated':
-      return localDayOf(item.updatedAt);
-    case 'number':
-      return num(cell?.number);
-    case 'rating':
-      return num(cell?.rating);
-    case 'item_id':
-      return num(item.serial);
-    case 'auto_number':
-      return num(item.autoNumber);
-    case 'checkbox':
-      return cell?.checked === true;
-    case 'connect_boards':
-    case 'dependency': {
-      // Names of the linked items; restricted links count as unnamed entries.
-      const names = Array.isArray(cell?.items) ? (cell.items as Array<{ name?: unknown }>).map((i) => str(i.name) ?? '') : [];
-      const restricted = num(cell?.restrictedCount) ?? 0;
-      return [...names, ...Array<string>(restricted).fill('')];
-    }
-    case 'time_tracking':
-      return num(cell?.totalSeconds);
-    case 'progress':
-      return num(cell?.percent);
-    case 'formula': {
-      if (!cell || cell.type === 'error') return null;
-      switch (kindOfColumn(column)) {
-        case 'number':
-          return num(cell.value);
-        case 'date':
-          return typeof cell.value === 'string' ? cell.value.slice(0, 10) : null;
-        case 'checkbox':
-          return cell.value === true;
-        default:
-          return str(cell.display);
-      }
-    }
-    case 'mirror': {
-      if (!cell) return null;
-      switch (kindOfColumn(column)) {
-        case 'number':
-          return num(cell.number);
-        case 'date':
-          return str(cell.from);
-        case 'people':
-          return strArray(cell.userIds);
-        default:
-          return str(cell.display);
-      }
-    }
-    default:
-      return null;
-  }
+  const filter = columnTypes.find(column.type)?.filter;
+  const kind = filter?.kind(column);
+  if (!filter || !kind) return null;
+  return filter.value(record(item.values[column.id]), item, column, kind);
 }
 
 function isEmptyCell(value: Cell): boolean {
@@ -584,16 +387,6 @@ export function matchesFilters(
 
 type SortKey = string | number | null;
 
-function labelsOf(column: QueryColumn): Array<{ id: string }> {
-  const labels = (column.settings as { labels?: unknown } | null)?.labels;
-  return Array.isArray(labels) ? (labels as Array<{ id: string }>) : [];
-}
-
-function optionsOf(column: QueryColumn): Array<{ id: string; label?: string }> {
-  const options = (column.settings as { options?: unknown } | null)?.options;
-  return Array.isArray(options) ? (options as Array<{ id: string; label?: string }>) : [];
-}
-
 function sortKey(field: string, columns: QueryColumn[], item: QueryItem, ctx: QueryContext): SortKey {
   switch (field) {
     case 'name':
@@ -612,33 +405,9 @@ function sortKey(field: string, columns: QueryColumn[], item: QueryItem, ctx: Qu
   if (!kind) return null;
   const value = cellValue(field, columns, item);
 
-  switch (column.type) {
-    case 'status': {
-      if (!Array.isArray(value) || value.length === 0) return null;
-      const index = labelsOf(column).findIndex((l) => l.id === value[0]);
-      // Unknown labels sort after every known label but before empty cells.
-      return index === -1 ? labelsOf(column).length : index;
-    }
-    case 'dropdown':
-    case 'tags': {
-      if (!Array.isArray(value) || value.length === 0) return null;
-      const index = optionsOf(column).findIndex((o) => o.id === value[0]);
-      return index === -1 ? optionsOf(column).length : index;
-    }
-    case 'people':
-    case 'vote': {
-      if (!Array.isArray(value) || value.length === 0) return null;
-      const first = value[0];
-      return (ctx.memberNames?.[first] ?? first).toLowerCase();
-    }
-    case 'checkbox':
-      // Unchecked is a value here, not a gap: checked first on asc, last on desc.
-      return value === true ? 0 : 1;
-    case 'files':
-      return Array.isArray(value) && value.length > 0 ? value.length : null;
-    default:
-      break;
-  }
+  // Type-specific keys (label/option order, member names, checkbox, file count).
+  const override = columnTypes.find(column.type)?.filter?.sortKey;
+  if (override) return override(value, column, ctx);
 
   if (isEmptyCell(value)) return null;
   // Formula booleans sort like checkboxes; relations and mirrored people by their first entry.
@@ -919,7 +688,7 @@ export function validateViewConfig(config: unknown, columns: QueryColumn[], grou
 
   if (raw.laneColumnId !== undefined) {
     const lane = columnById(raw.laneColumnId, columns);
-    if (!lane || (lane.type !== 'status' && lane.type !== 'dropdown')) {
+    if (!lane || !columnTypes.find(lane.type)?.capabilities.groupable) {
       throw new BadRequestException('laneColumnId must be a status or dropdown column of this board');
     }
     out.laneColumnId = raw.laneColumnId;
@@ -927,7 +696,7 @@ export function validateViewConfig(config: unknown, columns: QueryColumn[], grou
 
   if (raw.dateColumnId !== undefined) {
     const date = columnById(raw.dateColumnId, columns);
-    if (!date || (date.type !== 'date' && date.type !== 'timeline')) {
+    if (!date || !columnTypes.find(date.type)?.capabilities.schedulable) {
       throw new BadRequestException('dateColumnId must be a date or timeline column of this board');
     }
     out.dateColumnId = raw.dateColumnId;
@@ -942,92 +711,6 @@ export function validateViewConfig(config: unknown, columns: QueryColumn[], grou
 
 /** A cell flattened to a single string for CSV/export. */
 export function displayValue(column: QueryColumn, item: QueryItem, ctx: QueryContext): string {
-  // Board-derived types render without a stored cell.
-  switch (column.type) {
-    case 'item_id':
-      return typeof item.serial === 'number' ? `#${item.serial}` : '';
-    case 'creation_log':
-      return localDayOf(item.createdAt) ?? '';
-    case 'last_updated':
-      return localDayOf(item.updatedAt) ?? '';
-    case 'auto_number':
-      return '';
-  }
-
-  const value = record(item.values[column.id]);
-  if (!value) return '';
-
-  switch (column.type) {
-    case 'status': {
-      const labels = (column.settings as { labels?: Array<{ id: string; label: string }> } | null)?.labels ?? [];
-      return labels.find((l) => l.id === value.labelId)?.label ?? '';
-    }
-    case 'people': {
-      const ids = [...strArray(value.userIds), ...strArray(value.teamIds)];
-      if (ctx.memberNames) return ids.map((id) => ctx.memberNames?.[id] ?? id).join('; ');
-      return ids.length ? `${ids.length} assigned` : '';
-    }
-    case 'vote': {
-      const n = strArray(value.userIds).length;
-      return `${n} vote(s)`;
-    }
-    case 'files': {
-      const n = strArray(value.fileIds).length;
-      return `${n} file(s)`;
-    }
-    case 'date':
-      return [value.date, value.time].filter(Boolean).join(' ');
-    case 'timeline':
-      return value.from && value.to ? `${value.from} → ${value.to}` : '';
-    case 'text':
-    case 'long_text':
-      return String(value.text ?? '');
-    case 'number':
-      return value.number === undefined || value.number === null ? '' : String(value.number);
-    case 'rating': {
-      const max = num((column.settings as { max?: unknown } | null)?.max) ?? 5;
-      return typeof value.rating === 'number' ? `${value.rating}/${max}` : '';
-    }
-    case 'checkbox':
-      return value.checked === true ? 'Yes' : '';
-    case 'link':
-      return String(value.url ?? '');
-    case 'email':
-      return String(value.email ?? '');
-    case 'phone':
-      return String(value.phone ?? '');
-    case 'location':
-      return String(value.address ?? '');
-    case 'tags':
-    case 'dropdown': {
-      const options = optionsOf(column);
-      return strArray(value.optionIds)
-        .map((id) => options.find((o) => o.id === id)?.label ?? id)
-        .join('; ');
-    }
-    case 'connect_boards':
-    case 'dependency': {
-      const names = Array.isArray(value.items) ? (value.items as Array<{ name?: unknown }>).map((i) => String(i.name ?? '')) : [];
-      const restricted = num(value.restrictedCount) ?? 0;
-      if (restricted) names.push(`${restricted} restricted`);
-      return names.join('; ');
-    }
-    case 'formula':
-    case 'mirror':
-      return String(value.display ?? '');
-    case 'progress':
-      return typeof value.percent === 'number' ? `${value.percent}%` : '';
-    case 'time_tracking':
-      return typeof value.totalSeconds === 'number' ? formatDuration(value.totalSeconds) : '';
-    default:
-      return '';
-  }
-}
-
-/** Seconds as `H:MM:SS` (hours unbounded), as the time tracking column shows it. */
-export function formatDuration(totalSeconds: number): string {
-  const s = Math.max(0, Math.floor(totalSeconds));
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  return `${h}:${pad2(m)}:${pad2(s % 60)}`;
+  const def = columnTypes.find(column.type);
+  return def ? def.display(record(item.values[column.id]), column, item, ctx) : '';
 }
