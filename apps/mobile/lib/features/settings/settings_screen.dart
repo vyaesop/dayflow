@@ -454,6 +454,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 value: me.account.role == 'admin' ? l10n.settingsManage : '',
                 onTap: () => context.push('/settings/organisation'),
               ),
+              if (me.account.role == 'admin') ...[
+                const Divider(height: 1),
+                _EditRow(
+                  key: const ValueKey('settings-packs'),
+                  label: l10n.packsTitle,
+                  value: l10n.settingsManage,
+                  onTap: () => context.push('/settings/packs'),
+                ),
+              ],
             ]),
           ),
           if (me.accounts.length > 1) ...[
@@ -541,7 +550,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 }
 
 class _EditRow extends StatelessWidget {
-  const _EditRow({required this.label, required this.value, required this.onTap});
+  const _EditRow({super.key, required this.label, required this.value, required this.onTap});
 
   final String label;
   final String value;

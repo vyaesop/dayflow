@@ -3810,4 +3810,240 @@ class AppLocalizationsEs extends AppLocalizations {
   String settingsFollowOrg(String value) {
     return 'Predeterminado de la organización ($value)';
   }
+
+  @override
+  String get packsTitle => 'Paquetes de soluciones';
+
+  @override
+  String get packsEntrySubtitle =>
+      'Instala, actualiza y exporta configuraciones listas';
+
+  @override
+  String get packsAdminOnly =>
+      'Solo los administradores pueden gestionar paquetes de soluciones.';
+
+  @override
+  String get packsTabGallery => 'Galería';
+
+  @override
+  String get packsTabInstalled => 'Instalados';
+
+  @override
+  String get packsTabExport => 'Exportar';
+
+  @override
+  String get packsTemplateBadge => 'Plantilla';
+
+  @override
+  String packsVersion(String version) {
+    return 'Versión $version';
+  }
+
+  @override
+  String packsNounCount(int count, String one, String many) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count $many',
+      one: '1 $one',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String packsColumnCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count columnas',
+      one: '1 columna',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String packsViewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vistas',
+      one: '1 vista',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String packsAutomationCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count automatizaciones',
+      one: '1 automatización',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String packsWorkflowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count flujos de trabajo',
+      one: '1 flujo de trabajo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String packsTeamCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count equipos',
+      one: '1 equipo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String packsFolderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count carpetas',
+      one: '1 carpeta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get packsPreview => 'Vista previa';
+
+  @override
+  String get packsInstall => 'Instalar';
+
+  @override
+  String packsUpgradeTo(String version) {
+    return 'Actualizar a $version';
+  }
+
+  @override
+  String get packsImportFile => 'Instalar desde archivo…';
+
+  @override
+  String get packsInvalidFile => 'Este archivo no es un paquete de soluciones.';
+
+  @override
+  String packsPreviewTitle(String name) {
+    return '¿Instalar $name?';
+  }
+
+  @override
+  String packsUpgradeTitle(String name, String from, String to) {
+    return '¿Actualizar $name de $from a $to?';
+  }
+
+  @override
+  String get packsWillCreate => 'Se creará';
+
+  @override
+  String get packsNothingNew => 'No hay nada nuevo que añadir.';
+
+  @override
+  String packsMissingFeatures(String features) {
+    return 'Desactivado en esta organización: $features. Actívalo primero en la configuración de la organización.';
+  }
+
+  @override
+  String packsConflict(String noun, String name) {
+    return 'Ya existe un/a $noun llamado/a «$name».';
+  }
+
+  @override
+  String get packsRenameOnConflict => 'Crear con otro nombre';
+
+  @override
+  String packsRenamedTo(String name) {
+    return 'Se creará como «$name».';
+  }
+
+  @override
+  String packsIncludeSampleItems(String items) {
+    return 'Añadir $items de ejemplo';
+  }
+
+  @override
+  String packsSettingsChange(String sections) {
+    return 'Cambia la configuración de la organización: $sections';
+  }
+
+  @override
+  String get packsUpgradeNote =>
+      'Una actualización solo añade lo nuevo. Todo lo que cambiaste y todos tus datos se mantienen.';
+
+  @override
+  String packsSkipped(String list) {
+    return 'Eliminado desde la última instalación, no se vuelve a crear: $list';
+  }
+
+  @override
+  String get packsInstalling => 'Instalando…';
+
+  @override
+  String packsInstalledToast(String name) {
+    return '$name instalado';
+  }
+
+  @override
+  String get packsNoneInstalled => 'Aún no hay paquetes instalados.';
+
+  @override
+  String packsInstalledOn(String date) {
+    return 'Instalado el $date';
+  }
+
+  @override
+  String get packsUpToDate => 'Actualizado';
+
+  @override
+  String packsExportHint(String workspaces, String boards, String items) {
+    return 'Elige $workspaces y $boards para empaquetarlos como un paquete que otra organización pueda instalar. No se incluyen personas, archivos ni vínculos entre $items.';
+  }
+
+  @override
+  String get packsExportName => 'Nombre del paquete';
+
+  @override
+  String get packsExportVersion => 'Versión';
+
+  @override
+  String packsExportIncludeItems(String items) {
+    return 'Incluir $items';
+  }
+
+  @override
+  String get packsExportIncludeSettings =>
+      'Incluir terminología, región y funciones';
+
+  @override
+  String get packsExportButton => 'Exportar paquete';
+
+  @override
+  String get packsExportSaved => 'Paquete guardado';
+
+  @override
+  String get packsExportCopied => 'Paquete copiado al portapapeles';
+
+  @override
+  String packsExportNothing(String workspace, String board) {
+    return 'Selecciona al menos un/a $workspace o $board.';
+  }
+
+  @override
+  String packsExportDone(String boards) {
+    return 'Exportado: $boards';
+  }
+
+  @override
+  String get packsRetry => 'Reintentar';
 }

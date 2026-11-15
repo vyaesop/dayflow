@@ -1,0 +1,297 @@
+{
+  "format": "dayflow.pack",
+  "formatVersion": 1,
+  "manifest": {
+    "id": "dayflow.template.scrum",
+    "name": "Scrum",
+    "version": "1.0.0",
+    "description": "Sprints, a ranked backlog, story points and a To do → Done workflow.",
+    "author": "Dayflow",
+    "requiredFeatures": [
+      "agile"
+    ],
+    "locales": [
+      "en"
+    ],
+    "kind": "template",
+    "icon": "flag",
+    "accentColor": "indigo",
+    "sortOrder": 70
+  },
+  "boards": [
+    {
+      "key": "scrum",
+      "name": "Scrum",
+      "description": "Sprints, a ranked backlog, story points and a To do → Done workflow.",
+      "columns": [
+        {
+          "key": "status",
+          "type": "status",
+          "title": "Status",
+          "settings": {
+            "labels": [
+              {
+                "id": "todo",
+                "label": "To do",
+                "color": "grey",
+                "isDone": false
+              },
+              {
+                "id": "in_progress",
+                "label": "In progress",
+                "color": "amber",
+                "isDone": false
+              },
+              {
+                "id": "in_review",
+                "label": "In review",
+                "color": "purple",
+                "isDone": false
+              },
+              {
+                "id": "done",
+                "label": "Done",
+                "color": "green",
+                "isDone": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "type",
+          "type": "item_type",
+          "title": "Type"
+        },
+        {
+          "key": "story_points",
+          "type": "number",
+          "title": "Story points",
+          "settings": {
+            "summary": "sum"
+          }
+        },
+        {
+          "key": "sprint",
+          "type": "sprint",
+          "title": "Sprint"
+        },
+        {
+          "key": "assignee",
+          "type": "people",
+          "title": "Assignee"
+        },
+        {
+          "key": "priority",
+          "type": "status",
+          "title": "Priority",
+          "settings": {
+            "labels": [
+              {
+                "id": "critical",
+                "label": "Critical",
+                "color": "red",
+                "isDone": false
+              },
+              {
+                "id": "high",
+                "label": "High",
+                "color": "pink",
+                "isDone": false
+              },
+              {
+                "id": "medium",
+                "label": "Medium",
+                "color": "amber",
+                "isDone": false
+              },
+              {
+                "id": "low",
+                "label": "Low",
+                "color": "blue",
+                "isDone": false
+              }
+            ]
+          }
+        }
+      ],
+      "groups": [
+        {
+          "key": "product_backlog",
+          "title": "Product backlog",
+          "color": "blue"
+        },
+        {
+          "key": "bugs",
+          "title": "Bugs",
+          "color": "red"
+        }
+      ],
+      "agile": {
+        "sprintsEnabled": true,
+        "estimateColumn": "story_points",
+        "statusColumn": "status",
+        "sprintColumn": "sprint",
+        "itemTypeColumn": "type",
+        "itemTypes": [
+          {
+            "id": "epic",
+            "name": "Epic",
+            "icon": "epic",
+            "color": "purple"
+          },
+          {
+            "id": "story",
+            "name": "Story",
+            "icon": "story",
+            "color": "green"
+          },
+          {
+            "id": "task",
+            "name": "Task",
+            "icon": "task",
+            "color": "blue"
+          },
+          {
+            "id": "bug",
+            "name": "Bug",
+            "icon": "bug",
+            "color": "red",
+            "requiredColumns": [
+              "priority"
+            ]
+          },
+          {
+            "id": "subtask",
+            "name": "Subtask",
+            "icon": "subtask",
+            "color": "teal"
+          }
+        ],
+        "defaultItemTypeId": "story",
+        "workflows": [
+          {
+            "column": "status",
+            "initialLabelIds": [
+              "todo"
+            ],
+            "doneLabelIds": [
+              "done"
+            ],
+            "transitions": [
+              {
+                "from": "todo",
+                "to": [
+                  "in_progress"
+                ],
+                "conditions": {
+                  "requiredColumns": [
+                    "story_points"
+                  ]
+                }
+              },
+              {
+                "from": "in_progress",
+                "to": [
+                  "in_review"
+                ]
+              },
+              {
+                "from": "in_review",
+                "to": [
+                  "done",
+                  "in_progress"
+                ]
+              },
+              {
+                "from": "done",
+                "to": [
+                  "in_progress"
+                ]
+              },
+              {
+                "from": "*",
+                "to": [
+                  "todo"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "items": [
+        {
+          "name": "User can sign up with email",
+          "group": "product_backlog",
+          "cells": {
+            "status": {
+              "labelId": "todo"
+            },
+            "type": {
+              "typeId": "story"
+            },
+            "story_points": {
+              "number": 5
+            },
+            "priority": {
+              "labelId": "high"
+            }
+          }
+        },
+        {
+          "name": "Password reset flow",
+          "group": "product_backlog",
+          "cells": {
+            "status": {
+              "labelId": "todo"
+            },
+            "type": {
+              "typeId": "story"
+            },
+            "story_points": {
+              "number": 3
+            },
+            "priority": {
+              "labelId": "medium"
+            }
+          }
+        },
+        {
+          "name": "Set up CI pipeline",
+          "group": "product_backlog",
+          "cells": {
+            "status": {
+              "labelId": "todo"
+            },
+            "type": {
+              "typeId": "task"
+            },
+            "story_points": {
+              "number": 2
+            },
+            "priority": {
+              "labelId": "medium"
+            }
+          }
+        },
+        {
+          "name": "Crash when uploading large files",
+          "group": "bugs",
+          "cells": {
+            "status": {
+              "labelId": "todo"
+            },
+            "type": {
+              "typeId": "bug"
+            },
+            "story_points": {
+              "number": 1
+            },
+            "priority": {
+              "labelId": "critical"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

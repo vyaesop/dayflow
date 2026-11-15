@@ -8698,6 +8698,220 @@
           "any": "boards:read"
         }
       }
+    },
+    "/v1/packs": {
+      "get": {
+        "operationId": "PacksController_gallery",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Gallery of the built-in solution packs (manifest and contents summary)",
+        "tags": [
+          "solution packs"
+        ],
+        "x-dayflow-token-scope": {
+          "any": "account:read"
+        }
+      }
+    },
+    "/v1/packs/installed": {
+      "get": {
+        "operationId": "PacksController_installed",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Packs installed in this organisation, with available upgrades (admins only)",
+        "tags": [
+          "solution packs"
+        ],
+        "x-dayflow-token-scope": {
+          "any": "admin"
+        }
+      }
+    },
+    "/v1/packs/{packId}": {
+      "get": {
+        "operationId": "PacksController_get",
+        "parameters": [
+          {
+            "name": "packId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A built-in pack document (to preview, download or edit and install)",
+        "tags": [
+          "solution packs"
+        ],
+        "x-dayflow-token-scope": {
+          "any": "account:read"
+        }
+      }
+    },
+    "/v1/packs/validate": {
+      "post": {
+        "operationId": "PacksController_validate",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "A pack document"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Validates a pack document against the format (no database access)",
+        "tags": [
+          "solution packs"
+        ],
+        "x-dayflow-token-scope": {
+          "any": "account:read"
+        }
+      }
+    },
+    "/v1/packs/install": {
+      "post": {
+        "operationId": "PacksController_install",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "{ packId | pack, dryRun?, targetWorkspaceId?, onConflict?, includeSampleItems?, applySettings? }"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Installs (or upgrades) a pack in one transaction; dryRun rehearses it and rolls back (admins only)",
+        "tags": [
+          "solution packs"
+        ],
+        "x-dayflow-token-scope": {
+          "any": "admin"
+        }
+      }
+    },
+    "/v1/packs/preview": {
+      "post": {
+        "operationId": "PacksController_preview",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "Same body as /packs/install; always a dry run"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Dry-run preview: what an install would create, conflicts, missing feature flags (admins only)",
+        "tags": [
+          "solution packs"
+        ],
+        "x-dayflow-token-scope": {
+          "any": "admin"
+        }
+      }
+    },
+    "/v1/packs/export": {
+      "post": {
+        "operationId": "PacksController_export",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "{ workspaceIds?, boardIds?, includeItems?, includeSettings?, manifest? }"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Builds a pack from workspaces/boards, ids replaced by keys (admins only)",
+        "tags": [
+          "solution packs"
+        ],
+        "x-dayflow-token-scope": {
+          "any": "admin"
+        }
+      }
     }
   },
   "info": {

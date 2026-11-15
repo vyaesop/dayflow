@@ -129,6 +129,14 @@ flutter run --dart-define=API_BASE_URL=https://api.example.com
 - Optimistic editing throughout: the UI updates first and rolls back if the
   server rejects the change
 
+**Solution packs (see `docs/api/solution-packs.md`)**
+- An organisation's setup as versioned data: workspaces, boards, columns, views and
+  dashboards, workflows, automations, teams and a settings fragment, with pack-local
+  keys instead of ids. Admins preview (dry run), install (one transaction) and
+  upgrade packs, and export workspaces/boards as a pack for the next organisation
+  (Settings → Solution packs). The board templates and a generic
+  "Government programme / PMO" pack ship as JSON in `apps/api/packs/`.
+
 **Agile (API only so far — see `docs/api/agile.md`)**
 - Status workflows (allowed transitions, assignee/owner/required-column
   conditions, initial/done labels) enforced on every status write

@@ -1,0 +1,147 @@
+{
+  "format": "dayflow.pack",
+  "formatVersion": 1,
+  "manifest": {
+    "id": "dayflow.template.content_calendar",
+    "name": "Content calendar",
+    "version": "1.0.0",
+    "description": "Plan posts and campaigns across channels and publish dates.",
+    "author": "Dayflow",
+    "requiredFeatures": [],
+    "locales": [
+      "en"
+    ],
+    "kind": "template",
+    "icon": "calendar",
+    "accentColor": "pink",
+    "sortOrder": 30
+  },
+  "boards": [
+    {
+      "key": "content_calendar",
+      "name": "Content calendar",
+      "description": "Plan posts and campaigns across channels and publish dates.",
+      "columns": [
+        {
+          "key": "stage",
+          "type": "status",
+          "title": "Stage",
+          "settings": {
+            "labels": [
+              {
+                "id": "working",
+                "label": "Working on it",
+                "color": "amber",
+                "isDone": false
+              },
+              {
+                "id": "done",
+                "label": "Done",
+                "color": "green",
+                "isDone": true
+              },
+              {
+                "id": "stuck",
+                "label": "Stuck",
+                "color": "red",
+                "isDone": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "writer",
+          "type": "people",
+          "title": "Writer"
+        },
+        {
+          "key": "publish_date",
+          "type": "date",
+          "title": "Publish date"
+        },
+        {
+          "key": "channel",
+          "type": "dropdown",
+          "title": "Channel",
+          "settings": {
+            "options": [
+              {
+                "id": "blog",
+                "label": "Blog",
+                "color": "blue"
+              },
+              {
+                "id": "newsletter",
+                "label": "Newsletter",
+                "color": "purple"
+              },
+              {
+                "id": "social",
+                "label": "Social",
+                "color": "pink"
+              }
+            ]
+          }
+        }
+      ],
+      "groups": [
+        {
+          "key": "drafting",
+          "title": "Drafting",
+          "color": "amber"
+        },
+        {
+          "key": "scheduled",
+          "title": "Scheduled",
+          "color": "blue"
+        },
+        {
+          "key": "published",
+          "title": "Published",
+          "color": "green"
+        }
+      ],
+      "items": [
+        {
+          "name": "Launch announcement post",
+          "group": "drafting",
+          "cells": {
+            "stage": {
+              "labelId": "working"
+            },
+            "channel": {
+              "optionIds": [
+                "blog"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Monthly newsletter",
+          "group": "scheduled",
+          "cells": {
+            "channel": {
+              "optionIds": [
+                "newsletter"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Customer story thread",
+          "group": "published",
+          "cells": {
+            "stage": {
+              "labelId": "done"
+            },
+            "channel": {
+              "optionIds": [
+                "social"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -3653,4 +3653,229 @@ class AppLocalizationsZh extends AppLocalizations {
   String settingsFollowOrg(String value) {
     return '组织默认值（$value）';
   }
+
+  @override
+  String get packsTitle => '解决方案包';
+
+  @override
+  String get packsEntrySubtitle => '安装、升级和导出现成的配置';
+
+  @override
+  String get packsAdminOnly => '只有管理员可以管理解决方案包。';
+
+  @override
+  String get packsTabGallery => '图库';
+
+  @override
+  String get packsTabInstalled => '已安装';
+
+  @override
+  String get packsTabExport => '导出';
+
+  @override
+  String get packsTemplateBadge => '模板';
+
+  @override
+  String packsVersion(String version) {
+    return '版本 $version';
+  }
+
+  @override
+  String packsNounCount(int count, String one, String many) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个$many',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String packsColumnCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个栏',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String packsViewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个视图',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String packsAutomationCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个自动化',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String packsWorkflowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个工作流',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String packsTeamCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个团队',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String packsFolderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个文件夹',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get packsPreview => '预览';
+
+  @override
+  String get packsInstall => '安装';
+
+  @override
+  String packsUpgradeTo(String version) {
+    return '升级到 $version';
+  }
+
+  @override
+  String get packsImportFile => '从文件安装…';
+
+  @override
+  String get packsInvalidFile => '此文件不是解决方案包。';
+
+  @override
+  String packsPreviewTitle(String name) {
+    return '安装 $name？';
+  }
+
+  @override
+  String packsUpgradeTitle(String name, String from, String to) {
+    return '将 $name 从 $from 升级到 $to？';
+  }
+
+  @override
+  String get packsWillCreate => '将创建';
+
+  @override
+  String get packsNothingNew => '没有需要添加的新内容。';
+
+  @override
+  String packsMissingFeatures(String features) {
+    return '此组织已关闭：$features。请先在组织设置中开启。';
+  }
+
+  @override
+  String packsConflict(String noun, String name) {
+    return '名为“$name”的$noun已存在。';
+  }
+
+  @override
+  String get packsRenameOnConflict => '改用新名称创建';
+
+  @override
+  String packsRenamedTo(String name) {
+    return '将创建为“$name”。';
+  }
+
+  @override
+  String packsIncludeSampleItems(String items) {
+    return '添加示例$items';
+  }
+
+  @override
+  String packsSettingsChange(String sections) {
+    return '更改组织设置：$sections';
+  }
+
+  @override
+  String get packsUpgradeNote => '升级只会添加新内容。您所做的更改和所有数据都会保留。';
+
+  @override
+  String packsSkipped(String list) {
+    return '自上次安装后已删除，不会重新创建：$list';
+  }
+
+  @override
+  String get packsInstalling => '正在安装…';
+
+  @override
+  String packsInstalledToast(String name) {
+    return '已安装 $name';
+  }
+
+  @override
+  String get packsNoneInstalled => '尚未安装任何包。';
+
+  @override
+  String packsInstalledOn(String date) {
+    return '安装于 $date';
+  }
+
+  @override
+  String get packsUpToDate => '已是最新';
+
+  @override
+  String packsExportHint(String workspaces, String boards, String items) {
+    return '选择要打包的$workspaces和$boards，供其他组织安装。不包括人员、文件以及$items之间的链接。';
+  }
+
+  @override
+  String get packsExportName => '包名称';
+
+  @override
+  String get packsExportVersion => '版本';
+
+  @override
+  String packsExportIncludeItems(String items) {
+    return '包含$items';
+  }
+
+  @override
+  String get packsExportIncludeSettings => '包含术语、区域和功能设置';
+
+  @override
+  String get packsExportButton => '导出包';
+
+  @override
+  String get packsExportSaved => '包已保存';
+
+  @override
+  String get packsExportCopied => '包已复制到剪贴板';
+
+  @override
+  String packsExportNothing(String workspace, String board) {
+    return '请至少选择一个$workspace或$board。';
+  }
+
+  @override
+  String packsExportDone(String boards) {
+    return '已导出 $boards';
+  }
+
+  @override
+  String get packsRetry => '重试';
 }

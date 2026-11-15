@@ -109,6 +109,7 @@ export interface DomainEventPayloads {
   'account.webhook_disabled': { webhookId: string; url: string; reason: string; consecutiveFailures: number };
   'account.import_started': { importId: string; source: string; fileName: string; boardId: string | null };
   'account.import_finished': { importId: string; boardId: string | null; status: string; createdItems: number; errorCount: number };
+  'account.pack_installed': { packId: string; version: string; mode: 'install' | 'upgrade'; created: Record<string, number> };
   'account.export_requested': { exportId: string; boardId: string; format: string };
 }
 

@@ -1,0 +1,153 @@
+{
+  "format": "dayflow.pack",
+  "formatVersion": 1,
+  "manifest": {
+    "id": "dayflow.template.task_management",
+    "name": "Task management",
+    "version": "1.0.0",
+    "description": "Track work from to-do to done with owners and due dates.",
+    "author": "Dayflow",
+    "requiredFeatures": [],
+    "locales": [
+      "en"
+    ],
+    "kind": "template",
+    "icon": "check",
+    "accentColor": "green",
+    "sortOrder": 20
+  },
+  "boards": [
+    {
+      "key": "task_management",
+      "name": "Task management",
+      "description": "Track work from to-do to done with owners and due dates.",
+      "columns": [
+        {
+          "key": "status",
+          "type": "status",
+          "title": "Status",
+          "settings": {
+            "labels": [
+              {
+                "id": "working",
+                "label": "Working on it",
+                "color": "amber",
+                "isDone": false
+              },
+              {
+                "id": "done",
+                "label": "Done",
+                "color": "green",
+                "isDone": true
+              },
+              {
+                "id": "stuck",
+                "label": "Stuck",
+                "color": "red",
+                "isDone": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "owner",
+          "type": "people",
+          "title": "Owner"
+        },
+        {
+          "key": "due_date",
+          "type": "date",
+          "title": "Due date"
+        },
+        {
+          "key": "priority",
+          "type": "status",
+          "title": "Priority",
+          "settings": {
+            "labels": [
+              {
+                "id": "high",
+                "label": "High",
+                "color": "red",
+                "isDone": false
+              },
+              {
+                "id": "medium",
+                "label": "Medium",
+                "color": "amber",
+                "isDone": false
+              },
+              {
+                "id": "low",
+                "label": "Low",
+                "color": "blue",
+                "isDone": false
+              }
+            ]
+          }
+        }
+      ],
+      "groups": [
+        {
+          "key": "this_week",
+          "title": "This week",
+          "color": "blue"
+        },
+        {
+          "key": "next_week",
+          "title": "Next week",
+          "color": "purple"
+        },
+        {
+          "key": "done",
+          "title": "Done",
+          "color": "green"
+        }
+      ],
+      "items": [
+        {
+          "name": "Write the project brief",
+          "group": "this_week",
+          "cells": {
+            "status": {
+              "labelId": "working"
+            },
+            "priority": {
+              "labelId": "high"
+            }
+          }
+        },
+        {
+          "name": "Review designs with the team",
+          "group": "this_week",
+          "cells": {
+            "status": {
+              "labelId": "stuck"
+            },
+            "priority": {
+              "labelId": "medium"
+            }
+          }
+        },
+        {
+          "name": "Plan the next sprint",
+          "group": "next_week",
+          "cells": {
+            "priority": {
+              "labelId": "low"
+            }
+          }
+        },
+        {
+          "name": "Set up the repository",
+          "group": "done",
+          "cells": {
+            "status": {
+              "labelId": "done"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

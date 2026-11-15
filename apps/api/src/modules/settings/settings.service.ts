@@ -19,6 +19,7 @@ import {
   type Calendar,
   type Feature,
   type ResolvedSettings,
+  type SettingsPatch,
   type StoredSettings,
 } from './settings.schema';
 
@@ -205,6 +206,40 @@ export class SettingsService {
     if (parsed.data.calendarDisplay !== undefined) patch.calendarDisplay = parsed.data.calendarDisplay;
     if (Object.keys(patch).length === 0) return;
     await this.db.update(userProfiles).set({ ...patch, updatedAt: new Date() }).where(eq(userProfiles.userId, userId));
+  }
+
+  /**
+   * Merges a solution pack's settings fragment (already validated with
+   * `parseSettingsPatch`) inside the pack's install transaction, audited in
+   * the same transaction. The caller checks the admin role. Call
+   * `forget(accountId)` after the commit.
+   */
+  async applyFragment(auth: AuthContext, patch: SettingsPatch, exec: Executor, packId: string): Promise<void> {
+    this.cache.delete(auth.accountId);
+    const before = (await this.stored(auth.accountId)).stored;
+    const after = mergeSettings(before, patch);
+    await this.save(auth, after, exec);
+    const sections = Object.keys(patch) as (keyof StoredSettings)[];
+    await this.audit.record(
+      auth,
+      {
+        action: 'account.settings_updated',
+        targetType: 'account',
+        targetId: auth.accountId,
+        metadata: {
+          sections,
+          via: { pack: packId },
+          before: Object.fromEntries(sections.map((s) => [s, before[s]])),
+          after: Object.fromEntries(sections.map((s) => [s, after[s]])),
+        },
+      },
+      exec,
+    );
+  }
+
+  /** Drops the cached settings of an account (after a transaction that changed them committed or rolled back). */
+  forget(accountId: string): void {
+    this.cache.delete(accountId);
   }
 
   // -------------------------------------------------------------- helpers

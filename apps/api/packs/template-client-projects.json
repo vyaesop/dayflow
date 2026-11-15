@@ -1,0 +1,115 @@
+{
+  "format": "dayflow.pack",
+  "formatVersion": 1,
+  "manifest": {
+    "id": "dayflow.template.client_projects",
+    "name": "Client projects",
+    "version": "1.0.0",
+    "description": "One row per client engagement, with budget and timeline.",
+    "author": "Dayflow",
+    "requiredFeatures": [],
+    "locales": [
+      "en"
+    ],
+    "kind": "template",
+    "icon": "briefcase",
+    "accentColor": "blue",
+    "sortOrder": 40
+  },
+  "boards": [
+    {
+      "key": "client_projects",
+      "name": "Client projects",
+      "description": "One row per client engagement, with budget and timeline.",
+      "columns": [
+        {
+          "key": "status",
+          "type": "status",
+          "title": "Status",
+          "settings": {
+            "labels": [
+              {
+                "id": "working",
+                "label": "Working on it",
+                "color": "amber",
+                "isDone": false
+              },
+              {
+                "id": "done",
+                "label": "Done",
+                "color": "green",
+                "isDone": true
+              },
+              {
+                "id": "stuck",
+                "label": "Stuck",
+                "color": "red",
+                "isDone": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "account_lead",
+          "type": "people",
+          "title": "Account lead"
+        },
+        {
+          "key": "timeline",
+          "type": "timeline",
+          "title": "Timeline"
+        },
+        {
+          "key": "budget",
+          "type": "number",
+          "title": "Budget"
+        },
+        {
+          "key": "brief",
+          "type": "link",
+          "title": "Brief"
+        }
+      ],
+      "groups": [
+        {
+          "key": "active",
+          "title": "Active",
+          "color": "green"
+        },
+        {
+          "key": "pipeline",
+          "title": "Pipeline",
+          "color": "blue"
+        },
+        {
+          "key": "closed",
+          "title": "Closed",
+          "color": "teal"
+        }
+      ],
+      "items": [
+        {
+          "name": "Website redesign",
+          "group": "active",
+          "cells": {
+            "status": {
+              "labelId": "working"
+            },
+            "budget": {
+              "number": 24000
+            }
+          }
+        },
+        {
+          "name": "Brand refresh",
+          "group": "pipeline",
+          "cells": {
+            "budget": {
+              "number": 12000
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

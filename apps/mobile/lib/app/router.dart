@@ -30,6 +30,7 @@ import '../features/onboarding/notifications_screen.dart';
 import '../features/onboarding/onboarding_wizard_screen.dart';
 import '../features/search/search_screen.dart';
 import '../features/settings/org_settings_screen.dart';
+import '../features/settings/solution_packs_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/shell/app_shell.dart';
 import '../features/shell/home_shell.dart';
@@ -190,6 +191,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/settings/organisation',
             builder: (context, state) => const OrgSettingsScreen(),
+          ),
+          GoRoute(
+            path: '/settings/packs',
+            builder: (context, state) => const SolutionPacksScreen(),
           ),
 
           StatefulShellRoute.indexedStack(

@@ -3778,4 +3778,239 @@ class AppLocalizationsEn extends AppLocalizations {
   String settingsFollowOrg(String value) {
     return 'Organisation default ($value)';
   }
+
+  @override
+  String get packsTitle => 'Solution packs';
+
+  @override
+  String get packsEntrySubtitle =>
+      'Install, upgrade and export ready-made setups';
+
+  @override
+  String get packsAdminOnly => 'Only admins can manage solution packs.';
+
+  @override
+  String get packsTabGallery => 'Gallery';
+
+  @override
+  String get packsTabInstalled => 'Installed';
+
+  @override
+  String get packsTabExport => 'Export';
+
+  @override
+  String get packsTemplateBadge => 'Template';
+
+  @override
+  String packsVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String packsNounCount(int count, String one, String many) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count $many',
+      one: '1 $one',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String packsColumnCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count columns',
+      one: '1 column',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String packsViewCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count views',
+      one: '1 view',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String packsAutomationCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count automations',
+      one: '1 automation',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String packsWorkflowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count workflows',
+      one: '1 workflow',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String packsTeamCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count teams',
+      one: '1 team',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String packsFolderCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count folders',
+      one: '1 folder',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get packsPreview => 'Preview';
+
+  @override
+  String get packsInstall => 'Install';
+
+  @override
+  String packsUpgradeTo(String version) {
+    return 'Upgrade to $version';
+  }
+
+  @override
+  String get packsImportFile => 'Install from file…';
+
+  @override
+  String get packsInvalidFile => 'This file is not a solution pack.';
+
+  @override
+  String packsPreviewTitle(String name) {
+    return 'Install $name?';
+  }
+
+  @override
+  String packsUpgradeTitle(String name, String from, String to) {
+    return 'Upgrade $name from $from to $to?';
+  }
+
+  @override
+  String get packsWillCreate => 'Will create';
+
+  @override
+  String get packsNothingNew => 'Nothing new to add.';
+
+  @override
+  String packsMissingFeatures(String features) {
+    return 'Switched off in this organisation: $features. Turn them on in Organisation settings first.';
+  }
+
+  @override
+  String packsConflict(String noun, String name) {
+    return 'A $noun named “$name” already exists.';
+  }
+
+  @override
+  String get packsRenameOnConflict => 'Create with a new name instead';
+
+  @override
+  String packsRenamedTo(String name) {
+    return 'Will be created as “$name”.';
+  }
+
+  @override
+  String packsIncludeSampleItems(String items) {
+    return 'Add sample $items';
+  }
+
+  @override
+  String packsSettingsChange(String sections) {
+    return 'Changes organisation settings: $sections';
+  }
+
+  @override
+  String get packsUpgradeNote =>
+      'An upgrade only adds what is new. Everything you changed, and all your data, stays as it is.';
+
+  @override
+  String packsSkipped(String list) {
+    return 'Deleted since the last install, not recreated: $list';
+  }
+
+  @override
+  String get packsInstalling => 'Installing…';
+
+  @override
+  String packsInstalledToast(String name) {
+    return '$name installed';
+  }
+
+  @override
+  String get packsNoneInstalled => 'No packs installed yet.';
+
+  @override
+  String packsInstalledOn(String date) {
+    return 'Installed $date';
+  }
+
+  @override
+  String get packsUpToDate => 'Up to date';
+
+  @override
+  String packsExportHint(String workspaces, String boards, String items) {
+    return 'Choose $workspaces and $boards to package as a pack another organisation can install. People, files and links between $items are not included.';
+  }
+
+  @override
+  String get packsExportName => 'Pack name';
+
+  @override
+  String get packsExportVersion => 'Version';
+
+  @override
+  String packsExportIncludeItems(String items) {
+    return 'Include $items';
+  }
+
+  @override
+  String get packsExportIncludeSettings =>
+      'Include terminology, region and feature settings';
+
+  @override
+  String get packsExportButton => 'Export pack';
+
+  @override
+  String get packsExportSaved => 'Pack saved';
+
+  @override
+  String get packsExportCopied => 'Pack copied to the clipboard';
+
+  @override
+  String packsExportNothing(String workspace, String board) {
+    return 'Select at least one $workspace or $board.';
+  }
+
+  @override
+  String packsExportDone(String boards) {
+    return 'Exported $boards';
+  }
+
+  @override
+  String get packsRetry => 'Retry';
 }

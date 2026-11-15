@@ -2804,5 +2804,238 @@
         "type": "String"
       }
     }
-  }
+  },
+  "packsTitle": "Solution packs",
+  "packsEntrySubtitle": "Install, upgrade and export ready-made setups",
+  "packsAdminOnly": "Only admins can manage solution packs.",
+  "packsTabGallery": "Gallery",
+  "packsTabInstalled": "Installed",
+  "packsTabExport": "Export",
+  "packsTemplateBadge": "Template",
+  "packsVersion": "Version {version}",
+  "@packsVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "packsNounCount": "{count, plural, =1{1 {one}} other{{count} {many}}}",
+  "@packsNounCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "one": {
+        "type": "String"
+      },
+      "many": {
+        "type": "String"
+      }
+    }
+  },
+  "packsColumnCount": "{count, plural, =1{1 column} other{{count} columns}}",
+  "@packsColumnCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "packsViewCount": "{count, plural, =1{1 view} other{{count} views}}",
+  "@packsViewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "packsAutomationCount": "{count, plural, =1{1 automation} other{{count} automations}}",
+  "@packsAutomationCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "packsWorkflowCount": "{count, plural, =1{1 workflow} other{{count} workflows}}",
+  "@packsWorkflowCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "packsTeamCount": "{count, plural, =1{1 team} other{{count} teams}}",
+  "@packsTeamCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "packsFolderCount": "{count, plural, =1{1 folder} other{{count} folders}}",
+  "@packsFolderCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "packsPreview": "Preview",
+  "packsInstall": "Install",
+  "packsUpgradeTo": "Upgrade to {version}",
+  "@packsUpgradeTo": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "packsImportFile": "Install from file…",
+  "packsInvalidFile": "This file is not a solution pack.",
+  "packsPreviewTitle": "Install {name}?",
+  "@packsPreviewTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "packsUpgradeTitle": "Upgrade {name} from {from} to {to}?",
+  "@packsUpgradeTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "packsWillCreate": "Will create",
+  "packsNothingNew": "Nothing new to add.",
+  "packsMissingFeatures": "Switched off in this organisation: {features}. Turn them on in Organisation settings first.",
+  "@packsMissingFeatures": {
+    "placeholders": {
+      "features": {
+        "type": "String"
+      }
+    }
+  },
+  "packsConflict": "A {noun} named “{name}” already exists.",
+  "@packsConflict": {
+    "placeholders": {
+      "noun": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "packsRenameOnConflict": "Create with a new name instead",
+  "packsRenamedTo": "Will be created as “{name}”.",
+  "@packsRenamedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "packsIncludeSampleItems": "Add sample {items}",
+  "@packsIncludeSampleItems": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "packsSettingsChange": "Changes organisation settings: {sections}",
+  "@packsSettingsChange": {
+    "placeholders": {
+      "sections": {
+        "type": "String"
+      }
+    }
+  },
+  "packsUpgradeNote": "An upgrade only adds what is new. Everything you changed, and all your data, stays as it is.",
+  "packsSkipped": "Deleted since the last install, not recreated: {list}",
+  "@packsSkipped": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "packsInstalling": "Installing…",
+  "packsInstalledToast": "{name} installed",
+  "@packsInstalledToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "packsNoneInstalled": "No packs installed yet.",
+  "packsInstalledOn": "Installed {date}",
+  "@packsInstalledOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "packsUpToDate": "Up to date",
+  "packsExportHint": "Choose {workspaces} and {boards} to package as a pack another organisation can install. People, files and links between {items} are not included.",
+  "@packsExportHint": {
+    "placeholders": {
+      "workspaces": {
+        "type": "String"
+      },
+      "boards": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "packsExportName": "Pack name",
+  "packsExportVersion": "Version",
+  "packsExportIncludeItems": "Include {items}",
+  "@packsExportIncludeItems": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "packsExportIncludeSettings": "Include terminology, region and feature settings",
+  "packsExportButton": "Export pack",
+  "packsExportSaved": "Pack saved",
+  "packsExportCopied": "Pack copied to the clipboard",
+  "packsExportNothing": "Select at least one {workspace} or {board}.",
+  "@packsExportNothing": {
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      },
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "packsExportDone": "Exported {boards}",
+  "@packsExportDone": {
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      }
+    }
+  },
+  "packsRetry": "Retry"
 }
