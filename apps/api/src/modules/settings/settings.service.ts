@@ -89,6 +89,44 @@ export class SettingsService {
     return (await this.stored(accountId)).stored.locale.timezone ?? DEFAULT_LOCALE.timezone;
   }
 
+  /**
+   * The organisation's calendar for server-side grouping (reports, budget
+   * roll-ups): `ethiopian` when the org calendar is `ethiopian` or `both`
+   * (EC is the primary calendar in `both`), else `gregorian`.
+   */
+  async calendarFor(accountId: string): Promise<'gregorian' | 'ethiopian'> {
+    const calendar = (await this.stored(accountId)).stored.locale.calendar ?? DEFAULT_LOCALE.calendar;
+    return calendar === 'gregorian' ? 'gregorian' : 'ethiopian';
+  }
+
+  /**
+   * How date presets resolve for a requester: their effective calendar
+   * (`calendarDisplay` override, else the org's; `both` counts as Ethiopian),
+   * the org week start, and the time zone when one was configured.
+   */
+  async presetOptionsFor(
+    accountId: string,
+    userId: string | null,
+  ): Promise<{ calendar: 'gregorian' | 'ethiopian'; weekStart: 'monday' | 'sunday' | 'saturday'; timeZone?: string }> {
+    const { locale } = (await this.stored(accountId)).stored;
+    let profile: { timezone: string | null; calendarDisplay: string | null } | undefined;
+    if (userId) {
+      [profile] = await this.db
+        .select({ timezone: userProfiles.timezone, calendarDisplay: userProfiles.calendarDisplay })
+        .from(userProfiles)
+        .where(eq(userProfiles.userId, userId))
+        .limit(1);
+    }
+    const display = (CALENDARS as readonly string[]).includes(profile?.calendarDisplay ?? '') ? (profile!.calendarDisplay as Calendar) : null;
+    const calendar = display ?? locale.calendar ?? DEFAULT_LOCALE.calendar;
+    const timeZone = profile?.timezone ?? locale.timezone ?? undefined;
+    return {
+      calendar: calendar === 'gregorian' ? 'gregorian' : 'ethiopian',
+      weekStart: locale.weekStart ?? DEFAULT_LOCALE.weekStart,
+      ...(timeZone ? { timeZone } : {}),
+    };
+  }
+
   async brandFor(accountId: string): Promise<OrgBrand | null> {
     const [account] = await this.db
       .select({ name: accounts.name, logoUrl: accounts.logoUrl })

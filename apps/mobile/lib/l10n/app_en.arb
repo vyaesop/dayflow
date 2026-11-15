@@ -2930,5 +2930,36 @@
         "type": "String"
       }
     }
+  },
+  "datePresetThisQuarter": "This quarter",
+  "datePresetLastQuarter": "Last quarter",
+  "datePresetNextQuarter": "Next quarter",
+  "datePresetThisYear": "This year",
+  "datePresetLastYear": "Last year",
+  "datePresetNextYear": "Next year",
+  "datePresetThisEfy": "This fiscal year (EFY)",
+  "@datePresetThisEfy": {
+    "description": "Date filter preset: the current Ethiopian fiscal year (Hamle 1 – Sene 30). Keep the EFY abbreviation."
+  },
+  "datePresetLastEfy": "Last fiscal year (EFY)",
+  "datePresetNextEfy": "Next fiscal year (EFY)",
+  "datePresetThisEfyQuarter": "This EFY quarter",
+  "datePresetLastEfyQuarter": "Last EFY quarter",
+  "datePresetNextEfyQuarter": "Next EFY quarter",
+  "ecClockDay": "day",
+  "ecClockNight": "night",
+  "ecPickerChooseMonth": "Choose month",
+  "ecPickerPreviousMonth": "Previous month",
+  "ecPickerNextMonth": "Next month",
+  "ecPickerPreviousYear": "Previous year",
+  "ecPickerNextYear": "Next year",
+  "ecPickerGregorianHint": "Gregorian: {date}",
+  "@ecPickerGregorianHint": {
+    "description": "Secondary Gregorian date under the Ethiopian date picker selection.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   }
 }

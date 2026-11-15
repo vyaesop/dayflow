@@ -516,6 +516,23 @@ describe('formula functions — dates', () => {
     expect(display('{Due} - 1')).toMatchObject({ value: '2026-03-30' });
   });
 
+  it('ETDATE / ETYEAR / ETMONTH / ETDAY / EFY read dates in the Ethiopian calendar', () => {
+    // {Due} = 2026-03-31 = Megabit 22, 2018 EC.
+    expect(run('ETDATE({Due})')).toBe('Megabit 22, 2018');
+    expect(run('ETDATE({Due}, "geez")')).toBe('መጋቢት 22, 2018');
+    expect(run('ETDATE("2024-09-11")')).toBe('Meskerem 1, 2017');
+    expect(run('ETDATE("2023-09-11")')).toBe('Pagume 6, 2015');
+    expect(run('ETYEAR({Due})')).toBe(2018);
+    expect(run('ETMONTH("2024-09-10")')).toBe(13);
+    expect(run('ETDAY({Due})')).toBe(22);
+    expect(run('EFY("2024-07-07")')).toBe(2016);
+    expect(run('EFY("2024-07-08")')).toBe(2017);
+    expect(run('EFY({Due})')).toBe(2018);
+    expect(run('ETYEAR({Notes})', { ...CELLS, 'c-text': null })).toBeNull();
+    expect(errorCode('ETDATE({Due}, "klingon")')).toBe('#VALUE!');
+    expect(compileError('ETYEAR(5)')).toMatch(/expects a date, not a number/);
+  });
+
   it('WEEKNUM follows ISO-8601', () => {
     expect(run('WEEKNUM("2026-01-01")')).toBe(1);
     expect(run('WEEKNUM("2027-01-01")')).toBe(53);

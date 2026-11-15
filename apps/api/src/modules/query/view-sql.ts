@@ -7,6 +7,7 @@ import {
   fieldKind,
   isDatePreset,
   operatorsFor,
+  type PresetOptions,
   resolveDateRange,
   type FilterRule,
   type QueryColumn,
@@ -297,7 +298,7 @@ class Compiler {
           if (typeof from !== 'string' || typeof to !== 'string') return FALSE;
           test = sql`${c} >= ${from} and ${c} <= ${to}`;
         } else {
-          const target = dateTarget(rule.value, this.ctx.now);
+          const target = dateTarget(rule.value, this.ctx.now, this.ctx);
           if (!target) return FALSE;
           if (op === 'is') test = sql`${c} >= ${target.from} and ${c} <= ${target.to}`;
           else if (op === 'is_before') test = sql`${c} < ${target.from}`;
@@ -398,8 +399,8 @@ class Compiler {
 }
 
 /** A preset or a literal `YYYY-MM-DD` as an inclusive range; null for anything else (mirrors view-query). */
-export function dateTarget(value: unknown, now: Date): { from: string; to: string } | null {
-  if (isDatePreset(value)) return resolveDateRange(value, now);
+export function dateTarget(value: unknown, now: Date, options: PresetOptions = {}): { from: string; to: string } | null {
+  if (isDatePreset(value)) return resolveDateRange(value, now, options);
   if (typeof value === 'string' && ISO_DATE.test(value)) return { from: value, to: value };
   return null;
 }

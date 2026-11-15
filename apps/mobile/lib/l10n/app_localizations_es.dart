@@ -3909,4 +3909,66 @@ class AppLocalizationsEs extends AppLocalizations {
   ) {
     return '$actor restauró v$from de $file como v$number';
   }
+
+  @override
+  String get datePresetThisQuarter => 'Este trimestre';
+
+  @override
+  String get datePresetLastQuarter => 'Trimestre pasado';
+
+  @override
+  String get datePresetNextQuarter => 'Próximo trimestre';
+
+  @override
+  String get datePresetThisYear => 'Este año';
+
+  @override
+  String get datePresetLastYear => 'Año pasado';
+
+  @override
+  String get datePresetNextYear => 'Próximo año';
+
+  @override
+  String get datePresetThisEfy => 'Este año fiscal (EFY)';
+
+  @override
+  String get datePresetLastEfy => 'Año fiscal pasado (EFY)';
+
+  @override
+  String get datePresetNextEfy => 'Próximo año fiscal (EFY)';
+
+  @override
+  String get datePresetThisEfyQuarter => 'Este trimestre EFY';
+
+  @override
+  String get datePresetLastEfyQuarter => 'Trimestre EFY pasado';
+
+  @override
+  String get datePresetNextEfyQuarter => 'Próximo trimestre EFY';
+
+  @override
+  String get ecClockDay => 'día';
+
+  @override
+  String get ecClockNight => 'noche';
+
+  @override
+  String get ecPickerChooseMonth => 'Elegir mes';
+
+  @override
+  String get ecPickerPreviousMonth => 'Mes anterior';
+
+  @override
+  String get ecPickerNextMonth => 'Mes siguiente';
+
+  @override
+  String get ecPickerPreviousYear => 'Año anterior';
+
+  @override
+  String get ecPickerNextYear => 'Año siguiente';
+
+  @override
+  String ecPickerGregorianHint(String date) {
+    return 'Gregoriano: $date';
+  }
 }

@@ -7,6 +7,8 @@
  * end of that day (or "now"/the sprint's completion if earlier).
  */
 
+import { type CalendarSystem, type FiscalPeriod, ecMonthRange, efyQuarterRangeOf, fiscalPeriodOf, isoToJdn, jdnToIso } from '../../common/ethiopian-calendar';
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export interface StatusEvent {
@@ -278,6 +280,8 @@ function kindOrder(kind: ScopeKind): number {
 }
 
 export interface VelocityEntry {
+  /** Fiscal period (EFY quarter, EC month) of the completion day — Ethiopian-calendar organisations only. */
+  period?: FiscalPeriod;
   sprintId: string;
   name: string;
   startedAt: string | null;
@@ -294,6 +298,59 @@ export function velocitySummary(entries: VelocityEntry[]): { sprints: VelocityEn
     averageCompleted: avg(entries.map((e) => e.completed)),
     averageCommitted: avg(entries.map((e) => e.committed)),
   };
+}
+
+// ------------------------------------------------------- calendar periods
+
+export interface PeriodBucket {
+  /** `EC2017-01` / `2024-09` for months, `EFY2017-Q1` / `2024-Q3` for quarters. */
+  key: string;
+  label: string;
+  /** Gregorian bounds of the whole period (it may extend past the report range). */
+  from: string;
+  to: string;
+  created: number;
+  resolved: number;
+}
+
+/**
+ * Rolls a daily created/resolved series up into calendar months or fiscal
+ * quarters. `ethiopian` → EC months (Pagume is its own month) and EFY
+ * quarters; `gregorian` → Gregorian months and calendar quarters.
+ */
+export function groupDaysByPeriod(
+  days: ReadonlyArray<{ date: string; created: number; resolved: number }>,
+  calendar: CalendarSystem,
+  grain: 'month' | 'quarter',
+): PeriodBucket[] {
+  const out = new Map<string, PeriodBucket>();
+  for (const day of days) {
+    const period = fiscalPeriodOf(day.date, calendar);
+    const key = grain === 'month' ? period.monthKey : period.key;
+    let bucket = out.get(key);
+    if (!bucket) {
+      const jdn = isoToJdn(day.date)!;
+      let from: string;
+      let to: string;
+      if (calendar === 'ethiopian') {
+        const r = grain === 'month' ? ecMonthRange(jdn) : efyQuarterRangeOf(jdn);
+        from = jdnToIso(r.from);
+        to = jdnToIso(r.to);
+      } else {
+        const [y, m] = day.date.split('-').map(Number);
+        const firstMonth = grain === 'month' ? m : (period.quarter - 1) * 3 + 1;
+        const span = grain === 'month' ? 1 : 3;
+        from = `${String(y).padStart(4, '0')}-${String(firstMonth).padStart(2, '0')}-01`;
+        const days = (Date.UTC(y, firstMonth - 1 + span, 1) - Date.UTC(y, firstMonth - 1, 1)) / DAY_MS;
+        to = jdnToIso(isoToJdn(from)! + days - 1);
+      }
+      bucket = { key, label: grain === 'month' ? period.monthLabel : period.label, from, to, created: 0, resolved: 0 };
+      out.set(key, bucket);
+    }
+    bucket.created += day.created;
+    bucket.resolved += day.resolved;
+  }
+  return [...out.values()];
 }
 
 // --------------------------------------------------------- cycle/lead time

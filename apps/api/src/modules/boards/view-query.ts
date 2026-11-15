@@ -1,8 +1,22 @@
 import { BadRequestException } from '@nestjs/common';
 import { z } from 'zod';
 import type { FieldKind, FilterCell, QueryColumn, QueryContext, QueryItem } from '../columns/column-type';
-import { formatLocalDay, num, rec as record, strArray } from '../columns/helpers';
+import { num, rec as record, strArray } from '../columns/helpers';
 import { columnTypes } from '../columns/registry';
+import {
+  ecMonthRange,
+  ecQuarterRange,
+  ecYearRange,
+  efyOfJdn,
+  efyQuarterRangeOf,
+  efyRange,
+  gcToJdn,
+  isoToJdn,
+  type JdnRange,
+  jdnToGc,
+  jdnToIso,
+  weekRange,
+} from '../../common/ethiopian-calendar';
 
 /**
  * The saved-view query engine: filters, sorting, column visibility and
@@ -99,6 +113,18 @@ export const DATE_PRESETS = [
   'this_month',
   'last_month',
   'next_month',
+  'this_quarter',
+  'last_quarter',
+  'next_quarter',
+  'this_year',
+  'last_year',
+  'next_year',
+  'this_efy',
+  'last_efy',
+  'next_efy',
+  'this_efy_quarter',
+  'last_efy_quarter',
+  'next_efy_quarter',
   'past',
   'future',
 ] as const;
@@ -149,64 +175,109 @@ export function isDatePreset(value: unknown): value is DatePreset {
 // Dates
 // ---------------------------------------------------------------------------
 
-function localMidnight(d: Date): Date {
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+/** How presets resolve: the requester's calendar, week start and time zone. */
+export type PresetOptions = Pick<QueryContext, 'calendar' | 'weekStart' | 'timeZone'>;
+
+/** Today's Julian Day Number in `timeZone` (or the process's local day). */
+function todayJdn(now: Date, timeZone?: string): number {
+  if (timeZone) {
+    try {
+      const parts = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+      const jdn = isoToJdn(parts);
+      if (jdn !== null) return jdn;
+    } catch {
+      // Unknown zone: fall back to the local day.
+    }
+  }
+  return gcToJdn({ year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() });
 }
 
-function addDays(d: Date, days: number): Date {
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + days);
+function gcMonthRange(jdn: number, delta: number, months = 1): JdnRange {
+  const gc = jdnToGc(jdn);
+  const index = gc.year * 12 + Math.floor((gc.month - 1) / months) * months + delta * months;
+  const year = Math.floor(index / 12);
+  const month = index - year * 12 + 1;
+  const from = gcToJdn({ year, month, day: 1 });
+  const nextIndex = index + months;
+  const nextYear = Math.floor(nextIndex / 12);
+  return { from, to: gcToJdn({ year: nextYear, month: nextIndex - nextYear * 12 + 1, day: 1 }) - 1 };
 }
 
-/** The Monday on or before `d`. */
-function startOfWeek(d: Date): Date {
-  const offset = (d.getDay() + 6) % 7; // Sunday=0 → 6, Monday=1 → 0
-  return addDays(d, -offset);
-}
-
-/** Inclusive `YYYY-MM-DD` bounds for a preset, in the local calendar; weeks start Monday. */
-export function resolveDateRange(preset: string, now: Date): { from: string; to: string } {
-  const today = localMidnight(now);
-  const year = today.getFullYear();
-  const month = today.getMonth();
-  const span = (from: Date, to: Date) => ({ from: formatLocalDay(from), to: formatLocalDay(to) });
+/**
+ * Inclusive `YYYY-MM-DD` bounds for a preset. Weeks follow `weekStart`
+ * (default Monday). With `calendar: 'ethiopian'` months, quarters and years
+ * are Ethiopian ones (Pagume is its own month; Q4 = Sene–Pagume). The
+ * `*_efy*` presets are Ethiopian fiscal years/quarters for every calendar.
+ * Either way the result is a Gregorian range: storage stays Gregorian.
+ */
+export function resolveDateRange(preset: string, now: Date, options: PresetOptions = {}): { from: string; to: string } {
+  const today = todayJdn(now, options.timeZone);
+  const ec = options.calendar === 'ethiopian';
+  const week = (delta: number) => {
+    const w = weekRange(today, options.weekStart ?? 'monday');
+    return { from: w.from + 7 * delta, to: w.to + 7 * delta };
+  };
+  const month = (delta: number) => (ec ? ecMonthRange(today, delta) : gcMonthRange(today, delta));
+  const quarter = (delta: number) => (ec ? ecQuarterRange(today, delta) : gcMonthRange(today, delta, 3));
+  const year = (delta: number) => (ec ? ecYearRange(today, delta) : gcMonthRange(today, delta, 12));
+  const efy = (delta: number) => efyRange(efyOfJdn(today) + delta);
+  const r = (range: JdnRange) => ({ from: jdnToIso(range.from), to: jdnToIso(range.to) });
 
   switch (preset) {
     case 'today':
-      return span(today, today);
+      return r({ from: today, to: today });
     case 'yesterday':
-      return span(addDays(today, -1), addDays(today, -1));
+      return r({ from: today - 1, to: today - 1 });
     case 'tomorrow':
-      return span(addDays(today, 1), addDays(today, 1));
-    case 'this_week': {
-      const monday = startOfWeek(today);
-      return span(monday, addDays(monday, 6));
-    }
-    case 'last_week': {
-      const monday = addDays(startOfWeek(today), -7);
-      return span(monday, addDays(monday, 6));
-    }
-    case 'next_week': {
-      const monday = addDays(startOfWeek(today), 7);
-      return span(monday, addDays(monday, 6));
-    }
+      return r({ from: today + 1, to: today + 1 });
+    case 'this_week':
+      return r(week(0));
+    case 'last_week':
+      return r(week(-1));
+    case 'next_week':
+      return r(week(1));
     case 'this_month':
-      return span(new Date(year, month, 1), new Date(year, month + 1, 0));
+      return r(month(0));
     case 'last_month':
-      return span(new Date(year, month - 1, 1), new Date(year, month, 0));
+      return r(month(-1));
     case 'next_month':
-      return span(new Date(year, month + 1, 1), new Date(year, month + 2, 0));
+      return r(month(1));
+    case 'this_quarter':
+      return r(quarter(0));
+    case 'last_quarter':
+      return r(quarter(-1));
+    case 'next_quarter':
+      return r(quarter(1));
+    case 'this_year':
+      return r(year(0));
+    case 'last_year':
+      return r(year(-1));
+    case 'next_year':
+      return r(year(1));
+    case 'this_efy':
+      return r(efy(0));
+    case 'last_efy':
+      return r(efy(-1));
+    case 'next_efy':
+      return r(efy(1));
+    case 'this_efy_quarter':
+      return r(efyQuarterRangeOf(today, 0));
+    case 'last_efy_quarter':
+      return r(efyQuarterRangeOf(today, -1));
+    case 'next_efy_quarter':
+      return r(efyQuarterRangeOf(today, 1));
     case 'past':
-      return { from: '0001-01-01', to: formatLocalDay(addDays(today, -1)) };
+      return { from: '0001-01-01', to: jdnToIso(today - 1) };
     case 'future':
-      return { from: formatLocalDay(addDays(today, 1)), to: '9999-12-31' };
+      return { from: jdnToIso(today + 1), to: '9999-12-31' };
     default:
       throw new Error(`Unknown date preset "${preset}"`);
   }
 }
 
 /** A preset or a literal `YYYY-MM-DD` as an inclusive range; null for anything else. */
-function dateTarget(value: unknown, now: Date): { from: string; to: string } | null {
-  if (isDatePreset(value)) return resolveDateRange(value, now);
+function dateTarget(value: unknown, ctx: QueryContext): { from: string; to: string } | null {
+  if (isDatePreset(value)) return resolveDateRange(value, ctx.now, ctx);
   if (typeof value === 'string' && ISO_DATE.test(value)) return { from: value, to: value };
   return null;
 }
@@ -310,7 +381,7 @@ export function matchesRule(
         if (typeof from !== 'string' || typeof to !== 'string') return false;
         return value >= from && value <= to;
       }
-      const target = dateTarget(rule.value, ctx.now);
+      const target = dateTarget(rule.value, ctx);
       if (!target) return false;
       switch (op) {
         case 'is':

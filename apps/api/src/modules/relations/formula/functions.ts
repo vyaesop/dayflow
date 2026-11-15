@@ -21,6 +21,7 @@ import {
   toText,
   workdaysBetween,
 } from './values';
+import { type EcDate, efyOfEc, formatEc, gcToEc } from '../../../common/ethiopian-calendar';
 
 /** What the evaluator hands a function besides its arguments. */
 export interface CallContext {
@@ -70,6 +71,14 @@ function numericArgs(args: FormulaValue[]): number[] {
     out.push(toNumber(a));
   }
   return out;
+}
+
+/** The Ethiopian date of a formula date's calendar day; null when blank. */
+function ecOf(v: FormulaValue, what: string): EcDate | null {
+  const date = toDate(v, what);
+  if (!date) return null;
+  const x = new Date(date.ms);
+  return gcToEc({ year: x.getUTCFullYear(), month: x.getUTCMonth() + 1, day: x.getUTCDate() });
 }
 
 function datesOnly(args: FormulaValue[]): FormulaDate[] | null {
@@ -484,6 +493,51 @@ export const FUNCTIONS: Record<string, FunctionSpec> = {
     impl: ([d]) => {
       const date = toDate(d, 'WEEKNUM');
       return date ? isoWeek(date) : null;
+    },
+  },
+  // Ethiopian calendar (docs/api/ethiopian-calendar.md). Dates stay Gregorian; these read them in EC.
+  ETDATE: {
+    minArgs: 1,
+    maxArgs: 2,
+    params: ['date', 'text'],
+    returns: 'text',
+    impl: ([d, style]) => {
+      const ec = ecOf(d, 'ETDATE');
+      if (!ec) return null;
+      const s = style === undefined || isBlank(style) ? 'translit' : toText(style).toLowerCase();
+      if (s !== 'translit' && s !== 'geez' && s !== 'english') abort('#VALUE!', 'ETDATE style must be "translit", "geez" or "english"');
+      return formatEc(ec, s);
+    },
+  },
+  ETYEAR: {
+    minArgs: 1,
+    maxArgs: 1,
+    params: ['date'],
+    returns: 'number',
+    impl: ([d]) => ecOf(d, 'ETYEAR')?.year ?? null,
+  },
+  ETMONTH: {
+    minArgs: 1,
+    maxArgs: 1,
+    params: ['date'],
+    returns: 'number',
+    impl: ([d]) => ecOf(d, 'ETMONTH')?.month ?? null,
+  },
+  ETDAY: {
+    minArgs: 1,
+    maxArgs: 1,
+    params: ['date'],
+    returns: 'number',
+    impl: ([d]) => ecOf(d, 'ETDAY')?.day ?? null,
+  },
+  EFY: {
+    minArgs: 1,
+    maxArgs: 1,
+    params: ['date'],
+    returns: 'number',
+    impl: ([d]) => {
+      const ec = ecOf(d, 'EFY');
+      return ec ? efyOfEc(ec) : null;
     },
   },
   DATEVALUE: {

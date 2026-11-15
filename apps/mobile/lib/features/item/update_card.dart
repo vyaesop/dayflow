@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/models/models.dart';
@@ -27,7 +26,7 @@ String relativeTime(DateTime time, [BuildContext? context]) {
   if (delta.inHours < 24) return '${delta.inHours}h';
   if (delta.inDays == 1) return 'yesterday';
   if (delta.inDays < 7) return '${delta.inDays}d';
-  return DateFormat.MMMd().format(time);
+  return formatCompactDay(time);
 }
 
 /// One update with its interactions and (optionally) its reply thread.

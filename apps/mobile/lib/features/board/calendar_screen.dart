@@ -6,6 +6,8 @@ import 'package:intl/intl.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/auth/auth_controller.dart';
+import '../../core/calendar/calendar_prefs.dart';
+import '../../core/calendar/ethiopian_calendar.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/motion.dart';
 import '../../core/theme/tokens.dart';
@@ -30,7 +32,8 @@ class CalendarScreen extends ConsumerStatefulWidget {
 }
 
 class _CalendarScreenState extends ConsumerState<CalendarScreen> {
-  late DateTime _month = DateTime(DateTime.now().year, DateTime.now().month);
+  /// A day inside the shown month (Gregorian or Ethiopian, per the prefs).
+  int _anchor = dateTimeToJdn(DateTime.now());
   DateTime? _selectedDay;
   String? _dateColumnId;
 
@@ -42,6 +45,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     final meUserId = auth is SignedIn ? auth.me.id : null;
     final text = Theme.of(context).textTheme;
     final l10n = context.l10n;
+    final prefs = CalendarPrefs.of(context);
+    final shown = _shownMonth(_anchor, prefs.ethiopian);
 
     final board = state.value;
     final view = board?.views.where((v) => v.id == widget.viewId).firstOrNull;
@@ -96,7 +101,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
 
           // date (yyyy-MM-dd) → items due that day, with their group color.
           // Subitems ride inside their parents and are not placed.
-          final groups = applyView(board, config, ViewContext.forBoard(board, meUserId: meUserId));
+          final groups = applyView(board, config, ViewContext.forBoard(board, meUserId: meUserId, calendar: prefs));
           final byDay = <String, List<(BoardItem, String)>>{};
           for (final group in groups) {
             for (final item in group.items) {
@@ -138,16 +143,17 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                 ]),
               ),
             _MonthHeader(
-              month: _month,
-              onPrevious: () => setState(() => _month = DateTime(_month.year, _month.month - 1)),
-              onNext: () => setState(() => _month = DateTime(_month.year, _month.month + 1)),
+              month: shown,
+              onPrevious: () => setState(() => _anchor = _shownMonth(_anchor, prefs.ethiopian, -1).from),
+              onNext: () => setState(() => _anchor = _shownMonth(_anchor, prefs.ethiopian, 1).from),
               onToday: () => setState(() {
-                _month = DateTime(DateTime.now().year, DateTime.now().month);
+                _anchor = dateTimeToJdn(DateTime.now());
                 _selectedDay = DateTime.now();
               }),
             ),
             _MonthGrid(
-              month: _month,
+              month: shown,
+              prefs: prefs,
               byDay: byDay,
               selectedDay: _selectedDay,
               onSelect: (day) => setState(() => _selectedDay = day),
@@ -219,6 +225,34 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   }
 }
 
+/// The month containing [anchor], shifted by [delta]: an Ethiopian month
+/// (Pagume included) when [ethiopian], else a Gregorian one.
+JdnRange _shownMonth(int anchor, bool ethiopian, [int delta = 0]) {
+  if (ethiopian) return ecMonthRange(anchor, delta);
+  final gc = jdnToGc(anchor);
+  final first = DateTime(gc.year, gc.month + delta, 1);
+  final last = DateTime(first.year, first.month + 1, 0);
+  return JdnRange(dateTimeToJdn(first), dateTimeToJdn(last));
+}
+
+/// "September 2024", or "Meskerem 2017" with "Sep 11 – Oct 10, 2024" beneath
+/// in `both` mode.
+Widget _monthTitle(BuildContext context, JdnRange month) {
+  final prefs = CalendarPrefs.of(context);
+  final text = Theme.of(context).textTheme;
+  final first = jdnToDateTime(month.from);
+  if (!prefs.ethiopian) return Text(DfFormat.monthYear(context, first), style: text.titleMedium);
+  final ec = jdnToEc(month.from);
+  final title = Text(ecMonthYear(ec.year, ec.month, locale: context.localeTag), key: const Key('calendar-month-title'), style: text.titleMedium);
+  if (!prefs.both) return title;
+  final f = DateFormat.MMMd(context.localeTag);
+  final span = '${f.format(first)} – ${f.format(jdnToDateTime(month.to))}, ${jdnToDateTime(month.to).year}';
+  return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+    title,
+    Text(span, style: text.labelSmall),
+  ]);
+}
+
 class _MonthHeader extends StatelessWidget {
   const _MonthHeader({
     required this.month,
@@ -227,7 +261,7 @@ class _MonthHeader extends StatelessWidget {
     required this.onToday,
   });
 
-  final DateTime month;
+  final JdnRange month;
   final VoidCallback onPrevious;
   final VoidCallback onNext;
   final VoidCallback onToday;
@@ -238,7 +272,7 @@ class _MonthHeader extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: DfSpacing.md, vertical: DfSpacing.xs),
       child: Row(children: [
-        Text(DfFormat.monthYear(context, month), style: Theme.of(context).textTheme.titleMedium),
+        Flexible(child: _monthTitle(context, month)),
         const Spacer(),
         TextButton(onPressed: onToday, child: Text(l10n.timeToday)),
         IconButton(
@@ -259,12 +293,14 @@ class _MonthHeader extends StatelessWidget {
 class _MonthGrid extends StatelessWidget {
   const _MonthGrid({
     required this.month,
+    required this.prefs,
     required this.byDay,
     required this.selectedDay,
     required this.onSelect,
   });
 
-  final DateTime month;
+  final JdnRange month;
+  final CalendarPrefs prefs;
   final Map<String, List<(BoardItem, String)>> byDay;
   final DateTime? selectedDay;
   final ValueChanged<DateTime> onSelect;
@@ -272,18 +308,16 @@ class _MonthGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final firstDay = DateTime(month.year, month.month, 1);
-    // Weeks start on the locale's first day (Sunday in en-US, as in the
-    // design's calendar). 0 = Sunday … 6 = Saturday.
-    final firstDayOfWeek = MaterialLocalizations.of(context).firstDayOfWeekIndex;
-    final leading = (firstDay.weekday % 7 - firstDayOfWeek + 7) % 7;
+    // Weeks start on the organisation's week start (settings `weekStart`).
+    final firstDayOfWeek = prefs.firstWeekday % 7; // 0 = Sunday … 6 = Saturday
+    final leading = month.from - weekRange(month.from, prefs.weekStart).from;
     final weekdayFormat = DateFormat.E(context.localeTag);
     // 2023-01-01 was a Sunday, so day 1 + n is weekday index n.
     final weekdayLabels = [
       for (var i = 0; i < 7; i++)
         weekdayFormat.format(DateTime(2023, 1, 1 + (firstDayOfWeek + i) % 7)).toUpperCase(),
     ];
-    final daysInMonth = DateTime(month.year, month.month + 1, 0).day;
+    final daysInMonth = month.to - month.from + 1;
     final today = DateTime.now();
 
     return Padding(
@@ -301,8 +335,9 @@ class _MonthGrid extends StatelessWidget {
                 child: Builder(builder: (context) {
                   final dayNumber = week * 7 + weekday - leading + 1;
                   if (dayNumber < 1 || dayNumber > daysInMonth) return const SizedBox(height: 44);
-                  final day = DateTime(month.year, month.month, dayNumber);
-                  final key = DateFormat('yyyy-MM-dd').format(day);
+                  final jdn = month.from + dayNumber - 1;
+                  final day = jdnToDateTime(jdn);
+                  final key = jdnToIso(jdn);
                   final entries = byDay[key] ?? const [];
                   final isToday =
                       day.year == today.year && day.month == today.month && day.day == today.day;
@@ -326,11 +361,15 @@ class _MonthGrid extends StatelessWidget {
                       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                         Text(
                           '$dayNumber',
+                          key: Key('calendar-day-$key'),
                           style: text.bodySmall?.copyWith(
                             fontWeight: isToday || isSelected ? FontWeight.w700 : FontWeight.w400,
                             color: isSelected ? DfColors.primary : null,
                           ),
                         ),
+                        // `both`: the Gregorian day as a secondary number.
+                        if (prefs.both)
+                          Text('${day.day}', style: text.labelSmall?.copyWith(fontSize: 9, color: DfColors.textTertiary)),
                         SizedBox(
                           height: 6,
                           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [

@@ -292,4 +292,13 @@ export class DateRangeQuery {
   @IsOptional()
   @IsUUID()
   columnId?: string;
+
+  @ApiPropertyOptional({
+    enum: ['day', 'month', 'quarter'],
+    description:
+      "Created vs resolved: also roll the days up into `periods`. `month` = calendar months (Ethiopian months, Pagume included, when the organisation's calendar is ethiopian/both); `quarter` = fiscal quarters (EFY quarters for an Ethiopian-calendar organisation, else Gregorian quarters).",
+  })
+  @IsOptional()
+  @IsIn(['day', 'month', 'quarter'])
+  groupBy?: 'day' | 'month' | 'quarter';
 }

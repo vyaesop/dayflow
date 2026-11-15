@@ -72,6 +72,8 @@ class _DayflowAppState extends ConsumerState<DayflowApp> {
       builder: (context, child) {
         // `intl` formatters without an explicit locale follow the app's.
         Intl.defaultLocale = context.localeTag;
+        // Context-less date formatters follow the effective calendar too.
+        CalendarPrefs.current = CalendarPrefs.fromSettings(org);
         return OrgScope(settings: org, child: child ?? const SizedBox.shrink());
       },
     );

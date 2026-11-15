@@ -5,6 +5,7 @@ import {
   daysBetween,
   distribution,
   flowTimes,
+  groupDaysByPeriod,
   labelAt,
   percentile,
   sprintSeries,
@@ -364,6 +365,33 @@ describe('cycle and lead time', () => {
       { days: 0, count: 1 },
       { days: 1, count: 2 },
       { days: 4, count: 1 },
+    ]);
+  });
+});
+
+describe('groupDaysByPeriod (calendar-aware report roll-ups)', () => {
+  const days = ['2024-07-07', '2024-07-08', '2024-09-10', '2024-09-11', '2024-10-10', '2024-10-11'].map((date, i) => ({ date, created: i + 1, resolved: 1 }));
+
+  it('rolls up by EFY quarter and EC month for the Ethiopian calendar', () => {
+    expect(groupDaysByPeriod(days, 'ethiopian', 'quarter')).toEqual([
+      { key: 'EFY2016-Q4', label: '2016 EFY Q4', from: '2024-04-09', to: '2024-07-07', created: 1, resolved: 1 },
+      { key: 'EFY2017-Q1', label: '2017 EFY Q1', from: '2024-07-08', to: '2024-10-10', created: 2 + 3 + 4 + 5, resolved: 4 },
+      { key: 'EFY2017-Q2', label: '2017 EFY Q2', from: '2024-10-11', to: '2025-01-08', created: 6, resolved: 1 },
+    ]);
+    const months = groupDaysByPeriod(days, 'ethiopian', 'month');
+    expect(months.map((m) => m.key)).toEqual(['EC2016-10', 'EC2016-11', 'EC2016-13', 'EC2017-01', 'EC2017-02']);
+    expect(months[2]).toMatchObject({ label: 'Pagume 2016', from: '2024-09-06', to: '2024-09-10' });
+  });
+
+  it('rolls up by Gregorian month and quarter otherwise', () => {
+    expect(groupDaysByPeriod(days, 'gregorian', 'quarter').map((q) => [q.key, q.from, q.to, q.created])).toEqual([
+      ['2024-Q3', '2024-07-01', '2024-09-30', 1 + 2 + 3 + 4],
+      ['2024-Q4', '2024-10-01', '2024-12-31', 5 + 6],
+    ]);
+    expect(groupDaysByPeriod(days, 'gregorian', 'month').map((m) => [m.key, m.to])).toEqual([
+      ['2024-07', '2024-07-31'],
+      ['2024-09', '2024-09-30'],
+      ['2024-10', '2024-10-31'],
     ]);
   });
 });

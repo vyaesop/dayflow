@@ -126,7 +126,8 @@ Days are UTC `YYYY-MM-DD`; ranges default to the last 30 days, max 366.
 | `GET /boards/:id/reports/velocity?unit=&limit=10` | `{unit, sprints:[{sprintId, name, startedAt, completedAt, committed, completed}], averageCompleted, averageCommitted}` (closed sprints, oldest first) |
 | `GET /boards/:id/reports/cumulative-flow?from=&to=&columnId=` | `{columnId, from, to, labels:[{id,label,color}] (+ "none"), days:[{date, counts:{labelId: n}}]}` (SQL) |
 | `GET /boards/:id/reports/cycle-time?from=&to=` | `{initialLabelIds, doneLabelIds, cycle, lead, items}`; `cycle`/`lead` = `{count, min, max, mean, p50, p75, p85, p95, histogram:[{days, count}]}` in days. Cycle = first move out of an initial label → last entry into done; lead = creation → last done. |
-| `GET /boards/:id/reports/created-vs-resolved?from=&to=` | `{doneLabelIds, totals, days:[{date, created, resolved, cumulativeCreated, cumulativeResolved}]}` (SQL; each move into done from not-done counts) |
+| `GET /boards/:id/reports/created-vs-resolved?from=&to=[&groupBy=month\|quarter]` | `{doneLabelIds, totals, days:[{date, created, resolved, cumulativeCreated, cumulativeResolved}]}` (SQL; each move into done from not-done counts). With `groupBy` also `{calendar, groupBy, periods:[{key, label, from, to, created, resolved}]}`: Ethiopian months (Pagume included) / EFY quarters when the organisation calendar is `ethiopian` or `both`, else Gregorian months / quarters — see [ethiopian-calendar.md](ethiopian-calendar.md). |
+| (velocity, Ethiopian-calendar orgs) | each sprint also carries `period` — the fiscal period (`year` = EFY, `quarter`, EC `month`, `key` `EFY2017-Q1`, `label`) of its completion day in the org time zone |
 | `POST /boards/:id/agile/backfill-history` | Owners. Imports older status changes from `activity_log` → `{inserted}` (idempotent). |
 
 ### Why a status-history table
