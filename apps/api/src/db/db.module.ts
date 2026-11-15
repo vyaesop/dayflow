@@ -1,4 +1,5 @@
-import { Global, Inject, Logger, Module, OnApplicationShutdown } from '@nestjs/common';
+import { Global, Inject, Logger, Module, OnApplicationShutdown, OnModuleInit } from '@nestjs/common';
+import { APP_INTERCEPTOR } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
 import { drizzle as drizzleNode, NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { drizzle as drizzleNeon } from 'drizzle-orm/neon-serverless';
@@ -7,6 +8,9 @@ import { Pool } from 'pg';
 import ws from 'ws';
 import * as schema from './schema';
 import type { Env } from '../config/env';
+import { RlsBypassInterceptor } from './rls-bypass';
+import { installRlsScoping } from './rls-pool';
+import { runWithoutTenant } from './tenant-scope';
 
 export const DRIZZLE = Symbol('DRIZZLE');
 /** The connection pool behind DRIZZLE — for pool metrics and shutdown. */
@@ -61,6 +65,8 @@ export function listenDatabaseUrl(config: ConfigService<Env, true>): string | nu
         // 'error' on the pool; unhandled, that would crash the process.
         const logger = new Logger('Db');
         (pool as Pool).on('error', (err: Error) => logger.warn(`Idle database client error: ${err.message}`));
+        // Row-level security: every query carries the request's tenant scope.
+        if (config.get('DB_RLS', { infer: true }) === 'enforce') installRlsScoping(pool as Pool);
         return pool;
       },
     },
@@ -75,13 +81,47 @@ export function listenDatabaseUrl(config: ConfigService<Env, true>): string | nu
         return drizzleNode(pool, { schema });
       },
     },
+    { provide: APP_INTERCEPTOR, useClass: RlsBypassInterceptor },
   ],
   exports: [DRIZZLE, DB_POOL],
 })
-export class DbModule implements OnApplicationShutdown {
+export class DbModule implements OnModuleInit, OnApplicationShutdown {
   private readonly logger = new Logger('Db');
 
-  constructor(@Inject(DB_POOL) private readonly pool: DbPool) {}
+  constructor(
+    @Inject(DB_POOL) private readonly pool: DbPool,
+    private readonly config: ConfigService<Env, true>,
+  ) {}
+
+  /**
+   * `DB_RLS=enforce` is only meaningful when the app's role is subject to the
+   * policies: refuse to start as a superuser, a BYPASSRLS role, or the role
+   * that owns the tables (which has an explicit allow-all policy for
+   * migrations and `DB_RLS=off`).
+   */
+  async onModuleInit(): Promise<void> {
+    if (this.config.get('DB_RLS', { infer: true }) !== 'enforce') return;
+    const res = await runWithoutTenant('db.rls-check', () =>
+      (this.pool as Pool).query(`
+        select current_user as role, r.rolsuper as super, r.rolbypassrls as bypass,
+               pg_has_role(current_user, t.tableowner, 'MEMBER') as owner,
+               t.rowsecurity as rls
+        from pg_roles r, pg_tables t
+        where r.rolname = current_user and t.schemaname = 'public' and t.tablename = 'boards'`),
+    );
+    const row = res.rows[0] as { role: string; super: boolean; bypass: boolean; owner: boolean; rls: boolean } | undefined;
+    const problem = !row
+      ? 'cannot inspect the database role'
+      : row.super || row.bypass
+        ? `role "${row.role}" bypasses row-level security (superuser or BYPASSRLS)`
+        : row.owner
+          ? `role "${row.role}" owns the tables (connect as the app role, see DEPLOY.md)`
+          : !row.rls
+            ? 'row-level security is not enabled on the tables (run migrations)'
+            : null;
+    if (problem) throw new Error(`DB_RLS=enforce: ${problem}`);
+    this.logger.log(`Row-level security enforced (role "${row!.role}")`);
+  }
 
   /**
    * Runs after Nest has closed the HTTP server (in-flight requests drained),

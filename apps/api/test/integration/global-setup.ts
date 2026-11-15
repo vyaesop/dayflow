@@ -20,11 +20,17 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { Pool } from 'pg';
 import type { TestProject } from 'vitest/node';
+import { appRoleGrants } from '../../scripts/migrate';
 
 declare module 'vitest' {
   export interface ProvidedContext {
     apiUrl: string;
+    /** Superuser (table owner) URL: fixtures and cross-account verification. */
     databaseUrl: string;
+    /** The URL the API connects with: the non-owner app role. */
+    appDatabaseUrl: string;
+    /** The API's DB_RLS mode (`enforce` unless INT_DB_RLS=off). */
+    dbRls: 'off' | 'enforce';
   }
 }
 
@@ -78,7 +84,13 @@ export default async function setup(project: TestProject): Promise<() => Promise
 
   const pool = new Pool({ connectionString: databaseUrl, max: 1 });
   await migrate(drizzle(pool), { migrationsFolder: join(apiRoot, 'drizzle') });
+  // The API runs as a non-owner, non-superuser role with row-level security
+  // enforced — the production posture (DEPLOY.md, "Database roles").
+  await pool.query(`CREATE ROLE dayflow_app LOGIN PASSWORD 'dayflow_app' NOSUPERUSER NOBYPASSRLS`);
+  for (const statement of appRoleGrants('dayflow_app')) await pool.query(statement);
   await pool.end();
+  const appDatabaseUrl = `postgres://dayflow_app:dayflow_app@127.0.0.1:${pgPort}/dayflow_test`;
+  const dbRls = process.env.INT_DB_RLS === 'off' ? 'off' : 'enforce';
 
   const apiLog: string[] = [];
   const child = spawn(process.execPath, ['-r', 'ts-node/register/transpile-only', 'src/main.ts'], {
@@ -87,7 +99,9 @@ export default async function setup(project: TestProject): Promise<() => Promise
       ...process.env,
       NODE_ENV: 'test',
       PORT: String(apiPort),
-      DATABASE_URL: databaseUrl,
+      // With DB_RLS=off the API connects as the owner, like an un-migrated deployment.
+      DATABASE_URL: dbRls === 'enforce' ? appDatabaseUrl : databaseUrl,
+      DB_RLS: dbRls,
       DB_LIVE_URL: '',
       DIRECT_DATABASE_URL: '',
       JWT_SECRET: 'integration-test-secret-0123456789abcdef',
@@ -126,6 +140,8 @@ export default async function setup(project: TestProject): Promise<() => Promise
 
   project.provide('apiUrl', apiUrl);
   project.provide('databaseUrl', databaseUrl);
+  project.provide('appDatabaseUrl', appDatabaseUrl);
+  project.provide('dbRls', dbRls);
 
   return async () => {
     if (process.env.INT_DUMP_API_LOG) console.log(apiLog.join(''));

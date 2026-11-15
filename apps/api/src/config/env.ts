@@ -18,6 +18,9 @@ const envSchema = z
     // Hosted database (e.g. Neon). Takes precedence over DATABASE_URL when set.
     DB_LIVE_URL: z.string().optional(),
     DIRECT_DATABASE_URL: z.string().optional(),
+    // Postgres row-level security backstop (docs/security/tenant-isolation.md).
+    // `enforce` requires DATABASE_URL to use the non-owner app role.
+    DB_RLS: unsetIfBlank(z.enum(['off', 'enforce']).default('off')),
     JWT_SECRET: z.string().min(16),
     ACCESS_TOKEN_TTL_SEC: z.coerce.number().int().positive().default(900),
     REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(30),

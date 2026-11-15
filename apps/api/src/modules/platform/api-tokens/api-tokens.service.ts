@@ -1,6 +1,7 @@
 import { BadRequestException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { and, count, desc, eq, isNull, or, sql } from 'drizzle-orm';
 import { Database, DRIZZLE } from '../../../db/db.module';
+import { withRlsBypass } from '../../../db/tenant-scope';
 import { apiTokens, userProfiles } from '../../../db/schema';
 import { isApiScope, type ApiScope } from '../../../common/api-scopes';
 import type { AuthContext } from '../../../common/auth-context';
@@ -185,7 +186,8 @@ export class ApiTokensService {
     const parsed = parseToken(raw);
     if (!parsed) return null;
     const defaults = this.defaults();
-    const res = await this.db.execute(sql`
+    // The token names its account, so the lookup runs before (and across) accounts.
+    const res = await withRlsBypass('api-token.lookup', () => this.db.execute(sql`
       with cur as (
         select t.id, t.user_id, t.account_id, t.kind, t.scopes, m.role,
                least(${defaults.perMinute}, coalesce(t.rate_limit_per_minute, ${defaults.perMinute}))::float8 as per_minute,
@@ -214,7 +216,7 @@ export class ApiTokensService {
       )
       select calc.id, calc.user_id, calc.account_id, calc.kind, calc.scopes, calc.role, calc.per_minute, calc.burst, calc.avail,
              (select count(*) from upd) as updated
-      from calc`);
+      from calc`));
     const row = rowsOf(res)[0];
     if (!row) return null;
 

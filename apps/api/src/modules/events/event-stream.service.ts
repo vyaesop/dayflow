@@ -5,6 +5,7 @@ import { Client } from 'pg';
 import type { Env } from '../../config/env';
 import { Database, DRIZZLE, listenDatabaseUrl } from '../../db/db.module';
 import { domainEvents } from '../../db/schema';
+import { withRlsBypass } from '../../db/tenant-scope';
 import type { CommitBucket } from './commit-scope';
 import type { DomainEvent } from './event-types';
 
@@ -184,12 +185,14 @@ export class EventStream implements OnModuleDestroy {
   /** Re-announces board events committed while the LISTEN connection was down. */
   private async catchUp(since: Date): Promise<void> {
     try {
-      const rows = await this.db
-        .select()
-        .from(domainEvents)
-        .where(and(gte(domainEvents.createdAt, new Date(since.getTime() - 5_000)), isNotNull(domainEvents.boardId)))
-        .orderBy(asc(domainEvents.id))
-        .limit(2_000);
+      const rows = await withRlsBypass('realtime.catch-up', () =>
+        this.db
+          .select()
+          .from(domainEvents)
+          .where(and(gte(domainEvents.createdAt, new Date(since.getTime() - 5_000)), isNotNull(domainEvents.boardId)))
+          .orderBy(asc(domainEvents.id))
+          .limit(2_000),
+      );
       if (rows.length) this.emitEvents(rows as DomainEvent[]);
     } catch (err) {
       this.logger.warn(`Realtime catch-up failed: ${(err as Error).message}`);
@@ -224,7 +227,10 @@ export class EventStream implements OnModuleDestroy {
     this.pendingIds = new Set();
     if (ids.length === 0 || this.eventListeners.size === 0) return;
     try {
-      const rows = await this.db.select().from(domainEvents).where(inArray(domainEvents.id, ids)).orderBy(asc(domainEvents.id));
+      // Notified events of every account; the gateway fans out per account.
+      const rows = await withRlsBypass('realtime.fan-out', () =>
+        this.db.select().from(domainEvents).where(inArray(domainEvents.id, ids)).orderBy(asc(domainEvents.id)),
+      );
       this.emitEvents(rows as DomainEvent[]);
     } catch (err) {
       this.logger.warn(`Could not load notified events: ${(err as Error).message}`);

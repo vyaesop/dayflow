@@ -43,6 +43,57 @@ unset, and neither script falls back to localhost.
 > anything database-related with `DB_LIVE_URL=` (empty) and `DATABASE_URL`
 > pointing at `npm run db:local` or the integration harness.
 
+## Database roles and row-level security (`DB_RLS`)
+
+Postgres row-level security (RLS) is a backstop under the application's own
+tenant checks: with `DB_RLS=enforce`, a query that forgot its `account_id`
+filter still only sees the signed-in account's rows
+([docs/security/tenant-isolation.md](docs/security/tenant-isolation.md)).
+It needs two roles:
+
+| Role | Used by | Properties |
+|---|---|---|
+| **owner** (e.g. `neondb_owner`) | migrations, backups (`DIRECT_DATABASE_URL`), the `LISTEN` connection | owns the tables; has an explicit allow-all `owner_maintenance` policy |
+| **`dayflow_app`** | API + worker queries (`DATABASE_URL`) | `LOGIN`, not superuser, `NOBYPASSRLS`, owns nothing; data privileges only |
+
+`DB_RLS` (default `off`) must match `DATABASE_URL`: `off` with the owner,
+`enforce` with `dayflow_app`. With `enforce` the API refuses to start if its
+role is a superuser, has `BYPASSRLS`, or owns the tables. The policies are
+installed by migration `0014_row_level_security` either way — as the owner
+they are a no-op, so the migration is safe to deploy before the switch.
+
+### Rollout
+
+1. **Deploy with `DB_RLS=off`** (the default). The migration adds
+   `account_id` to child tables (backfilled; kept by triggers) and installs
+   the policies; nothing changes for the running app.
+2. **Create the app role** once, as the owner (Neon: *Roles → New role*, or SQL):
+
+   ```sql
+   CREATE ROLE dayflow_app LOGIN PASSWORD '<strong secret>' NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;
+   ```
+
+3. **Grant data access**: run migrations once more with `DB_APP_ROLE=dayflow_app`
+   (`DIRECT_DATABASE_URL=… DB_APP_ROLE=dayflow_app npm run db:migrate -w @dayflow/api`;
+   on Fly/Compose add `DB_APP_ROLE` to the migrate step's env and keep it
+   there, so every later migration re-grants). This grants
+   `SELECT/INSERT/UPDATE/DELETE` on all tables, sequence usage, and default
+   privileges for tables created later.
+4. **Stage it**: point a staging API + worker at the app role
+   (`DATABASE_URL=postgres://dayflow_app:…@…-pooler…/neondb`) with
+   `DB_RLS=enforce`; run the integration suite (it always runs enforced) and
+   click through sign-in, invitations, SSO, SCIM and webhooks.
+5. **Flip production**: set `DATABASE_URL` (app role) and `DB_RLS=enforce`
+   on the API and the worker together and roll out. Keep
+   `DIRECT_DATABASE_URL` on the owner role.
+6. **Watch** `db_rls_bypass_total{reason}` (every bypass entry by name) and
+   errors mentioning `row-level security` or `outside a tenant scope`.
+
+**Rollback:** set `DB_RLS=off` and `DATABASE_URL` back to the owner URL;
+no schema change is needed. Cost: each query outside a transaction becomes
+`BEGIN; set_config…` + query + `COMMIT` on the same connection (+2 round
+trips); transactions add none.
+
 ---
 
 ## The container image

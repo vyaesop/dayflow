@@ -14,6 +14,7 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
+import { RlsBypass } from '../../db/rls-bypass';
 import { RequiresFeature } from '../settings/feature.guard';
 import { ApiBearerAuth, ApiOperation, ApiProperty, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
@@ -148,6 +149,7 @@ export class SsoLoginController {
   constructor(private readonly login: SsoLoginService) {}
 
   @Post('start')
+  @RlsBypass('sso.login')
   @HttpCode(200)
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @ApiOperation({ summary: 'Look up SSO for an email; when its domain uses SSO, returns the IdP URL to open' })
@@ -156,6 +158,7 @@ export class SsoLoginController {
   }
 
   @Get('oidc/callback')
+  @RlsBypass('sso.login')
   @Throttle({ default: { limit: 30, ttl: 60_000 } })
   @ApiOperation({ summary: 'OIDC redirect URI (browser). Redirects to the app return URL with ?code=… or ?error=…' })
   async oidcCallback(@Query() query: Record<string, string>, @Res() res: Response): Promise<void> {
@@ -163,6 +166,7 @@ export class SsoLoginController {
   }
 
   @Post('saml/:accountId/acs')
+  @RlsBypass('sso.login')
   @HttpCode(302)
   @Throttle({ default: { limit: 30, ttl: 60_000 } })
   @ApiOperation({ summary: 'SAML Assertion Consumer Service (HTTP-POST binding)' })
@@ -175,6 +179,7 @@ export class SsoLoginController {
   }
 
   @Get('saml/:accountId/metadata')
+  @RlsBypass('sso.metadata')
   @Header('Content-Type', 'application/samlmetadata+xml; charset=utf-8')
   @ApiOperation({ summary: 'SAML service-provider metadata for configuring the IdP' })
   metadata(@Param('accountId', ParseUUIDPipe) accountId: string) {
@@ -182,6 +187,7 @@ export class SsoLoginController {
   }
 
   @Post('exchange')
+  @RlsBypass('sso.login')
   @HttpCode(200)
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @ApiOperation({ summary: 'Trade the one-time SSO code for a session (access + refresh tokens)' })

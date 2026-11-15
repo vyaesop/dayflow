@@ -1,4 +1,5 @@
 import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, UseGuards } from '@nestjs/common';
+import { RlsBypass } from '../../db/rls-bypass';
 import { ApiBearerAuth, ApiOperation, ApiProperty, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
 import { IsEmail, IsIn, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 import { CurrentAuth } from '../../common/current-auth.decorator';
@@ -55,6 +56,7 @@ export class MembersController {
   }
 
   @Post('invitations/accept')
+  @RlsBypass('invite.accept')
   @ApiOperation({ summary: 'Accept an invitation as the signed-in user' })
   accept(@CurrentAuth() auth: AuthContext, @Body() dto: AcceptInviteDto) {
     return this.members.accept(auth, dto.token);

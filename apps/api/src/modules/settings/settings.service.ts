@@ -2,6 +2,7 @@ import { BadRequestException, ForbiddenException, Inject, Injectable, NotFoundEx
 import { eq } from 'drizzle-orm';
 import type { AuthContext } from '../../common/auth-context';
 import { Database, DRIZZLE, type Executor } from '../../db/db.module';
+import { runAsAccount, withRlsBypass } from '../../db/tenant-scope';
 import { accounts, accountSettings, userProfiles } from '../../db/schema';
 import { FilesService } from '../files/files.service';
 import { AuditService } from '../security/audit.service';
@@ -143,13 +144,17 @@ export class SettingsService {
 
   /** Login-screen branding by account slug — unauthenticated, so only what a login page shows. */
   async publicBranding(slug: string): Promise<PublicBranding> {
-    const [account] = await this.db
-      .select({ id: accounts.id, name: accounts.name, logoUrl: accounts.logoUrl })
-      .from(accounts)
-      .where(eq(accounts.slug, slug))
-      .limit(1);
+    // Unauthenticated: only the slug lookup crosses accounts (row-level
+    // security); the settings read then runs as the resolved account.
+    const [account] = await withRlsBypass('settings.public-branding', () =>
+      this.db
+        .select({ id: accounts.id, name: accounts.name, logoUrl: accounts.logoUrl })
+        .from(accounts)
+        .where(eq(accounts.slug, slug))
+        .limit(1),
+    );
     if (!account) throw new NotFoundException('No such organisation');
-    const { branding } = (await this.stored(account.id)).stored;
+    const { branding } = (await runAsAccount(account.id, () => this.stored(account.id))).stored;
     return {
       displayName: branding.displayName ?? account.name,
       logoUrl: branding.logoUrl ?? account.logoUrl ?? null,

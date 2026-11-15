@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, eq, gte, lte, sql } from 'drizzle-orm';
 import { Database, DRIZZLE, type Executor, type Tx } from '../../db/db.module';
 import { boards, domainEvents } from '../../db/schema';
+import { runAsAccount } from '../../db/tenant-scope';
 import { CommitScope } from './commit-scope';
 import type { DomainEvent, DomainEventType, EventActor, EventInput } from './event-types';
 import { EventStream } from './event-stream.service';
@@ -153,7 +154,8 @@ export class EventsService {
       async ({ eventId }, ctx) => {
         const [row] = await this.db.select().from(domainEvents).where(eq(domainEvents.id, Number(eventId))).limit(1);
         if (!row) return; // purged by retention — nothing left to deliver
-        await handler(row as DomainEvent<T>, ctx);
+        // The handler sees only the event's account (row-level security).
+        await runAsAccount(row.accountId, () => handler(row as DomainEvent<T>, ctx));
       },
       { maxAttempts: options.maxAttempts, backoffMs: options.backoffMs },
     );
