@@ -7,12 +7,10 @@ import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
 import '../../ui/widgets/df_text_field.dart';
 import 'cell_editors.dart';
+import 'column_types/column_type_registry.dart';
 import 'view_engine.dart' show colorTokenLabel;
 
 const _labelColors = ['amber', 'green', 'red', 'blue', 'purple', 'pink', 'teal', 'indigo', 'grey'];
-
-/// Column types whose footer summary can be switched off.
-const _footerSummaryTypes = {'status', 'checkbox', 'people', 'date', 'timeline'};
 
 const _numberSummaryModes = ['sum', 'avg', 'min', 'max', 'count', 'none'];
 
@@ -169,7 +167,7 @@ class _ColumnSettingsSheetState extends State<_ColumnSettingsSheet> {
       case 'rating':
         changes['max'] = _ratingMax;
       default:
-        if (_footerSummaryTypes.contains(column.type)) {
+        if (ColumnTypes.of(column.type).hasFooterSummaryToggle) {
           changes['summary'] = _showFooterSummary ? null : 'none';
         }
     }
@@ -310,13 +308,13 @@ class _ColumnSettingsSheetState extends State<_ColumnSettingsSheet> {
         ];
 
       default:
-        if (!_footerSummaryTypes.contains(column.type)) return const [];
+        if (!ColumnTypes.of(column.type).hasFooterSummaryToggle) return const [];
         return [
           const SizedBox(height: DfSpacing.xs),
           SwitchListTile.adaptive(
             contentPadding: EdgeInsets.zero,
             title: Text(l10n.colSettingsShowFooterSummary),
-            subtitle: Text(_footerHint(l10n, column.type), style: text.bodySmall),
+            subtitle: Text(ColumnTypes.of(column.type).footerHint(l10n), style: text.bodySmall),
             value: _showFooterSummary,
             onChanged: (v) => setState(() => _showFooterSummary = v),
           ),
@@ -331,15 +329,6 @@ class _ColumnSettingsSheetState extends State<_ColumnSettingsSheet> {
         'max' => l10n.colSettingsSummaryMax,
         'count' => l10n.colSettingsSummaryCount,
         _ => l10n.commonNone,
-      };
-
-  static String _footerHint(AppLocalizations l10n, String type) => switch (type) {
-        'status' => l10n.colSettingsFooterHintStatus,
-        'checkbox' => l10n.colSettingsFooterHintCheckbox,
-        'people' => l10n.colSettingsFooterHintPeople,
-        'date' => l10n.colSettingsFooterHintDate,
-        'timeline' => l10n.colSettingsFooterHintTimeline,
-        _ => '',
       };
 
   Widget _choiceRow(_Choice choice, TextTheme text, AppLocalizations l10n) {

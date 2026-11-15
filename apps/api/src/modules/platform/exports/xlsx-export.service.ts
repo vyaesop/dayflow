@@ -9,6 +9,7 @@ import type { AuthContext } from '../../../common/auth-context';
 import { BoardAccessService } from '../../access/board-access.service';
 import { BoardContextService } from '../../access/board-context.service';
 import { BoardsService, type BoardPayload } from '../../boards/boards.service';
+import { columnTypes } from '../../columns/registry';
 import { applyView, displayValue, visibleColumns, type QueryColumn, type QueryContext, type ViewConfig } from '../../boards/view-query';
 import { EventsService } from '../../events/events.service';
 import { JobsService } from '../../events/jobs.service';
@@ -325,9 +326,8 @@ export class XlsxExportService implements OnModuleInit {
 /** Numbers stay numeric; everything else uses the shared display formatting. */
 function cellFor(column: QueryColumn, item: Parameters<typeof displayValue>[1], ctx: QueryContext): string | number {
   const value = item.values[column.id] as Record<string, unknown> | null | undefined;
-  if (column.type === 'number' && typeof value?.number === 'number') return value.number;
-  if (column.type === 'rating' && typeof value?.rating === 'number') return value.rating;
-  return displayValue(column, item, ctx);
+  const native = columnTypes.find(column.type)?.exportNumber?.(value ?? null);
+  return typeof native === 'number' ? native : displayValue(column, item, ctx);
 }
 
 function sheetName(name: string): string {

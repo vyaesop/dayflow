@@ -11,7 +11,11 @@ import '../../ui/widgets/df_misc.dart';
 import '../../ui/widgets/df_text_field.dart';
 import '../../l10n/l10n.dart';
 import '../item/item_repository.dart';
+import 'column_types/column_type_definition.dart';
+import 'column_types/column_type_registry.dart';
 import 'view_engine.dart' show formatNumberCell, l10nOrEnglish;
+
+export 'column_types/column_type_definition.dart' show CellChipRequest, CellEditRequest;
 
 /// Result of an editor: the new cell value, or null to clear the cell.
 typedef CellValue = Map<String, dynamic>?;
@@ -71,6 +75,9 @@ String ratingLabel(int rating, int max) {
 /// Opens the right editor for [column] and returns the chosen value.
 /// Returns `(changed: false, value: null, refresh: false)` when the user
 /// dismisses without choosing.
+///
+/// The editor itself comes from the column type's [ColumnTypeDefinition.edit]
+/// (see `column_types/`).
 Future<CellEditResult> editCell({
   required BuildContext context,
   required BoardColumn column,
@@ -87,213 +94,254 @@ Future<CellEditResult> editCell({
     return _dismissed;
   }
 
-  switch (column.type) {
-    case 'status':
-      final picked = await _showSheet<_Choice<String?>>(
-        context,
-        title: column.title,
-        builder: (context) => _StatusPicker(column: column, current: current?['labelId'] as String?),
-      );
-      if (picked == null) return _dismissed;
-      return _set(picked.value == null ? null : {'labelId': picked.value});
+  return ColumnTypes.of(column.type).edit(CellEditRequest(
+    context: context,
+    column: column,
+    item: item,
+    current: current,
+    members: members,
+    meUserId: meUserId,
+    files: files,
+  ));
+}
 
-    case 'people':
-      final currentIds = ((current?['userIds'] as List<dynamic>?) ?? const []).cast<String>();
-      final picked = await _showSheet<_Choice<List<String>>>(
-        context,
-        title: column.title,
-        builder: (context) => _PeoplePicker(members: members, selected: currentIds),
-      );
-      if (picked == null) return _dismissed;
-      return _set(picked.value.isEmpty ? null : {'userIds': picked.value});
+// The per-type editors below are wired to their column types in
+// `column_types/`. They live here because they share this file's sheets.
 
-    case 'date':
-      final existing = current?['date'] as String?;
-      final existingTime = current?['time'] as String?;
-      final initial = existing != null ? DateTime.tryParse(existing) : null;
-      final picked = await showDatePicker(
-        context: context,
-        initialDate: initial ?? DateTime.now(),
-        firstDate: DateTime(2000),
-        lastDate: DateTime(2100),
-        helpText: l10n.cellSelectDate(column.title.toLowerCase()),
-      );
-      if (picked == null || !context.mounted) return _dismissed;
-      final date = DateFormat('yyyy-MM-dd').format(picked);
-      // Optional time step. Swiping the sheet away keeps the date just picked
-      // (and any time it already had) so the quick path stays one tap.
-      final timeChoice = await _showSheet<_Choice<String?>>(
-        context,
-        title: DfFormat.date(context, picked),
-        builder: (context) => _DateTimeStep(initialTime: existingTime),
-      );
-      final time = timeChoice == null ? existingTime : timeChoice.value;
-      return _set({'date': date, 'time': ?time});
+/// Fallback editor: the type has no editor on mobile.
+Future<CellEditResult> editUnsupportedCell(CellEditRequest r) async {
+  showDfToast(r.context, r.context.l10n.cellNotEditable(r.column.title), icon: Icons.info_outline_rounded);
+  return _dismissed;
+}
 
-    case 'checkbox':
-      final checked = current?['checked'] == true;
-      return _set(checked ? null : {'checked': true});
+Future<CellEditResult> editStatusCell(CellEditRequest r) async {
+  final column = r.column;
+  final picked = await _showSheet<_Choice<String?>>(
+    r.context,
+    title: column.title,
+    builder: (context) => _StatusPicker(column: column, current: r.current?['labelId'] as String?),
+  );
+  if (picked == null) return _dismissed;
+  return _set(picked.value == null ? null : {'labelId': picked.value});
+}
 
-    case 'text':
-      final value = await promptForText(
-        context,
-        title: column.title,
-        initial: current?['text'] as String? ?? '',
-      );
-      if (value == null) return _dismissed;
-      return _set(value.isEmpty ? null : {'text': value});
+Future<CellEditResult> editPeopleCell(CellEditRequest r) async {
+  final currentIds = ((r.current?['userIds'] as List<dynamic>?) ?? const []).cast<String>();
+  final picked = await _showSheet<_Choice<List<String>>>(
+    r.context,
+    title: r.column.title,
+    builder: (context) => _PeoplePicker(members: r.members, selected: currentIds),
+  );
+  if (picked == null) return _dismissed;
+  return _set(picked.value.isEmpty ? null : {'userIds': picked.value});
+}
 
-    case 'long_text':
-      final picked = await _showSheet<_Choice<String>>(
-        context,
-        title: column.title,
-        builder: (context) => _LongTextEditor(initial: current?['text'] as String? ?? ''),
-      );
-      if (picked == null) return _dismissed;
-      return _set(picked.value.isEmpty ? null : {'text': picked.value});
+Future<CellEditResult> editDateCell(CellEditRequest r) async {
+  final context = r.context;
+  final current = r.current;
+  final l10n = context.l10n;
+  final existing = current?['date'] as String?;
+  final existingTime = current?['time'] as String?;
+  final initial = existing != null ? DateTime.tryParse(existing) : null;
+  final picked = await showDatePicker(
+    context: context,
+    initialDate: initial ?? DateTime.now(),
+    firstDate: DateTime(2000),
+    lastDate: DateTime(2100),
+    helpText: l10n.cellSelectDate(r.column.title.toLowerCase()),
+  );
+  if (picked == null || !context.mounted) return _dismissed;
+  final date = DateFormat('yyyy-MM-dd').format(picked);
+  // Optional time step. Swiping the sheet away keeps the date just picked
+  // (and any time it already had) so the quick path stays one tap.
+  final timeChoice = await _showSheet<_Choice<String?>>(
+    context,
+    title: DfFormat.date(context, picked),
+    builder: (context) => _DateTimeStep(initialTime: existingTime),
+  );
+  final time = timeChoice == null ? existingTime : timeChoice.value;
+  return _set({'date': date, 'time': ?time});
+}
 
-    case 'number':
-      final value = await promptForText(
-        context,
-        title: column.title,
-        initial: current?['number']?.toString() ?? '',
-        keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
-        validator: (raw) => raw.isEmpty || double.tryParse(raw) != null ? null : l10n.cellEnterNumber,
-      );
-      if (value == null) return _dismissed;
-      if (value.isEmpty) return _set(null);
-      return _set({'number': double.parse(value)});
+Future<CellEditResult> editCheckboxCell(CellEditRequest r) async {
+  final checked = r.current?['checked'] == true;
+  return _set(checked ? null : {'checked': true});
+}
 
-    case 'link':
-      final value = await promptForText(
-        context,
-        title: column.title,
-        initial: current?['url'] as String? ?? '',
-        hint: 'https://example.com',
-        keyboardType: TextInputType.url,
-        validator: (raw) {
-          if (raw.isEmpty) return null;
-          final uri = Uri.tryParse(raw);
-          return uri != null && (uri.scheme == 'http' || uri.scheme == 'https') && uri.host.isNotEmpty
-              ? null
-              : l10n.cellLinkInvalid;
-        },
-      );
-      if (value == null) return _dismissed;
-      return _set(value.isEmpty ? null : {'url': value});
+Future<CellEditResult> editTextCell(CellEditRequest r) async {
+  final value = await promptForText(
+    r.context,
+    title: r.column.title,
+    initial: r.current?['text'] as String? ?? '',
+  );
+  if (value == null) return _dismissed;
+  return _set(value.isEmpty ? null : {'text': value});
+}
 
-    case 'email':
-      final value = await promptForText(
-        context,
-        title: column.title,
-        initial: current?['email'] as String? ?? '',
-        hint: 'name@example.com',
-        keyboardType: TextInputType.emailAddress,
-        validator: (raw) => validateEmail(raw, l10n: l10n),
-      );
-      if (value == null) return _dismissed;
-      if (value.isEmpty) return _set(null);
-      final label = current?['label'] as String?;
-      return _set({'email': value, if (label != null && label.isNotEmpty) 'label': label});
+Future<CellEditResult> editLongTextCell(CellEditRequest r) async {
+  final picked = await _showSheet<_Choice<String>>(
+    r.context,
+    title: r.column.title,
+    builder: (context) => _LongTextEditor(initial: r.current?['text'] as String? ?? ''),
+  );
+  if (picked == null) return _dismissed;
+  return _set(picked.value.isEmpty ? null : {'text': picked.value});
+}
 
-    case 'phone':
-      final picked = await _showSheet<_Choice<Map<String, dynamic>?>>(
-        context,
-        title: column.title,
-        builder: (context) => _PhoneEditor(
-          initialPhone: current?['phone'] as String? ?? '',
-          initialCountryCode: current?['countryCode'] as String? ?? '',
-        ),
-      );
-      if (picked == null) return _dismissed;
-      return _set(picked.value);
+Future<CellEditResult> editNumberCell(CellEditRequest r) async {
+  final l10n = r.context.l10n;
+  final value = await promptForText(
+    r.context,
+    title: r.column.title,
+    initial: r.current?['number']?.toString() ?? '',
+    keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+    validator: (raw) => raw.isEmpty || double.tryParse(raw) != null ? null : l10n.cellEnterNumber,
+  );
+  if (value == null) return _dismissed;
+  if (value.isEmpty) return _set(null);
+  return _set({'number': double.parse(value)});
+}
 
-    case 'location':
-      final value = await promptForText(
-        context,
-        title: column.title,
-        initial: current?['address'] as String? ?? '',
-        hint: l10n.cellLocationHint,
-      );
-      if (value == null) return _dismissed;
-      return _set(value.isEmpty ? null : {'address': value});
+Future<CellEditResult> editLinkCell(CellEditRequest r) async {
+  final l10n = r.context.l10n;
+  final value = await promptForText(
+    r.context,
+    title: r.column.title,
+    initial: r.current?['url'] as String? ?? '',
+    hint: 'https://example.com',
+    keyboardType: TextInputType.url,
+    validator: (raw) {
+      if (raw.isEmpty) return null;
+      final uri = Uri.tryParse(raw);
+      return uri != null && (uri.scheme == 'http' || uri.scheme == 'https') && uri.host.isNotEmpty
+          ? null
+          : l10n.cellLinkInvalid;
+    },
+  );
+  if (value == null) return _dismissed;
+  return _set(value.isEmpty ? null : {'url': value});
+}
 
-    case 'tags':
-    case 'dropdown':
-      final options = column.options;
-      if (options.isEmpty) {
-        showDfToast(context, l10n.cellAddOptionsFirst, icon: Icons.info_outline_rounded);
-        return _dismissed;
-      }
-      final currentIds = ((current?['optionIds'] as List<dynamic>?) ?? const []).cast<String>();
-      final picked = await _showSheet<_Choice<List<String>>>(
-        context,
-        title: column.title,
-        builder: (context) => _OptionPicker(
-          options: options,
-          selected: currentIds,
-          multiSelect: column.type == 'tags',
-        ),
-      );
-      if (picked == null) return _dismissed;
-      return _set(picked.value.isEmpty ? null : {'optionIds': picked.value});
+Future<CellEditResult> editEmailCell(CellEditRequest r) async {
+  final l10n = r.context.l10n;
+  final current = r.current;
+  final value = await promptForText(
+    r.context,
+    title: r.column.title,
+    initial: current?['email'] as String? ?? '',
+    hint: 'name@example.com',
+    keyboardType: TextInputType.emailAddress,
+    validator: (raw) => validateEmail(raw, l10n: l10n),
+  );
+  if (value == null) return _dismissed;
+  if (value.isEmpty) return _set(null);
+  final label = current?['label'] as String?;
+  return _set({'email': value, if (label != null && label.isNotEmpty) 'label': label});
+}
 
-    case 'rating':
-      final picked = await _showSheet<_Choice<int?>>(
-        context,
-        title: column.title,
-        builder: (context) => _RatingPicker(
-          max: column.ratingMax,
-          current: (current?['rating'] as num?)?.toInt() ?? 0,
-        ),
-      );
-      if (picked == null) return _dismissed;
-      return _set(picked.value == null ? null : {'rating': picked.value});
+Future<CellEditResult> editPhoneCell(CellEditRequest r) async {
+  final picked = await _showSheet<_Choice<Map<String, dynamic>?>>(
+    r.context,
+    title: r.column.title,
+    builder: (context) => _PhoneEditor(
+      initialPhone: r.current?['phone'] as String? ?? '',
+      initialCountryCode: r.current?['countryCode'] as String? ?? '',
+    ),
+  );
+  if (picked == null) return _dismissed;
+  return _set(picked.value);
+}
 
-    case 'vote':
-      if (meUserId == null) {
-        showDfToast(context, l10n.cellSignInToVote, icon: Icons.info_outline_rounded);
-        return _dismissed;
-      }
-      final ids = ((current?['userIds'] as List<dynamic>?) ?? const []).cast<String>().toList();
-      if (ids.contains(meUserId)) {
-        ids.remove(meUserId);
-      } else {
-        ids.add(meUserId);
-      }
-      return _set(ids.isEmpty ? null : {'userIds': ids});
+Future<CellEditResult> editLocationCell(CellEditRequest r) async {
+  final value = await promptForText(
+    r.context,
+    title: r.column.title,
+    initial: r.current?['address'] as String? ?? '',
+    hint: r.context.l10n.cellLocationHint,
+  );
+  if (value == null) return _dismissed;
+  return _set(value.isEmpty ? null : {'address': value});
+}
 
-    case 'timeline':
-      final picked = await _showSheet<_Choice<Map<String, dynamic>?>>(
-        context,
-        title: column.title,
-        builder: (context) => _TimelineEditor(
-          initialFrom: current?['from'] as String?,
-          initialTo: current?['to'] as String?,
-        ),
-      );
-      if (picked == null) return _dismissed;
-      return _set(picked.value);
-
-    case 'files':
-      if (files == null) {
-        showDfToast(context, l10n.cellOpenItemForFiles, icon: Icons.info_outline_rounded);
-        return _dismissed;
-      }
-      final session = _FilesSession(
-        ids: ((current?['fileIds'] as List<dynamic>?) ?? const []).cast<String>().toSet(),
-      );
-      await _showSheet<void>(
-        context,
-        title: column.title,
-        builder: (context) => _FilesEditor(column: column, item: item, files: files, session: session),
-      );
-      return (changed: false, value: null, refresh: session.dirty);
-
-    default:
-      showDfToast(context, l10n.cellNotEditable(column.title), icon: Icons.info_outline_rounded);
-      return _dismissed;
+/// Tags (multi-select) and dropdown (single-select) options.
+Future<CellEditResult> editOptionsCell(CellEditRequest r) async {
+  final context = r.context;
+  final column = r.column;
+  final options = column.options;
+  if (options.isEmpty) {
+    showDfToast(context, context.l10n.cellAddOptionsFirst, icon: Icons.info_outline_rounded);
+    return _dismissed;
   }
+  final currentIds = ((r.current?['optionIds'] as List<dynamic>?) ?? const []).cast<String>();
+  final picked = await _showSheet<_Choice<List<String>>>(
+    context,
+    title: column.title,
+    builder: (context) => _OptionPicker(
+      options: options,
+      selected: currentIds,
+      multiSelect: column.type == 'tags',
+    ),
+  );
+  if (picked == null) return _dismissed;
+  return _set(picked.value.isEmpty ? null : {'optionIds': picked.value});
+}
+
+Future<CellEditResult> editRatingCell(CellEditRequest r) async {
+  final picked = await _showSheet<_Choice<int?>>(
+    r.context,
+    title: r.column.title,
+    builder: (context) => _RatingPicker(
+      max: r.column.ratingMax,
+      current: (r.current?['rating'] as num?)?.toInt() ?? 0,
+    ),
+  );
+  if (picked == null) return _dismissed;
+  return _set(picked.value == null ? null : {'rating': picked.value});
+}
+
+Future<CellEditResult> editVoteCell(CellEditRequest r) async {
+  final meUserId = r.meUserId;
+  if (meUserId == null) {
+    showDfToast(r.context, r.context.l10n.cellSignInToVote, icon: Icons.info_outline_rounded);
+    return _dismissed;
+  }
+  final ids = ((r.current?['userIds'] as List<dynamic>?) ?? const []).cast<String>().toList();
+  if (ids.contains(meUserId)) {
+    ids.remove(meUserId);
+  } else {
+    ids.add(meUserId);
+  }
+  return _set(ids.isEmpty ? null : {'userIds': ids});
+}
+
+Future<CellEditResult> editTimelineCell(CellEditRequest r) async {
+  final picked = await _showSheet<_Choice<Map<String, dynamic>?>>(
+    r.context,
+    title: r.column.title,
+    builder: (context) => _TimelineEditor(
+      initialFrom: r.current?['from'] as String?,
+      initialTo: r.current?['to'] as String?,
+    ),
+  );
+  if (picked == null) return _dismissed;
+  return _set(picked.value);
+}
+
+Future<CellEditResult> editFilesCell(CellEditRequest r) async {
+  final files = r.files;
+  if (files == null) {
+    showDfToast(r.context, r.context.l10n.cellOpenItemForFiles, icon: Icons.info_outline_rounded);
+    return _dismissed;
+  }
+  final session = _FilesSession(
+    ids: ((r.current?['fileIds'] as List<dynamic>?) ?? const []).cast<String>().toSet(),
+  );
+  await _showSheet<void>(
+    r.context,
+    title: r.column.title,
+    builder: (context) => _FilesEditor(column: r.column, item: r.item, files: files, session: session),
+  );
+  return (changed: false, value: null, refresh: session.dirty);
 }
 
 /// Wraps a chosen value so `null` stays distinguishable from "dismissed".
@@ -1084,6 +1132,9 @@ class _FileThumb extends StatelessWidget {
 ///
 /// [autoNumber] is the item's 1-based index in the current board order, used
 /// by `auto_number` columns; when omitted that chip renders nothing.
+///
+/// The chip itself comes from the column type's [ColumnTypeDefinition.chip]
+/// (see `column_types/`).
 Widget? cellChip(
   BuildContext context,
   BoardColumn column,
@@ -1092,147 +1143,173 @@ Widget? cellChip(
   int? autoNumber,
 }) {
   final value = item.values[column.id] as Map<String, dynamic>?;
+  return ColumnTypes.of(column.type).chip(CellChipRequest(
+    context: context,
+    column: column,
+    item: item,
+    value: value,
+    members: members,
+    autoNumber: autoNumber,
+  ));
+}
 
-  switch (column.type) {
-    case 'status':
-      final label = column.statusLabels.where((l) => l.id == value?['labelId']).firstOrNull;
-      if (label == null) return null;
-      return DfStatusPill(label: label.label, colorToken: label.color, height: 24);
+// The per-type chips below are wired to their column types in
+// `column_types/`.
 
-    case 'people':
-      final ids = ((value?['userIds'] as List<dynamic>?) ?? const []).cast<String>();
-      if (ids.isEmpty) return null;
-      return Row(mainAxisSize: MainAxisSize.min, children: [
-        for (final id in ids.take(3))
-          Padding(
-            padding: const EdgeInsets.only(right: 2),
-            child: DfAvatar(
-              name: members.where((m) => m.userId == id).firstOrNull?.fullName ?? '?',
-              seed: id,
-              imageUrl: members.where((m) => m.userId == id).firstOrNull?.avatarUrl,
-              size: 22,
-            ),
+Widget? statusCellChip(CellChipRequest r) {
+  final label = r.column.statusLabels.where((l) => l.id == r.value?['labelId']).firstOrNull;
+  if (label == null) return null;
+  return DfStatusPill(label: label.label, colorToken: label.color, height: 24);
+}
+
+Widget? peopleCellChip(CellChipRequest r) {
+  final members = r.members;
+  final ids = ((r.value?['userIds'] as List<dynamic>?) ?? const []).cast<String>();
+  if (ids.isEmpty) return null;
+  return Row(mainAxisSize: MainAxisSize.min, children: [
+    for (final id in ids.take(3))
+      Padding(
+        padding: const EdgeInsets.only(right: 2),
+        child: DfAvatar(
+          name: members.where((m) => m.userId == id).firstOrNull?.fullName ?? '?',
+          seed: id,
+          imageUrl: members.where((m) => m.userId == id).firstOrNull?.avatarUrl,
+          size: 22,
+        ),
+      ),
+    if (ids.length > 3)
+      Text('+${ids.length - 3}', style: Theme.of(r.context).textTheme.labelSmall),
+  ]);
+}
+
+Widget? dateCellChip(CellChipRequest r) {
+  final raw = r.value?['date'] as String?;
+  final date = raw != null ? DateTime.tryParse(raw) : null;
+  if (date == null) return null;
+  final time = r.value?['time'] as String?;
+  final day = DfFormat.shortDate(r.context, date);
+  return _MetaChip(
+    icon: Icons.event_rounded,
+    label: time == null ? day : '$day $time',
+  );
+}
+
+Widget? timelineCellChip(CellChipRequest r) {
+  final from = r.value?['from'] as String?;
+  final to = r.value?['to'] as String?;
+  if (from == null || to == null) return null;
+  if (DateTime.tryParse(from) == null || DateTime.tryParse(to) == null) return null;
+  return _MetaChip(
+    icon: Icons.date_range_rounded,
+    label: formatTimelineLabel(from, to, locale: r.context.localeTag),
+  );
+}
+
+Widget? checkboxCellChip(CellChipRequest r) {
+  if (r.value?['checked'] != true) return null;
+  return _MetaChip(icon: Icons.check_box_rounded, label: r.context.l10n.cellChecked);
+}
+
+Widget? textCellChip(CellChipRequest r) {
+  final text = r.value?['text'] as String?;
+  if (text == null || text.isEmpty) return null;
+  return _MetaChip(icon: Icons.notes_rounded, label: text);
+}
+
+Widget? longTextCellChip(CellChipRequest r) {
+  final text = (r.value?['text'] as String?)?.trim();
+  if (text == null || text.isEmpty) return null;
+  final firstLine = text.split(RegExp(r'\r?\n')).firstWhere((l) => l.trim().isNotEmpty, orElse: () => text);
+  return _MetaChip(icon: Icons.subject_rounded, label: firstLine.trim());
+}
+
+Widget? numberCellChip(CellChipRequest r) {
+  final number = r.value?['number'];
+  if (number is! num) return null;
+  return _MetaChip(
+    icon: Icons.numbers_rounded,
+    label: formatNumberCell(r.column, number, locale: r.context.localeTag),
+  );
+}
+
+Widget? linkCellChip(CellChipRequest r) {
+  final url = r.value?['url'] as String?;
+  if (url == null) return null;
+  return _MetaChip(icon: Icons.link_rounded, label: r.value?['label'] as String? ?? Uri.parse(url).host);
+}
+
+Widget? emailCellChip(CellChipRequest r) {
+  final email = r.value?['email'] as String?;
+  if (email == null || email.isEmpty) return null;
+  return _MetaChip(icon: Icons.mail_outline_rounded, label: email);
+}
+
+Widget? phoneCellChip(CellChipRequest r) {
+  final phone = r.value?['phone'] as String?;
+  if (phone == null || phone.isEmpty) return null;
+  return _MetaChip(icon: Icons.phone_outlined, label: phone);
+}
+
+Widget? locationCellChip(CellChipRequest r) {
+  final address = r.value?['address'] as String?;
+  if (address == null) return null;
+  return _MetaChip(icon: Icons.place_outlined, label: address);
+}
+
+/// Tags and dropdown: one pill per selected option.
+Widget? optionsCellChip(CellChipRequest r) {
+  final ids = ((r.value?['optionIds'] as List<dynamic>?) ?? const []).cast<String>();
+  if (ids.isEmpty) return null;
+  final options = r.column.options;
+  return Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      for (final id in ids)
+        Padding(
+          padding: const EdgeInsets.only(right: 3),
+          child: DfStatusPill(
+            label: options.where((o) => o['id'] == id).firstOrNull?['label'] as String? ?? id,
+            colorToken: options.where((o) => o['id'] == id).firstOrNull?['color'] as String? ?? 'grey',
+            height: 24,
           ),
-        if (ids.length > 3)
-          Text('+${ids.length - 3}', style: Theme.of(context).textTheme.labelSmall),
-      ]);
+        ),
+    ],
+  );
+}
 
-    case 'date':
-      final raw = value?['date'] as String?;
-      final date = raw != null ? DateTime.tryParse(raw) : null;
-      if (date == null) return null;
-      final time = value?['time'] as String?;
-      final day = DfFormat.shortDate(context, date);
-      return _MetaChip(
-        icon: Icons.event_rounded,
-        label: time == null ? day : '$day $time',
-      );
+Widget? ratingCellChip(CellChipRequest r) {
+  final rating = (r.value?['rating'] as num?)?.toInt();
+  if (rating == null || rating <= 0) return null;
+  return _MetaChip(label: ratingLabel(rating, r.column.ratingMax), tint: DfColors.accentAmber);
+}
 
-    case 'timeline':
-      final from = value?['from'] as String?;
-      final to = value?['to'] as String?;
-      if (from == null || to == null) return null;
-      if (DateTime.tryParse(from) == null || DateTime.tryParse(to) == null) return null;
-      return _MetaChip(
-        icon: Icons.date_range_rounded,
-        label: formatTimelineLabel(from, to, locale: context.localeTag),
-      );
+Widget? voteCellChip(CellChipRequest r) {
+  final ids = ((r.value?['userIds'] as List<dynamic>?) ?? const []).cast<String>();
+  if (ids.isEmpty) return null;
+  return _MetaChip(icon: Icons.thumb_up_alt_outlined, label: DfFormat.number(r.context, ids.length));
+}
 
-    case 'checkbox':
-      if (value?['checked'] != true) return null;
-      return _MetaChip(icon: Icons.check_box_rounded, label: context.l10n.cellChecked);
+Widget? filesCellChip(CellChipRequest r) {
+  final ids = ((r.value?['fileIds'] as List<dynamic>?) ?? const []).cast<String>();
+  if (ids.isEmpty) return null;
+  return _MetaChip(icon: Icons.attach_file_rounded, label: r.context.l10n.cellFileCount(ids.length));
+}
 
-    case 'text':
-      final text = value?['text'] as String?;
-      if (text == null || text.isEmpty) return null;
-      return _MetaChip(icon: Icons.notes_rounded, label: text);
+Widget? itemIdCellChip(CellChipRequest r) {
+  if (r.item.serial <= 0) return null;
+  return _MetaChip(icon: Icons.tag_rounded, label: '#${r.item.serial}', mono: true);
+}
 
-    case 'long_text':
-      final text = (value?['text'] as String?)?.trim();
-      if (text == null || text.isEmpty) return null;
-      final firstLine = text.split(RegExp(r'\r?\n')).firstWhere((l) => l.trim().isNotEmpty, orElse: () => text);
-      return _MetaChip(icon: Icons.subject_rounded, label: firstLine.trim());
+Widget? creationLogCellChip(CellChipRequest r) =>
+    _logChip(r.context, r.item.createdAt, r.item.createdByUserId, r.members, Icons.add_circle_outline_rounded);
 
-    case 'number':
-      final number = value?['number'];
-      if (number is! num) return null;
-      return _MetaChip(
-        icon: Icons.numbers_rounded,
-        label: formatNumberCell(column, number, locale: context.localeTag),
-      );
+Widget? lastUpdatedCellChip(CellChipRequest r) =>
+    _logChip(r.context, r.item.updatedAt, r.item.updatedByUserId, r.members, Icons.history_rounded);
 
-    case 'link':
-      final url = value?['url'] as String?;
-      if (url == null) return null;
-      return _MetaChip(icon: Icons.link_rounded, label: value?['label'] as String? ?? Uri.parse(url).host);
-
-    case 'email':
-      final email = value?['email'] as String?;
-      if (email == null || email.isEmpty) return null;
-      return _MetaChip(icon: Icons.mail_outline_rounded, label: email);
-
-    case 'phone':
-      final phone = value?['phone'] as String?;
-      if (phone == null || phone.isEmpty) return null;
-      return _MetaChip(icon: Icons.phone_outlined, label: phone);
-
-    case 'location':
-      final address = value?['address'] as String?;
-      if (address == null) return null;
-      return _MetaChip(icon: Icons.place_outlined, label: address);
-
-    case 'tags':
-    case 'dropdown':
-      final ids = ((value?['optionIds'] as List<dynamic>?) ?? const []).cast<String>();
-      if (ids.isEmpty) return null;
-      final options = column.options;
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final id in ids)
-            Padding(
-              padding: const EdgeInsets.only(right: 3),
-              child: DfStatusPill(
-                label: options.where((o) => o['id'] == id).firstOrNull?['label'] as String? ?? id,
-                colorToken: options.where((o) => o['id'] == id).firstOrNull?['color'] as String? ?? 'grey',
-                height: 24,
-              ),
-            ),
-        ],
-      );
-
-    case 'rating':
-      final rating = (value?['rating'] as num?)?.toInt();
-      if (rating == null || rating <= 0) return null;
-      return _MetaChip(label: ratingLabel(rating, column.ratingMax), tint: DfColors.accentAmber);
-
-    case 'vote':
-      final ids = ((value?['userIds'] as List<dynamic>?) ?? const []).cast<String>();
-      if (ids.isEmpty) return null;
-      return _MetaChip(icon: Icons.thumb_up_alt_outlined, label: DfFormat.number(context, ids.length));
-
-    case 'files':
-      final ids = ((value?['fileIds'] as List<dynamic>?) ?? const []).cast<String>();
-      if (ids.isEmpty) return null;
-      return _MetaChip(icon: Icons.attach_file_rounded, label: context.l10n.cellFileCount(ids.length));
-
-    case 'item_id':
-      if (item.serial <= 0) return null;
-      return _MetaChip(icon: Icons.tag_rounded, label: '#${item.serial}', mono: true);
-
-    case 'creation_log':
-      return _logChip(context, item.createdAt, item.createdByUserId, members, Icons.add_circle_outline_rounded);
-
-    case 'last_updated':
-      return _logChip(context, item.updatedAt, item.updatedByUserId, members, Icons.history_rounded);
-
-    case 'auto_number':
-      if (autoNumber == null) return null;
-      return _MetaChip(icon: Icons.format_list_numbered_rounded, label: '$autoNumber', mono: true);
-
-    default:
-      return null;
-  }
+Widget? autoNumberCellChip(CellChipRequest r) {
+  final autoNumber = r.autoNumber;
+  if (autoNumber == null) return null;
+  return _MetaChip(icon: Icons.format_list_numbered_rounded, label: '$autoNumber', mono: true);
 }
 
 Widget? _logChip(BuildContext context, DateTime? at, String? userId, List<BoardMember> members, IconData icon) {

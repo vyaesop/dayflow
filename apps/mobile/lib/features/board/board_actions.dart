@@ -11,6 +11,7 @@ import '../../ui/widgets/df_misc.dart';
 import '../../ui/widgets/df_text_field.dart';
 import '../home/home_providers.dart';
 import 'board_controller.dart';
+import 'column_types/column_type_registry.dart';
 
 /// Standalone board-level flows the board screen and menus open.
 ///
@@ -548,30 +549,7 @@ class _MovePreviewSheetState extends ConsumerState<_MovePreviewSheet> {
 }
 
 /// Lower-case column type name for use inside a sentence.
-String _typeLabel(AppLocalizations l10n, String type) => switch (type) {
-      'status' => l10n.boardColumnTypeStatus,
-      'people' => l10n.boardColumnTypePeople,
-      'date' => l10n.boardColumnTypeDate,
-      'timeline' => l10n.boardColumnTypeTimeline,
-      'text' => l10n.boardColumnTypeText,
-      'long_text' => l10n.boardColumnTypeLongText,
-      'number' => l10n.boardColumnTypeNumber,
-      'checkbox' => l10n.boardColumnTypeCheckbox,
-      'dropdown' => l10n.boardColumnTypeDropdown,
-      'tags' => l10n.boardColumnTypeTags,
-      'link' => l10n.boardColumnTypeLink,
-      'email' => l10n.boardColumnTypeEmail,
-      'phone' => l10n.boardColumnTypePhone,
-      'location' => l10n.boardColumnTypeLocation,
-      'files' => l10n.boardColumnTypeFiles,
-      'rating' => l10n.boardColumnTypeRating,
-      'vote' => l10n.boardColumnTypeVote,
-      'item_id' => l10n.boardColumnTypeItemId,
-      'creation_log' => l10n.boardColumnTypeCreationLog,
-      'last_updated' => l10n.boardColumnTypeLastUpdated,
-      'auto_number' => l10n.boardColumnTypeAutoNumber,
-      _ => type,
-    };
+String _typeLabel(AppLocalizations l10n, String type) => ColumnTypes.of(type).sentenceLabel(l10n);
 
 class _MappingRow extends StatelessWidget {
   const _MappingRow({required this.icon, required this.color, required this.label, this.subtitle});

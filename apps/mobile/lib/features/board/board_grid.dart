@@ -53,16 +53,7 @@ class _GapGridRow extends _GridRow {
 }
 
 /// Default column widths by type, before the user resizes anything.
-double _defaultColumnWidth(String type) => switch (type) {
-      'status' || 'files' => 140,
-      'people' || 'date' || 'number' || 'item_id' || 'vote' => 120,
-      'checkbox' || 'auto_number' => 100,
-      'rating' => 130,
-      'timeline' => 180,
-      'long_text' || 'creation_log' || 'last_updated' => 220,
-      'email' || 'link' || 'location' || 'tags' => 190,
-      _ => 160,
-    };
+double _defaultColumnWidth(String type) => ColumnTypes.of(type).defaultWidth;
 
 const _minColumnWidth = 60.0;
 const _maxColumnWidth = 800.0;
