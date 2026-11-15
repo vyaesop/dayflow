@@ -53,16 +53,7 @@ class _GapGridRow extends _GridRow {
 }
 
 /// Default column widths by type, before the user resizes anything.
-double _defaultColumnWidth(String type) => switch (type) {
-      'status' || 'files' => 140,
-      'people' || 'date' || 'number' || 'item_id' || 'vote' => 120,
-      'checkbox' || 'auto_number' => 100,
-      'rating' => 130,
-      'timeline' => 180,
-      'long_text' || 'creation_log' || 'last_updated' => 220,
-      'email' || 'link' || 'location' || 'tags' => 190,
-      _ => 160,
-    };
+double _defaultColumnWidth(String type) => ColumnTypes.of(type).defaultWidth;
 
 const _minColumnWidth = 60.0;
 const _maxColumnWidth = 800.0;
@@ -278,7 +269,7 @@ class _BoardGridState extends ConsumerState<_BoardGrid> {
 
   Future<void> _addBelow(_ItemGridRow row) async {
     final l10n = context.l10n;
-    final name = await promptForText(context, title: l10n.boardScreenNewItem, hint: l10n.boardScreenItemName);
+    final name = await promptForText(context, title: l10n.boardScreenNewItem(context.term.item.one), hint: l10n.boardScreenItemName(context.term.item.one, context.term.item.oneCap));
     if (name == null || name.isEmpty || !mounted) return;
     await _guard(
       context,

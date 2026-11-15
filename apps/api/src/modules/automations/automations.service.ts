@@ -15,6 +15,7 @@ import {
   type TriggerOf,
   type TriggerSpec,
 } from './automation-config';
+import { SettingsService } from '../settings/settings.service';
 import { AutomationContextService, toQueryItem, type RuleRow } from './automation-context.service';
 import { describeAction, describeRule } from './automation-describe';
 import { AutomationEngine, fireTimeOf } from './automation-engine.service';
@@ -74,6 +75,7 @@ export class AutomationsService {
     private readonly events: EventsService,
     private readonly context: AutomationContextService,
     private readonly engine: AutomationEngine,
+    private readonly settings: SettingsService,
   ) {}
 
   recipes() {
@@ -320,6 +322,8 @@ export class AutomationsService {
   }
 
   private async validate(auth: AuthContext, boardId: string, input: RuleInput): Promise<{ config: RuleConfig; shape: Awaited<ReturnType<AutomationContextService['loadShape']>> }> {
+    // A rule without its own time zone runs on the organisation's (Settings → Locale).
+    if (input.timezone === undefined) input = { ...input, timezone: await this.settings.timezoneFor(auth.accountId) };
     try {
       return await this.context.validate(auth.accountId, boardId, input, auth);
     } catch (err) {

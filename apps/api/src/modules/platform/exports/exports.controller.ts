@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Param, ParseUUIDPipe, Post, Query, Res, UseGuards } from '@nestjs/common';
+import { RequiresFeature } from '../../settings/feature.guard';
 import { ApiBearerAuth, ApiOperation, ApiPropertyOptional, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { IsBoolean, IsIn, IsOptional, IsUUID } from 'class-validator';
 import type { Response } from 'express';
@@ -32,6 +33,7 @@ const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.s
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
 @ApiTokenScope('boards:read')
+@RequiresFeature('import_export')
 @Controller()
 export class BoardExportsController {
   constructor(private readonly exporter: XlsxExportService) {}

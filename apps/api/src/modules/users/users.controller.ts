@@ -10,6 +10,7 @@ import { JwtAuthGuard } from '../../common/jwt-auth.guard';
 import type { AuthContext } from '../../common/auth-context';
 import { SessionService } from '../auth/session.service';
 import { FilesService, MAX_UPLOAD_BYTES } from '../files/files.service';
+import { SettingsService } from '../settings/settings.service';
 import { UsersService } from './users.service';
 
 const PERSONAL_STATUSES = [
@@ -35,6 +36,17 @@ class UpdateMeDto {
   @IsString()
   @MaxLength(10)
   language?: string;
+
+  @ApiPropertyOptional({ example: 'Africa/Addis_Ababa', nullable: true, description: "IANA time zone; null follows the organisation's" })
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  timezone?: string | null;
+
+  @ApiPropertyOptional({ enum: ['gregorian', 'ethiopian', 'both'], nullable: true, description: "null follows the organisation's calendar" })
+  @IsOptional()
+  @IsIn(['gregorian', 'ethiopian', 'both', null])
+  calendarDisplay?: string | null;
 
   @ApiPropertyOptional({ enum: PERSONAL_STATUSES, nullable: true })
   @IsOptional()
@@ -78,6 +90,7 @@ export class UsersController {
     private readonly users: UsersService,
     private readonly sessions: SessionService,
     private readonly files: FilesService,
+    private readonly settings: SettingsService,
   ) {}
 
   @Get()
@@ -90,7 +103,9 @@ export class UsersController {
   @Patch()
   @ApiOperation({ summary: 'Update profile fields' })
   async update(@CurrentAuth() auth: AuthContext, @Body() dto: UpdateMeDto) {
-    await this.users.updateProfile(auth.userId, dto);
+    const { timezone, calendarDisplay, ...profile } = dto;
+    await this.settings.updateUserPrefs(auth.userId, { timezone, calendarDisplay });
+    await this.users.updateProfile(auth.userId, profile);
     return this.sessions.buildMe(auth.userId, auth.accountId);
   }
 

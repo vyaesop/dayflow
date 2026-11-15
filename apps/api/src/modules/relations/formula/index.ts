@@ -7,6 +7,7 @@
  * `{@name}` for the item name) so renaming a column never breaks a formula.
  * Editors substitute the titles back for display.
  */
+import { columnTypes } from '../../columns/registry';
 import { compareValues, FUNCTIONS, power, type CallContext } from './functions';
 import { FormulaSyntaxError, parse, referenceTokens, type Node } from './parser';
 import {
@@ -101,7 +102,7 @@ function resolveName(name: string, columns: FormulaColumn[], position: number): 
   if (m) {
     const base = byIdOrTitle(m[1]);
     if (base) {
-      if (base.type !== 'timeline' && base.type !== 'date') {
+      if (!columnTypes.find(base.type)?.capabilities.schedulable) {
         throw new CompileFailure(`"#${m[2]}" only applies to timeline and date columns`, position);
       }
       const part = m[2].toLowerCase();
@@ -115,36 +116,8 @@ function resolveName(name: string, columns: FormulaColumn[], position: number): 
 /** The formula type a column reference produces. */
 export function refType(column: FormulaColumn | undefined, part?: RefPart): StaticType {
   if (!column) return 'text';
-  const settings = (column.settings ?? {}) as Record<string, unknown>;
-  switch (column.type) {
-    case 'number':
-    case 'rating':
-    case 'vote':
-    case 'files':
-    case 'item_id':
-    case 'auto_number':
-    case 'progress':
-    case 'time_tracking':
-      return 'number';
-    case 'checkbox':
-      return 'boolean';
-    case 'date':
-    case 'creation_log':
-    case 'last_updated':
-      return 'date';
-    case 'timeline':
-      return part ? 'date' : 'text';
-    case 'formula': {
-      const t = settings.resultType;
-      return t === 'number' || t === 'text' || t === 'boolean' || t === 'date' ? t : 'any';
-    }
-    case 'mirror': {
-      const k = settings.resultKind;
-      return k === 'number' ? 'number' : k === 'date' ? 'date' : 'text';
-    }
-    default:
-      return 'text';
-  }
+  const formula = columnTypes.find(column.type)?.formula;
+  return formula ? formula.type((column.settings ?? {}) as Record<string, unknown>, part) : 'text';
 }
 
 function isNumericLiteral(node: Node): boolean {

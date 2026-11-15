@@ -10,6 +10,7 @@ import '../../core/models/models.dart';
 import '../../core/theme/motion.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/widgets/df_avatar.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
@@ -206,9 +207,9 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
             tabAlignment: showSubitems ? TabAlignment.start : null,
             tabs: [
               Tab(text: l10n.itemTabColumns),
-              Tab(text: item == null ? l10n.itemTabUpdates : l10n.itemTabUpdatesCount(item.updates.length)),
+              Tab(text: item == null ? l10n.itemTabUpdates(context.term.update.manyCap) : l10n.itemTabUpdatesCount(item.updates.length, context.term.update.manyCap)),
               Tab(text: l10n.itemTabFiles),
-              if (showSubitems) Tab(text: l10n.itemTabSubitemsCount(item.subitems.length)),
+              if (showSubitems) Tab(text: l10n.itemTabSubitemsCount(item.subitems.length, context.term.subitem.manyCap)),
             ],
           ),
         ),

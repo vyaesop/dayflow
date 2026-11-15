@@ -6,6 +6,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../l10n/locale_controller.dart';
 import '../../ui/widgets/df_avatar.dart';
 import '../../ui/widgets/df_button.dart';
@@ -59,7 +60,7 @@ class MoreScreen extends ConsumerWidget {
           ),
           _MoreTile(
             icon: Icons.dashboard_customize_outlined,
-            label: l10n.moreNewBoard,
+            label: l10n.moreNewBoard(context.term.board.one),
             onTap: () => context.push('/boards-new'),
           ),
           _MoreTile(

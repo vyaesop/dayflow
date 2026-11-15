@@ -59,7 +59,7 @@ It needs two roles:
 `DB_RLS` (default `off`) must match `DATABASE_URL`: `off` with the owner,
 `enforce` with `dayflow_app`. With `enforce` the API refuses to start if its
 role is a superuser, has `BYPASSRLS`, or owns the tables. The policies are
-installed by migration `0013_row_level_security` either way — as the owner
+installed by migration `0014_row_level_security` either way — as the owner
 they are a no-op, so the migration is safe to deploy before the switch.
 
 ### Rollout

@@ -129,13 +129,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navSearch => '搜索';
 
   @override
-  String get navUpdateFeed => '更新反馈';
+  String navUpdateFeed(String update, String updates, String updateCap) {
+    return '$update反馈';
+  }
 
   @override
   String get navFavorites => '收藏';
 
   @override
-  String get navWorkspaces => '工作区';
+  String navWorkspaces(String workspacesCap) {
+    return '$workspacesCap';
+  }
 
   @override
   String get navSettings => '设置';
@@ -513,7 +517,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get moreUpdateFeed => '更新反馈';
 
   @override
-  String get moreNewBoard => '新建版面';
+  String moreNewBoard(String board) {
+    return '新建$board';
+  }
 
   @override
   String get moreMembers => '成员与邀请';
@@ -755,11 +761,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardBackToTable => '返回表格';
 
   @override
-  String boardViewSubtitleItems(String view, int count) {
+  String boardViewSubtitleItems(
+    String view,
+    int count,
+    String item,
+    String items,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 个项目',
+      other: '$count 个$items',
     );
     return '$view · $_temp0';
   }
@@ -1121,16 +1132,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardTemplateDeleted => '模板已删除';
 
   @override
-  String get boardNewBoardTitle => '新版面';
+  String boardNewBoardTitle(String board) {
+    return '新$board';
+  }
 
   @override
-  String get boardNameLabel => '版面名称';
+  String boardNameLabel(String board, String boardCap) {
+    return '$board名称';
+  }
 
   @override
   String get boardNameHint => '例如：活动追踪';
 
   @override
-  String get boardWorkspaceLabel => '工作区';
+  String boardWorkspaceLabel(String workspaceCap) {
+    return '$workspaceCap';
+  }
 
   @override
   String get boardPrivacy => '隐私';
@@ -1145,7 +1162,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardYourTemplatesSubtitle => '从此账户中的版面保存';
 
   @override
-  String get boardCreateBoard => '创建版面';
+  String boardCreateBoard(String board) {
+    return '创建$board';
+  }
 
   @override
   String boardTemplateColumnCount(int count) {
@@ -1220,7 +1239,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get boardAddSubitem => '添加子项目';
+  String boardAddSubitem(String subitem) {
+    return '添加$subitem';
+  }
 
   @override
   String get boardSubitemOptions => '子项目选项';
@@ -1958,13 +1979,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shellCreate => '新建';
 
   @override
-  String get shellNewBoard => '新建版面';
+  String shellNewBoard(String board) {
+    return '新建$board';
+  }
 
   @override
   String get shellNewBoardSubtitle => '从头开始或使用模板';
 
   @override
-  String get shellSearchSubtitle => '按名称查找版面或项目';
+  String shellSearchSubtitle(String boards, String items) {
+    return '按名称查找$boards或$items';
+  }
 
   @override
   String get shellSearchHint => '在任何地方搜索';
@@ -1979,7 +2004,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shellSidebarExpand => '展开侧边栏';
 
   @override
-  String get shellNoBoards => '还没有版面';
+  String shellNoBoards(String boards) {
+    return '还没有$boards';
+  }
 
   @override
   String get shellNavigation => '主导航';
@@ -2033,11 +2060,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String boardScreenSubtitle(String context, int count) {
+  String boardScreenSubtitle(
+    String context,
+    int count,
+    String item,
+    String items,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 个项目',
+      other: '$count 个$items',
     );
     return '$context · $_temp0';
   }
@@ -2123,7 +2155,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get boardMenuAddGroup => '添加群组';
+  String boardMenuAddGroup(String group) {
+    return '添加$group';
+  }
 
   @override
   String get boardMenuAddColumn => '添加栏';
@@ -2192,11 +2226,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String boardScreenItemCount(int count) {
+  String boardScreenItemCount(int count, String item, String items) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 个项目',
+      other: '$count 个$items',
     );
     return '$_temp0';
   }
@@ -2278,10 +2312,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardScreenNowShareable => '该版面现在可共享 — 仅限成员';
 
   @override
-  String get boardScreenNewGroup => '新建群组';
+  String boardScreenNewGroup(String group) {
+    return '新建$group';
+  }
 
   @override
-  String get boardScreenGroupName => '群组名称';
+  String boardScreenGroupName(String group, String groupCap) {
+    return '$group名称';
+  }
 
   @override
   String get boardScreenWhichStatus => '哪个状态栏？';
@@ -2339,10 +2377,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardScreenNewSubitem => '新建子项目';
 
   @override
-  String get boardScreenSubitemName => '子项目名称';
+  String boardScreenSubitemName(String subitem, String subitemCap) {
+    return '$subitem名称';
+  }
 
   @override
-  String get boardScreenNewItem => '新建项目';
+  String boardScreenNewItem(String item) {
+    return '新建$item';
+  }
 
   @override
   String get boardScreenOpenItem => '打开项目';
@@ -2386,10 +2428,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardScreenMoveTo => '移至';
 
   @override
-  String get boardScreenAddItem => '添加项目';
+  String boardScreenAddItem(String item) {
+    return '添加$item';
+  }
 
   @override
-  String get boardScreenItemName => '项目名称';
+  String boardScreenItemName(String item, String itemCap) {
+    return '$item名称';
+  }
 
   @override
   String get gridItemColumn => '项目';
@@ -2520,7 +2566,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeSetupSubtitle => '只需几步，充分发挥 Dayflow 的作用';
 
   @override
-  String get homeSetupCreateFirstBoard => '创建您的第一个版面';
+  String homeSetupCreateFirstBoard(String board) {
+    return '创建您的第一个$board';
+  }
 
   @override
   String get homeSetupCreateFirstBoardHint => '每个出色的项目都始于一个计划';
@@ -2538,7 +2586,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeSetupUnlockFullExperienceHint => '在电脑上试用 Dayflow';
 
   @override
-  String get homeFavoritesEmptyTitle => '为最常用的版面加星标';
+  String homeFavoritesEmptyTitle(String boards) {
+    return '为最常用的$boards加星标';
+  }
 
   @override
   String get homeFavoritesEmptyBody => '它们会显示在这里，方便快速访问';
@@ -3328,19 +3378,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get itemTabColumns => '栏';
 
   @override
-  String get itemTabUpdates => '更新';
+  String itemTabUpdates(String updatesCap) {
+    return '$updatesCap';
+  }
 
   @override
-  String itemTabUpdatesCount(int count) {
-    return '更新 ($count)';
+  String itemTabUpdatesCount(int count, String updatesCap) {
+    return '$updatesCap ($count)';
   }
 
   @override
   String get itemTabFiles => '文件';
 
   @override
-  String itemTabSubitemsCount(int count) {
-    return '子项目 ($count)';
+  String itemTabSubitemsCount(int count, String subitemsCap) {
+    return '$subitemsCap ($count)';
   }
 
   @override
@@ -3400,4 +3452,205 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get itemSetShort => '设置';
+
+  @override
+  String get termWorkspace => '工作区';
+
+  @override
+  String get termWorkspaces => '工作区';
+
+  @override
+  String get termBoard => '版面';
+
+  @override
+  String get termBoards => '版面';
+
+  @override
+  String get termGroup => '群组';
+
+  @override
+  String get termGroups => '群组';
+
+  @override
+  String get termItem => '项目';
+
+  @override
+  String get termItems => '项目';
+
+  @override
+  String get termSubitem => '子项目';
+
+  @override
+  String get termSubitems => '子项目';
+
+  @override
+  String get termUpdate => '更新';
+
+  @override
+  String get termUpdates => '更新';
+
+  @override
+  String get orgSettingsTitle => '组织设置';
+
+  @override
+  String get orgSettingsEntrySubtitle => '品牌、术语、区域和功能';
+
+  @override
+  String get orgReadOnly => '只有管理员可以更改这些设置。';
+
+  @override
+  String get orgBranding => '品牌';
+
+  @override
+  String get orgDisplayName => '显示名称';
+
+  @override
+  String get orgLogo => '标志';
+
+  @override
+  String get orgLogoUpload => '上传标志';
+
+  @override
+  String get orgLogoRemove => '移除标志';
+
+  @override
+  String get orgPrimaryColor => '主色';
+
+  @override
+  String get orgAccentColor => '强调色';
+
+  @override
+  String get orgColorHint => '#RRGGBB，留空使用默认值';
+
+  @override
+  String get orgColorInvalid => '请使用 #RRGGBB 颜色';
+
+  @override
+  String orgContrastLow(String ratio, String min) {
+    return '与白色文字的对比度为 $ratio:1，需要 $min:1';
+  }
+
+  @override
+  String orgContrastOk(String ratio) {
+    return '与白色文字的对比度为 $ratio:1';
+  }
+
+  @override
+  String get orgLoginMessage => '登录页面消息';
+
+  @override
+  String get orgTerminology => '术语';
+
+  @override
+  String get orgTerminologyHint => '为本组织的所有人重命名核心名词。留空则使用默认值。';
+
+  @override
+  String get orgTerminologyLanguage => '适用语言';
+
+  @override
+  String get orgSingular => '单数';
+
+  @override
+  String get orgPlural => '复数';
+
+  @override
+  String get orgLocale => '语言和区域';
+
+  @override
+  String get orgDefaultLanguage => '默认语言';
+
+  @override
+  String get orgTimezone => '时区';
+
+  @override
+  String get orgTimezoneHint => 'IANA 名称，例如 Africa/Addis_Ababa';
+
+  @override
+  String get orgCalendar => '日历';
+
+  @override
+  String get orgCalendarGregorian => '公历';
+
+  @override
+  String get orgCalendarEthiopian => '埃塞俄比亚历';
+
+  @override
+  String get orgCalendarBoth => '两者';
+
+  @override
+  String get orgWeekStart => '每周开始于';
+
+  @override
+  String get orgWeekMonday => '星期一';
+
+  @override
+  String get orgWeekSunday => '星期日';
+
+  @override
+  String get orgWeekSaturday => '星期六';
+
+  @override
+  String get orgDateFormat => '日期格式';
+
+  @override
+  String get orgNumberFormat => '数字格式';
+
+  @override
+  String get orgFormatLocale => '跟随语言';
+
+  @override
+  String get orgCurrency => '默认货币';
+
+  @override
+  String get orgCurrencyHint => 'ISO 4217 代码，例如 ETB';
+
+  @override
+  String get orgFeatures => '功能';
+
+  @override
+  String get orgFeaturesHint => '关闭的模块会在应用中隐藏，并被服务器拒绝。';
+
+  @override
+  String get orgFeatureAutomations => '自动化';
+
+  @override
+  String get orgFeatureAgile => '敏捷：冲刺和报告';
+
+  @override
+  String get orgFeatureTimeTracking => '时间跟踪';
+
+  @override
+  String get orgFeatureFormulas => '公式';
+
+  @override
+  String get orgFeaturePublicApi => '公共 API 和令牌';
+
+  @override
+  String get orgFeatureWebhooks => 'Webhook';
+
+  @override
+  String get orgFeatureImportExport => '导入和导出';
+
+  @override
+  String get orgFeatureSso => '单点登录';
+
+  @override
+  String get orgSave => '保存更改';
+
+  @override
+  String get orgSaved => '组织设置已保存';
+
+  @override
+  String get languageAmharic => 'አማርኛ（阿姆哈拉语）';
+
+  @override
+  String get settingsTimezone => '时区';
+
+  @override
+  String get settingsCalendarDisplay => '日历';
+
+  @override
+  String settingsFollowOrg(String value) {
+    return '组织默认值（$value）';
+  }
 }

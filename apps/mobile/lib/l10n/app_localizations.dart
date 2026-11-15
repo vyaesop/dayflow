@@ -340,11 +340,11 @@ abstract class AppLocalizations {
   /// **'Search'**
   String get navSearch;
 
-  /// No description provided for @navUpdateFeed.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Update feed'**
-  String get navUpdateFeed;
+  /// **'{updateCap} feed'**
+  String navUpdateFeed(String update, String updates, String updateCap);
 
   /// No description provided for @navFavorites.
   ///
@@ -352,11 +352,11 @@ abstract class AppLocalizations {
   /// **'Favorites'**
   String get navFavorites;
 
-  /// No description provided for @navWorkspaces.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Workspaces'**
-  String get navWorkspaces;
+  /// **'{workspacesCap}'**
+  String navWorkspaces(String workspacesCap);
 
   /// No description provided for @navSettings.
   ///
@@ -994,11 +994,11 @@ abstract class AppLocalizations {
   /// **'Update Feed'**
   String get moreUpdateFeed;
 
-  /// No description provided for @moreNewBoard.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'New board'**
-  String get moreNewBoard;
+  /// **'New {board}'**
+  String moreNewBoard(String board);
 
   /// No description provided for @moreMembers.
   ///
@@ -1423,8 +1423,13 @@ abstract class AppLocalizations {
   /// App bar subtitle: the view name and how many items the board has.
   ///
   /// In en, this message translates to:
-  /// **'{view} · {count, plural, =1{1 item} other{{count} items}}'**
-  String boardViewSubtitleItems(String view, int count);
+  /// **'{view} · {count, plural, =1{1 {item}} other{{count} {items}}}'**
+  String boardViewSubtitleItems(
+    String view,
+    int count,
+    String item,
+    String items,
+  );
 
   /// No description provided for @boardViewOnlyToast.
   ///
@@ -2050,17 +2055,17 @@ abstract class AppLocalizations {
   /// **'Template deleted'**
   String get boardTemplateDeleted;
 
-  /// No description provided for @boardNewBoardTitle.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'New board'**
-  String get boardNewBoardTitle;
+  /// **'New {board}'**
+  String boardNewBoardTitle(String board);
 
-  /// No description provided for @boardNameLabel.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Board name'**
-  String get boardNameLabel;
+  /// **'{boardCap} name'**
+  String boardNameLabel(String board, String boardCap);
 
   /// No description provided for @boardNameHint.
   ///
@@ -2068,11 +2073,11 @@ abstract class AppLocalizations {
   /// **'e.g. Campaign tracker'**
   String get boardNameHint;
 
-  /// No description provided for @boardWorkspaceLabel.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Workspace'**
-  String get boardWorkspaceLabel;
+  /// **'{workspaceCap}'**
+  String boardWorkspaceLabel(String workspaceCap);
 
   /// No description provided for @boardPrivacy.
   ///
@@ -2098,11 +2103,11 @@ abstract class AppLocalizations {
   /// **'Saved from boards in this account'**
   String get boardYourTemplatesSubtitle;
 
-  /// No description provided for @boardCreateBoard.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Create board'**
-  String get boardCreateBoard;
+  /// **'Create {board}'**
+  String boardCreateBoard(String board);
 
   /// No description provided for @boardTemplateColumnCount.
   ///
@@ -2188,11 +2193,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 subitem} other{{count} subitems}} · {done} done'**
   String boardSubitemToggle(int count, int done);
 
-  /// No description provided for @boardAddSubitem.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Add subitem'**
-  String get boardAddSubitem;
+  /// **'Add {subitem}'**
+  String boardAddSubitem(String subitem);
 
   /// No description provided for @boardSubitemOptions.
   ///
@@ -3562,11 +3567,11 @@ abstract class AppLocalizations {
   /// **'Create'**
   String get shellCreate;
 
-  /// No description provided for @shellNewBoard.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'New board'**
-  String get shellNewBoard;
+  /// **'New {board}'**
+  String shellNewBoard(String board);
 
   /// No description provided for @shellNewBoardSubtitle.
   ///
@@ -3574,11 +3579,11 @@ abstract class AppLocalizations {
   /// **'Start from scratch or use a template'**
   String get shellNewBoardSubtitle;
 
-  /// No description provided for @shellSearchSubtitle.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Find a board or item by name'**
-  String get shellSearchSubtitle;
+  /// **'Find {boards} and {items} by name'**
+  String shellSearchSubtitle(String boards, String items);
 
   /// No description provided for @shellSearchHint.
   ///
@@ -3604,11 +3609,11 @@ abstract class AppLocalizations {
   /// **'Expand sidebar'**
   String get shellSidebarExpand;
 
-  /// No description provided for @shellNoBoards.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'No boards yet'**
-  String get shellNoBoards;
+  /// **'No {boards} yet'**
+  String shellNoBoards(String boards);
 
   /// No description provided for @shellNavigation.
   ///
@@ -3709,8 +3714,13 @@ abstract class AppLocalizations {
   /// No description provided for @boardScreenSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'{context} · {count, plural, =1{1 item} other{{count} items}}'**
-  String boardScreenSubtitle(String context, int count);
+  /// **'{context} · {count, plural, =1{1 {item}} other{{count} {items}}}'**
+  String boardScreenSubtitle(
+    String context,
+    int count,
+    String item,
+    String items,
+  );
 
   /// No description provided for @boardScreenAddFavorite.
   ///
@@ -3826,11 +3836,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 item updated} other{{count} items updated}}'**
   String boardScreenItemsUpdated(int count);
 
-  /// No description provided for @boardMenuAddGroup.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Add group'**
-  String get boardMenuAddGroup;
+  /// **'Add {group}'**
+  String boardMenuAddGroup(String group);
 
   /// No description provided for @boardMenuAddColumn.
   ///
@@ -3949,8 +3959,8 @@ abstract class AppLocalizations {
   /// No description provided for @boardScreenItemCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 item} other{{count} items}}'**
-  String boardScreenItemCount(int count);
+  /// **'{count, plural, =1{1 {item}} other{{count} {items}}}'**
+  String boardScreenItemCount(int count, String item, String items);
 
   /// No description provided for @boardScreenColumnCount.
   ///
@@ -4024,17 +4034,17 @@ abstract class AppLocalizations {
   /// **'Board is now shareable — members only'**
   String get boardScreenNowShareable;
 
-  /// No description provided for @boardScreenNewGroup.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'New group'**
-  String get boardScreenNewGroup;
+  /// **'New {group}'**
+  String boardScreenNewGroup(String group);
 
-  /// No description provided for @boardScreenGroupName.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Group name'**
-  String get boardScreenGroupName;
+  /// **'{groupCap} name'**
+  String boardScreenGroupName(String group, String groupCap);
 
   /// No description provided for @boardScreenWhichStatus.
   ///
@@ -4114,17 +4124,17 @@ abstract class AppLocalizations {
   /// **'New subitem'**
   String get boardScreenNewSubitem;
 
-  /// No description provided for @boardScreenSubitemName.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Subitem name'**
-  String get boardScreenSubitemName;
+  /// **'{subitemCap} name'**
+  String boardScreenSubitemName(String subitem, String subitemCap);
 
-  /// No description provided for @boardScreenNewItem.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'New item'**
-  String get boardScreenNewItem;
+  /// **'New {item}'**
+  String boardScreenNewItem(String item);
 
   /// No description provided for @boardScreenOpenItem.
   ///
@@ -4192,17 +4202,17 @@ abstract class AppLocalizations {
   /// **'Move to'**
   String get boardScreenMoveTo;
 
-  /// No description provided for @boardScreenAddItem.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Add item'**
-  String get boardScreenAddItem;
+  /// **'Add {item}'**
+  String boardScreenAddItem(String item);
 
-  /// No description provided for @boardScreenItemName.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Item name'**
-  String get boardScreenItemName;
+  /// **'{itemCap} name'**
+  String boardScreenItemName(String item, String itemCap);
 
   /// No description provided for @gridItemColumn.
   ///
@@ -4414,11 +4424,11 @@ abstract class AppLocalizations {
   /// **'A few steps to get the most out of Dayflow'**
   String get homeSetupSubtitle;
 
-  /// No description provided for @homeSetupCreateFirstBoard.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Create your first board'**
-  String get homeSetupCreateFirstBoard;
+  /// **'Create your first {board}'**
+  String homeSetupCreateFirstBoard(String board);
 
   /// No description provided for @homeSetupCreateFirstBoardHint.
   ///
@@ -4450,11 +4460,11 @@ abstract class AppLocalizations {
   /// **'Try Dayflow on your desktop'**
   String get homeSetupUnlockFullExperienceHint;
 
-  /// No description provided for @homeFavoritesEmptyTitle.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Star the boards you use most'**
-  String get homeFavoritesEmptyTitle;
+  /// **'Star the {boards} you use most'**
+  String homeFavoritesEmptyTitle(String boards);
 
   /// No description provided for @homeFavoritesEmptyBody.
   ///
@@ -5630,17 +5640,17 @@ abstract class AppLocalizations {
   /// **'Columns'**
   String get itemTabColumns;
 
-  /// No description provided for @itemTabUpdates.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Updates'**
-  String get itemTabUpdates;
+  /// **'{updatesCap}'**
+  String itemTabUpdates(String updatesCap);
 
-  /// No description provided for @itemTabUpdatesCount.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Updates ({count})'**
-  String itemTabUpdatesCount(int count);
+  /// **'{updatesCap} ({count})'**
+  String itemTabUpdatesCount(int count, String updatesCap);
 
   /// No description provided for @itemTabFiles.
   ///
@@ -5648,11 +5658,11 @@ abstract class AppLocalizations {
   /// **'Files'**
   String get itemTabFiles;
 
-  /// No description provided for @itemTabSubitemsCount.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Subitems ({count})'**
-  String itemTabSubitemsCount(int count);
+  /// **'{subitemsCap} ({count})'**
+  String itemTabSubitemsCount(int count, String subitemsCap);
 
   /// Breadcrumb on a subitem pointing at its parent item.
   ///
@@ -5761,6 +5771,396 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set'**
   String get itemSetShort;
+
+  /// Default noun (lower case) for the terminology layer; organisations can override it.
+  ///
+  /// In en, this message translates to:
+  /// **'workspace'**
+  String get termWorkspace;
+
+  /// Default noun (lower case) for the terminology layer; organisations can override it.
+  ///
+  /// In en, this message translates to:
+  /// **'workspaces'**
+  String get termWorkspaces;
+
+  /// Default noun (lower case) for the terminology layer; organisations can override it.
+  ///
+  /// In en, this message translates to:
+  /// **'board'**
+  String get termBoard;
+
+  /// Default noun (lower case) for the terminology layer; organisations can override it.
+  ///
+  /// In en, this message translates to:
+  /// **'boards'**
+  String get termBoards;
+
+  /// Default noun (lower case) for the terminology layer; organisations can override it.
+  ///
+  /// In en, this message translates to:
+  /// **'group'**
+  String get termGroup;
+
+  /// Default noun (lower case) for the terminology layer; organisations can override it.
+  ///
+  /// In en, this message translates to:
+  /// **'groups'**
+  String get termGroups;
+
+  /// Default noun (lower case) for the terminology layer; organisations can override it.
+  ///
+  /// In en, this message translates to:
+  /// **'item'**
+  String get termItem;
+
+  /// Default noun (lower case) for the terminology layer; organisations can override it.
+  ///
+  /// In en, this message translates to:
+  /// **'items'**
+  String get termItems;
+
+  /// Default noun (lower case) for the terminology layer; organisations can override it.
+  ///
+  /// In en, this message translates to:
+  /// **'subitem'**
+  String get termSubitem;
+
+  /// Default noun (lower case) for the terminology layer; organisations can override it.
+  ///
+  /// In en, this message translates to:
+  /// **'subitems'**
+  String get termSubitems;
+
+  /// Default noun (lower case) for the terminology layer; organisations can override it.
+  ///
+  /// In en, this message translates to:
+  /// **'update'**
+  String get termUpdate;
+
+  /// Default noun (lower case) for the terminology layer; organisations can override it.
+  ///
+  /// In en, this message translates to:
+  /// **'updates'**
+  String get termUpdates;
+
+  /// No description provided for @orgSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Organisation settings'**
+  String get orgSettingsTitle;
+
+  /// No description provided for @orgSettingsEntrySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Branding, terminology, region and features'**
+  String get orgSettingsEntrySubtitle;
+
+  /// No description provided for @orgReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only admins can change these settings.'**
+  String get orgReadOnly;
+
+  /// No description provided for @orgBranding.
+  ///
+  /// In en, this message translates to:
+  /// **'Branding'**
+  String get orgBranding;
+
+  /// No description provided for @orgDisplayName.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name'**
+  String get orgDisplayName;
+
+  /// No description provided for @orgLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Logo'**
+  String get orgLogo;
+
+  /// No description provided for @orgLogoUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload logo'**
+  String get orgLogoUpload;
+
+  /// No description provided for @orgLogoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove logo'**
+  String get orgLogoRemove;
+
+  /// No description provided for @orgPrimaryColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary colour'**
+  String get orgPrimaryColor;
+
+  /// No description provided for @orgAccentColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent colour'**
+  String get orgAccentColor;
+
+  /// No description provided for @orgColorHint.
+  ///
+  /// In en, this message translates to:
+  /// **'#RRGGBB, empty for the default'**
+  String get orgColorHint;
+
+  /// No description provided for @orgColorInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a #RRGGBB colour'**
+  String get orgColorInvalid;
+
+  /// No description provided for @orgContrastLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Contrast {ratio}:1 with white text, needs {min}:1'**
+  String orgContrastLow(String ratio, String min);
+
+  /// No description provided for @orgContrastOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Contrast {ratio}:1 with white text'**
+  String orgContrastOk(String ratio);
+
+  /// No description provided for @orgLoginMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Login screen message'**
+  String get orgLoginMessage;
+
+  /// No description provided for @orgTerminology.
+  ///
+  /// In en, this message translates to:
+  /// **'Terminology'**
+  String get orgTerminology;
+
+  /// No description provided for @orgTerminologyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename the core nouns for everyone in this organisation. Leave a field empty to keep the default.'**
+  String get orgTerminologyHint;
+
+  /// No description provided for @orgTerminologyLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms for'**
+  String get orgTerminologyLanguage;
+
+  /// No description provided for @orgSingular.
+  ///
+  /// In en, this message translates to:
+  /// **'Singular'**
+  String get orgSingular;
+
+  /// No description provided for @orgPlural.
+  ///
+  /// In en, this message translates to:
+  /// **'Plural'**
+  String get orgPlural;
+
+  /// No description provided for @orgLocale.
+  ///
+  /// In en, this message translates to:
+  /// **'Language & region'**
+  String get orgLocale;
+
+  /// No description provided for @orgDefaultLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Default language'**
+  String get orgDefaultLanguage;
+
+  /// No description provided for @orgTimezone.
+  ///
+  /// In en, this message translates to:
+  /// **'Time zone'**
+  String get orgTimezone;
+
+  /// No description provided for @orgTimezoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'IANA name, e.g. Africa/Addis_Ababa'**
+  String get orgTimezoneHint;
+
+  /// No description provided for @orgCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get orgCalendar;
+
+  /// No description provided for @orgCalendarGregorian.
+  ///
+  /// In en, this message translates to:
+  /// **'Gregorian'**
+  String get orgCalendarGregorian;
+
+  /// No description provided for @orgCalendarEthiopian.
+  ///
+  /// In en, this message translates to:
+  /// **'Ethiopian'**
+  String get orgCalendarEthiopian;
+
+  /// No description provided for @orgCalendarBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Both'**
+  String get orgCalendarBoth;
+
+  /// No description provided for @orgWeekStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Week starts on'**
+  String get orgWeekStart;
+
+  /// No description provided for @orgWeekMonday.
+  ///
+  /// In en, this message translates to:
+  /// **'Monday'**
+  String get orgWeekMonday;
+
+  /// No description provided for @orgWeekSunday.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunday'**
+  String get orgWeekSunday;
+
+  /// No description provided for @orgWeekSaturday.
+  ///
+  /// In en, this message translates to:
+  /// **'Saturday'**
+  String get orgWeekSaturday;
+
+  /// No description provided for @orgDateFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Date format'**
+  String get orgDateFormat;
+
+  /// No description provided for @orgNumberFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Number format'**
+  String get orgNumberFormat;
+
+  /// No description provided for @orgFormatLocale.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow the language'**
+  String get orgFormatLocale;
+
+  /// No description provided for @orgCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Default currency'**
+  String get orgCurrency;
+
+  /// No description provided for @orgCurrencyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'ISO 4217 code, e.g. ETB'**
+  String get orgCurrencyHint;
+
+  /// No description provided for @orgFeatures.
+  ///
+  /// In en, this message translates to:
+  /// **'Features'**
+  String get orgFeatures;
+
+  /// No description provided for @orgFeaturesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Modules that are off are hidden in the app and refused by the server.'**
+  String get orgFeaturesHint;
+
+  /// No description provided for @orgFeatureAutomations.
+  ///
+  /// In en, this message translates to:
+  /// **'Automations'**
+  String get orgFeatureAutomations;
+
+  /// No description provided for @orgFeatureAgile.
+  ///
+  /// In en, this message translates to:
+  /// **'Agile: sprints & reports'**
+  String get orgFeatureAgile;
+
+  /// No description provided for @orgFeatureTimeTracking.
+  ///
+  /// In en, this message translates to:
+  /// **'Time tracking'**
+  String get orgFeatureTimeTracking;
+
+  /// No description provided for @orgFeatureFormulas.
+  ///
+  /// In en, this message translates to:
+  /// **'Formulas'**
+  String get orgFeatureFormulas;
+
+  /// No description provided for @orgFeaturePublicApi.
+  ///
+  /// In en, this message translates to:
+  /// **'Public API & tokens'**
+  String get orgFeaturePublicApi;
+
+  /// No description provided for @orgFeatureWebhooks.
+  ///
+  /// In en, this message translates to:
+  /// **'Webhooks'**
+  String get orgFeatureWebhooks;
+
+  /// No description provided for @orgFeatureImportExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import & export'**
+  String get orgFeatureImportExport;
+
+  /// No description provided for @orgFeatureSso.
+  ///
+  /// In en, this message translates to:
+  /// **'Single sign-on'**
+  String get orgFeatureSso;
+
+  /// No description provided for @orgSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get orgSave;
+
+  /// No description provided for @orgSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Organisation settings saved'**
+  String get orgSaved;
+
+  /// No description provided for @languageAmharic.
+  ///
+  /// In en, this message translates to:
+  /// **'አማርኛ (Amharic)'**
+  String get languageAmharic;
+
+  /// No description provided for @settingsTimezone.
+  ///
+  /// In en, this message translates to:
+  /// **'Time zone'**
+  String get settingsTimezone;
+
+  /// No description provided for @settingsCalendarDisplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get settingsCalendarDisplay;
+
+  /// No description provided for @settingsFollowOrg.
+  ///
+  /// In en, this message translates to:
+  /// **'Organisation default ({value})'**
+  String settingsFollowOrg(String value);
 }
 
 class _AppLocalizationsDelegate

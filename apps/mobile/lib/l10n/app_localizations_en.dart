@@ -130,13 +130,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navSearch => 'Search';
 
   @override
-  String get navUpdateFeed => 'Update feed';
+  String navUpdateFeed(String update, String updates, String updateCap) {
+    return '$updateCap feed';
+  }
 
   @override
   String get navFavorites => 'Favorites';
 
   @override
-  String get navWorkspaces => 'Workspaces';
+  String navWorkspaces(String workspacesCap) {
+    return '$workspacesCap';
+  }
 
   @override
   String get navSettings => 'Settings';
@@ -526,7 +530,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreUpdateFeed => 'Update Feed';
 
   @override
-  String get moreNewBoard => 'New board';
+  String moreNewBoard(String board) {
+    return 'New $board';
+  }
 
   @override
   String get moreMembers => 'Members & invitations';
@@ -775,12 +781,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get boardBackToTable => 'Back to table';
 
   @override
-  String boardViewSubtitleItems(String view, int count) {
+  String boardViewSubtitleItems(
+    String view,
+    int count,
+    String item,
+    String items,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count $items',
+      one: '1 $item',
     );
     return '$view · $_temp0';
   }
@@ -1162,16 +1173,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get boardTemplateDeleted => 'Template deleted';
 
   @override
-  String get boardNewBoardTitle => 'New board';
+  String boardNewBoardTitle(String board) {
+    return 'New $board';
+  }
 
   @override
-  String get boardNameLabel => 'Board name';
+  String boardNameLabel(String board, String boardCap) {
+    return '$boardCap name';
+  }
 
   @override
   String get boardNameHint => 'e.g. Campaign tracker';
 
   @override
-  String get boardWorkspaceLabel => 'Workspace';
+  String boardWorkspaceLabel(String workspaceCap) {
+    return '$workspaceCap';
+  }
 
   @override
   String get boardPrivacy => 'Privacy';
@@ -1186,7 +1203,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get boardYourTemplatesSubtitle => 'Saved from boards in this account';
 
   @override
-  String get boardCreateBoard => 'Create board';
+  String boardCreateBoard(String board) {
+    return 'Create $board';
+  }
 
   @override
   String boardTemplateColumnCount(int count) {
@@ -1266,7 +1285,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get boardAddSubitem => 'Add subitem';
+  String boardAddSubitem(String subitem) {
+    return 'Add $subitem';
+  }
 
   @override
   String get boardSubitemOptions => 'Subitem options';
@@ -2024,13 +2045,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shellCreate => 'Create';
 
   @override
-  String get shellNewBoard => 'New board';
+  String shellNewBoard(String board) {
+    return 'New $board';
+  }
 
   @override
   String get shellNewBoardSubtitle => 'Start from scratch or use a template';
 
   @override
-  String get shellSearchSubtitle => 'Find a board or item by name';
+  String shellSearchSubtitle(String boards, String items) {
+    return 'Find $boards and $items by name';
+  }
 
   @override
   String get shellSearchHint => 'Search everything';
@@ -2045,7 +2070,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shellSidebarExpand => 'Expand sidebar';
 
   @override
-  String get shellNoBoards => 'No boards yet';
+  String shellNoBoards(String boards) {
+    return 'No $boards yet';
+  }
 
   @override
   String get shellNavigation => 'Main navigation';
@@ -2099,12 +2126,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String boardScreenSubtitle(String context, int count) {
+  String boardScreenSubtitle(
+    String context,
+    int count,
+    String item,
+    String items,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count $items',
+      one: '1 $item',
     );
     return '$context · $_temp0';
   }
@@ -2195,7 +2227,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get boardMenuAddGroup => 'Add group';
+  String boardMenuAddGroup(String group) {
+    return 'Add $group';
+  }
 
   @override
   String get boardMenuAddColumn => 'Add column';
@@ -2265,12 +2299,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String boardScreenItemCount(int count) {
+  String boardScreenItemCount(int count, String item, String items) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items',
-      one: '1 item',
+      other: '$count $items',
+      one: '1 $item',
     );
     return '$_temp0';
   }
@@ -2362,10 +2396,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get boardScreenNowShareable => 'Board is now shareable — members only';
 
   @override
-  String get boardScreenNewGroup => 'New group';
+  String boardScreenNewGroup(String group) {
+    return 'New $group';
+  }
 
   @override
-  String get boardScreenGroupName => 'Group name';
+  String boardScreenGroupName(String group, String groupCap) {
+    return '$groupCap name';
+  }
 
   @override
   String get boardScreenWhichStatus => 'Which status column?';
@@ -2425,10 +2463,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get boardScreenNewSubitem => 'New subitem';
 
   @override
-  String get boardScreenSubitemName => 'Subitem name';
+  String boardScreenSubitemName(String subitem, String subitemCap) {
+    return '$subitemCap name';
+  }
 
   @override
-  String get boardScreenNewItem => 'New item';
+  String boardScreenNewItem(String item) {
+    return 'New $item';
+  }
 
   @override
   String get boardScreenOpenItem => 'Open item';
@@ -2476,10 +2518,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get boardScreenMoveTo => 'Move to';
 
   @override
-  String get boardScreenAddItem => 'Add item';
+  String boardScreenAddItem(String item) {
+    return 'Add $item';
+  }
 
   @override
-  String get boardScreenItemName => 'Item name';
+  String boardScreenItemName(String item, String itemCap) {
+    return '$itemCap name';
+  }
 
   @override
   String get gridItemColumn => 'Item';
@@ -2613,7 +2659,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeSetupSubtitle => 'A few steps to get the most out of Dayflow';
 
   @override
-  String get homeSetupCreateFirstBoard => 'Create your first board';
+  String homeSetupCreateFirstBoard(String board) {
+    return 'Create your first $board';
+  }
 
   @override
   String get homeSetupCreateFirstBoardHint =>
@@ -2632,7 +2680,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeSetupUnlockFullExperienceHint => 'Try Dayflow on your desktop';
 
   @override
-  String get homeFavoritesEmptyTitle => 'Star the boards you use most';
+  String homeFavoritesEmptyTitle(String boards) {
+    return 'Star the $boards you use most';
+  }
 
   @override
   String get homeFavoritesEmptyBody =>
@@ -3446,19 +3496,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get itemTabColumns => 'Columns';
 
   @override
-  String get itemTabUpdates => 'Updates';
+  String itemTabUpdates(String updatesCap) {
+    return '$updatesCap';
+  }
 
   @override
-  String itemTabUpdatesCount(int count) {
-    return 'Updates ($count)';
+  String itemTabUpdatesCount(int count, String updatesCap) {
+    return '$updatesCap ($count)';
   }
 
   @override
   String get itemTabFiles => 'Files';
 
   @override
-  String itemTabSubitemsCount(int count) {
-    return 'Subitems ($count)';
+  String itemTabSubitemsCount(int count, String subitemsCap) {
+    return '$subitemsCap ($count)';
   }
 
   @override
@@ -3522,4 +3574,208 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get itemSetShort => 'Set';
+
+  @override
+  String get termWorkspace => 'workspace';
+
+  @override
+  String get termWorkspaces => 'workspaces';
+
+  @override
+  String get termBoard => 'board';
+
+  @override
+  String get termBoards => 'boards';
+
+  @override
+  String get termGroup => 'group';
+
+  @override
+  String get termGroups => 'groups';
+
+  @override
+  String get termItem => 'item';
+
+  @override
+  String get termItems => 'items';
+
+  @override
+  String get termSubitem => 'subitem';
+
+  @override
+  String get termSubitems => 'subitems';
+
+  @override
+  String get termUpdate => 'update';
+
+  @override
+  String get termUpdates => 'updates';
+
+  @override
+  String get orgSettingsTitle => 'Organisation settings';
+
+  @override
+  String get orgSettingsEntrySubtitle =>
+      'Branding, terminology, region and features';
+
+  @override
+  String get orgReadOnly => 'Only admins can change these settings.';
+
+  @override
+  String get orgBranding => 'Branding';
+
+  @override
+  String get orgDisplayName => 'Display name';
+
+  @override
+  String get orgLogo => 'Logo';
+
+  @override
+  String get orgLogoUpload => 'Upload logo';
+
+  @override
+  String get orgLogoRemove => 'Remove logo';
+
+  @override
+  String get orgPrimaryColor => 'Primary colour';
+
+  @override
+  String get orgAccentColor => 'Accent colour';
+
+  @override
+  String get orgColorHint => '#RRGGBB, empty for the default';
+
+  @override
+  String get orgColorInvalid => 'Use a #RRGGBB colour';
+
+  @override
+  String orgContrastLow(String ratio, String min) {
+    return 'Contrast $ratio:1 with white text, needs $min:1';
+  }
+
+  @override
+  String orgContrastOk(String ratio) {
+    return 'Contrast $ratio:1 with white text';
+  }
+
+  @override
+  String get orgLoginMessage => 'Login screen message';
+
+  @override
+  String get orgTerminology => 'Terminology';
+
+  @override
+  String get orgTerminologyHint =>
+      'Rename the core nouns for everyone in this organisation. Leave a field empty to keep the default.';
+
+  @override
+  String get orgTerminologyLanguage => 'Terms for';
+
+  @override
+  String get orgSingular => 'Singular';
+
+  @override
+  String get orgPlural => 'Plural';
+
+  @override
+  String get orgLocale => 'Language & region';
+
+  @override
+  String get orgDefaultLanguage => 'Default language';
+
+  @override
+  String get orgTimezone => 'Time zone';
+
+  @override
+  String get orgTimezoneHint => 'IANA name, e.g. Africa/Addis_Ababa';
+
+  @override
+  String get orgCalendar => 'Calendar';
+
+  @override
+  String get orgCalendarGregorian => 'Gregorian';
+
+  @override
+  String get orgCalendarEthiopian => 'Ethiopian';
+
+  @override
+  String get orgCalendarBoth => 'Both';
+
+  @override
+  String get orgWeekStart => 'Week starts on';
+
+  @override
+  String get orgWeekMonday => 'Monday';
+
+  @override
+  String get orgWeekSunday => 'Sunday';
+
+  @override
+  String get orgWeekSaturday => 'Saturday';
+
+  @override
+  String get orgDateFormat => 'Date format';
+
+  @override
+  String get orgNumberFormat => 'Number format';
+
+  @override
+  String get orgFormatLocale => 'Follow the language';
+
+  @override
+  String get orgCurrency => 'Default currency';
+
+  @override
+  String get orgCurrencyHint => 'ISO 4217 code, e.g. ETB';
+
+  @override
+  String get orgFeatures => 'Features';
+
+  @override
+  String get orgFeaturesHint =>
+      'Modules that are off are hidden in the app and refused by the server.';
+
+  @override
+  String get orgFeatureAutomations => 'Automations';
+
+  @override
+  String get orgFeatureAgile => 'Agile: sprints & reports';
+
+  @override
+  String get orgFeatureTimeTracking => 'Time tracking';
+
+  @override
+  String get orgFeatureFormulas => 'Formulas';
+
+  @override
+  String get orgFeaturePublicApi => 'Public API & tokens';
+
+  @override
+  String get orgFeatureWebhooks => 'Webhooks';
+
+  @override
+  String get orgFeatureImportExport => 'Import & export';
+
+  @override
+  String get orgFeatureSso => 'Single sign-on';
+
+  @override
+  String get orgSave => 'Save changes';
+
+  @override
+  String get orgSaved => 'Organisation settings saved';
+
+  @override
+  String get languageAmharic => 'አማርኛ (Amharic)';
+
+  @override
+  String get settingsTimezone => 'Time zone';
+
+  @override
+  String get settingsCalendarDisplay => 'Calendar';
+
+  @override
+  String settingsFollowOrg(String value) {
+    return 'Organisation default ($value)';
+  }
 }

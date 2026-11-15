@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/layout/breakpoints.dart';
 
 /// The four tab branches. On compact windows this is the bottom-tab shell
@@ -96,7 +97,7 @@ void showCreateSheet(BuildContext context) {
           ),
           ListTile(
             leading: const Icon(Icons.dashboard_customize_outlined, color: DfColors.primary),
-            title: Text(l10n.shellNewBoard),
+            title: Text(l10n.shellNewBoard(context.term.board.one)),
             subtitle: Text(l10n.shellNewBoardSubtitle),
             onTap: () {
               Navigator.pop(sheetContext);
@@ -106,7 +107,7 @@ void showCreateSheet(BuildContext context) {
           ListTile(
             leading: const Icon(Icons.search_rounded, color: DfColors.primary),
             title: Text(l10n.navSearch),
-            subtitle: Text(l10n.shellSearchSubtitle),
+            subtitle: Text(l10n.shellSearchSubtitle(context.term.board.many, context.term.item.many)),
             onTap: () {
               Navigator.pop(sheetContext);
               context.push('/search');

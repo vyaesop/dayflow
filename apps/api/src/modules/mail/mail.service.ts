@@ -3,18 +3,28 @@ import { ConfigService } from '@nestjs/config';
 import { Resend } from 'resend';
 import type { Env } from '../../config/env';
 
+/** The organisation an email is sent on behalf of (Settings → Branding). */
+export interface MailBrand {
+  name: string;
+  primaryColor?: string | null;
+  /** Absolute https URL, or a `/v1/files/…` path resolved against PUBLIC_BASE_URL. */
+  logoUrl?: string | null;
+}
+
 @Injectable()
 export class MailService {
   private readonly logger = new Logger(MailService.name);
   private readonly resend: Resend | null;
   private readonly from: string;
   private readonly production: boolean;
+  private readonly publicBaseUrl: string | undefined;
 
   constructor(config: ConfigService<Env, true>) {
     const key = config.get('RESEND_API_KEY', { infer: true });
     this.resend = key ? new Resend(key) : null;
     this.from = config.get('MAIL_FROM', { infer: true });
     this.production = config.get('NODE_ENV', { infer: true }) === 'production';
+    this.publicBaseUrl = config.get('PUBLIC_BASE_URL', { infer: true }) || undefined;
   }
 
   async sendOtpEmail(to: string, code: string, purpose: 'signup' | 'login'): Promise<void> {
@@ -38,14 +48,15 @@ export class MailService {
   }
 
   /** Generic one-liner for in-app notification events (mentions, assignments, replies). */
-  async sendNotificationEmail(to: string, subject: string, line: string): Promise<void> {
+  async sendNotificationEmail(to: string, subject: string, line: string, brand?: MailBrand): Promise<void> {
+    const subjectLine = brand ? `[${brand.name}] ${subject}` : subject;
     const html = `
-      ${this.header()}
+      ${this.header(brand)}
       <p style="font-size:15px;color:#1B1D29;line-height:1.6;margin:0 0 24px">${escapeHtml(line)}</p>
       <p style="font-size:13px;color:#9CA0AF;line-height:1.6;margin:0">Open Dayflow on your phone to see the details.
         You can turn these emails off under Settings &rarr; Notifications.</p>
       ${this.footer()}`;
-    await this.send(to, subject, html, `${line} — open Dayflow to see the details.`);
+    await this.send(to, subjectLine, html, `${brand ? `${brand.name}: ` : ''}${line} — open Dayflow to see the details.`);
   }
 
   private async send(to: string, subject: string, html: string, text: string): Promise<void> {
@@ -84,9 +95,24 @@ export class MailService {
       ${this.footer()}`;
   }
 
-  private header(): string {
-    return `<div style="max-width:480px;margin:0 auto;padding:40px 24px;font-family:Inter,-apple-system,'Segoe UI',sans-serif">
+  private header(brand?: MailBrand): string {
+    const open = `<div style="max-width:480px;margin:0 auto;padding:40px 24px;font-family:Inter,-apple-system,'Segoe UI',sans-serif">`;
+    if (!brand) {
+      return `${open}
       <p style="font-size:20px;font-weight:800;color:#5B5BD6;letter-spacing:-0.02em;margin:0 0 32px">dayflow</p>`;
+    }
+    const color = /^#[0-9A-Fa-f]{6}$/.test(brand.primaryColor ?? '') ? brand.primaryColor! : '#5B5BD6';
+    const logo = this.absoluteUrl(brand.logoUrl);
+    const img = logo ? `<img src="${escapeHtml(logo)}" alt="" height="32" style="height:32px;vertical-align:middle;margin-right:10px;border-radius:6px">` : '';
+    return `${open}
+      <p style="font-size:20px;font-weight:800;color:${color};letter-spacing:-0.02em;margin:0 0 32px">${img}${escapeHtml(brand.name)}</p>`;
+  }
+
+  private absoluteUrl(url: string | null | undefined): string | null {
+    if (!url) return null;
+    if (/^https:\/\//.test(url)) return url;
+    if (url.startsWith('/') && this.publicBaseUrl) return `${this.publicBaseUrl.replace(/\/$/, '')}${url}`;
+    return null;
   }
 
   private footer(): string {

@@ -1,4 +1,4 @@
-import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { Database, DRIZZLE, type Executor } from '../../db/db.module';
 import { boards, columns, columnValues, items, itemStatusHistory, sprints, sprintScopeChanges } from '../../db/schema';
@@ -19,6 +19,8 @@ import {
   type VelocityEntry,
 } from './reports';
 import { doneLabelsOf } from './workflow';
+import { SettingsService } from '../settings/settings.service';
+import { localDateIn, zonedTimeToUtc } from '../automations/automation-time';
 
 const MAX_RANGE_DAYS = 366;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -47,7 +49,13 @@ export class ReportsService {
   constructor(
     @Inject(DRIZZLE) private readonly db: Database,
     private readonly ctx: BoardContextService,
+    @Optional() private readonly settings?: SettingsService,
   ) {}
+
+  /** Report days are calendar days in the organisation's time zone (default UTC). */
+  private async tz(accountId: string): Promise<string> {
+    return (await this.settings?.timezoneFor(accountId)) ?? 'UTC';
+  }
 
   // -------------------------------------------------------------- sprints
 
@@ -129,10 +137,11 @@ export class ReportsService {
   async cumulativeFlow(auth: AuthContext, boardId: string, query: { from?: string; to?: string; columnId?: string }) {
     await this.ctx.visibleBoard(auth, boardId);
     const column = await this.reportColumn(boardId, query.columnId);
-    const { from, to } = range(query.from, query.to);
+    const tz = await this.tz(auth.accountId);
+    const { from, to } = range(query.from, query.to, tz);
     const result = await this.db.execute<{ day: string; label: string | null; n: number }>(sql`
       with days as (
-        select d::date as day, ((d::date + 1)::timestamp at time zone 'UTC') as day_end
+        select d::date as day, ((d::date + 1)::timestamp at time zone ${tz}) as day_end
         from generate_series(${from}::date, ${to}::date, interval '1 day') d
       ),
       its as (
@@ -181,14 +190,15 @@ export class ReportsService {
   async cycleTime(auth: AuthContext, boardId: string, query: { from?: string; to?: string; columnId?: string }) {
     await this.ctx.visibleBoard(auth, boardId);
     const column = await this.reportColumn(boardId, query.columnId);
-    const { from, to } = range(query.from, query.to);
+    const tz = await this.tz(auth.accountId);
+    const { from, to } = range(query.from, query.to, tz);
     const workflow = await loadWorkflow(this.db, column);
     const labels = labelsOf(column);
     const done = new Set(doneLabelsOf(workflow, labels));
     const initial = new Set(workflow?.initialLabelIds ?? []);
     const timelines = await this.loadTimelines(this.db, column.id, { boardId, withHistoryOnly: true });
-    const fromAt = new Date(`${from}T00:00:00.000Z`).getTime();
-    const toAt = new Date(`${to}T00:00:00.000Z`).getTime() + DAY_MS;
+    const fromAt = zonedTimeToUtc(from, '00:00', tz).getTime();
+    const toAt = zonedTimeToUtc(dayKey(new Date(new Date(`${to}T00:00:00.000Z`).getTime() + DAY_MS)), '00:00', tz).getTime();
     const finished = [...timelines.values()]
       .map((t) => flowTimes(t, initial, done))
       .filter((f) => f.doneAt && f.doneAt.getTime() >= fromAt && f.doneAt.getTime() < toAt);
@@ -226,7 +236,8 @@ export class ReportsService {
   async createdVsResolved(auth: AuthContext, boardId: string, query: { from?: string; to?: string; columnId?: string }) {
     await this.ctx.visibleBoard(auth, boardId);
     const column = await this.reportColumn(boardId, query.columnId);
-    const { from, to } = range(query.from, query.to);
+    const tz = await this.tz(auth.accountId);
+    const { from, to } = range(query.from, query.to, tz);
     const done = doneLabelsOf(await loadWorkflow(this.db, column), labelsOf(column));
     const doneArray = sql`array[${sql.join(done.length ? done.map((d) => sql`${d}`) : [sql`''`], sql`, `)}]::text[]`;
     const result = await this.db.execute<{ day: string; created: number; resolved: number }>(sql`
@@ -234,22 +245,22 @@ export class ReportsService {
         select d::date as day from generate_series(${from}::date, ${to}::date, interval '1 day') d
       ),
       created as (
-        select (i.created_at at time zone 'UTC')::date as day, count(*)::int as n
+        select (i.created_at at time zone ${tz})::date as day, count(*)::int as n
         from ${items} i
         where i.board_id = ${boardId} and i.parent_item_id is null and i.trashed_at is null
-          and i.created_at >= (${from}::date::timestamp at time zone 'UTC')
-          and i.created_at < ((${to}::date + 1)::timestamp at time zone 'UTC')
+          and i.created_at >= (${from}::date::timestamp at time zone ${tz})
+          and i.created_at < ((${to}::date + 1)::timestamp at time zone ${tz})
         group by 1
       ),
       resolved as (
-        select (h.changed_at at time zone 'UTC')::date as day, count(*)::int as n
+        select (h.changed_at at time zone ${tz})::date as day, count(*)::int as n
         from ${itemStatusHistory} h
         join ${items} i on i.id = h.item_id and i.trashed_at is null and i.parent_item_id is null
         where h.column_id = ${column.id}
           and h.to_label_id = any(${doneArray})
           and (h.from_label_id is null or not (h.from_label_id = any(${doneArray})))
-          and h.changed_at >= (${from}::date::timestamp at time zone 'UTC')
-          and h.changed_at < ((${to}::date + 1)::timestamp at time zone 'UTC')
+          and h.changed_at >= (${from}::date::timestamp at time zone ${tz})
+          and h.changed_at < ((${to}::date + 1)::timestamp at time zone ${tz})
         group by 1
       )
       select to_char(days.day, 'YYYY-MM-DD') as day, coalesce(c.n, 0) as created, coalesce(r.n, 0) as resolved
@@ -351,8 +362,8 @@ export function presentSprintRef(sprint: SprintRow) {
 }
 
 /** Defaults to the last 30 days; refuses ranges over a year or reversed ones. */
-function range(from?: string, to?: string): { from: string; to: string } {
-  const end = to ?? dayKey(new Date());
+function range(from?: string, to?: string, tz = 'UTC'): { from: string; to: string } {
+  const end = to ?? localDateIn(new Date(), tz);
   const start = from ?? dayKey(new Date(new Date(`${end}T00:00:00.000Z`).getTime() - 29 * DAY_MS));
   if (start > end) throw new BadRequestException('from must not be after to');
   if (daysBetween(start, end).length > MAX_RANGE_DAYS) throw new BadRequestException(`A report range may span at most ${MAX_RANGE_DAYS} days`);

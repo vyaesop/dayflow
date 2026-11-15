@@ -27,6 +27,10 @@ export const userProfiles = pgTable(
     /** Preset personal status, e.g. working_from_home | out_sick | on_break | out_of_office | working_outside | family_time | do_not_disturb */
     personalStatus: text('personal_status'),
     language: text('language').notNull().default('en'),
+    /** Per-user override of the organisation's time zone (IANA); null = follow the organisation. */
+    timezone: text('timezone'),
+    /** Per-user calendar display (gregorian | ethiopian | both); null = follow the organisation. */
+    calendarDisplay: text('calendar_display'),
     useFor: useFor('use_for'),
     manageCategory: text('manage_category'),
     workCategory: text('work_category'),

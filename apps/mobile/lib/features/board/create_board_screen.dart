@@ -7,6 +7,7 @@ import '../../core/auth/auth_controller.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
 import '../../ui/widgets/df_text_field.dart';
@@ -135,7 +136,7 @@ class _CreateBoardScreenState extends ConsumerState<CreateBoardScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.boardNewBoardTitle),
+        title: Text(l10n.boardNewBoardTitle(context.term.board.one)),
         leading: BackButton(onPressed: () => context.pop()),
       ),
       body: DfMaxWidth(child: SafeArea(
@@ -144,7 +145,7 @@ class _CreateBoardScreenState extends ConsumerState<CreateBoardScreen> {
           children: [
             DfTextField(
               controller: _name,
-              label: l10n.boardNameLabel,
+              label: l10n.boardNameLabel(context.term.board.one, context.term.board.oneCap),
               hint: l10n.boardNameHint,
               autofocus: true,
               textInputAction: TextInputAction.done,
@@ -159,7 +160,7 @@ class _CreateBoardScreenState extends ConsumerState<CreateBoardScreen> {
                       padding: const EdgeInsets.only(bottom: DfSpacing.md),
                       child: DropdownButtonFormField<String>(
                         initialValue: _workspaceId ?? list.first.id,
-                        decoration: InputDecoration(labelText: l10n.boardWorkspaceLabel),
+                        decoration: InputDecoration(labelText: l10n.boardWorkspaceLabel(context.term.workspace.oneCap)),
                         items: [
                           for (final workspace in list)
                             DropdownMenuItem(value: workspace.id, child: Text(workspace.name)),
@@ -234,7 +235,7 @@ class _CreateBoardScreenState extends ConsumerState<CreateBoardScreen> {
         child: Padding(
           padding: const EdgeInsets.all(DfSpacing.md),
           child: DfButton(
-            label: l10n.boardCreateBoard,
+            label: l10n.boardCreateBoard(context.term.board.one),
             loading: _creating,
             onPressed: _name.text.trim().isEmpty ? null : _create,
           ),

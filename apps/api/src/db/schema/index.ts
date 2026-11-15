@@ -13,3 +13,4 @@ export * from './agile';
 export * from './security';
 export * from './platform';
 export * from './relations';
+export * from './settings';

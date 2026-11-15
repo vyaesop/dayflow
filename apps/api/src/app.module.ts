@@ -25,6 +25,7 @@ import { MailModule } from './modules/mail/mail.module';
 import { MaintenanceModule } from './modules/maintenance/maintenance.module';
 import { ScimModule } from './modules/scim/scim.module';
 import { SecurityModule } from './modules/security/security.module';
+import { SettingsModule } from './modules/settings/settings.module';
 import { SsoModule } from './modules/sso/sso.module';
 import { MembersModule } from './modules/members/members.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
@@ -84,6 +85,7 @@ import { WorkspacesModule } from './modules/workspaces/workspaces.module';
     HealthModule,
     MaintenanceModule,
     SecurityModule,
+    SettingsModule,
     SsoModule,
     ScimModule,
     AutomationsModule,

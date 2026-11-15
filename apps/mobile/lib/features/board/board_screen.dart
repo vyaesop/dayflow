@@ -11,6 +11,8 @@ import '../../core/realtime/realtime_client.dart';
 import '../../core/theme/motion.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
+import '../../core/settings/org_settings.dart' show OrgFeature;
+import '../../l10n/terminology.dart';
 import '../../ui/layout/adaptive.dart';
 import '../../ui/layout/keyboard.dart';
 import '../../ui/widgets/df_avatar.dart';
@@ -29,6 +31,7 @@ import 'board_paging.dart';
 import 'board_repository.dart';
 import 'cell_editors.dart';
 import 'columns_sheet.dart';
+import 'column_types/column_type_registry.dart';
 import 'conditional_colors_sheet.dart';
 import 'create_board_screen.dart' show boardTypeOptions;
 import 'filter_builder_sheet.dart';
@@ -259,7 +262,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
                         ],
                         Flexible(
                           child: Text(
-                            l10n.boardScreenSubtitle(view?.name ?? board.workspaceName, board.itemCount),
+                            l10n.boardScreenSubtitle(view?.name ?? board.workspaceName, board.itemCount, context.term.item.one, context.term.item.many),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: Theme.of(context).textTheme.labelSmall,
@@ -549,7 +552,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
 
   List<PopupMenuEntry<String>> _boardMenuItems(AppLocalizations l10n, BoardDetail board) => [
         if (board.canEdit) ...[
-          PopupMenuItem(value: 'group', child: Text(l10n.boardMenuAddGroup)),
+          PopupMenuItem(value: 'group', child: Text(l10n.boardMenuAddGroup(context.term.group.one))),
           PopupMenuItem(value: 'column', child: Text(l10n.boardMenuAddColumn)),
         ],
         PopupMenuItem(value: 'columns', child: Text(l10n.boardMenuColumns)),
@@ -571,7 +574,8 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
           PopupMenuItem(value: 'template', child: Text(l10n.boardMenuSaveTemplate)),
         ],
         PopupMenuItem(value: 'info', child: Text(l10n.boardMenuInfo)),
-        PopupMenuItem(value: 'export', child: Text(l10n.boardMenuExport)),
+        // Hidden when the organisation switched import & export off.
+        if (context.featureOn(OrgFeature.importExport)) PopupMenuItem(value: 'export', child: Text(l10n.boardMenuExport)),
         if (board.canEdit) ...[
           const PopupMenuDivider(),
           PopupMenuItem(value: 'archive', child: Text(l10n.boardMenuArchive)),
@@ -685,7 +689,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
               '${l10n.boardScreenInfoLine(board.workspaceName, typeLabel)}\n'
               '${[
                 l10n.boardScreenGroupCount(board.groups.length),
-                l10n.boardScreenItemCount(board.itemCount),
+                l10n.boardScreenItemCount(board.itemCount, context.term.item.one, context.term.item.many),
                 l10n.boardScreenColumnCount(board.itemColumns.length),
                 if (board.subitemColumns.isNotEmpty) l10n.boardScreenSubitemColumnCount(board.subitemColumns.length),
                 l10n.boardScreenViewCount(board.views.length),
@@ -803,7 +807,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
   }
 
   Future<void> _addGroup(BuildContext context, BoardController controller) async {
-    final title = await promptForText(context, title: context.l10n.boardScreenNewGroup, hint: context.l10n.boardScreenGroupName);
+    final title = await promptForText(context, title: context.l10n.boardScreenNewGroup(context.term.group.one), hint: context.l10n.boardScreenGroupName(context.term.group.one, context.term.group.oneCap));
     if (title == null || title.isEmpty || !context.mounted) return;
     await _guard(context, () => controller.addGroup(title));
   }
@@ -1112,11 +1116,11 @@ class _BoardTableBodyState extends State<BoardTableBody> {
           Padding(
             padding: const EdgeInsets.all(DfSpacing.md),
             child: DfButton(
-              label: context.l10n.boardMenuAddGroup,
+              label: context.l10n.boardMenuAddGroup(context.term.group.one),
               variant: DfButtonVariant.tonal,
               icon: const Icon(Icons.add_rounded, size: 20),
               onPressed: () async {
-                final title = await promptForText(context, title: context.l10n.boardScreenNewGroup, hint: context.l10n.boardScreenGroupName);
+                final title = await promptForText(context, title: context.l10n.boardScreenNewGroup(context.term.group.one), hint: context.l10n.boardScreenGroupName(context.term.group.one, context.term.group.oneCap));
                 if (title == null || title.isEmpty || !context.mounted) return;
                 await _guard(context, () => widget.actions.addGroup(title));
               },
@@ -1642,7 +1646,7 @@ Future<void> _promptAddSubitem(BuildContext context, BoardTableActions actions, 
   final name = await promptForText(
     context,
     title: context.l10n.boardScreenNewSubitem,
-    hint: context.l10n.boardScreenSubitemName,
+    hint: context.l10n.boardScreenSubitemName(context.term.subitem.one, context.term.subitem.oneCap),
   );
   if (name == null || name.isEmpty || !context.mounted) return;
   await _guard(context, () async {
@@ -1921,7 +1925,7 @@ class _AddItemRowState extends State<_AddItemRow> {
           child: Row(children: [
             const Icon(Icons.add_rounded, size: 18, color: DfColors.textTertiary),
             const SizedBox(width: DfSpacing.xs),
-            Text(context.l10n.boardScreenAddItem, style: Theme.of(context).textTheme.bodySmall),
+            Text(context.l10n.boardScreenAddItem(context.term.item.one), style: Theme.of(context).textTheme.bodySmall),
           ]),
         ),
       );
@@ -1938,7 +1942,7 @@ class _AddItemRowState extends State<_AddItemRow> {
             textInputAction: TextInputAction.done,
             style: Theme.of(context).textTheme.bodyMedium,
             decoration: InputDecoration(
-              hintText: context.l10n.boardScreenItemName,
+              hintText: context.l10n.boardScreenItemName(context.term.item.one, context.term.item.oneCap),
               border: InputBorder.none,
               enabledBorder: InputBorder.none,
               focusedBorder: InputBorder.none,

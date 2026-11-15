@@ -4,9 +4,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/auth/auth_controller.dart';
+import '../../core/settings/org_settings.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_button.dart';
+import '../../ui/widgets/df_logo.dart';
 import '../../ui/widgets/df_text_field.dart';
 import 'signup_flow_state.dart';
 
@@ -79,6 +81,7 @@ class _EmailScreenState extends ConsumerState<EmailScreen> {
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: DfSpacing.xl, vertical: DfSpacing.md),
           children: [
+            if (!widget.isSignup) const _LoginBranding(),
             Text(title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: DfSpacing.xxl),
             DfButton(
@@ -153,6 +156,34 @@ class _GoogleG extends StatelessWidget {
           color: Color(0xFF4285F4),
         ),
       ),
+    );
+  }
+}
+
+/// The organisation's logo, name and login message (Settings → Branding),
+/// when this device knows which organisation it signs in to.
+class _LoginBranding extends ConsumerWidget {
+  const _LoginBranding();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final branding = ref.watch(loginBrandingProvider).valueOrNull;
+    if (branding == null || (branding.logoUrl == null && branding.loginMessage == null)) return const SizedBox.shrink();
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      key: const ValueKey('login-branding'),
+      padding: const EdgeInsets.only(bottom: DfSpacing.lg),
+      child: Column(children: [
+        DfOrgLogo(logoUrl: branding.logoUrl, size: 56),
+        if (branding.displayName != null) ...[
+          const SizedBox(height: DfSpacing.xs),
+          Text(branding.displayName!, textAlign: TextAlign.center, style: text.titleMedium),
+        ],
+        if (branding.loginMessage != null) ...[
+          const SizedBox(height: DfSpacing.xs),
+          Text(branding.loginMessage!, textAlign: TextAlign.center, style: text.bodyMedium),
+        ],
+      ]),
     );
   }
 }

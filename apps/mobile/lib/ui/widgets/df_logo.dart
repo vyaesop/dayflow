@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/models/models.dart' show resolveMediaUrl;
 import '../../core/theme/tokens.dart';
 
 /// The Dayflow mark: three flowing capsules suggesting a sunrise over a
@@ -84,6 +85,32 @@ class DfWordmark extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The organisation's logo (Settings → Branding) when it has one, else the
+/// Dayflow mark. [logoUrl] may be host-relative (`/v1/files/…`).
+class DfOrgLogo extends StatelessWidget {
+  const DfOrgLogo({super.key, required this.logoUrl, this.size = 48});
+
+  final String? logoUrl;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final url = resolveMediaUrl(logoUrl);
+    if (url == null) return DfLogoMark(size: size);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(size / 6),
+      child: Image.network(
+        url,
+        key: const ValueKey('org-logo'),
+        width: size,
+        height: size,
+        fit: BoxFit.contain,
+        errorBuilder: (_, _, _) => DfLogoMark(size: size),
+      ),
     );
   }
 }

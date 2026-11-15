@@ -11,6 +11,7 @@ import {
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
+import { RequiresFeature } from '../../settings/feature.guard';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiProperty, ApiPropertyOptional, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
@@ -98,6 +99,7 @@ export class StartImportDto implements ImportMapping {
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
 @ApiTokenScope('boards:write')
+@RequiresFeature('import_export')
 @Controller('imports')
 export class ImportsController {
   constructor(private readonly imports: ImportsService) {}

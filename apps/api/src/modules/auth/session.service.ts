@@ -30,6 +30,9 @@ export interface MePayload {
     avatarUrl: string | null;
     personalStatus: string | null;
     language: string;
+    /** Per-user overrides of the organisation defaults (null = follow the organisation). */
+    timezone: string | null;
+    calendarDisplay: string | null;
     onboardingCompleted: boolean;
     setupChecklist: string[];
   };
@@ -92,6 +95,8 @@ export class SessionService {
         avatarUrl: userProfiles.avatarUrl,
         personalStatus: userProfiles.personalStatus,
         language: userProfiles.language,
+        timezone: userProfiles.timezone,
+        calendarDisplay: userProfiles.calendarDisplay,
         onboardingCompletedAt: userProfiles.onboardingCompletedAt,
         setupChecklist: userProfiles.setupChecklist,
       })
@@ -113,6 +118,8 @@ export class SessionService {
         avatarUrl: row.avatarUrl,
         personalStatus: row.personalStatus,
         language: row.language,
+        timezone: row.timezone,
+        calendarDisplay: row.calendarDisplay,
         onboardingCompleted: row.onboardingCompletedAt != null,
         setupChecklist: row.setupChecklist,
       },

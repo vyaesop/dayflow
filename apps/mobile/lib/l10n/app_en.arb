@@ -40,9 +40,9 @@
   "navNotifications": "Notifications",
   "navMore": "More",
   "navSearch": "Search",
-  "navUpdateFeed": "Update feed",
+  "navUpdateFeed": "{updateCap} feed",
   "navFavorites": "Favorites",
-  "navWorkspaces": "Workspaces",
+  "navWorkspaces": "{workspacesCap}",
   "navSettings": "Settings",
   "languageTitle": "Language",
   "languageSystem": "Device language",
@@ -289,7 +289,7 @@
     "description": "Profile card line: account name and the user's role in it."
   },
   "moreUpdateFeed": "Update Feed",
-  "moreNewBoard": "New board",
+  "moreNewBoard": "New {board}",
   "moreMembers": "Members & invitations",
   "moreArchive": "Archive & trash",
   "moreAcceptInvite": "Accept an invitation",
@@ -416,7 +416,7 @@
   "boardViewTypeDashboard": "Dashboard",
   "boardTableViewTooltip": "Table view",
   "boardBackToTable": "Back to table",
-  "boardViewSubtitleItems": "{view} · {count, plural, =1{1 item} other{{count} items}}",
+  "boardViewSubtitleItems": "{view} · {count, plural, =1{1 {item}} other{{count} {items}}}",
   "@boardViewSubtitleItems": {
     "description": "App bar subtitle: the view name and how many items the board has.",
     "placeholders": {
@@ -425,6 +425,12 @@
       },
       "count": {
         "type": "int"
+      },
+      "item": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
       }
     }
   },
@@ -679,15 +685,15 @@
   },
   "boardDeleteTemplateBody": "Boards already created from it are not affected.",
   "boardTemplateDeleted": "Template deleted",
-  "boardNewBoardTitle": "New board",
-  "boardNameLabel": "Board name",
+  "boardNewBoardTitle": "New {board}",
+  "boardNameLabel": "{boardCap} name",
   "boardNameHint": "e.g. Campaign tracker",
-  "boardWorkspaceLabel": "Workspace",
+  "boardWorkspaceLabel": "{workspaceCap}",
   "boardPrivacy": "Privacy",
   "boardStartFromTemplate": "Start from a template",
   "boardYourTemplates": "Your templates",
   "boardYourTemplatesSubtitle": "Saved from boards in this account",
-  "boardCreateBoard": "Create board",
+  "boardCreateBoard": "Create {board}",
   "boardTemplateColumnCount": "{count, plural, =1{1 column} other{{count} columns}}",
   "@boardTemplateColumnCount": {
     "placeholders": {
@@ -744,7 +750,7 @@
       }
     }
   },
-  "boardAddSubitem": "Add subitem",
+  "boardAddSubitem": "Add {subitem}",
   "boardSubitemOptions": "Subitem options",
   "boardRoleOwner": "Owner",
   "boardRoleOwnerDescription": "Manages members, settings, and the board type",
@@ -1152,14 +1158,14 @@
     }
   },
   "shellCreate": "Create",
-  "shellNewBoard": "New board",
+  "shellNewBoard": "New {board}",
   "shellNewBoardSubtitle": "Start from scratch or use a template",
-  "shellSearchSubtitle": "Find a board or item by name",
+  "shellSearchSubtitle": "Find {boards} and {items} by name",
   "shellSearchHint": "Search everything",
   "shellProfileTooltip": "Profile and settings",
   "shellSidebarCollapse": "Collapse sidebar",
   "shellSidebarExpand": "Expand sidebar",
-  "shellNoBoards": "No boards yet",
+  "shellNoBoards": "No {boards} yet",
   "shellNavigation": "Main navigation",
   "shortcutsTitle": "Keyboard shortcuts",
   "shortcutsSectionGeneral": "General",
@@ -1183,7 +1189,7 @@
       }
     }
   },
-  "boardScreenSubtitle": "{context} · {count, plural, =1{1 item} other{{count} items}}",
+  "boardScreenSubtitle": "{context} · {count, plural, =1{1 {item}} other{{count} {items}}}",
   "@boardScreenSubtitle": {
     "placeholders": {
       "context": {
@@ -1192,6 +1198,12 @@
       },
       "count": {
         "type": "int"
+      },
+      "item": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
       }
     }
   },
@@ -1242,7 +1254,7 @@
       }
     }
   },
-  "boardMenuAddGroup": "Add group",
+  "boardMenuAddGroup": "Add {group}",
   "boardMenuAddColumn": "Add column",
   "boardMenuColumns": "Columns",
   "boardMenuSort": "Sort",
@@ -1280,11 +1292,17 @@
       }
     }
   },
-  "boardScreenItemCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "boardScreenItemCount": "{count, plural, =1{1 {item}} other{{count} {items}}}",
   "@boardScreenItemCount": {
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "item": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
       }
     }
   },
@@ -1349,8 +1367,8 @@
   "boardScreenNowMain": "Board is now visible to everyone in the account",
   "boardScreenNowPrivate": "Board is now private — members only",
   "boardScreenNowShareable": "Board is now shareable — members only",
-  "boardScreenNewGroup": "New group",
-  "boardScreenGroupName": "Group name",
+  "boardScreenNewGroup": "New {group}",
+  "boardScreenGroupName": "{groupCap} name",
   "boardScreenWhichStatus": "Which status column?",
   "boardScreenExpandGroup": "Expand group",
   "boardScreenCollapseGroup": "Collapse group",
@@ -1388,8 +1406,8 @@
     }
   },
   "boardScreenNewSubitem": "New subitem",
-  "boardScreenSubitemName": "Subitem name",
-  "boardScreenNewItem": "New item",
+  "boardScreenSubitemName": "{subitemCap} name",
+  "boardScreenNewItem": "New {item}",
   "boardScreenOpenItem": "Open item",
   "boardScreenItemOptions": "Item options",
   "boardScreenRenameItem": "Rename item",
@@ -1408,8 +1426,8 @@
   },
   "boardScreenNoOtherGroup": "There is no other group to move to",
   "boardScreenMoveTo": "Move to",
-  "boardScreenAddItem": "Add item",
-  "boardScreenItemName": "Item name",
+  "boardScreenAddItem": "Add {item}",
+  "boardScreenItemName": "{itemCap} name",
   "gridItemColumn": "Item",
   "gridResizeColumn": "Resize {column}",
   "@gridResizeColumn": {
@@ -1504,13 +1522,13 @@
   "homeYourAccounts": "Your accounts",
   "homeSetupTitle": "Finish setting up",
   "homeSetupSubtitle": "A few steps to get the most out of Dayflow",
-  "homeSetupCreateFirstBoard": "Create your first board",
+  "homeSetupCreateFirstBoard": "Create your first {board}",
   "homeSetupCreateFirstBoardHint": "Every great project starts with a plan",
   "homeSetupGetStartedBasics": "Get started with basics",
   "homeSetupGetStartedBasicsHint": "Learn how to create a workflow",
   "homeSetupUnlockFullExperience": "Unlock the full experience",
   "homeSetupUnlockFullExperienceHint": "Try Dayflow on your desktop",
-  "homeFavoritesEmptyTitle": "Star the boards you use most",
+  "homeFavoritesEmptyTitle": "Star the {boards} you use most",
   "homeFavoritesEmptyBody": "They will show up right here for quick access",
   "homeRecentlyVisited": "Recently visited",
   "homeAddToFavorites": "Add to favorites",
@@ -2407,21 +2425,29 @@
   },
   "itemOpenBoard": "Open board",
   "itemTabColumns": "Columns",
-  "itemTabUpdates": "Updates",
-  "itemTabUpdatesCount": "Updates ({count})",
+  "itemTabUpdates": "{updatesCap}",
+  "itemTabUpdatesCount": "{updatesCap} ({count})",
   "@itemTabUpdatesCount": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "updatesCap": {
+        "type": "String"
       }
     }
   },
   "itemTabFiles": "Files",
-  "itemTabSubitemsCount": "Subitems ({count})",
+  "itemTabSubitemsCount": "{subitemsCap} ({count})",
   "@itemTabSubitemsCount": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "subitemsCap": {
+        "type": "String"
       }
     }
   },
@@ -2464,5 +2490,319 @@
   "itemSetShort": "Set",
   "@itemSetShort": {
     "description": "Chip on an empty, editable subitem cell."
+  },
+  "@navWorkspaces": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "workspacesCap": {
+        "type": "String"
+      }
+    }
+  },
+  "@navUpdateFeed": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "update": {
+        "type": "String"
+      },
+      "updates": {
+        "type": "String"
+      },
+      "updateCap": {
+        "type": "String"
+      }
+    }
+  },
+  "@moreNewBoard": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "@shellNewBoard": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "@shellNoBoards": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      }
+    }
+  },
+  "@shellSearchSubtitle": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "@homeSetupCreateFirstBoard": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "@homeFavoritesEmptyTitle": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      }
+    }
+  },
+  "@itemTabUpdates": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "updatesCap": {
+        "type": "String"
+      }
+    }
+  },
+  "@boardAddSubitem": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "subitem": {
+        "type": "String"
+      }
+    }
+  },
+  "@boardNewBoardTitle": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "@boardNameLabel": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
+  "@boardWorkspaceLabel": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "workspaceCap": {
+        "type": "String"
+      }
+    }
+  },
+  "@boardCreateBoard": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "@boardScreenNewGroup": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "@boardScreenGroupName": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "groupCap": {
+        "type": "String"
+      }
+    }
+  },
+  "@boardScreenNewItem": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "@boardScreenItemName": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
+  },
+  "@boardScreenAddItem": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "@boardMenuAddGroup": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "@boardScreenSubitemName": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "subitem": {
+        "type": "String"
+      },
+      "subitemCap": {
+        "type": "String"
+      }
+    }
+  },
+  "termWorkspace": "workspace",
+  "@termWorkspace": {
+    "description": "Default noun (lower case) for the terminology layer; organisations can override it."
+  },
+  "termWorkspaces": "workspaces",
+  "@termWorkspaces": {
+    "description": "Default noun (lower case) for the terminology layer; organisations can override it."
+  },
+  "termBoard": "board",
+  "@termBoard": {
+    "description": "Default noun (lower case) for the terminology layer; organisations can override it."
+  },
+  "termBoards": "boards",
+  "@termBoards": {
+    "description": "Default noun (lower case) for the terminology layer; organisations can override it."
+  },
+  "termGroup": "group",
+  "@termGroup": {
+    "description": "Default noun (lower case) for the terminology layer; organisations can override it."
+  },
+  "termGroups": "groups",
+  "@termGroups": {
+    "description": "Default noun (lower case) for the terminology layer; organisations can override it."
+  },
+  "termItem": "item",
+  "@termItem": {
+    "description": "Default noun (lower case) for the terminology layer; organisations can override it."
+  },
+  "termItems": "items",
+  "@termItems": {
+    "description": "Default noun (lower case) for the terminology layer; organisations can override it."
+  },
+  "termSubitem": "subitem",
+  "@termSubitem": {
+    "description": "Default noun (lower case) for the terminology layer; organisations can override it."
+  },
+  "termSubitems": "subitems",
+  "@termSubitems": {
+    "description": "Default noun (lower case) for the terminology layer; organisations can override it."
+  },
+  "termUpdate": "update",
+  "@termUpdate": {
+    "description": "Default noun (lower case) for the terminology layer; organisations can override it."
+  },
+  "termUpdates": "updates",
+  "@termUpdates": {
+    "description": "Default noun (lower case) for the terminology layer; organisations can override it."
+  },
+  "orgSettingsTitle": "Organisation settings",
+  "orgSettingsEntrySubtitle": "Branding, terminology, region and features",
+  "orgReadOnly": "Only admins can change these settings.",
+  "orgBranding": "Branding",
+  "orgDisplayName": "Display name",
+  "orgLogo": "Logo",
+  "orgLogoUpload": "Upload logo",
+  "orgLogoRemove": "Remove logo",
+  "orgPrimaryColor": "Primary colour",
+  "orgAccentColor": "Accent colour",
+  "orgColorHint": "#RRGGBB, empty for the default",
+  "orgColorInvalid": "Use a #RRGGBB colour",
+  "orgContrastLow": "Contrast {ratio}:1 with white text, needs {min}:1",
+  "@orgContrastLow": {
+    "placeholders": {
+      "ratio": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "orgContrastOk": "Contrast {ratio}:1 with white text",
+  "@orgContrastOk": {
+    "placeholders": {
+      "ratio": {
+        "type": "String"
+      }
+    }
+  },
+  "orgLoginMessage": "Login screen message",
+  "orgTerminology": "Terminology",
+  "orgTerminologyHint": "Rename the core nouns for everyone in this organisation. Leave a field empty to keep the default.",
+  "orgTerminologyLanguage": "Terms for",
+  "orgSingular": "Singular",
+  "orgPlural": "Plural",
+  "orgLocale": "Language & region",
+  "orgDefaultLanguage": "Default language",
+  "orgTimezone": "Time zone",
+  "orgTimezoneHint": "IANA name, e.g. Africa/Addis_Ababa",
+  "orgCalendar": "Calendar",
+  "orgCalendarGregorian": "Gregorian",
+  "orgCalendarEthiopian": "Ethiopian",
+  "orgCalendarBoth": "Both",
+  "orgWeekStart": "Week starts on",
+  "orgWeekMonday": "Monday",
+  "orgWeekSunday": "Sunday",
+  "orgWeekSaturday": "Saturday",
+  "orgDateFormat": "Date format",
+  "orgNumberFormat": "Number format",
+  "orgFormatLocale": "Follow the language",
+  "orgCurrency": "Default currency",
+  "orgCurrencyHint": "ISO 4217 code, e.g. ETB",
+  "orgFeatures": "Features",
+  "orgFeaturesHint": "Modules that are off are hidden in the app and refused by the server.",
+  "orgFeatureAutomations": "Automations",
+  "orgFeatureAgile": "Agile: sprints & reports",
+  "orgFeatureTimeTracking": "Time tracking",
+  "orgFeatureFormulas": "Formulas",
+  "orgFeaturePublicApi": "Public API & tokens",
+  "orgFeatureWebhooks": "Webhooks",
+  "orgFeatureImportExport": "Import & export",
+  "orgFeatureSso": "Single sign-on",
+  "orgSave": "Save changes",
+  "orgSaved": "Organisation settings saved",
+  "languageAmharic": "አማርኛ (Amharic)",
+  "settingsTimezone": "Time zone",
+  "settingsCalendarDisplay": "Calendar",
+  "settingsFollowOrg": "Organisation default ({value})",
+  "@settingsFollowOrg": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
   }
 }

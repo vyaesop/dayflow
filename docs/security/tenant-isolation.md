@@ -58,7 +58,7 @@ single missed `account_id` filter harmless. It is switched by `DB_RLS`
 (`off` by default, `enforce` in the integration suite and, after rollout,
 production — see [DEPLOY.md](../../DEPLOY.md#database-roles-and-row-level-security-db_rls)).
 
-### Policies (migration `0013_row_level_security`)
+### Policies (migration `0014_row_level_security`)
 
 - Every tenant table has `ENABLE` + `FORCE ROW LEVEL SECURITY` and one
   policy, `tenant_isolation`:
@@ -71,7 +71,7 @@ production — see [DEPLOY.md](../../DEPLOY.md#database-roles-and-row-level-secu
   `invitations`, `workspaces`, `folders`, `boards`, `automation_rules`,
   `domain_events`, `feedback`, `notifications`, `api_tokens`, `webhooks`,
   `board_imports`, `board_exports`, `item_links`, `audit_log`,
-  `account_security_policies`, `sso_connections`, `sso_domains`,
+  `account_security_policies`, `account_settings`, `sso_connections`, `sso_domains`,
   `sso_login_states`, `scim_tokens`, `scim_external_ids` (+ `accounts`,
   `templates`).
 - Tables that got a denormalised `account_id` (backfilled, `NOT NULL`, set by
@@ -147,6 +147,7 @@ Call-site `withRlsBypass(reason, …)`:
 |---|---|---|
 | `api-token.lookup` | `ApiTokensService.authenticate` | the token names its account |
 | `scim.token-lookup` | `ScimAuthGuard` | the SCIM token names its account |
+| `settings.public-branding` | `SettingsService.publicBranding` (`GET /v1/public/accounts/:slug/branding`) | slug → account lookup only; the settings read runs under `runAsAccount` |
 | `jobs.worker` | `JobsService.drain` (inline worker, `worker.ts`, cron drain endpoint) | the queue spans accounts; event subscribers are narrowed back with `runAsAccount(event.accountId)` |
 | `realtime.fan-out`, `realtime.catch-up` | `EventStream` | loads NOTIFY'd events of every account; the gateway then fans out per account under `runAsAccount` |
 
@@ -172,7 +173,26 @@ the one query that needs it.
 
 ### Overhead
 
-OVERHEAD_PLACEHOLDER
+Per query outside a transaction: one extra round trip for `BEGIN; set_config`
+and, for writes, one for `COMMIT` (a plain `SELECT`'s `COMMIT` is queued on
+the connection and not waited for). Transactions: none. Policies are a plain
+equality on a column already in the row (no joins); inserts into child
+tables pay one primary-key lookup in the `account_id` trigger.
+
+Measured on a Windows dev machine against the embedded Postgres (localhost,
+noisy: other suites were running in parallel), 150 sequential requests each
+after warm-up, ms/request, `off` → `enforce`:
+
+| Endpoint | first pair (COMMIT always awaited) | second pair (read COMMIT deferred) |
+|---|---|---|
+| `GET /v1/boards/:id` | 27.4 → 42.9 | 19.4 → 20.5 |
+| `GET /v1/workspaces` | 9.2 → 15.9 | 8.8 → 6.5 |
+| `POST /v1/boards/:id/items` | 39.6 → 57.3 | 24.1 → 22.3 |
+
+Integration suite: 240.5 s enforced vs 303.3 s off (run-to-run noise is
+larger than the RLS cost). On a hosted database the cost scales with the
+round-trip time: expect roughly +1 RTT per read query and +2 per
+non-transactional write.
 
 ### Not covered (yet)
 
