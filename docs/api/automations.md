@@ -90,6 +90,7 @@ Unknown keys are rejected. `timezone` is an IANA zone (default `UTC`; accounts h
 | `update_posted` | `{}` | An update/comment (or reply) is posted on an item |
 | `date_arrives` | `{ columnId, offsetDays, time? }` | A date column's date + `offsetDays` (−365…365; −1 = "1 day before") at `time` (`HH:MM`, default: the cell's time, else 09:00) in the rule's time zone |
 | `recurring` | `{ frequency: "daily"\|"weekly"\|"monthly", time, weekdays?, dayOfMonth? }` | On a schedule. `weekdays` 0 = Sunday…6, required for weekly; `dayOfMonth` 1–31 (short months use their last day), required for monthly. No item: the first item action must follow a `create_item`, which becomes "the item" |
+| `file_version_added` | `{ columnId? }` | A new version of a file on the item is uploaded or restored (optionally only in one Files column) — see file-versions.md |
 | `item_archived` | `{}` | An item is archived. Only `notify`, `create_item` and `delete_item` may follow |
 
 DST: a time that does not exist (spring-forward gap) runs right after the jump (02:30 → 03:30); a repeated time (fall-back) runs at its first occurrence. A missed recurring slot (worker down) runs once late, never as a backlog.

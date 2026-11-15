@@ -154,6 +154,13 @@ export function redactEventPayload(type: string, payload: unknown, hidden: Reado
       return p.item && typeof p.item === 'object' ? { ...p, item: redactItem(p.item as ItemLike, hidden) } : payload;
     case 'column.updated':
       return typeof p.columnId === 'string' && hidden.has(p.columnId) ? { ...p, patch: {}, redacted: true } : payload;
+    case 'file.added':
+    case 'file.version_added':
+    case 'file.version_restored':
+      // A document in a hidden Files column: keep only identifiers.
+      return typeof p.columnId === 'string' && hidden.has(p.columnId)
+        ? { fileId: p.fileId, itemId: p.itemId, columnId: p.columnId, redacted: true }
+        : payload;
     default:
       return payload;
   }

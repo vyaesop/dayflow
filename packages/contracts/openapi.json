@@ -3312,6 +3312,440 @@
         }
       }
     },
+    "/v1/files/{id}/versions": {
+      "get": {
+        "operationId": "FileVersionsController_list",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Version history of a file, newest first",
+        "tags": [
+          "files"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      },
+      "post": {
+        "operationId": "FileVersionsController_upload",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "changeNote": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload a new version (multipart); it becomes the current version",
+        "tags": [
+          "files"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/files/{id}/versions/uploads": {
+      "post": {
+        "operationId": "FileVersionsController_createDirectUpload",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DirectVersionUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start a direct-to-bucket upload of a new version (S3 storage only)",
+        "tags": [
+          "files"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/files/{id}/versions/uploads/finalize": {
+      "post": {
+        "operationId": "FileVersionsController_finalizeDirectUpload",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinalizeVersionUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Verify a direct version upload (size, type, SHA-256) and make it current",
+        "tags": [
+          "files"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/files/{id}/versions/{versionId}": {
+      "patch": {
+        "operationId": "FileVersionsController_updateNote",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "versionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeNoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set or edit a version's change note (its uploader, a board owner or an admin)",
+        "tags": [
+          "files"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      },
+      "delete": {
+        "operationId": "FileVersionsController_deleteVersion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "versionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a non-current version (its uploader, a board owner or an admin; audited)",
+        "tags": [
+          "files"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/files/{id}/versions/{versionId}/restore": {
+      "post": {
+        "operationId": "FileVersionsController_restore",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "versionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeNoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Restore an older version as a new current version (history is kept)",
+        "tags": [
+          "files"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/files/{id}/lock": {
+      "post": {
+        "operationId": "FileVersionsController_checkout",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Check the file out: others cannot add versions until it is released or expires",
+        "tags": [
+          "files"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      },
+      "delete": {
+        "operationId": "FileVersionsController_release",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Release the check-out (holder), or break it (board owner or admin; audited)",
+        "tags": [
+          "files"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/admin/storage-usage": {
+      "get": {
+        "operationId": "FileVersionsController_storageUsage",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Stored file bytes in this account, counting every version (admins only)",
+        "tags": [
+          "files"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/files/{id}/versions/{versionId}/content": {
+      "get": {
+        "operationId": "FileVersionsController_content",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "versionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Bytes of one version (unauthenticated, unguessable-id access); may redirect to object storage",
+        "tags": [
+          "files"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
     "/v1/members": {
       "get": {
         "operationId": "MembersController_list",
@@ -9650,6 +10084,10 @@
           "sizeBytes": {
             "type": "number",
             "description": "Exact byte size; verified against the bucket on finalize"
+          },
+          "sha256": {
+            "type": "string",
+            "description": "Hex SHA-256 of the bytes; finalize rejects an upload that does not match"
           }
         },
         "required": [
@@ -9668,6 +10106,60 @@
         "required": [
           "uploadToken"
         ]
+      },
+      "DirectVersionUploadDto": {
+        "type": "object",
+        "properties": {
+          "changeNote": {
+            "type": "object",
+            "description": "What changed in this version",
+            "maxLength": 1000,
+            "nullable": true
+          },
+          "fileName": {
+            "type": "string",
+            "example": "plan-v3.pdf"
+          },
+          "mimeType": {
+            "type": "string",
+            "example": "application/pdf"
+          },
+          "sizeBytes": {
+            "type": "number",
+            "description": "Exact byte size; verified against the bucket on finalize"
+          },
+          "sha256": {
+            "type": "string",
+            "description": "Hex SHA-256 of the bytes; finalize rejects an upload that does not match"
+          }
+        },
+        "required": [
+          "fileName",
+          "mimeType",
+          "sizeBytes"
+        ]
+      },
+      "FinalizeVersionUploadDto": {
+        "type": "object",
+        "properties": {
+          "uploadToken": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "uploadToken"
+        ]
+      },
+      "ChangeNoteDto": {
+        "type": "object",
+        "properties": {
+          "changeNote": {
+            "type": "object",
+            "description": "What changed in this version",
+            "maxLength": 1000,
+            "nullable": true
+          }
+        }
       },
       "InviteMemberDto": {
         "type": "object",
@@ -10636,7 +11128,7 @@
               "item.created",
               "status.changed"
             ],
-            "description": "Any of: *, item.created, subitem.created, item.renamed, item.moved, item.archived, item.deleted, item.restored, item.moved_to_board, cell.changed, status.changed, update.created, update.edited, update.deleted, group.created, group.updated, group.deleted, column.created, column.updated, column.deleted, board.updated, board.archived, board.deleted, board.restored, file.added, file.removed, member.joined, member.removed",
+            "description": "Any of: *, item.created, subitem.created, item.renamed, item.moved, item.archived, item.deleted, item.restored, item.moved_to_board, cell.changed, status.changed, update.created, update.edited, update.deleted, group.created, group.updated, group.deleted, column.created, column.updated, column.deleted, board.updated, board.archived, board.deleted, board.restored, file.added, file.removed, file.version_added, file.version_restored, member.joined, member.removed",
             "type": "array",
             "items": {
               "type": "array"

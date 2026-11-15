@@ -54,6 +54,10 @@ export function describeTrigger(trigger: TriggerSpec, shape: BoardShape): string
       return `When a person is assigned in ${columnTitle(shape, trigger.config.columnId)}`;
     case 'update_posted':
       return 'When an update is posted';
+    case 'file_version_added':
+      return trigger.config.columnId
+        ? `When a new file version is uploaded in ${columnTitle(shape, trigger.config.columnId)}`
+        : 'When a new file version is uploaded';
     case 'date_arrives': {
       const { columnId, offsetDays, time } = trigger.config;
       const when = offsetDays === 0 ? 'When' : offsetDays < 0 ? `${plural(-offsetDays, 'day')} before` : `${plural(offsetDays, 'day')} after`;

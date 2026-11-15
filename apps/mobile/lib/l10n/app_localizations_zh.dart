@@ -3653,4 +3653,103 @@ class AppLocalizationsZh extends AppLocalizations {
   String settingsFollowOrg(String value) {
     return '组织默认值（$value）';
   }
+
+  @override
+  String fileVersionBadge(int number) {
+    return 'v$number';
+  }
+
+  @override
+  String get fileVersionsTitle => '版本历史';
+
+  @override
+  String get fileVersionsOpen => '版本';
+
+  @override
+  String get fileVersionUpload => '上传新版本';
+
+  @override
+  String get fileVersionChangeNote => '变更说明';
+
+  @override
+  String get fileVersionChangeNoteHint => '此版本有哪些变更？';
+
+  @override
+  String get fileVersionCurrent => '当前';
+
+  @override
+  String get fileVersionRestore => '恢复';
+
+  @override
+  String fileVersionRestored(int number) {
+    return '已将 v$number 恢复为当前版本';
+  }
+
+  @override
+  String fileVersionRestoredFrom(int number) {
+    return '从 v$number 恢复';
+  }
+
+  @override
+  String get fileVersionDelete => '删除版本';
+
+  @override
+  String fileVersionDeleteConfirm(int number) {
+    return '删除 v$number？此操作无法撤销。';
+  }
+
+  @override
+  String get fileVersionDownload => '复制下载链接';
+
+  @override
+  String get fileVersionEditNote => '编辑说明';
+
+  @override
+  String fileVersionUploaded(int number) {
+    return '已上传 v$number';
+  }
+
+  @override
+  String fileVersionMeta(String name, String date, String size) {
+    return '$name · $date · $size';
+  }
+
+  @override
+  String get fileLockCheckOut => '签出';
+
+  @override
+  String get fileLockRelease => '释放';
+
+  @override
+  String get fileLockBreak => '解除锁定';
+
+  @override
+  String fileLockedBy(String name, String time) {
+    return '$name 已签出，至 $time';
+  }
+
+  @override
+  String fileLockedByYou(String time) {
+    return '你已签出此文件，至 $time';
+  }
+
+  @override
+  String fileLockHint(String board) {
+    return '签出后，此$board上的其他人在你释放之前无法上传新版本。';
+  }
+
+  @override
+  String activityFileVersionAdded(String actor, int number, String file) {
+    return '$actor 上传了 $file 的 v$number';
+  }
+
+  @override
+  String activityFileVersionRestored(
+    String actor,
+    int from,
+    int number,
+    String file,
+  ) {
+    return '$actor 将 $file 的 v$from 恢复为 v$number';
+  }
 }

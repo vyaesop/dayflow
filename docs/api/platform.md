@@ -77,7 +77,7 @@ Board-scoped (`boardId`, any editor who can see the board) or account-wide
 `status.changed` (status cells; also sent as `cell.changed`),
 `update.created`, `update.edited`, `update.deleted`, `group.created|updated|deleted`,
 `column.created|updated|deleted`, `board.updated|archived|deleted|restored`,
-`file.added`, `file.removed`, `member.joined`, `member.removed` (account-wide only).
+`file.added`, `file.removed`, `file.version_added`, `file.version_restored` (see file-versions.md), `member.joined`, `member.removed` (account-wide only).
 `["*"]` subscribes to all.
 
 | Method | Path | Notes |

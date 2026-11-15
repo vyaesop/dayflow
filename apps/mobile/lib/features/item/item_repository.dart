@@ -85,4 +85,36 @@ class ItemRepository {
       }));
 
   Future<void> deleteFile(String fileId) => _api.delete('/files/$fileId');
+
+  // ------------------------------------------------------------ file versions
+
+  Future<FileHistory> fileHistory(String fileId) async => FileHistory.fromJson(await _api.get('/files/$fileId/versions'));
+
+  /// Uploads a new current version of [fileId] (blocked while someone else has it checked out).
+  Future<FileHistory> uploadFileVersion({
+    required String fileId,
+    required List<int> bytes,
+    required String filename,
+    String? changeNote,
+  }) async =>
+      FileHistory.fromJson(await _api.postMultipart('/files/$fileId/versions', bytes: bytes, filename: filename, fields: {
+        if (changeNote != null && changeNote.trim().isNotEmpty) 'changeNote': changeNote.trim(),
+      }));
+
+  /// Restores [versionId] as a new current version.
+  Future<FileHistory> restoreFileVersion(String fileId, String versionId, {String? changeNote}) async =>
+      FileHistory.fromJson(await _api.post('/files/$fileId/versions/$versionId/restore', body: {
+        'changeNote': ?changeNote,
+      }));
+
+  Future<void> deleteFileVersion(String fileId, String versionId) => _api.delete('/files/$fileId/versions/$versionId');
+
+  Future<FileVersion> updateFileVersionNote(String fileId, String versionId, String? changeNote) async =>
+      FileVersion.fromJson(await _api.patch('/files/$fileId/versions/$versionId', body: {'changeNote': changeNote}));
+
+  /// Checks the file out (others cannot add versions until released or expired).
+  Future<AppFile> checkOutFile(String fileId) async => AppFile.fromJson(await _api.post('/files/$fileId/lock'));
+
+  /// Releases the check-out (or, for board owners and admins, breaks someone else's).
+  Future<AppFile> releaseFile(String fileId) async => AppFile.fromJson(await _api.delete('/files/$fileId/lock'));
 }

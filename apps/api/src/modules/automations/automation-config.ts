@@ -24,6 +24,7 @@ export const TRIGGER_TYPES = [
   'date_arrives',
   'recurring',
   'item_archived',
+  'file_version_added',
 ] as const;
 export type TriggerType = (typeof TRIGGER_TYPES)[number];
 
@@ -107,6 +108,8 @@ const triggerSchema = z.discriminatedUnion('type', [
       .strict(),
   }),
   z.object({ type: z.literal('item_archived'), config: z.object({}).strict().default({}) }),
+  // A new version of a file on the item (uploaded or restored); optionally only in one Files column.
+  z.object({ type: z.literal('file_version_added'), config: z.object({ columnId: id.optional() }).strict().default({}) }),
 ]);
 
 const dynamicSchema = z.discriminatedUnion('kind', [
@@ -346,6 +349,12 @@ function validateTrigger(trigger: TriggerSpec, shape: BoardShape): TriggerSpec {
     case 'date_arrives': {
       const column = columnIn(shape, trigger.config.columnId, `${path}.columnId`);
       requireType(column, ['date'], `${path}.columnId`);
+      return trigger;
+    }
+    case 'file_version_added': {
+      if (!trigger.config.columnId) return trigger;
+      const column = columnIn(shape, trigger.config.columnId, `${path}.columnId`);
+      requireType(column, ['files'], `${path}.columnId`);
       return trigger;
     }
     case 'recurring': {

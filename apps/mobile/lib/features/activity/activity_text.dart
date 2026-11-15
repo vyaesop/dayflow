@@ -40,9 +40,14 @@ String activityDescription(AppLocalizations l10n, ActivityEntry entry, String ac
     'member_added' => l10n.activityMemberAdded(actor),
     'member_removed' => l10n.activityMemberRemoved(actor),
     'activity_undone' => l10n.activityUndone(actor),
+    'file_version_added' => l10n.activityFileVersionAdded(actor, _int(payload['versionNumber']), p('fileName')),
+    'file_version_restored' => l10n.activityFileVersionRestored(
+        actor, _int(payload['restoredFromVersionNumber']), _int(payload['versionNumber']), p('fileName')),
     _ => l10n.activityOther(actor, entry.event.replaceAll('_', ' ')),
   };
 }
+
+int _int(Object? v) => v is num ? v.toInt() : int.tryParse('${v ?? ''}') ?? 0;
 
 /// Board-feed wording: names the item when there is one ("Alex archived "Spec"").
 String activityBoardDescription(AppLocalizations l10n, ActivityEntry entry, String actor) {

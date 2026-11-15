@@ -33,6 +33,8 @@ export const WEBHOOK_EVENT_TYPES = [
   'board.restored',
   'file.added',
   'file.removed',
+  'file.version_added',
+  'file.version_restored',
   'member.joined',
   'member.removed',
 ] as const;
@@ -130,6 +132,10 @@ export function mapDomainEvent(event: DomainEvent): MappedEvent[] {
       return [{ type: 'file.added', data: { ...p } }];
     case 'file.removed':
       return [{ type: 'file.removed', data: { ...p } }];
+    case 'file.version_added':
+      return [{ type: 'file.version_added', data: { ...p } }];
+    case 'file.version_restored':
+      return [{ type: 'file.version_restored', data: { ...p } }];
     case 'account.member_joined':
       return [{ type: 'member.joined', data: { userId: p.userId, role: p.role } }];
     case 'account.member_removed':

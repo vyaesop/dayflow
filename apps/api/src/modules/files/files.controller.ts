@@ -15,7 +15,7 @@ import { RlsBypass } from '../../db/rls-bypass';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiProperty, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import { IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
+import { IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min } from 'class-validator';
 import type { Response } from 'express';
 import { CurrentAuth } from '../../common/current-auth.decorator';
 import { ApiTokenScope } from '../../common/api-scopes';
@@ -58,6 +58,11 @@ export class DirectUploadDto extends UploadTargetDto {
   @Min(1)
   @Max(MAX_UPLOAD_BYTES)
   sizeBytes!: number;
+
+  @ApiPropertyOptional({ description: 'Hex SHA-256 of the bytes; finalize rejects an upload that does not match' })
+  @IsOptional()
+  @Matches(/^[0-9a-fA-F]{64}$/)
+  sha256?: string;
 }
 
 export class FinalizeUploadDto {

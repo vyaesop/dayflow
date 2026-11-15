@@ -55,6 +55,8 @@ const envSchema = z
     S3_PRESIGN_TTL_SEC: unsetIfBlank(z.coerce.number().int().min(30).max(3600).default(300)),
     /** Lets clients PUT bytes straight to the bucket (POST /v1/files/uploads + finalize). */
     S3_DIRECT_UPLOADS: flag,
+    /** How long a file check-out lock lasts before it lapses on its own (minutes). */
+    FILE_LOCK_TTL_MINUTES: unsetIfBlank(z.coerce.number().int().min(1).max(60 * 24 * 30).default(240)),
     /** `json` = one JSON object per log line (default in production), `text` = Nest's coloured lines. */
     LOG_FORMAT: unsetIfBlank(z.enum(['json', 'text']).optional()),
     /** When set, GET /metrics requires `Authorization: Bearer <token>`. */

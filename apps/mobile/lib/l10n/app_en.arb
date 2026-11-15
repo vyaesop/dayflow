@@ -2804,5 +2804,131 @@
         "type": "String"
       }
     }
+  },
+  "fileVersionBadge": "v{number}",
+  "@fileVersionBadge": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "fileVersionsTitle": "Version history",
+  "fileVersionsOpen": "Versions",
+  "fileVersionUpload": "Upload new version",
+  "fileVersionChangeNote": "Change note",
+  "fileVersionChangeNoteHint": "What changed in this version?",
+  "fileVersionCurrent": "Current",
+  "fileVersionRestore": "Restore",
+  "fileVersionRestored": "Restored v{number} as the current version",
+  "@fileVersionRestored": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "fileVersionRestoredFrom": "Restored from v{number}",
+  "@fileVersionRestoredFrom": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "fileVersionDelete": "Delete version",
+  "fileVersionDeleteConfirm": "Delete v{number}? This can't be undone.",
+  "@fileVersionDeleteConfirm": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "fileVersionDownload": "Copy download link",
+  "fileVersionEditNote": "Edit note",
+  "fileVersionUploaded": "Uploaded v{number}",
+  "@fileVersionUploaded": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "fileVersionMeta": "{name} · {date} · {size}",
+  "@fileVersionMeta": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "fileLockCheckOut": "Check out",
+  "fileLockRelease": "Release",
+  "fileLockBreak": "Break lock",
+  "fileLockedBy": "Checked out by {name} until {time}",
+  "@fileLockedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "fileLockedByYou": "You have this file checked out until {time}",
+  "@fileLockedByYou": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "fileLockHint": "Checking out stops others on this {board} from uploading new versions until you release it.",
+  "@fileLockHint": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "activityFileVersionAdded": "{actor} uploaded v{number} of {file}",
+  "@activityFileVersionAdded": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      },
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "activityFileVersionRestored": "{actor} restored v{from} of {file} as v{number}",
+  "@activityFileVersionRestored": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      },
+      "from": {
+        "type": "int"
+      },
+      "number": {
+        "type": "int"
+      },
+      "file": {
+        "type": "String"
+      }
+    }
   }
 }

@@ -90,6 +90,17 @@ export const files = pgTable(
     mimeType: text('mime_type').notNull(),
     sizeBytes: integer('size_bytes').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    /**
+     * Version history (see file_versions): storageKey/fileName/mimeType/sizeBytes
+     * above mirror the current version, so every reader of `files` keeps working.
+     * No FK (it would be circular with file_versions.file_id).
+     */
+    currentVersionId: uuid('current_version_id'),
+    currentVersionNumber: integer('current_version_number').notNull().default(1),
+    /** Check-out lock: one person is editing; it lapses at lockExpiresAt. */
+    lockedByUserId: uuid('locked_by_user_id').references(() => users.id, { onDelete: 'set null' }),
+    lockedAt: timestamp('locked_at', { withTimezone: true }),
+    lockExpiresAt: timestamp('lock_expires_at', { withTimezone: true }),
   },
   (t) => [
     index('files_item_idx').on(t.itemId),
@@ -97,6 +108,38 @@ export const files = pgTable(
     // File names are matched by trigram ("q3 rep" finds "Q3-report_final.pdf");
     // a tsvector would split them on punctuation unpredictably.
     index('files_name_trgm_idx').using('gin', t.fileName.op('gin_trgm_ops')),
+  ],
+);
+
+/**
+ * Every version of a file (the `files` row is the stable logical document).
+ * Versions are append-only: restoring an old version adds a new one that
+ * points at the same stored object. `account_id` is a trigger-filled RLS
+ * column (migration 0015), not mapped here — like the other denormalised ones.
+ */
+export const fileVersions = pgTable(
+  'file_versions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    fileId: uuid('file_id')
+      .notNull()
+      .references(() => files.id, { onDelete: 'cascade' }),
+    versionNumber: integer('version_number').notNull(),
+    storageKey: text('storage_key').notNull(),
+    fileName: text('file_name').notNull(),
+    mimeType: text('mime_type').notNull(),
+    sizeBytes: integer('size_bytes').notNull(),
+    /** Hex SHA-256 of the bytes; null only for versions backfilled from pre-versioning files. */
+    checksumSha256: text('checksum_sha256'),
+    uploadedByUserId: uuid('uploaded_by_user_id').references(() => users.id, { onDelete: 'set null' }),
+    changeNote: text('change_note'),
+    /** Set when this version was created by restoring an older one. */
+    restoredFromVersionNumber: integer('restored_from_version_number'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('file_versions_file_number_uq').on(t.fileId, t.versionNumber),
+    index('file_versions_storage_key_idx').on(t.storageKey),
   ],
 );
 

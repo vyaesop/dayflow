@@ -140,6 +140,7 @@ Route-level `@RlsBypass(reason)` (the handler does its own checks, as before):
 | `sso.login`, `sso.metadata` | `/v1/auth/sso/start`, `oidc/callback`, `saml/:accountId/acs`, `saml/:accountId/metadata`, `exchange` | domain-to-account discovery, IdP callbacks before a session exists |
 | `invite.page`, `invite.accept` | `GET /invite/:token`, `POST /v1/invitations/accept` | the invitation belongs to an account the user is not (yet) in |
 | `files.capability-url` | `GET /v1/files/:id/content` | unauthenticated capability URL (122-bit id) |
+| `files.version-capability-url` | `GET /v1/files/:id/versions/:versionId/content` | unauthenticated capability URL (file id + 122-bit version id, both must match) |
 
 Call-site `withRlsBypass(reason, …)`:
 

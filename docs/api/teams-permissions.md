@@ -54,7 +54,7 @@ When `canEditAllItems` is false, an item is editable if its assigned column hold
 
 ## Column permissions
 
-`PUT /columns/:id/permissions {permissions: {edit?: {userIds, teamIds} | null, view?: {userIds, teamIds} | null} | null}` (owners/admins). Columns expose `permissions`. Columns you cannot view are **omitted** from board/item payloads and their cells stripped everywhere (paged items, cross-board query, search, CSV, activity, realtime). Realtime `cell.changed` for a hidden column arrives with `value: null, previous: null, redacted: true` (seq stays gapless); clients should ignore unknown columns. Permission changes emit `board.updated {columnPermissions}` → refetch.
+`PUT /columns/:id/permissions {permissions: {edit?: {userIds, teamIds} | null, view?: {userIds, teamIds} | null} | null}` (owners/admins). Columns expose `permissions`. Columns you cannot view are **omitted** from board/item payloads and their cells stripped everywhere (paged items, cross-board query, search, CSV, activity, realtime). Realtime `cell.changed` for a hidden column arrives with `value: null, previous: null, redacted: true` (seq stays gapless); clients should ignore unknown columns. Documents in a hidden Files column are hidden too: omitted from `GET /items/:id/files`, their version history answers 404, and `file.added` / `file.version_*` frames carry only ids (docs/api/file-versions.md). Permission changes emit `board.updated {columnPermissions}` → refetch.
 
 ## Workspaces and folders
 

@@ -3778,4 +3778,103 @@ class AppLocalizationsEn extends AppLocalizations {
   String settingsFollowOrg(String value) {
     return 'Organisation default ($value)';
   }
+
+  @override
+  String fileVersionBadge(int number) {
+    return 'v$number';
+  }
+
+  @override
+  String get fileVersionsTitle => 'Version history';
+
+  @override
+  String get fileVersionsOpen => 'Versions';
+
+  @override
+  String get fileVersionUpload => 'Upload new version';
+
+  @override
+  String get fileVersionChangeNote => 'Change note';
+
+  @override
+  String get fileVersionChangeNoteHint => 'What changed in this version?';
+
+  @override
+  String get fileVersionCurrent => 'Current';
+
+  @override
+  String get fileVersionRestore => 'Restore';
+
+  @override
+  String fileVersionRestored(int number) {
+    return 'Restored v$number as the current version';
+  }
+
+  @override
+  String fileVersionRestoredFrom(int number) {
+    return 'Restored from v$number';
+  }
+
+  @override
+  String get fileVersionDelete => 'Delete version';
+
+  @override
+  String fileVersionDeleteConfirm(int number) {
+    return 'Delete v$number? This can\'t be undone.';
+  }
+
+  @override
+  String get fileVersionDownload => 'Copy download link';
+
+  @override
+  String get fileVersionEditNote => 'Edit note';
+
+  @override
+  String fileVersionUploaded(int number) {
+    return 'Uploaded v$number';
+  }
+
+  @override
+  String fileVersionMeta(String name, String date, String size) {
+    return '$name · $date · $size';
+  }
+
+  @override
+  String get fileLockCheckOut => 'Check out';
+
+  @override
+  String get fileLockRelease => 'Release';
+
+  @override
+  String get fileLockBreak => 'Break lock';
+
+  @override
+  String fileLockedBy(String name, String time) {
+    return 'Checked out by $name until $time';
+  }
+
+  @override
+  String fileLockedByYou(String time) {
+    return 'You have this file checked out until $time';
+  }
+
+  @override
+  String fileLockHint(String board) {
+    return 'Checking out stops others on this $board from uploading new versions until you release it.';
+  }
+
+  @override
+  String activityFileVersionAdded(String actor, int number, String file) {
+    return '$actor uploaded v$number of $file';
+  }
+
+  @override
+  String activityFileVersionRestored(
+    String actor,
+    int from,
+    int number,
+    String file,
+  ) {
+    return '$actor restored v$from of $file as v$number';
+  }
 }

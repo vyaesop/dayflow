@@ -24,6 +24,8 @@ export const EVENT_TRIGGERS: Partial<Record<DomainEventType, TriggerType[]>> = {
   'item.moved': ['item_moved_to_group'],
   'item.deleted': ['item_archived'],
   'update.created': ['update_posted'],
+  'file.version_added': ['file_version_added'],
+  'file.version_restored': ['file_version_added'],
 };
 
 /** Causation depth of an event: how many automation hops produced it (0 = a person). */
@@ -148,6 +150,10 @@ export function matchesTrigger(trigger: TriggerSpec, event: Pick<DomainEvent, 't
       return event.type === 'update.created' && typeof p.itemId === 'string';
     case 'item_archived':
       return event.type === 'item.deleted' && p.reason === 'archived';
+    case 'file_version_added':
+      if (event.type !== 'file.version_added' && event.type !== 'file.version_restored') return false;
+      if (typeof p.itemId !== 'string') return false;
+      return !trigger.config.columnId || p.columnId === trigger.config.columnId;
     default:
       // date_arrives and recurring are driven by the clock, never by an event.
       return false;

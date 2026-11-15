@@ -57,6 +57,8 @@ export const AUDIT_ACTIONS = [
   'export.audit_log_csv',
   'api_token.created',
   'api_token.revoked',
+  'file.version_deleted',
+  'file.lock_broken',
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

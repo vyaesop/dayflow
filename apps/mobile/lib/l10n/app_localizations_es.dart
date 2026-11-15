@@ -3810,4 +3810,103 @@ class AppLocalizationsEs extends AppLocalizations {
   String settingsFollowOrg(String value) {
     return 'Predeterminado de la organización ($value)';
   }
+
+  @override
+  String fileVersionBadge(int number) {
+    return 'v$number';
+  }
+
+  @override
+  String get fileVersionsTitle => 'Historial de versiones';
+
+  @override
+  String get fileVersionsOpen => 'Versiones';
+
+  @override
+  String get fileVersionUpload => 'Subir nueva versión';
+
+  @override
+  String get fileVersionChangeNote => 'Nota de cambios';
+
+  @override
+  String get fileVersionChangeNoteHint => '¿Qué cambió en esta versión?';
+
+  @override
+  String get fileVersionCurrent => 'Actual';
+
+  @override
+  String get fileVersionRestore => 'Restaurar';
+
+  @override
+  String fileVersionRestored(int number) {
+    return 'Se restauró v$number como versión actual';
+  }
+
+  @override
+  String fileVersionRestoredFrom(int number) {
+    return 'Restaurada desde v$number';
+  }
+
+  @override
+  String get fileVersionDelete => 'Eliminar versión';
+
+  @override
+  String fileVersionDeleteConfirm(int number) {
+    return '¿Eliminar v$number? No se puede deshacer.';
+  }
+
+  @override
+  String get fileVersionDownload => 'Copiar enlace de descarga';
+
+  @override
+  String get fileVersionEditNote => 'Editar nota';
+
+  @override
+  String fileVersionUploaded(int number) {
+    return 'Se subió v$number';
+  }
+
+  @override
+  String fileVersionMeta(String name, String date, String size) {
+    return '$name · $date · $size';
+  }
+
+  @override
+  String get fileLockCheckOut => 'Reservar';
+
+  @override
+  String get fileLockRelease => 'Liberar';
+
+  @override
+  String get fileLockBreak => 'Romper bloqueo';
+
+  @override
+  String fileLockedBy(String name, String time) {
+    return 'Reservado por $name hasta $time';
+  }
+
+  @override
+  String fileLockedByYou(String time) {
+    return 'Tienes este archivo reservado hasta $time';
+  }
+
+  @override
+  String fileLockHint(String board) {
+    return 'Al reservarlo, nadie más en este $board puede subir versiones nuevas hasta que lo liberes.';
+  }
+
+  @override
+  String activityFileVersionAdded(String actor, int number, String file) {
+    return '$actor subió v$number de $file';
+  }
+
+  @override
+  String activityFileVersionRestored(
+    String actor,
+    int from,
+    int number,
+    String file,
+  ) {
+    return '$actor restauró v$from de $file como v$number';
+  }
 }

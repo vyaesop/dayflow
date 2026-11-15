@@ -905,6 +905,9 @@ class AppFile {
     required this.url,
     required this.uploadedByName,
     required this.createdAt,
+    this.versionNumber = 1,
+    this.currentVersionId,
+    this.lock,
   });
 
   final String id;
@@ -918,11 +921,14 @@ class AppFile {
   final String uploadedByName;
   final DateTime createdAt;
 
-  String get sizeLabel {
-    if (sizeBytes < 1024) return '$sizeBytes B';
-    if (sizeBytes < 1024 * 1024) return '${(sizeBytes / 1024).toStringAsFixed(0)} KB';
-    return '${(sizeBytes / (1024 * 1024)).toStringAsFixed(1)} MB';
-  }
+  /// Current version number (1 for a file never revised).
+  final int versionNumber;
+  final String? currentVersionId;
+
+  /// Live check-out lock (the server reports expired locks as none).
+  final FileLock? lock;
+
+  String get sizeLabel => fileSizeLabel(sizeBytes);
 
   factory AppFile.fromJson(Map<String, dynamic> json) => AppFile(
         id: json['id'] as String,
@@ -933,6 +939,100 @@ class AppFile {
         url: resolveMediaUrl(json['url'] as String?) ?? '',
         uploadedByName: json['uploadedByName'] as String? ?? '',
         createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ?? DateTime.now(),
+        versionNumber: (json['versionNumber'] as num?)?.toInt() ?? 1,
+        currentVersionId: json['currentVersionId'] as String?,
+        lock: json['lock'] is Map<String, dynamic> ? FileLock.fromJson(json['lock'] as Map<String, dynamic>) : null,
+      );
+}
+
+String fileSizeLabel(int sizeBytes) {
+  if (sizeBytes < 1024) return '$sizeBytes B';
+  if (sizeBytes < 1024 * 1024) return '${(sizeBytes / 1024).toStringAsFixed(0)} KB';
+  return '${(sizeBytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+}
+
+/// A check-out lock on a file: one person is editing it until [expiresAt].
+class FileLock {
+  const FileLock({required this.userId, required this.userName, required this.lockedAt, required this.expiresAt});
+
+  final String userId;
+  final String userName;
+  final DateTime lockedAt;
+  final DateTime expiresAt;
+
+  factory FileLock.fromJson(Map<String, dynamic> json) => FileLock(
+        userId: json['userId'] as String,
+        userName: json['userName'] as String? ?? '',
+        lockedAt: DateTime.tryParse(json['lockedAt'] as String? ?? '') ?? DateTime.now(),
+        expiresAt: DateTime.tryParse(json['expiresAt'] as String? ?? '') ?? DateTime.now(),
+      );
+}
+
+/// One version of a file (GET /files/:id/versions).
+class FileVersion {
+  const FileVersion({
+    required this.id,
+    required this.fileId,
+    required this.versionNumber,
+    required this.fileName,
+    required this.sizeBytes,
+    required this.uploadedByName,
+    required this.isCurrent,
+    required this.url,
+    required this.createdAt,
+    this.uploadedByUserId,
+    this.changeNote,
+    this.restoredFromVersionNumber,
+    this.checksumSha256,
+  });
+
+  final String id;
+  final String fileId;
+  final int versionNumber;
+  final String fileName;
+  final int sizeBytes;
+  final String? uploadedByUserId;
+  final String uploadedByName;
+  final String? changeNote;
+  final int? restoredFromVersionNumber;
+  final String? checksumSha256;
+  final bool isCurrent;
+
+  /// Absolute URL of this version's bytes.
+  final String url;
+  final DateTime createdAt;
+
+  String get sizeLabel => fileSizeLabel(sizeBytes);
+
+  factory FileVersion.fromJson(Map<String, dynamic> json) => FileVersion(
+        id: json['id'] as String,
+        fileId: json['fileId'] as String? ?? '',
+        versionNumber: (json['versionNumber'] as num?)?.toInt() ?? 1,
+        fileName: json['fileName'] as String? ?? 'file',
+        sizeBytes: (json['sizeBytes'] as num?)?.toInt() ?? 0,
+        uploadedByUserId: json['uploadedByUserId'] as String?,
+        uploadedByName: json['uploadedByName'] as String? ?? '',
+        changeNote: json['changeNote'] as String?,
+        restoredFromVersionNumber: (json['restoredFromVersionNumber'] as num?)?.toInt(),
+        checksumSha256: json['checksumSha256'] as String?,
+        isCurrent: json['isCurrent'] as bool? ?? false,
+        url: resolveMediaUrl(json['url'] as String?) ?? '',
+        createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ?? DateTime.now(),
+      );
+}
+
+/// A file with its full version history, newest first.
+class FileHistory {
+  const FileHistory({required this.file, required this.versions});
+
+  final AppFile file;
+  final List<FileVersion> versions;
+
+  factory FileHistory.fromJson(Map<String, dynamic> json) => FileHistory(
+        file: AppFile.fromJson(json['file'] as Map<String, dynamic>),
+        versions: (json['versions'] as List<dynamic>? ?? const [])
+            .map((v) => FileVersion.fromJson(v as Map<String, dynamic>))
+            .toList(),
       );
 }
 
@@ -1048,6 +1148,9 @@ class ActivityEntry {
         'member_added' => 'added a member',
         'member_removed' => 'removed a member',
         'activity_undone' => 'undid a change',
+        'file_version_added' => 'uploaded v${payload['versionNumber'] ?? ''} of ${payload['fileName'] ?? 'a file'}',
+        'file_version_restored' =>
+          'restored v${payload['restoredFromVersionNumber'] ?? ''} of ${payload['fileName'] ?? 'a file'} as v${payload['versionNumber'] ?? ''}',
         _ => event.replaceAll('_', ' '),
       };
 

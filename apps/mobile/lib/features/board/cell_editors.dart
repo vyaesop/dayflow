@@ -10,6 +10,7 @@ import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
 import '../../ui/widgets/df_text_field.dart';
 import '../../l10n/l10n.dart';
+import '../item/file_versions_sheet.dart';
 import '../item/item_repository.dart';
 import 'column_types/column_type_definition.dart';
 import 'column_types/column_type_registry.dart';
@@ -1070,8 +1071,26 @@ class _FilesEditorState extends State<_FilesEditor> {
             for (final file in files)
               ListTile(
                 leading: _FileThumb(file: file),
-                title: Text(file.fileName, maxLines: 1, overflow: TextOverflow.ellipsis),
+                title: Row(children: [
+                  Flexible(child: Text(file.fileName, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                  if (file.lock != null) ...[
+                    const SizedBox(width: 4),
+                    const Icon(Icons.lock_rounded, size: 14, color: DfColors.accentAmber),
+                  ],
+                  const SizedBox(width: DfSpacing.xs),
+                  FileVersionBadge(number: file.versionNumber),
+                ]),
                 subtitle: Text(file.sizeLabel),
+                onTap: () => showFileVersionsSheet(
+                  context,
+                  file: file,
+                  repository: widget.files,
+                  canEdit: true,
+                  onChanged: () {
+                    widget.session.dirty = true;
+                    _load();
+                  },
+                ),
                 trailing: IconButton(
                   tooltip: context.l10n.commonRemove,
                   icon: const Icon(Icons.close_rounded, size: 18, color: DfColors.textTertiary),

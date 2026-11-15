@@ -6161,6 +6161,155 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Organisation default ({value})'**
   String settingsFollowOrg(String value);
+
+  /// No description provided for @fileVersionBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'v{number}'**
+  String fileVersionBadge(int number);
+
+  /// No description provided for @fileVersionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Version history'**
+  String get fileVersionsTitle;
+
+  /// No description provided for @fileVersionsOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Versions'**
+  String get fileVersionsOpen;
+
+  /// No description provided for @fileVersionUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload new version'**
+  String get fileVersionUpload;
+
+  /// No description provided for @fileVersionChangeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Change note'**
+  String get fileVersionChangeNote;
+
+  /// No description provided for @fileVersionChangeNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What changed in this version?'**
+  String get fileVersionChangeNoteHint;
+
+  /// No description provided for @fileVersionCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get fileVersionCurrent;
+
+  /// No description provided for @fileVersionRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get fileVersionRestore;
+
+  /// No description provided for @fileVersionRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored v{number} as the current version'**
+  String fileVersionRestored(int number);
+
+  /// No description provided for @fileVersionRestoredFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored from v{number}'**
+  String fileVersionRestoredFrom(int number);
+
+  /// No description provided for @fileVersionDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete version'**
+  String get fileVersionDelete;
+
+  /// No description provided for @fileVersionDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete v{number}? This can\'t be undone.'**
+  String fileVersionDeleteConfirm(int number);
+
+  /// No description provided for @fileVersionDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy download link'**
+  String get fileVersionDownload;
+
+  /// No description provided for @fileVersionEditNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit note'**
+  String get fileVersionEditNote;
+
+  /// No description provided for @fileVersionUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploaded v{number}'**
+  String fileVersionUploaded(int number);
+
+  /// No description provided for @fileVersionMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {date} · {size}'**
+  String fileVersionMeta(String name, String date, String size);
+
+  /// No description provided for @fileLockCheckOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Check out'**
+  String get fileLockCheckOut;
+
+  /// No description provided for @fileLockRelease.
+  ///
+  /// In en, this message translates to:
+  /// **'Release'**
+  String get fileLockRelease;
+
+  /// No description provided for @fileLockBreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Break lock'**
+  String get fileLockBreak;
+
+  /// No description provided for @fileLockedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked out by {name} until {time}'**
+  String fileLockedBy(String name, String time);
+
+  /// No description provided for @fileLockedByYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You have this file checked out until {time}'**
+  String fileLockedByYou(String time);
+
+  /// Nouns come from the organisation terminology (context.term).
+  ///
+  /// In en, this message translates to:
+  /// **'Checking out stops others on this {board} from uploading new versions until you release it.'**
+  String fileLockHint(String board);
+
+  /// No description provided for @activityFileVersionAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} uploaded v{number} of {file}'**
+  String activityFileVersionAdded(String actor, int number, String file);
+
+  /// No description provided for @activityFileVersionRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} restored v{from} of {file} as v{number}'**
+  String activityFileVersionRestored(
+    String actor,
+    int from,
+    int number,
+    String file,
+  );
 }
 
 class _AppLocalizationsDelegate

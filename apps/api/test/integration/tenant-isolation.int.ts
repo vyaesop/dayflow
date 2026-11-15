@@ -22,6 +22,7 @@ const EXCLUDED: Record<string, string> = {
   // Unguessable-id URLs so image widgets can load without a bearer token
   // (documented in files.service.ts); access control is the 122-bit id.
   'GET /v1/files/{id}/content': 'capability URL by design',
+  'GET /v1/files/{id}/versions/{versionId}/content': 'capability URL by design (version id + file id)',
   // Public invite landing page keyed by a secret token, not a tenant id.
   'GET /invite/{token}': 'public page keyed by a secret token',
 };

@@ -14,7 +14,8 @@ import { randomUUID } from 'node:crypto';
 import type { Readable } from 'node:stream';
 import { Database, DRIZZLE, type Executor } from '../../db/db.module';
 import { itemIsLive } from '../../db/live';
-import { boards, columns, columnValues, files, items, updates, userProfiles } from '../../db/schema';
+import { alias } from 'drizzle-orm/pg-core';
+import { boards, columns, columnValues, files, fileVersions, items, updates, userProfiles } from '../../db/schema';
 import type { AuthContext } from '../../common/auth-context';
 import type { Env } from '../../config/env';
 import { BoardAccessService } from '../access/board-access.service';
@@ -28,6 +29,7 @@ import {
   verifyDirectUpload,
 } from './files.policy';
 import { objectKey, STORAGE_DRIVER, type PresignedUpload, type StorageDriver } from './storage/storage-driver';
+import { isLockActive, sha256Hex, sha256OfStream } from './file-versions.logic';
 
 export { MAX_UPLOAD_BYTES } from './files.policy';
 
@@ -44,6 +46,11 @@ export interface FilePayload {
   url: string;
   uploadedByName: string;
   createdAt: string;
+  /** Current version number (1 for a file never revised). */
+  versionNumber: number;
+  currentVersionId: string | null;
+  /** Live check-out lock, or null (expired locks are reported as null). */
+  lock: { userId: string; userName: string; lockedAt: string; expiresAt: string } | null;
 }
 
 export interface UploadTarget {
@@ -64,7 +71,7 @@ export interface DirectUploadTicket extends PresignedUpload {
 }
 
 /** Claims carried by a direct-upload token between "presign" and "finalize". */
-interface UploadTokenPayload {
+export interface UploadTokenPayload {
   typ: 'upload';
   sub: string;
   acc: string;
@@ -76,9 +83,11 @@ interface UploadTokenPayload {
   itemId?: string;
   updateId?: string;
   columnId?: string;
+  /** Declared SHA-256 (hex), checked against the bytes on finalize. */
+  sum?: string;
 }
 
-interface ResolvedTarget {
+export interface ResolvedTarget {
   boardId: string | null;
   itemId: string | null;
   updateId: string | null;
@@ -141,6 +150,7 @@ export class FilesService {
       fileName: file.originalname || 'file',
       mimeType,
       sizeBytes: file.size,
+      checksumSha256: sha256Hex(file.buffer),
     });
   }
 
@@ -156,7 +166,7 @@ export class FilesService {
    */
   async createDirectUpload(
     auth: AuthContext,
-    request: UploadTarget & { fileName: string; mimeType: string; sizeBytes: number },
+    request: UploadTarget & { fileName: string; mimeType: string; sizeBytes: number; sha256?: string },
   ): Promise<DirectUploadTicket> {
     if (!this.directUploads) throw new NotFoundException('Direct uploads are not enabled on this server');
     if (request.sizeBytes <= 0) throw new BadRequestException('The file is empty');
@@ -181,6 +191,7 @@ export class FilesService {
       itemId: request.itemId,
       updateId: request.updateId,
       columnId: request.columnId,
+      sum: request.sha256?.toLowerCase(),
     };
     // A little longer than the PUT URL so a slow upload can still be finalized.
     const uploadToken = await this.jwt.signAsync(claims, { expiresIn: this.presignTtlSec + 600 });
@@ -206,12 +217,7 @@ export class FilesService {
     const [existing] = await this.db.select().from(files).where(eq(files.id, claims.fid)).limit(1);
     if (existing) return this.present(existing, await this.uploaderName(auth.userId));
 
-    const stored = await this.storage.stat(claims.key);
-    const problem = verifyDirectUpload({ sizeBytes: claims.size, mimeType: claims.mime }, stored);
-    if (problem) {
-      if (stored) await this.storage.delete(claims.key);
-      throw new BadRequestException(problem);
-    }
+    const { checksumSha256, sizeBytes } = await this.verifyStaged(claims);
 
     const resolved = await this.resolveTarget(auth, claims);
     const storageKey = this.finalKey(auth.accountId, claims.fid, claims.name);
@@ -221,40 +227,73 @@ export class FilesService {
       storageKey,
       fileName: claims.name || 'file',
       mimeType: claims.mime,
-      sizeBytes: stored!.sizeBytes,
+      sizeBytes,
+      checksumSha256,
     });
+  }
+
+  /**
+   * Checks a staged direct upload against its claims (size, type, and the
+   * declared SHA-256 when one was given) and hashes it. Rejected bytes are
+   * discarded. Shared with new-version direct uploads.
+   */
+  async verifyStaged(claims: { key: string; size: number; mime: string; sum?: string }): Promise<{ checksumSha256: string; sizeBytes: number }> {
+    const stored = await this.storage.stat(claims.key);
+    const problem = verifyDirectUpload({ sizeBytes: claims.size, mimeType: claims.mime }, stored);
+    if (problem) {
+      if (stored) await this.storage.delete(claims.key);
+      throw new BadRequestException(problem);
+    }
+    const stream = await this.storage.read(claims.key);
+    if (!stream) throw new BadRequestException('Upload not found — PUT the file to the upload URL before finalizing');
+    const hashed = await sha256OfStream(stream);
+    if (claims.sum && claims.sum !== hashed.sha256) {
+      await this.storage.delete(claims.key);
+      throw new BadRequestException('The uploaded bytes do not match the declared SHA-256 checksum');
+    }
+    return { checksumSha256: hashed.sha256, sizeBytes: stored!.sizeBytes };
   }
 
   /** Files attached to many updates at once, for update payloads. */
   async listForUpdates(updateIds: string[]): Promise<Map<string, FilePayload[]>> {
     const out = new Map<string, FilePayload[]>();
     if (updateIds.length === 0) return out;
+    const locker = alias(userProfiles, 'locker');
     const rows = await this.db
-      .select({ file: files, uploaderName: userProfiles.fullName })
+      .select({ file: files, uploaderName: userProfiles.fullName, lockerName: locker.fullName })
       .from(files)
       .leftJoin(userProfiles, eq(files.uploadedByUserId, userProfiles.userId))
+      .leftJoin(locker, eq(files.lockedByUserId, locker.userId))
       .where(inArray(files.updateId, updateIds))
       .orderBy(desc(files.createdAt));
     for (const r of rows) {
       const list = out.get(r.file.updateId!) ?? [];
-      list.push(this.present(r.file, r.uploaderName ?? ''));
+      list.push(this.present(r.file, r.uploaderName ?? '', r.lockerName ?? ''));
       out.set(r.file.updateId!, list);
     }
     return out;
   }
 
   async listForItem(auth: AuthContext, itemId: string): Promise<FilePayload[]> {
+    const locker = alias(userProfiles, 'locker');
     const rows = await this.db
       .select({
         file: files,
         uploaderName: userProfiles.fullName,
+        lockerName: locker.fullName,
       })
       .from(files)
       .innerJoin(boards, eq(files.boardId, boards.id))
       .leftJoin(userProfiles, eq(files.uploadedByUserId, userProfiles.userId))
+      .leftJoin(locker, eq(files.lockedByUserId, locker.userId))
       .where(and(eq(files.itemId, itemId), eq(boards.accountId, auth.accountId), this.boardAccess.visibleTo(auth)))
       .orderBy(desc(files.createdAt));
-    return rows.map((r) => this.present(r.file, r.uploaderName ?? ''));
+    // Documents in a Files column the caller may not see are hidden with the column.
+    const boardId = rows[0]?.file.boardId;
+    const hidden = boardId && rows.some((r) => r.file.columnId) ? await this.boardAccess.hiddenColumnIds(auth, boardId) : new Set<string>();
+    return rows
+      .filter((r) => !r.file.columnId || !hidden.has(r.file.columnId))
+      .map((r) => this.present(r.file, r.uploaderName ?? '', r.lockerName ?? ''));
   }
 
   async remove(auth: AuthContext, fileId: string): Promise<{ ok: true }> {
@@ -276,6 +315,11 @@ export class FilesService {
     }
 
     const boardId = row.boardId;
+    const versionKeys = await this.db
+      .selectDistinct({ key: fileVersions.storageKey })
+      .from(fileVersions)
+      .where(eq(fileVersions.fileId, fileId));
+    const keys = [...new Set([row.storageKey, ...versionKeys.map((v) => v.key)])];
     await this.events.transaction(async (tx) => {
       await tx.delete(files).where(eq(files.id, fileId));
       if (!boardId) return;
@@ -287,10 +331,12 @@ export class FilesService {
         payload: { fileId, itemId: row.itemId, updateId: row.updateId, columnId: row.columnId },
       });
     });
-    // The row is gone either way; a failed blob delete only leaves an orphan.
-    await this.storage.delete(row.storageKey).catch((err: unknown) => {
-      this.logger.warn(`Could not delete stored object for file ${fileId}: ${String(err)}`);
-    });
+    // The rows are gone either way (versions cascade); a failed blob delete only leaves an orphan.
+    for (const key of keys) {
+      await this.storage.delete(key).catch((err: unknown) => {
+        this.logger.warn(`Could not delete stored object ${key} of file ${fileId}: ${String(err)}`);
+      });
+    }
     return { ok: true };
   }
 
@@ -313,7 +359,7 @@ export class FilesService {
    * the caller may write there. No target at all → a profile asset (avatar),
    * stored account-less.
    */
-  private async resolveTarget(auth: AuthContext, target: UploadTarget): Promise<ResolvedTarget> {
+  async resolveTarget(auth: AuthContext, target: UploadTarget): Promise<ResolvedTarget> {
     let boardId: string | null = null;
     let itemId: string | null = null;
     let updateId: string | null = null;
@@ -397,9 +443,10 @@ export class FilesService {
   private async insertRow(
     auth: AuthContext,
     target: ResolvedTarget,
-    meta: { id: string; storageKey: string; fileName: string; mimeType: string; sizeBytes: number },
+    meta: { id: string; storageKey: string; fileName: string; mimeType: string; sizeBytes: number; checksumSha256: string },
   ): Promise<FilePayload> {
     let row: typeof files.$inferSelect;
+    const versionId = randomUUID();
     try {
       row = await this.events.transaction(async (tx) => {
         const [inserted] = await tx
@@ -415,8 +462,21 @@ export class FilesService {
             fileName: meta.fileName,
             mimeType: meta.mimeType,
             sizeBytes: meta.sizeBytes,
+            currentVersionId: versionId,
+            currentVersionNumber: 1,
           })
           .returning();
+        await tx.insert(fileVersions).values({
+          id: versionId,
+          fileId: inserted.id,
+          versionNumber: 1,
+          storageKey: meta.storageKey,
+          fileName: meta.fileName,
+          mimeType: meta.mimeType,
+          sizeBytes: meta.sizeBytes,
+          checksumSha256: meta.checksumSha256,
+          uploadedByUserId: auth.userId,
+        });
         const { boardId, itemId, updateId, columnId } = target;
         if (boardId) {
           if (columnId && itemId) await this.syncFilesCell(tx, auth, boardId, itemId, columnId);
@@ -438,7 +498,7 @@ export class FilesService {
     return this.present(row, await this.uploaderName(auth.userId));
   }
 
-  private async uploaderName(userId: string): Promise<string> {
+  async uploaderName(userId: string): Promise<string> {
     const [profile] = await this.db
       .select({ fullName: userProfiles.fullName })
       .from(userProfiles)
@@ -495,16 +555,24 @@ export class FilesService {
     });
   }
 
-  private present(row: typeof files.$inferSelect, uploadedByName: string): FilePayload {
+  present(row: typeof files.$inferSelect, uploadedByName: string, lockedByName = ''): FilePayload {
+    const n = row.currentVersionNumber ?? 1;
     return {
       id: row.id,
       fileName: row.fileName,
       mimeType: row.mimeType,
       sizeBytes: row.sizeBytes,
       isImage: row.mimeType.startsWith('image/') || IMAGE_EXT.has(extname(row.fileName).toLowerCase()),
-      url: `/v1/files/${row.id}/content`,
+      // The stable URL serves the current version; `?v=` keeps caches from serving an older one.
+      url: n > 1 ? `/v1/files/${row.id}/content?v=${n}` : `/v1/files/${row.id}/content`,
       uploadedByName,
       createdAt: row.createdAt.toISOString(),
+      versionNumber: n,
+      currentVersionId: row.currentVersionId ?? null,
+      lock:
+        row.lockedByUserId && isLockActive(row)
+          ? { userId: row.lockedByUserId, userName: lockedByName, lockedAt: row.lockedAt!.toISOString(), expiresAt: row.lockExpiresAt!.toISOString() }
+          : null,
     };
   }
 }

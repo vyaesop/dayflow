@@ -1,13 +1,15 @@
 import { Logger, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Env } from '../../config/env';
+import { FileVersionsController } from './file-versions.controller';
+import { FileVersionsService } from './file-versions.service';
 import { FilesController } from './files.controller';
 import { FilesService } from './files.service';
 import { createStorageDriver } from './storage/storage.factory';
 import { STORAGE_DRIVER, type StorageDriver } from './storage/storage-driver';
 
 @Module({
-  controllers: [FilesController],
+  controllers: [FilesController, FileVersionsController],
   providers: [
     {
       provide: STORAGE_DRIVER,
@@ -30,7 +32,8 @@ import { STORAGE_DRIVER, type StorageDriver } from './storage/storage-driver';
       },
     },
     FilesService,
+    FileVersionsService,
   ],
-  exports: [FilesService, STORAGE_DRIVER],
+  exports: [FilesService, FileVersionsService, STORAGE_DRIVER],
 })
 export class FilesModule {}

@@ -114,7 +114,7 @@ export class AutomationEngine implements OnModuleInit {
   onModuleInit(): void {
     this.events.subscribe(
       'automations.dispatch',
-      ['item.created', 'cell.changed', 'item.moved', 'item.deleted', 'update.created'],
+      ['item.created', 'cell.changed', 'item.moved', 'item.deleted', 'update.created', 'file.version_added', 'file.version_restored'],
       (event) => this.dispatch(event),
       { maxAttempts: 8, when: (e) => e.boardId !== null },
     );

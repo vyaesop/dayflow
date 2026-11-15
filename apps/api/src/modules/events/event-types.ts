@@ -76,6 +76,10 @@ export interface DomainEventPayloads {
 
   'file.added': { fileId: string; itemId: string | null; updateId: string | null; columnId: string | null; fileName: string };
   'file.removed': { fileId: string; itemId: string | null; updateId: string | null; columnId: string | null };
+  /** A new version of a file was uploaded (docs/api/file-versions.md). */
+  'file.version_added': FileVersionEventPayload;
+  /** An older version was restored — as a new version `versionNumber`, copied from `restoredFromVersionNumber`. */
+  'file.version_restored': FileVersionEventPayload & { restoredFromVersionNumber: number };
 
   'automation.changed': {
     automationId: string;
@@ -110,6 +114,18 @@ export interface DomainEventPayloads {
   'account.import_started': { importId: string; source: string; fileName: string; boardId: string | null };
   'account.import_finished': { importId: string; boardId: string | null; status: string; createdItems: number; errorCount: number };
   'account.export_requested': { exportId: string; boardId: string; format: string };
+}
+
+export interface FileVersionEventPayload {
+  fileId: string;
+  versionId: string;
+  versionNumber: number;
+  itemId: string | null;
+  updateId: string | null;
+  columnId: string | null;
+  fileName: string;
+  sizeBytes: number;
+  changeNote: string | null;
 }
 
 export type DomainEventType = keyof DomainEventPayloads;

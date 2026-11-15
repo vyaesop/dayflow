@@ -95,5 +95,7 @@ export const activityEvent = pgEnum('activity_event', [
   'board_restored',
   'column_moved',
   'activity_undone',
+  'file_version_added',
+  'file_version_restored',
 ]);
 export const useFor = pgEnum('use_for', ['work', 'personal', 'school']);

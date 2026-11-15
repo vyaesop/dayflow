@@ -18,6 +18,7 @@ import '../activity/activity_text.dart';
 import '../board/board_controller.dart';
 import '../board/cell_editors.dart';
 import '../members/members_providers.dart';
+import 'file_versions_sheet.dart';
 import 'item_repository.dart';
 import 'rich_composer.dart';
 import 'update_card.dart';
@@ -612,6 +613,16 @@ class _FilesTabState extends ConsumerState<_FilesTab> {
                     final file = files[index];
                     return _FileTile(
                       file: file,
+                      onOpen: () => showFileVersionsSheet(
+                        context,
+                        file: file,
+                        repository: ref.read(itemRepositoryProvider),
+                        canEdit: canEdit,
+                        onChanged: () {
+                          ref.invalidate(itemFilesProvider(widget.item.id));
+                          widget.onChanged();
+                        },
+                      ),
                       onDelete: !canEdit
                           ? null
                           : () async {
@@ -654,10 +665,13 @@ class _FilesTabState extends ConsumerState<_FilesTab> {
 }
 
 class _FileTile extends StatelessWidget {
-  const _FileTile({required this.file, required this.onDelete});
+  const _FileTile({required this.file, required this.onDelete, this.onOpen});
 
   final AppFile file;
   final VoidCallback? onDelete;
+
+  /// Opens the version history.
+  final VoidCallback? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -665,6 +679,7 @@ class _FileTile extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return DfCard(
       padding: EdgeInsets.zero,
+      onTap: onOpen,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
           child: ClipRRect(
@@ -692,7 +707,19 @@ class _FileTile extends StatelessWidget {
           child: Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(file.fileName, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.titleSmall),
+                Row(children: [
+                  Flexible(
+                    child: Text(file.fileName, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.titleSmall),
+                  ),
+                  if (file.lock != null) ...[
+                    const SizedBox(width: 2),
+                    const Icon(Icons.lock_rounded, size: 12, color: DfColors.accentAmber),
+                  ],
+                  if (file.versionNumber > 1) ...[
+                    const SizedBox(width: 4),
+                    FileVersionBadge(number: file.versionNumber),
+                  ],
+                ]),
                 Text('${file.sizeLabel} · ${file.uploadedByName}',
                     maxLines: 1, overflow: TextOverflow.ellipsis, style: text.labelSmall),
               ]),

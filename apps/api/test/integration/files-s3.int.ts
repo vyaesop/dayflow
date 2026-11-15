@@ -4,6 +4,7 @@
  * through the real AWS SDK — uploads, presigned redirects, direct uploads.
  */
 import { HeadObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { createHash } from 'node:crypto';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -192,5 +193,53 @@ describe('files on the S3 storage driver', () => {
     expect((await callAt(api.url, alice.accessToken, 'DELETE', `/v1/files/${up.body.id}`)).status).toBe(200);
     expect(await head(key)).toBeNull();
     expect((await fetch(`${api.url}${up.body.url}`, { redirect: 'manual' })).status).toBe(404);
+  });
+  it('keeps every version in the bucket: multipart and direct (checksum-verified) new versions, presigned per-version downloads', async () => {
+    const v1 = Buffer.from('%PDF-1.4 zoning report v1');
+    const v2 = Buffer.from('%PDF-1.4 zoning report v2');
+    const v3 = Buffer.from('%PDF-1.4 zoning report v3 (direct)');
+    const up = await uploadMultipart(api.url, alice.accessToken, '/v1/files', { name: 'report.pdf', type: 'application/pdf', bytes: v1 }, { itemId });
+    expect(up.status).toBe(201);
+    const fileId = up.body.id as string;
+
+    const second = await uploadMultipart(api.url, alice.accessToken, `/v1/files/${fileId}/versions`, { name: 'report.pdf', type: 'application/pdf', bytes: v2 }, { changeNote: 'Staff edits' });
+    expect(second.status).toBe(201);
+    const v2Row = second.body.versions[0];
+    expect(await head(`${PREFIX}/${alice.accountId}/${fileId}/v/${v2Row.id}.pdf`)).toMatchObject({ size: v2.length });
+
+    // Direct upload of v3: a wrong declared checksum is refused and discarded, the right one accepted.
+    const sha = (b: Buffer) => createHash('sha256').update(b).digest('hex');
+    const bad = await callAt(api.url, alice.accessToken, 'POST', `/v1/files/${fileId}/versions/uploads`, {
+      fileName: 'report.pdf', mimeType: 'application/pdf', sizeBytes: v3.length, sha256: sha(v1),
+    });
+    expect(bad.status).toBe(201);
+    await fetch(bad.body.url, { method: 'PUT', headers: bad.body.headers, body: v3 });
+    const refused = await callAt(api.url, alice.accessToken, 'POST', `/v1/files/${fileId}/versions/uploads/finalize`, { uploadToken: bad.body.uploadToken });
+    expect(refused.status).toBe(400);
+    expect(refused.body.message).toMatch(/SHA-256/);
+
+    const ticket = await callAt(api.url, alice.accessToken, 'POST', `/v1/files/${fileId}/versions/uploads`, {
+      fileName: 'report.pdf', mimeType: 'application/pdf', sizeBytes: v3.length, sha256: sha(v3), changeNote: 'Commission draft',
+    });
+    await fetch(ticket.body.url, { method: 'PUT', headers: ticket.body.headers, body: v3 });
+    const done = await callAt(api.url, alice.accessToken, 'POST', `/v1/files/${fileId}/versions/uploads/finalize`, { uploadToken: ticket.body.uploadToken });
+    expect(done.status).toBe(201);
+    expect(done.body.file.versionNumber).toBe(3);
+    expect(done.body.versions[0]).toMatchObject({ versionNumber: 3, checksumSha256: sha(v3), changeNote: 'Commission draft' });
+    const again = await callAt(api.url, alice.accessToken, 'POST', `/v1/files/${fileId}/versions/uploads/finalize`, { uploadToken: ticket.body.uploadToken });
+    expect(again.body.versions).toHaveLength(3);
+
+    // v1 is still downloadable through a presigned redirect with the serving policy.
+    const v1Row = done.body.versions[2];
+    const redirect = await fetch(`${api.url}${v1Row.url}`, { redirect: 'manual' });
+    expect(redirect.status).toBe(302);
+    const bytes = await fetch(redirect.headers.get('location')!);
+    expect(bytes.headers.get('content-disposition')).toBe('attachment; filename="report.pdf"');
+    expect(Buffer.from(await bytes.arrayBuffer()).equals(v1)).toBe(true);
+
+    // Deleting the file deletes every version's object.
+    expect((await callAt(api.url, alice.accessToken, 'DELETE', `/v1/files/${fileId}`)).status).toBe(200);
+    expect(await head(`${PREFIX}/${alice.accountId}/${fileId}.pdf`)).toBeNull();
+    expect(await head(`${PREFIX}/${alice.accountId}/${fileId}/v/${v2Row.id}.pdf`)).toBeNull();
   });
 });
