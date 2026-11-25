@@ -424,7 +424,7 @@ Who runs jobs:
 | --- | --- |
 | Long-running API (`npm run dev` / `start`) | In-process worker loop, woken by NOTIFY. `JOBS_WORKER=off` disables it. |
 | Dedicated worker | `npm run worker` (`src/worker.ts`; `start:worker` after a build) — same handlers, no HTTP. |
-| Vercel / serverless | Vercel Cron calls `GET /v1/internal/jobs/drain` every minute with `Authorization: Bearer $CRON_SECRET` (POST works for other schedulers). Each call drains for up to ~20s. Per-minute crons need a Vercel Pro plan; on Hobby, change the schedule in `vercel.json` to daily or drive the endpoint from an external scheduler. |
+| Vercel / serverless | Vercel Cron calls `GET /v1/internal/jobs/drain` once a day (`vercel.json`) with `Authorization: Bearer $CRON_SECRET`; each call drains for up to ~20s. Daily is the most Vercel Hobby allows (anything more frequent fails the deploy), so on Hobby notification emails, reminders and webhooks can wait up to a day. For timely delivery, on Vercel Pro set the schedule to `* * * * *`, or call the endpoint every minute from an external scheduler (`POST` works too), or run the API on a long-running host with the `worker` process (see `DEPLOY.md`). |
 
 **Notification email** is a job (`notifications.email`, one per notification,
 6 attempts): the in-app notification row and its job are written in the
