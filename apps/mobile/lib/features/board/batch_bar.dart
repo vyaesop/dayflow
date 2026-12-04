@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/widgets/df_avatar.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
@@ -172,7 +173,7 @@ class _PeoplePickerSheetState extends State<_PeoplePickerSheet> {
           if (widget.members.isEmpty && !widget.includeMe)
             Padding(
               padding: const EdgeInsets.all(DfSpacing.md),
-              child: Text(l10n.boardPeoplePickerEmpty),
+              child: Text(l10n.boardPeoplePickerEmpty(context.term.board.one, context.term.board.oneCap)),
             ),
           for (final member in widget.members)
             CheckboxListTile(

@@ -24,8 +24,10 @@ class SubitemToggleChip extends StatelessWidget {
   final VoidCallback onTap;
 
   /// Label text, shared with tests. English unless [l10n] is given.
-  static String label(int count, int done, [AppLocalizations? l10n]) =>
-      (l10n ?? lookupAppLocalizations(const Locale('en'))).boardSubitemToggle(count, done);
+  static String label(int count, int done, [AppLocalizations? l10n]) {
+    final strings = l10n ?? lookupAppLocalizations(const Locale('en'));
+    return strings.boardSubitemToggle(count, done, strings.term.subitem.one, strings.term.subitem.many);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -237,7 +239,7 @@ class SubitemRows extends StatelessWidget {
                 if (canEdit)
                   IconButton(
                     visualDensity: VisualDensity.compact,
-                    tooltip: context.l10n.boardSubitemOptions,
+                    tooltip: context.l10n.boardSubitemOptions(context.term.subitem.one, context.term.subitem.oneCap),
                     icon: const Icon(Icons.more_horiz_rounded, size: 18, color: DfColors.textTertiary),
                     onPressed: () => onMenu(sub),
                   ),

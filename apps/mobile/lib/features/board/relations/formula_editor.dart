@@ -11,6 +11,7 @@ import '../../../core/api/api_errors.dart';
 import '../../../core/models/models.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../l10n/l10n.dart';
+import '../../../l10n/terminology.dart';
 import '../../../ui/widgets/df_button.dart';
 import 'relations_api.dart';
 
@@ -315,7 +316,7 @@ class _FormulaEditorState extends State<FormulaEditor> {
         ),
         SwitchListTile.adaptive(
           title: Text(l10n.colSettingsShowFooterSummary),
-          subtitle: Text(l10n.colSettingsFooterHintFormula),
+          subtitle: Text(l10n.colSettingsFooterHintFormula(context.term.group.one, context.term.group.oneCap)),
           value: _showFooter,
           onChanged: (v) => setState(() => _showFooter = v),
         ),

@@ -250,16 +250,16 @@ void main() {
 
       final viewOnly = _board(mode: 'view_only', canEdit: false, structure: false, create: false, all: false);
       expect(viewOnly.canEditItem(viewOnly.findItem('i1')!), isFalse);
-      expect(boardEditRefusal(_en, viewOnly, viewOnly.findItem('i1')!, viewOnly.columns[1]), _en.errBoardViewOnly);
+      expect(boardEditRefusal(_en, viewOnly, viewOnly.findItem('i1')!, viewOnly.columns[1]), _en.errBoardViewOnly(_en.term.board.one, _en.term.board.oneCap));
     });
 
     test('banner text per mode; nothing for owners', () {
       expect(boardPermissionNotice(_en, _board()), isNull);
-      expect(boardPermissionNotice(_en, _board(mode: 'edit_content', structure: false)), _en.permBannerContent);
+      expect(boardPermissionNotice(_en, _board(mode: 'edit_content', structure: false)), _en.permBannerContent(_en.term.item.many, _en.term.item.manyCap, _en.term.group.many, _en.term.group.manyCap));
       expect(boardPermissionNotice(_en, _board(mode: 'edit_assigned_rows', all: false, create: false)), _en.permBannerAssigned);
       expect(
         boardPermissionNotice(_en, _board(mode: 'view_only', canEdit: false, structure: false, create: false, all: false)),
-        _en.permBannerViewOnly,
+        _en.permBannerViewOnly(_en.term.board.one, _en.term.board.oneCap),
       );
       expect(boardPermissionNotice(_en, _board(mode: 'view_only', canManage: true)), isNull);
     });
@@ -292,7 +292,7 @@ void main() {
         expect(find.text('Design review'), findsOneWidget);
         expect(find.text('Working on it'), findsOneWidget);
         expect(find.text(_en.linksTypeRelates), findsOneWidget);
-        expect(find.text(_en.linksRestricted), findsOneWidget);
+        expect(find.text(_en.linksRestricted(_en.term.item.one, _en.term.item.oneCap)), findsOneWidget);
         expect(find.text(_en.linksTypeChildren), findsOneWidget);
         expect(find.text(_en.linksChildProgress(1, 2)), findsOneWidget);
 
@@ -356,7 +356,7 @@ void main() {
         for (final mode in boardPermissionModes) {
           expect(find.byKey(ValueKey('perm-mode-$mode')), findsOneWidget);
         }
-        expect(find.text(_en.permModeViewOnlyBody), findsOneWidget);
+        expect(find.text(_en.permModeViewOnlyBody(_en.term.update.many, _en.term.update.manyCap)), findsOneWidget);
         expect(find.byKey(const ValueKey('perm-assigned-column')), findsNothing);
 
         await tester.tap(find.byKey(const ValueKey('perm-mode-edit_assigned_rows')));
@@ -401,7 +401,7 @@ void main() {
 
         await pumpBoard(_board(mode: 'view_only', canEdit: false, structure: false, create: false, all: false));
         expect(addItem, findsNothing);
-        expect(find.text(_en.permBannerViewOnly), findsOneWidget);
+        expect(find.text(_en.permBannerViewOnly(_en.term.board.one, _en.term.board.oneCap)), findsOneWidget);
 
         await pumpBoard(_board(mode: 'edit_assigned_rows', structure: false, create: false, all: false, teamIds: ['t1']));
         expect(addItem, findsNothing);

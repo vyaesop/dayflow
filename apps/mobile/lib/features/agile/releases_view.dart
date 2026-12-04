@@ -58,7 +58,7 @@ class ReleasesView extends ConsumerWidget {
             context: context,
             builder: (context) => AlertDialog(
               title: Text(l10n.agileDeleteReleaseTitle(r.name)),
-              content: Text(l10n.agileDeleteReleaseBody),
+              content: Text(l10n.agileDeleteReleaseBody(context.term.item.many, context.term.item.manyCap)),
               actions: [
                 TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.commonCancel)),
                 FilledButton(
@@ -325,12 +325,12 @@ class _UnresolvedItemsDialogState extends State<UnresolvedItemsDialog> {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     return AlertDialog(
-      title: Text(l10n.agileUnresolvedTitle(widget.items.length)),
+      title: Text(l10n.agileUnresolvedTitle(widget.items.length, context.term.item.one, context.term.item.many)),
       content: SizedBox(
         width: 440,
         child: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(l10n.agileUnresolvedBody(widget.release.name), style: text.bodyMedium),
+            Text(l10n.agileUnresolvedBody(widget.release.name, context.term.item.many, context.term.item.manyCap), style: text.bodyMedium),
             const SizedBox(height: DfSpacing.xs),
             for (final i in widget.items.take(8))
               Padding(

@@ -83,7 +83,7 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
   void _reloadBoard(ItemDetail item) => ref.invalidate(boardControllerProvider(item.boardId));
 
   Future<void> _rename(ItemDetail item) async {
-    final name = await promptForText(context, title: context.l10n.itemRenameTitle, initial: item.name);
+    final name = await promptForText(context, title: context.l10n.itemRenameTitle(context.term.item.one, context.term.item.oneCap), initial: item.name);
     if (name == null || name.isEmpty || name == item.name) return;
     try {
       await ref.read(boardRepositoryProvider).renameItem(item.id, name);
@@ -113,7 +113,7 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.itemDeleteTitle(item.name), style: Theme.of(dialogContext).textTheme.titleMedium),
         content: Text(
-          l10n.itemDeleteBody(item.subitems.length),
+          l10n.itemDeleteBody(item.subitems.length, context.term.subitem.one, context.term.subitem.many),
           style: Theme.of(dialogContext).textTheme.bodyMedium,
         ),
         actions: [
@@ -170,7 +170,7 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
           centerTitle: false,
           titleSpacing: 0,
           title: item == null
-              ? Text(l10n.itemTitleFallback)
+              ? Text(l10n.itemTitleFallback(context.term.item.one, context.term.item.oneCap))
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -184,7 +184,7 @@ class _ItemDetailScreenState extends ConsumerState<ItemDetailScreen> {
               if (!_embedded)
                 IconButton(
                   icon: const Icon(Icons.dashboard_outlined),
-                  tooltip: l10n.itemOpenBoard,
+                  tooltip: l10n.itemOpenBoard(context.term.board.one, context.term.board.oneCap),
                   onPressed: () => context.pushReplacement('/boards/${item.boardId}'),
                 ),
               if (item.canEdit)
@@ -273,7 +273,7 @@ class _ParentBreadcrumb extends StatelessWidget {
             const SizedBox(width: DfSpacing.xs),
             Expanded(
               child: Text(
-                context.l10n.itemInParent(item.parentName ?? context.l10n.itemParentFallback),
+                context.l10n.itemInParent(item.parentName ?? context.l10n.itemParentFallback(context.term.item.one, context.term.item.oneCap)),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: text.labelMedium?.copyWith(color: DfColors.primary),
@@ -526,7 +526,7 @@ class _UpdatesTabState extends ConsumerState<_UpdatesTab> {
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
                     const Icon(Icons.forum_outlined, size: 32, color: DfColors.textTertiary),
                     const SizedBox(height: DfSpacing.xs),
-                    Text(l10n.itemUpdatesEmptyTitle, style: text.titleMedium),
+                    Text(l10n.itemUpdatesEmptyTitle(context.term.update.one, context.term.update.oneCap, context.term.item.one, context.term.item.oneCap), style: text.titleMedium),
                     const SizedBox(height: DfSpacing.xxs),
                     Text(
                       l10n.itemUpdatesEmptyBody,
@@ -572,7 +572,7 @@ class _UpdatesTabState extends ConsumerState<_UpdatesTab> {
           top: false,
           child: RichComposer(
             focusNode: _composerFocus,
-            hintText: _replyTo == null ? l10n.itemWriteUpdateHint : l10n.itemWriteReplyHint,
+            hintText: _replyTo == null ? l10n.itemWriteUpdateHint(context.term.update.one, context.term.update.oneCap) : l10n.itemWriteReplyHint,
             replyingTo: _replyTo?.authorName,
             onCancelReply: () => setState(() => _replyTo = null),
             onSubmit: _post,
@@ -635,10 +635,10 @@ class _FilesTabState extends ConsumerState<_FilesTab> {
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
                       const Icon(Icons.folder_open_rounded, size: 32, color: DfColors.textTertiary),
                       const SizedBox(height: DfSpacing.xs),
-                      Text(l10n.itemFilesEmptyTitle, style: text.titleMedium),
+                      Text(l10n.itemFilesEmptyTitle(context.term.item.one, context.term.item.oneCap), style: text.titleMedium),
                       const SizedBox(height: DfSpacing.xxs),
                       Text(
-                        l10n.itemFilesEmptyBody,
+                        l10n.itemFilesEmptyBody(context.term.item.one, context.term.item.oneCap),
                         textAlign: TextAlign.center,
                         style: text.bodySmall,
                       ),
@@ -868,7 +868,7 @@ class _SubitemsTabState extends ConsumerState<_SubitemsTab> {
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.itemDeleteTitle(sub.name), style: Theme.of(dialogContext).textTheme.titleMedium),
         content: Text(
-          l10n.itemDeleteBody(0),
+          l10n.itemDeleteBody(0, context.term.subitem.one, context.term.subitem.many),
           style: Theme.of(dialogContext).textTheme.bodyMedium,
         ),
         actions: [
@@ -908,10 +908,10 @@ class _SubitemsTabState extends ConsumerState<_SubitemsTab> {
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
                     const Icon(Icons.account_tree_outlined, size: 32, color: DfColors.textTertiary),
                     const SizedBox(height: DfSpacing.xs),
-                    Text(l10n.itemSubitemsEmptyTitle, style: text.titleMedium),
+                    Text(l10n.itemSubitemsEmptyTitle(context.term.subitem.many, context.term.subitem.manyCap), style: text.titleMedium),
                     const SizedBox(height: DfSpacing.xxs),
                     Text(
-                      canEdit ? l10n.itemSubitemsEmptyBody : l10n.itemSubitemsEmptyReadOnly,
+                      canEdit ? l10n.itemSubitemsEmptyBody(context.term.item.one, context.term.item.oneCap) : l10n.itemSubitemsEmptyReadOnly(context.term.item.one, context.term.item.oneCap),
                       textAlign: TextAlign.center,
                       style: text.bodySmall,
                     ),
@@ -956,7 +956,7 @@ class _SubitemsTabState extends ConsumerState<_SubitemsTab> {
                             if (canEdit)
                               PopupMenuButton<String>(
                                 icon: const Icon(Icons.more_horiz_rounded, size: 18, color: DfColors.textTertiary),
-                                tooltip: l10n.itemSubitemActions,
+                                tooltip: l10n.itemSubitemActions(context.term.subitem.one, context.term.subitem.oneCap),
                                 onSelected: (action) => action == 'archive' ? _archive(sub) : _trash(sub),
                                 itemBuilder: (context) => [
                                   PopupMenuItem(value: 'archive', child: Text(l10n.commonArchive)),
@@ -1002,13 +1002,13 @@ class _SubitemsTabState extends ConsumerState<_SubitemsTab> {
                   focusNode: _nameFocus,
                   textInputAction: TextInputAction.done,
                   onSubmitted: (_) => _add(),
-                  decoration: InputDecoration(hintText: l10n.itemAddSubitem),
+                  decoration: InputDecoration(hintText: l10n.itemAddSubitem(context.term.subitem.one, context.term.subitem.oneCap)),
                 ),
               ),
               const SizedBox(width: DfSpacing.xs),
               IconButton.filled(
                 onPressed: _adding ? null : _add,
-                tooltip: l10n.itemAddSubitem,
+                tooltip: l10n.itemAddSubitem(context.term.subitem.one, context.term.subitem.oneCap),
                 icon: _adding
                     ? const SizedBox(
                         width: 18,

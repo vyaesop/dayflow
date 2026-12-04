@@ -9,6 +9,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/theme/tokens.dart';
 import '../../ui/widgets/df_avatar.dart';
 import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/layout/adaptive.dart';
 import '../../ui/widgets/df_misc.dart';
 import 'search_models.dart';
@@ -88,7 +89,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           textInputAction: TextInputAction.search,
           onChanged: _onChanged,
           decoration: InputDecoration(
-            hintText: context.l10n.searchHint,
+            hintText: context.l10n.searchHint(context.term.board.many, context.term.board.manyCap, context.term.item.many, context.term.item.manyCap),
             filled: false,
             border: InputBorder.none,
             enabledBorder: InputBorder.none,

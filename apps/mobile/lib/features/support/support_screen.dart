@@ -12,11 +12,11 @@ import '../../ui/layout/adaptive.dart';
 
 List<({String question, String answer})> _faqs(AppLocalizations l10n) => [
       (question: l10n.supportFaqInviteQuestion, answer: l10n.supportFaqInviteAnswer),
-      (question: l10n.supportFaqBoardTypesQuestion, answer: l10n.supportFaqBoardTypesAnswer),
-      (question: l10n.supportFaqNotificationsQuestion, answer: l10n.supportFaqNotificationsAnswer),
-      (question: l10n.supportFaqMyWorkQuestion, answer: l10n.supportFaqMyWorkAnswer),
-      (question: l10n.supportFaqOfflineQuestion, answer: l10n.supportFaqOfflineAnswer),
-      (question: l10n.supportFaqExportQuestion, answer: l10n.supportFaqExportAnswer),
+      (question: l10n.supportFaqBoardTypesQuestion(l10n.term.board.one, l10n.term.board.oneCap), answer: l10n.supportFaqBoardTypesAnswer(l10n.term.board.many, l10n.term.board.manyCap, l10n.term.board.one, l10n.term.board.oneCap)),
+      (question: l10n.supportFaqNotificationsQuestion, answer: l10n.supportFaqNotificationsAnswer(l10n.term.update.one, l10n.term.update.oneCap, l10n.term.item.one, l10n.term.item.oneCap)),
+      (question: l10n.supportFaqMyWorkQuestion, answer: l10n.supportFaqMyWorkAnswer(l10n.term.item.one, l10n.term.item.oneCap, l10n.term.board.many, l10n.term.board.manyCap)),
+      (question: l10n.supportFaqOfflineQuestion, answer: l10n.supportFaqOfflineAnswer(l10n.term.board.many, l10n.term.board.manyCap)),
+      (question: l10n.supportFaqExportQuestion(l10n.term.board.one, l10n.term.board.oneCap), answer: l10n.supportFaqExportAnswer(l10n.term.board.one, l10n.term.board.oneCap, l10n.term.group.one, l10n.term.group.oneCap, l10n.term.item.one, l10n.term.item.oneCap)),
     ];
 
 /// Support center: answers to the questions people actually hit, plus a

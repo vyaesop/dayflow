@@ -189,7 +189,18 @@
   "authLogIn": "Log in",
   "authEmailCodeInstead": "Email me a one-time code instead",
   "onboardingDoneTitle": "Done!",
-  "onboardingDoneSubtitle": "Your workspace is ready.\nLet’s get your work flowing.",
+  "onboardingDoneSubtitle": "Your {workspace} is ready.\nLet’s get your work flowing.",
+  "@onboardingDoneSubtitle": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      },
+      "workspaceCap": {
+        "type": "String"
+      }
+    }
+  },
   "onboardingStartExploring": "Start exploring",
   "onboardingNotificationsTitle": "Allow notifications to know when you're mentioned",
   "onboardingNotificationsSubtitle": "You can pause or turn them off anytime",
@@ -255,22 +266,140 @@
     },
     "description": "Name of the account (team) the user just joined."
   },
-  "inviteAllSet": "You are all set — the team's boards are waiting.",
+  "inviteAllSet": "You are all set — the team's {boards} are waiting.",
+  "@inviteAllSet": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      },
+      "boardsCap": {
+        "type": "String"
+      }
+    }
+  },
   "inviteTakeMeThere": "Take me there",
   "supportTitle": "Help & support",
   "supportFaqHeader": "Frequently asked",
   "supportFaqInviteQuestion": "How do I invite my team?",
   "supportFaqInviteAnswer": "Open More → Members & invitations and enter their email. They get an invite link by email; opening it on a phone with Dayflow installed joins them straight into your account.",
-  "supportFaqBoardTypesQuestion": "What is the difference between board types?",
-  "supportFaqBoardTypesAnswer": "Main boards are visible to everyone in the account. Private and shareable boards are visible only to their board members and account admins.",
+  "supportFaqBoardTypesQuestion": "What is the difference between {board} types?",
+  "@supportFaqBoardTypesQuestion": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
+  "supportFaqBoardTypesAnswer": "Main {boards} are visible to everyone in the account. Private and shareable {boards} are visible only to their {board} members and account admins.",
+  "@supportFaqBoardTypesAnswer": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      },
+      "boardsCap": {
+        "type": "String"
+      },
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "supportFaqNotificationsQuestion": "Where do my notifications come from?",
-  "supportFaqNotificationsAnswer": "You are notified when someone @mentions you, replies to your update, or assigns you to an item. Email delivery for these can be turned off under Settings → Notifications.",
+  "supportFaqNotificationsAnswer": "You are notified when someone @mentions you, replies to your {update}, or assigns you to an {item}. Email delivery for these can be turned off under Settings → Notifications.",
+  "@supportFaqNotificationsAnswer": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "update": {
+        "type": "String"
+      },
+      "updateCap": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
+  },
   "supportFaqMyWorkQuestion": "How does My Work decide its buckets?",
-  "supportFaqMyWorkAnswer": "My Work gathers every item assigned to you through a People column across all boards you can see, grouped by the item's date: overdue, today, this week, later, or without a date.",
+  "supportFaqMyWorkAnswer": "My Work gathers every {item} assigned to you through a People column across all {boards} you can see, grouped by the {item}'s date: overdue, today, this week, later, or without a date.",
+  "@supportFaqMyWorkAnswer": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      },
+      "boards": {
+        "type": "String"
+      },
+      "boardsCap": {
+        "type": "String"
+      }
+    }
+  },
   "supportFaqOfflineQuestion": "Can I use Dayflow offline?",
-  "supportFaqOfflineAnswer": "Dayflow needs a connection to load and save work. If the live-updates link drops, boards fall back to refreshing automatically every half minute until it recovers.",
-  "supportFaqExportQuestion": "How do I export a board?",
-  "supportFaqExportAnswer": "Open the board, tap the ⋮ menu, and choose “Export to CSV”. The file includes every group, item, and column.",
+  "supportFaqOfflineAnswer": "Dayflow needs a connection to load and save work. If the live-updates link drops, {boards} fall back to refreshing automatically every half minute until it recovers.",
+  "@supportFaqOfflineAnswer": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      },
+      "boardsCap": {
+        "type": "String"
+      }
+    }
+  },
+  "supportFaqExportQuestion": "How do I export a {board}?",
+  "@supportFaqExportQuestion": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
+  "supportFaqExportAnswer": "Open the {board}, tap the ⋮ menu, and choose “Export to CSV”. The file includes every {group}, {item}, and column.",
+  "@supportFaqExportAnswer": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      },
+      "groupCap": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
+  },
   "supportStillStuck": "Still stuck?",
   "supportContactUs": "Contact us",
   "supportContactHint": "Tell us what happened or what you need",
@@ -288,7 +417,18 @@
     },
     "description": "Profile card line: account name and the user's role in it."
   },
-  "moreUpdateFeed": "Update Feed",
+  "moreUpdateFeed": "{updateCap} feed",
+  "@moreUpdateFeed": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "update": {
+        "type": "String"
+      },
+      "updateCap": {
+        "type": "String"
+      }
+    }
+  },
   "moreNewBoard": "New {board}",
   "moreMembers": "Members & invitations",
   "moreArchive": "Archive & trash",
@@ -330,11 +470,18 @@
     },
     "description": "Confirmation title; {name} is the account (team) name."
   },
-  "settingsDeleteAccountBody": "Everything in this account — boards, items, files, and members — will be permanently deleted in {days, plural, =1{1 day} other{{days} days}}. Until then any admin can cancel from this screen.",
+  "settingsDeleteAccountBody": "Everything in this account — {boards}, {items}, files, and members — will be permanently deleted in {days, plural, =1{1 day} other{{days} days}}. Until then any admin can cancel from this screen.",
   "@settingsDeleteAccountBody": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "days": {
         "type": "int"
+      },
+      "boards": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
       }
     }
   },
@@ -434,20 +581,53 @@
       }
     }
   },
-  "boardViewOnlyToast": "You can only view this board",
+  "boardViewOnlyToast": "You can only view this {board}",
+  "@boardViewOnlyToast": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardFieldName": "Name",
   "@boardFieldName": {
     "description": "Label of a name text field."
   },
   "boardViewsTitle": "Views",
   "boardNewView": "New view",
-  "boardNoSavedViews": "No saved views yet. The table shows every item.",
+  "boardNoSavedViews": "No saved views yet. The table shows every {item}.",
+  "@boardNoSavedViews": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardViewOptions": "View options",
   "@boardViewOptions": {
     "description": "Tooltip of the ⋮ button next to a saved view."
   },
   "boardViewSetDefault": "Set as default",
-  "boardViewKeepOne": "A board keeps at least one view",
+  "boardViewKeepOne": "A {board} keeps at least one view",
+  "@boardViewKeepOne": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardRenameView": "Rename view",
   "boardDeleteViewTitle": "Delete \"{name}\"?",
   "@boardDeleteViewTitle": {
@@ -457,14 +637,98 @@
       }
     }
   },
-  "boardDeleteViewBody": "Its filters, sort and column settings are lost. Items are not affected.",
+  "boardDeleteViewBody": "Its filters, sort and column settings are lost. {itemsCap} are not affected.",
+  "@boardDeleteViewBody": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardCreateView": "Create view",
   "boardDuplicateModeStructure": "Structure only",
-  "boardDuplicateModeStructureBlurb": "Columns, groups and views — no items",
-  "boardDuplicateModeItems": "Structure and items",
-  "boardDuplicateModeItemsBlurb": "Everything above plus every item and subitem",
-  "boardDuplicateModeItemsAndUpdates": "Structure, items and updates",
-  "boardDuplicateModeItemsAndUpdatesBlurb": "Also copies each item's conversation",
+  "boardDuplicateModeStructureBlurb": "Columns, {groups} and views — no {items}",
+  "@boardDuplicateModeStructureBlurb": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "groups": {
+        "type": "String"
+      },
+      "groupsCap": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardDuplicateModeItems": "Structure and {items}",
+  "@boardDuplicateModeItems": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardDuplicateModeItemsBlurb": "Everything above plus every {item} and {subitem}",
+  "@boardDuplicateModeItemsBlurb": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      },
+      "subitem": {
+        "type": "String"
+      },
+      "subitemCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardDuplicateModeItemsAndUpdates": "Structure, {items} and {updates}",
+  "@boardDuplicateModeItemsAndUpdates": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      },
+      "updates": {
+        "type": "String"
+      },
+      "updatesCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardDuplicateModeItemsAndUpdatesBlurb": "Also copies each {item}'s conversation",
+  "@boardDuplicateModeItemsAndUpdatesBlurb": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardDuplicatedAs": "Duplicated as \"{name}\"",
   "@boardDuplicatedAs": {
     "placeholders": {
@@ -482,20 +746,83 @@
       }
     }
   },
-  "boardDuplicateTitle": "Duplicate board",
+  "boardDuplicateTitle": "Duplicate {board}",
+  "@boardDuplicateTitle": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardDuplicateWhatToCopy": "What to copy",
   "boardSavedAsTemplate": "Saved as template",
   "boardSaveAsTemplateTitle": "Save as template",
-  "boardSaveAsTemplateSubtitle": "Anyone in your account can start a board from it",
+  "boardSaveAsTemplateSubtitle": "Anyone in your account can start a {board} from it",
+  "@boardSaveAsTemplateSubtitle": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardTemplateNameLabel": "Template name",
   "boardTemplateDescriptionLabel": "Description (optional)",
-  "boardTemplateIncludeItems": "Include items",
-  "boardTemplateNoItems": "This board has no items yet",
-  "boardTemplateCopiesItems": "{count, plural, =1{Copies 1 item as sample rows (no subitems or updates)} other{Copies {count} items as sample rows (no subitems or updates)}}",
+  "boardTemplateIncludeItems": "Include {items}",
+  "@boardTemplateIncludeItems": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardTemplateNoItems": "This {board} has no {items} yet",
+  "@boardTemplateNoItems": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardTemplateCopiesItems": "{count, plural, =1{Copies 1 {item} as sample rows (no {subitems} or {updates})} other{Copies {count} {items} as sample rows (no {subitems} or {updates})}}",
   "@boardTemplateCopiesItems": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "item": {
+        "type": "String"
+      },
+      "subitems": {
+        "type": "String"
+      },
+      "updates": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
       }
     }
   },
@@ -508,7 +835,18 @@
       }
     }
   },
-  "boardMoveToAnotherBoard": "Move to another board",
+  "boardMoveToAnotherBoard": "Move to another {board}",
+  "@boardMoveToAnotherBoard": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardQuotedName": "\"{name}\"",
   "@boardQuotedName": {
     "description": "An item name shown in quotes.",
@@ -518,12 +856,47 @@
       }
     }
   },
-  "boardSearchBoards": "Search boards",
-  "boardMoveNoOtherBoard": "There is no other board to move this item to.",
-  "boardMoveNoBoardsMatch": "No boards match \"{query}\".",
+  "boardSearchBoards": "Search {boards}",
+  "@boardSearchBoards": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      },
+      "boardsCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardMoveNoOtherBoard": "There is no other {board} to move this {item} to.",
+  "@boardMoveNoOtherBoard": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardMoveNoBoardsMatch": "No {boards} match \"{query}\".",
   "@boardMoveNoBoardsMatch": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "query": {
+        "type": "String"
+      },
+      "boards": {
+        "type": "String"
+      },
+      "boardsCap": {
         "type": "String"
       }
     }
@@ -536,10 +909,49 @@
       }
     }
   },
-  "boardMoveGroup": "Group",
-  "boardMoveTargetNoGroups": "That board has no groups yet.",
+  "boardMoveGroup": "{groupCap}",
+  "@boardMoveGroup": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "groupCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardMoveTargetNoGroups": "That {board} has no {groups} yet.",
+  "@boardMoveTargetNoGroups": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      },
+      "groups": {
+        "type": "String"
+      },
+      "groupsCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardMoveWhatMoves": "What moves",
-  "boardMoveNoValues": "The item name moves; it has no column values to carry over.",
+  "boardMoveNoValues": "The {item} name moves; it has no column values to carry over.",
+  "@boardMoveNoValues": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardMoveColumnLost": "{column} will be lost",
   "@boardMoveColumnLost": {
     "placeholders": {
@@ -560,15 +972,42 @@
       }
     }
   },
-  "boardMoveSubitems": "{count, plural, =1{1 subitem moves along and maps to the target board's subitem columns.} other{{count} subitems move along and map to the target board's subitem columns.}}",
+  "boardMoveSubitems": "{count, plural, =1{1 {subitem} moves along and maps to the target {board}'s {subitem} columns.} other{{count} {subitems} move along and map to the target {board}'s {subitem} columns.}}",
   "@boardMoveSubitems": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "subitem": {
+        "type": "String"
+      },
+      "board": {
+        "type": "String"
+      },
+      "subitems": {
+        "type": "String"
       }
     }
   },
-  "boardMoveTravels": "Updates, files and activity travel with the item.",
+  "boardMoveTravels": "{updatesCap}, files and activity travel with the {item}.",
+  "@boardMoveTravels": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "updates": {
+        "type": "String"
+      },
+      "updatesCap": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardMove": "Move",
   "boardColumnTypeStatus": "status",
   "@boardColumnTypeStatus": {
@@ -590,7 +1029,18 @@
   "boardColumnTypeFiles": "files",
   "boardColumnTypeRating": "rating",
   "boardColumnTypeVote": "vote",
-  "boardColumnTypeItemId": "item ID",
+  "boardColumnTypeItemId": "{item} ID",
+  "@boardColumnTypeItemId": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardColumnTypeCreationLog": "creation log",
   "boardColumnTypeLastUpdated": "last updated",
   "boardColumnTypeAutoNumber": "auto number",
@@ -613,7 +1063,18 @@
   "boardKanbanNoStatusTitle": "No status column",
   "boardKanbanNoStatusBody": "Kanban lanes come from a status or dropdown column.\nAdd one on the table view to use this.",
   "boardCalendarDatesFrom": "Dates from",
-  "boardCalendarSelectDay": "Select a day to see its items",
+  "boardCalendarSelectDay": "Select a day to see its {items}",
+  "@boardCalendarSelectDay": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardCalendarNothingDue": "Nothing due {date}",
   "@boardCalendarNothingDue": {
     "description": "{date} is a formatted month and day.",
@@ -626,10 +1087,49 @@
   "boardCalendarPreviousMonth": "Previous month",
   "boardCalendarNextMonth": "Next month",
   "boardCalendarNoDateTitle": "No date column",
-  "boardCalendarNoDateBody": "The calendar places items by their date column.\nAdd one on the table view to use this.",
+  "boardCalendarNoDateBody": "The calendar places {items} by their date column.\nAdd one on the table view to use this.",
+  "@boardCalendarNoDateBody": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardDashboardEmptyTitle": "Nothing to chart yet",
-  "boardDashboardEmptyBody": "Add items to the board and this dashboard fills itself in.",
-  "boardDashboardItems": "Items",
+  "boardDashboardEmptyBody": "Add {items} to the {board} and this dashboard fills itself in.",
+  "@boardDashboardEmptyBody": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      },
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardDashboardItems": "{itemsCap}",
+  "@boardDashboardItems": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardDashboardDone": "Done",
   "@boardDashboardDone": {
     "description": "Stat tile: share of items whose status is done."
@@ -647,7 +1147,24 @@
   },
   "boardDashboardOverdue": "Overdue",
   "boardDashboardStatus": "Status",
-  "boardDashboardItemsPerGroup": "Items per group",
+  "boardDashboardItemsPerGroup": "{itemsCap} per {group}",
+  "@boardDashboardItemsPerGroup": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      },
+      "groupCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardDashboardNumbers": "Numbers",
   "boardDashboardSum": "Σ {value}",
   "@boardDashboardSum": {
@@ -668,13 +1185,35 @@
     }
   },
   "boardDashboardComingUp": "Coming up",
-  "boardDashboardNothingScheduled": "Nothing scheduled — items with a date land here.",
+  "boardDashboardNothingScheduled": "Nothing scheduled — {items} with a date land here.",
+  "@boardDashboardNothingScheduled": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardTypeMain": "Main",
   "boardTypeMainDescription": "Visible to everyone in your account",
   "boardTypePrivate": "Private",
   "boardTypePrivateDescription": "Only people you invite can see it",
   "boardTypeShareable": "Shareable",
-  "boardTypeShareableDescription": "Invite-only — the board type guests can join",
+  "boardTypeShareableDescription": "Invite-only — the {board} type guests can join",
+  "@boardTypeShareableDescription": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardDeleteTemplateTitle": "Delete template \"{name}\"?",
   "@boardDeleteTemplateTitle": {
     "placeholders": {
@@ -683,7 +1222,18 @@
       }
     }
   },
-  "boardDeleteTemplateBody": "Boards already created from it are not affected.",
+  "boardDeleteTemplateBody": "{boardsCap} already created from it are not affected.",
+  "@boardDeleteTemplateBody": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      },
+      "boardsCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardTemplateDeleted": "Template deleted",
   "boardNewBoardTitle": "New {board}",
   "boardNameLabel": "{boardCap} name",
@@ -692,7 +1242,18 @@
   "boardPrivacy": "Privacy",
   "boardStartFromTemplate": "Start from a template",
   "boardYourTemplates": "Your templates",
-  "boardYourTemplatesSubtitle": "Saved from boards in this account",
+  "boardYourTemplatesSubtitle": "Saved from {boards} in this account",
+  "@boardYourTemplatesSubtitle": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      },
+      "boardsCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardCreateBoard": "Create {board}",
   "boardTemplateColumnCount": "{count, plural, =1{1 column} other{{count} columns}}",
   "@boardTemplateColumnCount": {
@@ -702,19 +1263,33 @@
       }
     }
   },
-  "boardTemplateGroupCount": "{count, plural, =1{1 group} other{{count} groups}}",
+  "boardTemplateGroupCount": "{count, plural, =1{1 {group}} other{{count} {groups}}}",
   "@boardTemplateGroupCount": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "group": {
+        "type": "String"
+      },
+      "groups": {
+        "type": "String"
       }
     }
   },
-  "boardTemplateItemCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "boardTemplateItemCount": "{count, plural, =1{1 {item}} other{{count} {items}}}",
   "@boardTemplateItemCount": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "item": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
       }
     }
   },
@@ -738,41 +1313,191 @@
   "boardPeoplePickerTitle": "People",
   "boardPeoplePickerMe": "Me",
   "boardPeoplePickerMeSubtitle": "Whoever is looking at the view",
-  "boardPeoplePickerEmpty": "No one has been added to this board yet.",
-  "boardSubitemToggle": "{count, plural, =1{1 subitem} other{{count} subitems}} · {done} done",
+  "boardPeoplePickerEmpty": "No one has been added to this {board} yet.",
+  "@boardPeoplePickerEmpty": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardSubitemToggle": "{count, plural, =1{1 {subitem}} other{{count} {subitems}}} · {done} done",
   "@boardSubitemToggle": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "count": {
         "type": "int"
       },
       "done": {
         "type": "int"
+      },
+      "subitem": {
+        "type": "String"
+      },
+      "subitems": {
+        "type": "String"
       }
     }
   },
   "boardAddSubitem": "Add {subitem}",
-  "boardSubitemOptions": "Subitem options",
+  "boardSubitemOptions": "{subitemCap} options",
+  "@boardSubitemOptions": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "subitem": {
+        "type": "String"
+      },
+      "subitemCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardRoleOwner": "Owner",
-  "boardRoleOwnerDescription": "Manages members, settings, and the board type",
+  "boardRoleOwnerDescription": "Manages members, settings, and the {board} type",
+  "@boardRoleOwnerDescription": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardRoleMember": "Member",
-  "boardRoleMemberDescription": "Edits everything on the board",
+  "boardRoleMemberDescription": "Edits everything on the {board}",
+  "@boardRoleMemberDescription": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardRoleViewer": "Viewer",
-  "boardRoleViewerDescription": "Read-only on this board",
+  "boardRoleViewerDescription": "Read-only on this {board}",
+  "@boardRoleViewerDescription": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardRolePillOwner": "owner",
   "@boardRolePillOwner": {
     "description": "Lower-case role badge next to a board member."
   },
   "boardRolePillMember": "member",
   "boardRolePillViewer": "viewer",
-  "boardMembersEveryoneAdded": "Everyone in the account is already on this board",
-  "boardMembersAddToBoard": "Add to board",
-  "boardMembersCannotOwn": "Account viewers and guests cannot own boards",
-  "boardMembersLeave": "Leave board",
-  "boardMembersRemove": "Remove from board",
-  "boardMembersYouLeft": "You left the board",
-  "boardMembersTitle": "Board members",
+  "boardMembersEveryoneAdded": "Everyone in the account is already on this {board}",
+  "@boardMembersEveryoneAdded": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardMembersAddToBoard": "Add to {board}",
+  "@boardMembersAddToBoard": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardMembersCannotOwn": "Account viewers and guests cannot own {boards}",
+  "@boardMembersCannotOwn": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      },
+      "boardsCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardMembersLeave": "Leave {board}",
+  "@boardMembersLeave": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardMembersRemove": "Remove from {board}",
+  "@boardMembersRemove": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardMembersYouLeft": "You left the {board}",
+  "@boardMembersYouLeft": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardMembersTitle": "{boardCap} members",
+  "@boardMembersTitle": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardMembersAddSomeone": "Add someone",
-  "boardMembersManageHint": "Only board owners and account admins can change this list.",
+  "boardMembersManageHint": "Only {board} owners and account admins can change this list.",
+  "@boardMembersManageHint": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardMembersYou": "{name} (you)",
   "@boardMembersYou": {
     "placeholders": {
@@ -781,10 +1506,66 @@
       }
     }
   },
-  "boardDiscussionTitle": "Board discussion",
-  "boardDiscussionEmptyTitle": "Start the conversation about this board",
-  "boardDiscussionEmptyBody": "Updates here are about the board as a whole,\nnot a single item.",
-  "boardDiscussionHint": "Write to the board… (@name to mention)",
+  "boardDiscussionTitle": "{boardCap} discussion",
+  "@boardDiscussionTitle": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardDiscussionEmptyTitle": "Start the conversation about this {board}",
+  "@boardDiscussionEmptyTitle": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardDiscussionEmptyBody": "{updatesCap} here are about the {board} as a whole,\nnot a single {item}.",
+  "@boardDiscussionEmptyBody": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "updates": {
+        "type": "String"
+      },
+      "updatesCap": {
+        "type": "String"
+      },
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardDiscussionHint": "Write to the {board}… (@name to mention)",
+  "@boardDiscussionHint": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardDiscussionReplyHint": "Write a reply…",
   "boardQuickFilters": "Quick filters",
   "boardFilterPerson": "Person",
@@ -814,7 +1595,18 @@
   "cellLocationHint": "Address or place",
   "cellAddOptionsFirst": "Add options to this column first",
   "cellSignInToVote": "Sign in to vote",
-  "cellOpenItemForFiles": "Open the item to manage its files",
+  "cellOpenItemForFiles": "Open the {item} to manage its files",
+  "@cellOpenItemForFiles": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
+  },
   "cellNotEditable": "{column} cannot be edited yet",
   "@cellNotEditable": {
     "placeholders": {
@@ -823,7 +1615,18 @@
       }
     }
   },
-  "cellNoBoardMembers": "No one has been added to this board yet.",
+  "cellNoBoardMembers": "No one has been added to this {board} yet.",
+  "@cellNoBoardMembers": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "cellAddTime": "Add time",
   "cellTimeValue": "Time: {time}",
   "@cellTimeValue": {
@@ -934,26 +1737,111 @@
   "colTypeFiles": "Files",
   "colTypeRating": "Rating",
   "colTypeVote": "Vote",
-  "colTypeItemId": "Item ID",
+  "colTypeItemId": "{itemCap} ID",
+  "@colTypeItemId": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
+  },
   "colTypeCreationLog": "Creation log",
   "colTypeLastUpdated": "Last updated",
   "colTypeAutoNumber": "Auto number",
-  "colTypeSectionBoardInfo": "Board info",
+  "colTypeSectionBoardInfo": "{boardCap} info",
   "@colTypeSectionBoardInfo": {
-    "description": "Section header in the column type picker for read-only, automatically filled column types."
+    "description": "Section header in the column type picker for read-only, automatically filled column types.",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
   },
   "colTypeReadOnlyHint": "Read-only, filled in automatically",
   "colTypePickerTitle": "Add a column",
-  "colTypePickerTitleSubitem": "Add a subitem column",
+  "colTypePickerTitleSubitem": "Add a {subitem} column",
+  "@colTypePickerTitleSubitem": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "subitem": {
+        "type": "String"
+      },
+      "subitemCap": {
+        "type": "String"
+      }
+    }
+  },
   "colTypeColumnName": "Column name",
   "columnsSheetTitle": "Columns",
   "columnsSheetAddColumn": "Add column",
-  "columnsSheetAddSubitemColumn": "Add subitem column",
-  "columnsSheetItemColumns": "Item columns",
-  "columnsSheetSubitemColumns": "Subitem columns",
-  "columnsSheetHintEditable": "Drag to reorder the board. The eye only changes this view.",
+  "columnsSheetAddSubitemColumn": "Add {subitem} column",
+  "@columnsSheetAddSubitemColumn": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "subitem": {
+        "type": "String"
+      },
+      "subitemCap": {
+        "type": "String"
+      }
+    }
+  },
+  "columnsSheetItemColumns": "{itemCap} columns",
+  "@columnsSheetItemColumns": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
+  },
+  "columnsSheetSubitemColumns": "{subitemCap} columns",
+  "@columnsSheetSubitemColumns": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "subitem": {
+        "type": "String"
+      },
+      "subitemCap": {
+        "type": "String"
+      }
+    }
+  },
+  "columnsSheetHintEditable": "Drag to reorder the {board}. The eye only changes this view.",
+  "@columnsSheetHintEditable": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "columnsSheetHintReadOnly": "The eye only changes this view.",
-  "columnsSheetEmptySubitems": "No subitem columns yet — they appear with the first subitem.",
+  "columnsSheetEmptySubitems": "No {subitem} columns yet — they appear with the first {subitem}.",
+  "@columnsSheetEmptySubitems": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "subitem": {
+        "type": "String"
+      },
+      "subitemCap": {
+        "type": "String"
+      }
+    }
+  },
   "columnsSheetEmpty": "No columns yet.",
   "columnsSheetShowInView": "Show in this view",
   "columnsSheetHideInView": "Hide in this view",
@@ -967,8 +1855,42 @@
       }
     }
   },
-  "columnsSheetDeleteBodyItems": "Its values are removed from every item on this board.",
-  "columnsSheetDeleteBodySubitems": "Its values are removed from every subitem on this board.",
+  "columnsSheetDeleteBodyItems": "Its values are removed from every {item} on this {board}.",
+  "@columnsSheetDeleteBodyItems": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      },
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
+  "columnsSheetDeleteBodySubitems": "Its values are removed from every {subitem} on this {board}.",
+  "@columnsSheetDeleteBodySubitems": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "subitem": {
+        "type": "String"
+      },
+      "subitemCap": {
+        "type": "String"
+      },
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "colSettingsNewLabel": "New label",
   "colSettingsNewOption": "New option",
   "colSettingsNameHint": "Name",
@@ -1002,7 +1924,18 @@
   "colSettingsDescriptionHint": "What goes in this column?",
   "colSettingsLabels": "Labels",
   "colSettingsOptions": "Options",
-  "colSettingsDoneHint": "Items on a \"done\" label count as complete.",
+  "colSettingsDoneHint": "{itemsCap} on a \"done\" label count as complete.",
+  "@colSettingsDoneHint": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
+  },
   "colSettingsAddLabel": "Add label",
   "colSettingsAddOption": "Add option",
   "colSettingsUnit": "Unit",
@@ -1021,7 +1954,18 @@
   "colSettingsSummaryCount": "Count",
   "colSettingsMaxStars": "Max stars",
   "colSettingsShowFooterSummary": "Show summary in footer",
-  "colSettingsFooterHintStatus": "Distribution of labels under each group",
+  "colSettingsFooterHintStatus": "Distribution of labels under each {group}",
+  "@colSettingsFooterHintStatus": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "groupCap": {
+        "type": "String"
+      }
+    }
+  },
   "colSettingsFooterHintCheckbox": "Checked out of total, e.g. 3/8",
   "colSettingsFooterHintPeople": "Number of distinct assignees",
   "colSettingsFooterHintDate": "Earliest to latest date",
@@ -1031,7 +1975,18 @@
   "@ruleFieldName": {
     "description": "The item name field in filter/sort pickers."
   },
-  "ruleFieldGroup": "Group",
+  "ruleFieldGroup": "{groupCap}",
+  "@ruleFieldGroup": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "groupCap": {
+        "type": "String"
+      }
+    }
+  },
   "ruleFieldDeleted": "Deleted column",
   "ruleClearAll": "Clear all",
   "filterOpContains": "contains",
@@ -1064,7 +2019,18 @@
   },
   "filterSheetMe": "Me",
   "filterSheetTitle": "Filters",
-  "filterSheetMatchLabel": "Show items that match",
+  "filterSheetMatchLabel": "Show {items} that match",
+  "@filterSheetMatchLabel": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
+  },
   "filterSheetMatchAll": "All",
   "filterSheetMatchAny": "Any",
   "filterSheetEmpty": "No filters yet. Add one to narrow down what this view shows.",
@@ -1079,7 +2045,18 @@
   "filterSheetField": "Field",
   "filterSheetCondition": "Condition",
   "filterSheetValue": "Value",
-  "filterSheetGroups": "Groups",
+  "filterSheetGroups": "{groupsCap}",
+  "@filterSheetGroups": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "groups": {
+        "type": "String"
+      },
+      "groupsCap": {
+        "type": "String"
+      }
+    }
+  },
   "filterSheetNothingToChoose": "Nothing to choose from yet.",
   "filterSheetDate": "Date",
   "filterSheetPickSpecificDay": "Pick a specific day",
@@ -1091,8 +2068,36 @@
   "sortSheetFieldUpdated": "Updated",
   "sortSheetSortBy": "Sort by",
   "sortSheetTitle": "Sort",
-  "sortSheetTieHint": "Items sort by the first rule, then ties by the next.",
-  "sortSheetEmpty": "Items follow the board order. Add a rule to sort them.",
+  "sortSheetTieHint": "{itemsCap} sort by the first rule, then ties by the next.",
+  "@sortSheetTieHint": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
+  },
+  "sortSheetEmpty": "{itemsCap} follow the {board} order. Add a rule to sort them.",
+  "@sortSheetEmpty": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      },
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "sortSheetDesc": "Desc",
   "@sortSheetDesc": {
     "description": "Short label for descending sort direction."
@@ -1105,7 +2110,18 @@
   "sortSheetAddAnother": "Add another",
   "condColorsColor": "Color",
   "condColorsTitle": "Conditional colors",
-  "condColorsHint": "The first matching rule wins. Row rules tint the whole item.",
+  "condColorsHint": "The first matching rule wins. Row rules tint the whole {item}.",
+  "@condColorsHint": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
+  },
   "condColorsEmpty": "No colour rules yet. Highlight cells or rows that match a condition.",
   "condColorsIf": "If",
   "condColorsCell": "Cell",
@@ -1169,17 +2185,61 @@
   "shellNavigation": "Main navigation",
   "shortcutsTitle": "Keyboard shortcuts",
   "shortcutsSectionGeneral": "General",
-  "shortcutsSectionTable": "Board table",
+  "shortcutsSectionTable": "{boardCap} table",
+  "@shortcutsSectionTable": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "shortcutsSearch": "Search",
   "shortcutsClose": "Close a panel or dialog",
   "shortcutsHelp": "Show keyboard shortcuts",
   "shortcutsMoveCell": "Move between cells",
   "shortcutsEditCell": "Edit the focused cell",
-  "shortcutsOpenItem": "Open the focused item",
-  "shortcutsAddBelow": "Add an item below",
+  "shortcutsOpenItem": "Open the focused {item}",
+  "@shortcutsOpenItem": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
+  },
+  "shortcutsAddBelow": "Add an {item} below",
+  "@shortcutsAddBelow": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
+  },
   "appMisconfiguredTitle": "This build is misconfigured",
   "appMisconfiguredBody": "It was compiled without an API address. Rebuild with\n--dart-define=API_BASE_URL=https://…",
-  "boardScreenTitleFallback": "Board",
+  "boardScreenTitleFallback": "{boardCap}",
+  "@boardScreenTitleFallback": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardScreenCancelSelection": "Cancel selection",
   "boardScreenSelectedCount": "{count} selected",
   "@boardScreenSelectedCount": {
@@ -1210,7 +2270,18 @@
   "boardScreenAddFavorite": "Add to favorites",
   "boardScreenRemoveFavorite": "Remove from favorites",
   "boardScreenViews": "Views",
-  "boardScreenOptions": "Board options",
+  "boardScreenOptions": "{boardCap} options",
+  "@boardScreenOptions": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardScreenLiveSyncOffline": "Live sync unavailable — refreshing every {seconds}s",
   "@boardScreenLiveSyncOffline": {
     "placeholders": {
@@ -1228,29 +2299,67 @@
   "boardScreenUnsaved": "Unsaved changes",
   "boardScreenSaveToView": "Save to view",
   "boardScreenDiscard": "Discard",
-  "boardScreenArchiveItemsTitle": "{count, plural, =1{Archive 1 item?} other{Archive {count} items?}}",
+  "boardScreenArchiveItemsTitle": "{count, plural, =1{Archive 1 {item}?} other{Archive {count} {items}?}}",
   "@boardScreenArchiveItemsTitle": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "item": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
       }
     }
   },
-  "boardScreenArchiveItemsBody": "They disappear from the board and can be restored from Archived items.",
-  "boardScreenDeleteItemsTitle": "{count, plural, =1{Delete 1 item?} other{Delete {count} items?}}",
+  "boardScreenArchiveItemsBody": "They disappear from the {board} and can be restored from Archived {items}.",
+  "@boardScreenArchiveItemsBody": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardScreenDeleteItemsTitle": "{count, plural, =1{Delete 1 {item}?} other{Delete {count} {items}?}}",
   "@boardScreenDeleteItemsTitle": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "item": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
       }
     }
   },
   "boardScreenTrashBody": "They move to the trash and are deleted for good after 30 days.",
-  "boardScreenItemsUpdated": "{count, plural, =1{1 item updated} other{{count} items updated}}",
+  "boardScreenItemsUpdated": "{count, plural, =1{1 {item} updated} other{{count} {items} updated}}",
   "@boardScreenItemsUpdated": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "item": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
       }
     }
   },
@@ -1259,19 +2368,129 @@
   "boardMenuColumns": "Columns",
   "boardMenuSort": "Sort",
   "boardMenuConditionalColors": "Conditional colors",
-  "boardMenuSelectItems": "Select items",
-  "boardMenuMembers": "Board members",
-  "boardMenuDiscussion": "Board discussion",
+  "boardMenuSelectItems": "Select {items}",
+  "@boardMenuSelectItems": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardMenuMembers": "{boardCap} members",
+  "@boardMenuMembers": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardMenuDiscussion": "{boardCap} discussion",
+  "@boardMenuDiscussion": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardMenuActivity": "Activity log",
-  "boardMenuArchived": "Archived items",
-  "boardMenuRename": "Rename board",
-  "boardMenuChangeType": "Change board type",
-  "boardMenuDuplicate": "Duplicate board",
+  "boardMenuArchived": "Archived {items}",
+  "@boardMenuArchived": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardMenuRename": "Rename {board}",
+  "@boardMenuRename": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardMenuChangeType": "Change {board} type",
+  "@boardMenuChangeType": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardMenuDuplicate": "Duplicate {board}",
+  "@boardMenuDuplicate": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardMenuSaveTemplate": "Save as template",
-  "boardMenuInfo": "Board info",
+  "boardMenuInfo": "{boardCap} info",
+  "@boardMenuInfo": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardMenuExport": "Export to CSV",
-  "boardMenuArchive": "Archive board",
-  "boardMenuDelete": "Delete board",
+  "boardMenuArchive": "Archive {board}",
+  "@boardMenuArchive": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardMenuDelete": "Delete {board}",
+  "@boardMenuDelete": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardScreenInfoLine": "{workspace} · {type}",
   "@boardScreenInfoLine": {
     "placeholders": {
@@ -1284,11 +2503,18 @@
       }
     }
   },
-  "boardScreenGroupCount": "{count, plural, =1{1 group} other{{count} groups}}",
+  "boardScreenGroupCount": "{count, plural, =1{1 {group}} other{{count} {groups}}}",
   "@boardScreenGroupCount": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "group": {
+        "type": "String"
+      },
+      "groups": {
+        "type": "String"
       }
     }
   },
@@ -1314,11 +2540,15 @@
       }
     }
   },
-  "boardScreenSubitemColumnCount": "{count, plural, =1{1 subitem column} other{{count} subitem columns}}",
+  "boardScreenSubitemColumnCount": "{count, plural, =1{1 {subitem} column} other{{count} {subitem} columns}}",
   "@boardScreenSubitemColumnCount": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "subitem": {
+        "type": "String"
       }
     }
   },
@@ -1354,34 +2584,175 @@
       }
     }
   },
-  "boardScreenArchiveBoardBody": "The board disappears from lists. Its data is kept and it can be restored any time.",
-  "boardScreenDeleteBoardBody": "{count, plural, =0{The board moves to the trash and is deleted for good after 30 days.} =1{The board and its item move to the trash and are deleted for good after 30 days.} other{The board and its {count} items move to the trash and are deleted for good after 30 days.}}",
-  "@boardScreenDeleteBoardBody": {
+  "boardScreenArchiveBoardBody": "The {board} disappears from lists. Its data is kept and it can be restored any time.",
+  "@boardScreenArchiveBoardBody": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
-      "count": {
-        "type": "int"
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
       }
     }
   },
-  "boardScreenBoardType": "Board type",
-  "boardScreenNowMain": "Board is now visible to everyone in the account",
-  "boardScreenNowPrivate": "Board is now private — members only",
-  "boardScreenNowShareable": "Board is now shareable — members only",
-  "boardScreenNewGroup": "New {group}",
-  "boardScreenGroupName": "{groupCap} name",
-  "boardScreenWhichStatus": "Which status column?",
-  "boardScreenExpandGroup": "Expand group",
-  "boardScreenCollapseGroup": "Collapse group",
-  "boardScreenRenameGroup": "Rename group",
-  "boardScreenGroupOptions": "Group options",
-  "boardScreenChangeColor": "Change color",
-  "boardScreenDeleteGroup": "Delete group",
-  "boardScreenDeleteGroupEmpty": "The group will be removed.",
-  "boardScreenDeleteGroupBody": "{count, plural, =1{This deletes the group and its item.} other{This deletes the group and its {count} items.}}",
-  "@boardScreenDeleteGroupBody": {
+  "boardScreenDeleteBoardBody": "{count, plural, =0{The {board} moves to the trash and is deleted for good after 30 days.} =1{The {board} and its {item} move to the trash and are deleted for good after 30 days.} other{The {board} and its {count} {items} move to the trash and are deleted for good after 30 days.}}",
+  "@boardScreenDeleteBoardBody": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "board": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "boardScreenBoardType": "{boardCap} type",
+  "@boardScreenBoardType": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardScreenNowMain": "{boardCap} is now visible to everyone in the account",
+  "@boardScreenNowMain": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardScreenNowPrivate": "{boardCap} is now private — members only",
+  "@boardScreenNowPrivate": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardScreenNowShareable": "{boardCap} is now shareable — members only",
+  "@boardScreenNowShareable": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardScreenNewGroup": "New {group}",
+  "boardScreenGroupName": "{groupCap} name",
+  "boardScreenWhichStatus": "Which status column?",
+  "boardScreenExpandGroup": "Expand {group}",
+  "@boardScreenExpandGroup": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "groupCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardScreenCollapseGroup": "Collapse {group}",
+  "@boardScreenCollapseGroup": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "groupCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardScreenRenameGroup": "Rename {group}",
+  "@boardScreenRenameGroup": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "groupCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardScreenGroupOptions": "{groupCap} options",
+  "@boardScreenGroupOptions": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "groupCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardScreenChangeColor": "Change color",
+  "boardScreenDeleteGroup": "Delete {group}",
+  "@boardScreenDeleteGroup": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "groupCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardScreenDeleteGroupEmpty": "The {group} will be removed.",
+  "@boardScreenDeleteGroupEmpty": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "groupCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardScreenDeleteGroupBody": "{count, plural, =1{This deletes the {group} and its {item}.} other{This deletes the {group} and its {count} {items}.}}",
+  "@boardScreenDeleteGroupBody": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "group": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
       }
     }
   },
@@ -1396,39 +2767,185 @@
       }
     }
   },
-  "boardScreenGroupColor": "Group color",
-  "boardScreenUpdatesCount": "{count, plural, =1{1 update} other{{count} updates}}",
-  "@boardScreenUpdatesCount": {
+  "boardScreenGroupColor": "{groupCap} color",
+  "@boardScreenGroupColor": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
-      "count": {
-        "type": "int"
+      "group": {
+        "type": "String"
+      },
+      "groupCap": {
+        "type": "String"
       }
     }
   },
-  "boardScreenNewSubitem": "New subitem",
+  "boardScreenUpdatesCount": "{count, plural, =1{1 {update}} other{{count} {updates}}}",
+  "@boardScreenUpdatesCount": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "update": {
+        "type": "String"
+      },
+      "updates": {
+        "type": "String"
+      }
+    }
+  },
+  "boardScreenNewSubitem": "New {subitem}",
+  "@boardScreenNewSubitem": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "subitem": {
+        "type": "String"
+      },
+      "subitemCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardScreenSubitemName": "{subitemCap} name",
   "boardScreenNewItem": "New {item}",
-  "boardScreenOpenItem": "Open item",
-  "boardScreenItemOptions": "Item options",
-  "boardScreenRenameItem": "Rename item",
-  "boardScreenRenameSubitem": "Rename subitem",
-  "boardScreenAddSubitem": "Add subitem",
-  "boardScreenMoveToGroup": "Move to group",
-  "boardScreenMoveToBoard": "Move to board",
-  "boardScreenArchiveSubtitle": "Hidden from the board, restorable any time",
-  "boardScreenDeleteItemBody": "{count, plural, =0{It moves to the trash and is deleted for good after 30 days.} =1{It moves to the trash and is deleted for good after 30 days. Its subitem goes with it.} other{It moves to the trash and is deleted for good after 30 days. Its {count} subitems go with it.}}",
-  "@boardScreenDeleteItemBody": {
+  "boardScreenOpenItem": "Open {item}",
+  "@boardScreenOpenItem": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
-      "count": {
-        "type": "int"
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
       }
     }
   },
-  "boardScreenNoOtherGroup": "There is no other group to move to",
+  "boardScreenItemOptions": "{itemCap} options",
+  "@boardScreenItemOptions": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardScreenRenameItem": "Rename {item}",
+  "@boardScreenRenameItem": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardScreenRenameSubitem": "Rename {subitem}",
+  "@boardScreenRenameSubitem": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "subitem": {
+        "type": "String"
+      },
+      "subitemCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardScreenAddSubitem": "Add {subitem}",
+  "@boardScreenAddSubitem": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "subitem": {
+        "type": "String"
+      },
+      "subitemCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardScreenMoveToGroup": "Move to {group}",
+  "@boardScreenMoveToGroup": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "groupCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardScreenMoveToBoard": "Move to {board}",
+  "@boardScreenMoveToBoard": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardScreenArchiveSubtitle": "Hidden from the {board}, restorable any time",
+  "@boardScreenArchiveSubtitle": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardScreenDeleteItemBody": "{count, plural, =0{It moves to the trash and is deleted for good after 30 days.} =1{It moves to the trash and is deleted for good after 30 days. Its {subitem} goes with it.} other{It moves to the trash and is deleted for good after 30 days. Its {count} {subitems} go with it.}}",
+  "@boardScreenDeleteItemBody": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "subitem": {
+        "type": "String"
+      },
+      "subitems": {
+        "type": "String"
+      }
+    }
+  },
+  "boardScreenNoOtherGroup": "There is no other {group} to move to",
+  "@boardScreenNoOtherGroup": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "groupCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardScreenMoveTo": "Move to",
   "boardScreenAddItem": "Add {item}",
   "boardScreenItemName": "{itemCap} name",
-  "gridItemColumn": "Item",
+  "gridItemColumn": "{itemCap}",
+  "@gridItemColumn": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
+  },
   "gridResizeColumn": "Resize {column}",
   "@gridResizeColumn": {
     "placeholders": {
@@ -1445,11 +2962,24 @@
       }
     }
   },
-  "gridLabel": "Board table, {rows, plural, =1{1 item} other{{rows} items}}",
+  "gridLabel": "{boardCap} table, {rows, plural, =1{1 {item}} other{{rows} {items}}}",
   "@gridLabel": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "rows": {
         "type": "int"
+      },
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
       }
     }
   },
@@ -1464,13 +2994,54 @@
   },
   "itemUpdateBookmark": "Bookmark",
   "itemUpdateRemoveBookmark": "Remove bookmark",
-  "itemUpdateActions": "Update actions",
+  "itemUpdateActions": "{updateCap} actions",
   "@itemUpdateActions": {
-    "description": "Tooltip of the ⋯ menu on an update."
+    "description": "Tooltip of the ⋯ menu on an update.",
+    "placeholders": {
+      "update": {
+        "type": "String"
+      },
+      "updateCap": {
+        "type": "String"
+      }
+    }
   },
-  "itemUpdateEditTitle": "Edit update",
-  "itemUpdateEditHint": "Edit your update…",
-  "itemUpdateDeleteTitle": "Delete this update?",
+  "itemUpdateEditTitle": "Edit {update}",
+  "@itemUpdateEditTitle": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "update": {
+        "type": "String"
+      },
+      "updateCap": {
+        "type": "String"
+      }
+    }
+  },
+  "itemUpdateEditHint": "Edit your {update}…",
+  "@itemUpdateEditHint": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "update": {
+        "type": "String"
+      },
+      "updateCap": {
+        "type": "String"
+      }
+    }
+  },
+  "itemUpdateDeleteTitle": "Delete this {update}?",
+  "@itemUpdateDeleteTitle": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "update": {
+        "type": "String"
+      },
+      "updateCap": {
+        "type": "String"
+      }
+    }
+  },
   "itemUpdateDeleteBody": "{count, plural, =0{This cannot be undone.} =1{Its 1 reply will be deleted too.} other{Its {count} replies will be deleted too.}}",
   "@itemUpdateDeleteBody": {
     "description": "Body of the delete-update dialog; count is the number of replies.",
@@ -1501,11 +3072,30 @@
   "itemComposerLink": "Link",
   "itemComposerBulletList": "Bullet list",
   "itemComposerNumberedList": "Numbered list",
-  "itemComposerMentionEveryone": "Everyone on this board",
+  "itemComposerMentionEveryone": "Everyone on this {board}",
   "@itemComposerMentionEveryone": {
-    "description": "Mention suggestion that notifies the whole board; also inserted as the mention label."
+    "description": "Mention suggestion that notifies the whole board; also inserted as the mention label.",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
   },
-  "itemComposerMentionEveryoneHint": "Notifies every member of this board",
+  "itemComposerMentionEveryoneHint": "Notifies every member of this {board}",
+  "@itemComposerMentionEveryoneHint": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "homeSwitchAccount": "Switch account",
   "homeGoodMorning": "Good morning,",
   "@homeGoodMorning": {
@@ -1533,16 +3123,54 @@
   "homeRecentlyVisited": "Recently visited",
   "homeAddToFavorites": "Add to favorites",
   "homeRemoveFromFavorites": "Remove from favorites",
-  "myWorkHideDone": "Hide done items",
+  "myWorkHideDone": "Hide done {items}",
   "@myWorkHideDone": {
-    "description": "Filter chip; active while completed items are hidden."
+    "description": "Filter chip; active while completed items are hidden.",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
   },
-  "myWorkShowingDone": "Showing done items",
-  "myWorkBoards": "Boards",
+  "myWorkShowingDone": "Showing done {items}",
+  "@myWorkShowingDone": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
+  },
+  "myWorkBoards": "{boardsCap}",
   "@myWorkBoards": {
-    "description": "Filter chip that opens the visible-boards picker."
+    "description": "Filter chip that opens the visible-boards picker.",
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      },
+      "boardsCap": {
+        "type": "String"
+      }
+    }
   },
-  "myWorkBoardsFiltered": "Boards (filtered)",
+  "myWorkBoardsFiltered": "{boardsCap} (filtered)",
+  "@myWorkBoardsFiltered": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      },
+      "boardsCap": {
+        "type": "String"
+      }
+    }
+  },
   "myWorkOverdue": "Overdue",
   "@myWorkOverdue": {
     "description": "My Work date bucket."
@@ -1567,16 +3195,87 @@
   "@myWorkDone": {
     "description": "My Work bucket of completed items."
   },
-  "myWorkVisibleBoards": "Visible boards",
-  "myWorkEmptyFilteredTitle": "Nothing on the visible boards",
-  "myWorkEmptyFilteredBody": "Adjust the boards filter to see more.",
-  "myWorkEmptyTitle": "Well done!\nYou don't have any items here.",
-  "myWorkEmptyBody": "For items to appear in My Work, you need a People\ncolumn in the relevant boards.",
-  "myWorkEmptyCompletedBody": "{count, plural, =1{You've completed 1 item.\nFor items to appear here, you need a People column\nin the relevant boards.} other{You've completed {count} items.\nFor items to appear here, you need a People column\nin the relevant boards.}}",
+  "myWorkVisibleBoards": "Visible {boards}",
+  "@myWorkVisibleBoards": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      },
+      "boardsCap": {
+        "type": "String"
+      }
+    }
+  },
+  "myWorkEmptyFilteredTitle": "Nothing on the visible {boards}",
+  "@myWorkEmptyFilteredTitle": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      },
+      "boardsCap": {
+        "type": "String"
+      }
+    }
+  },
+  "myWorkEmptyFilteredBody": "Adjust the {boards} filter to see more.",
+  "@myWorkEmptyFilteredBody": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      },
+      "boardsCap": {
+        "type": "String"
+      }
+    }
+  },
+  "myWorkEmptyTitle": "Well done!\nYou don't have any {items} here.",
+  "@myWorkEmptyTitle": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
+  },
+  "myWorkEmptyBody": "For {items} to appear in My Work, you need a People\ncolumn in the relevant {boards}.",
+  "@myWorkEmptyBody": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      },
+      "boards": {
+        "type": "String"
+      },
+      "boardsCap": {
+        "type": "String"
+      }
+    }
+  },
+  "myWorkEmptyCompletedBody": "{count, plural, =1{You've completed 1 {item}.\nFor {items} to appear here, you need a People column\nin the relevant {boards}.} other{You've completed {count} {items}.\nFor {items} to appear here, you need a People column\nin the relevant {boards}.}}",
   "@myWorkEmptyCompletedBody": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "item": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
+      },
+      "boards": {
+        "type": "String"
       }
     }
   },
@@ -1602,18 +3301,32 @@
       }
     }
   },
-  "notificationsReplied": "{actor} replied to your update",
+  "notificationsReplied": "{actor} replied to your {update}",
   "@notificationsReplied": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "actor": {
+        "type": "String"
+      },
+      "update": {
+        "type": "String"
+      },
+      "updateCap": {
         "type": "String"
       }
     }
   },
-  "notificationsNewUpdate": "New update on \"{item}\"",
+  "notificationsNewUpdate": "New {update} on \"{item}\"",
   "@notificationsNewUpdate": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "item": {
+        "type": "String"
+      },
+      "update": {
+        "type": "String"
+      },
+      "updateCap": {
         "type": "String"
       }
     }
@@ -1660,7 +3373,24 @@
   "notificationsEmptyTitle": "Ready, set, get notified!",
   "notificationsEmptyFilteredBody": "Try a different filter or search term.",
   "notificationsEmptyBody": "Here's where you'll get notified every time\nsomething important happens.",
-  "searchHint": "Search boards and items",
+  "searchHint": "Search {boards} and {items}",
+  "@searchHint": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      },
+      "boardsCap": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
+  },
   "searchMinChars": "Type at least two characters",
   "searchNoMatches": "No matches for \"{query}\"",
   "@searchNoMatches": {
@@ -1670,31 +3400,126 @@
       }
     }
   },
-  "searchBoards": "Boards",
+  "searchBoards": "{boardsCap}",
   "@searchBoards": {
-    "description": "Search results section header."
+    "description": "Search results section header.",
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      },
+      "boardsCap": {
+        "type": "String"
+      }
+    }
   },
-  "searchItems": "Items",
+  "searchItems": "{itemsCap}",
   "@searchItems": {
-    "description": "Search results section header."
+    "description": "Search results section header.",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
   },
-  "feedTitle": "Update Feed",
-  "feedTitleWithCount": "Update Feed ({count})",
+  "feedTitle": "{updateCap} feed",
+  "@feedTitle": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "update": {
+        "type": "String"
+      },
+      "updateCap": {
+        "type": "String"
+      }
+    }
+  },
+  "feedTitleWithCount": "{updateCap} feed ({count})",
   "@feedTitleWithCount": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "update": {
+        "type": "String"
+      },
+      "updateCap": {
+        "type": "String"
       }
     }
   },
   "feedShowEverything": "Show everything",
   "feedBookmarksOnly": "Bookmarks only",
-  "feedFilterByBoard": "Filter by board",
+  "feedFilterByBoard": "Filter by {board}",
+  "@feedFilterByBoard": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "feedNoBookmarks": "No bookmarks yet",
-  "feedNoUpdates": "No updates yet",
-  "feedNoBookmarksBody": "Bookmark an update to find it here later.",
-  "feedNoUpdatesBody": "Updates from every board land here.",
-  "feedAllBoards": "All boards",
+  "feedNoUpdates": "No {updates} yet",
+  "@feedNoUpdates": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "updates": {
+        "type": "String"
+      },
+      "updatesCap": {
+        "type": "String"
+      }
+    }
+  },
+  "feedNoBookmarksBody": "Bookmark an {update} to find it here later.",
+  "@feedNoBookmarksBody": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "update": {
+        "type": "String"
+      },
+      "updateCap": {
+        "type": "String"
+      }
+    }
+  },
+  "feedNoUpdatesBody": "{updatesCap} from every {board} land here.",
+  "@feedNoUpdatesBody": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "updates": {
+        "type": "String"
+      },
+      "updatesCap": {
+        "type": "String"
+      },
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
+  "feedAllBoards": "All {boards}",
+  "@feedAllBoards": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      },
+      "boardsCap": {
+        "type": "String"
+      }
+    }
+  },
   "membersTitle": "Members",
   "membersInvite": "Invite",
   "membersCount": "{count, plural, =1{1 member} other{{count} members}}",
@@ -1761,7 +3586,24 @@
       }
     }
   },
-  "membersDeactivateBody": "They won't be able to sign in to this account until reactivated. Their items and updates stay.",
+  "membersDeactivateBody": "They won't be able to sign in to this account until reactivated. Their {items} and {updates} stay.",
+  "@membersDeactivateBody": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      },
+      "updates": {
+        "type": "String"
+      },
+      "updatesCap": {
+        "type": "String"
+      }
+    }
+  },
   "membersDeactivated": "{name} deactivated",
   "@membersDeactivated": {
     "placeholders": {
@@ -1786,7 +3628,24 @@
       }
     }
   },
-  "membersRemoveBody": "They lose access to this account. Their items and updates stay.",
+  "membersRemoveBody": "They lose access to this account. Their {items} and {updates} stay.",
+  "@membersRemoveBody": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      },
+      "updates": {
+        "type": "String"
+      },
+      "updatesCap": {
+        "type": "String"
+      }
+    }
+  },
   "membersRemoved": "{name} removed",
   "@membersRemoved": {
     "placeholders": {
@@ -1814,9 +3673,31 @@
   "membersRoleViewer": "Viewer",
   "membersRoleGuest": "Guest",
   "membersRoleAdminBlurb": "Full access, can manage members",
-  "membersRoleMemberBlurb": "Can create and edit boards",
+  "membersRoleMemberBlurb": "Can create and edit {boards}",
+  "@membersRoleMemberBlurb": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      },
+      "boardsCap": {
+        "type": "String"
+      }
+    }
+  },
   "membersRoleViewerBlurb": "Read-only access",
-  "membersRoleGuestBlurb": "Only sees shareable boards they're added to",
+  "membersRoleGuestBlurb": "Only sees shareable {boards} they're added to",
+  "@membersRoleGuestBlurb": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      },
+      "boardsCap": {
+        "type": "String"
+      }
+    }
+  },
   "archiveTitle": "Archive & trash",
   "archiveTabArchive": "Archive",
   "@archiveTabArchive": {
@@ -1852,8 +3733,30 @@
       }
     }
   },
-  "archiveBoards": "Boards",
-  "archiveItems": "Items",
+  "archiveBoards": "{boardsCap}",
+  "@archiveBoards": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      },
+      "boardsCap": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveItems": "{itemsCap}",
+  "@archiveItems": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
+  },
   "archiveStampArchived": "Archived",
   "archiveStampDeleted": "Deleted",
   "archiveStampArchivedJustNow": "Archived just now",
@@ -1905,9 +3808,31 @@
       }
     }
   },
-  "archivePrivateBoard": "Private board",
-  "archiveShareableBoard": "Shareable board",
-  "archiveBoardMeta": "{workspace} · {count, plural, =1{1 item} other{{count} items}}",
+  "archivePrivateBoard": "Private {board}",
+  "@archivePrivateBoard": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveShareableBoard": "Shareable {board}",
+  "@archiveShareableBoard": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveBoardMeta": "{workspace} · {count, plural, =1{1 {item}} other{{count} {items}}}",
   "@archiveBoardMeta": {
     "description": "Workspace name and item count of an archived board.",
     "placeholders": {
@@ -1916,6 +3841,12 @@
       },
       "count": {
         "type": "int"
+      },
+      "item": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
       }
     }
   },
@@ -1930,16 +3861,58 @@
   },
   "archiveTrashEmptyTitle": "The trash is empty",
   "archiveEmptyTitle": "Nothing in the archive",
-  "archiveTrashEmptyBody": "Deleted boards and items stay here for 30 days\nbefore they are purged for good.",
-  "archiveEmptyBody": "Archived boards and items show up here,\nready to restore whenever you need them.",
+  "archiveTrashEmptyBody": "Deleted {boards} and {items} stay here for 30 days\nbefore they are purged for good.",
+  "@archiveTrashEmptyBody": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      },
+      "boardsCap": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveEmptyBody": "Archived {boards} and {items} show up here,\nready to restore whenever you need them.",
+  "@archiveEmptyBody": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      },
+      "boardsCap": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
+  },
   "activityTitle": "Activity",
   "activityGroupAll": "All",
   "@activityGroupAll": {
     "description": "Activity filter chip."
   },
-  "activityGroupItems": "Items",
+  "activityGroupItems": "{itemsCap}",
   "@activityGroupItems": {
-    "description": "Activity filter chip: item events."
+    "description": "Activity filter chip: item events.",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
   },
   "activityGroupValues": "Values",
   "@activityGroupValues": {
@@ -1949,9 +3922,17 @@
   "@activityGroupStructure": {
     "description": "Activity filter chip: group/column changes."
   },
-  "activityGroupBoard": "Board",
+  "activityGroupBoard": "{boardCap}",
   "@activityGroupBoard": {
-    "description": "Activity filter chip: board-level events."
+    "description": "Activity filter chip: board-level events.",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
   },
   "activityPerson": "Person",
   "@activityPerson": {
@@ -1981,7 +3962,18 @@
   "activityEmptyFilteredTitle": "Nothing matches this filter",
   "activityEmptyTitle": "No activity yet",
   "activityEmptyFilteredBody": "Try another group or person.",
-  "activityEmptyBody": "Every change on this board is recorded here,\nand recent ones can be undone.",
+  "activityEmptyBody": "Every change on this {board} is recorded here,\nand recent ones can be undone.",
+  "@activityEmptyBody": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "activityLoadOlder": "Load older activity",
   "activityValueYes": "Yes",
   "activityValueNo": "No",
@@ -2019,18 +4011,32 @@
       }
     }
   },
-  "activityItemCreated": "{actor} created this item",
+  "activityItemCreated": "{actor} created this {item}",
   "@activityItemCreated": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "actor": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
         "type": "String"
       }
     }
   },
-  "activitySubitemAdded": "{actor} added a subitem",
+  "activitySubitemAdded": "{actor} added a {subitem}",
   "@activitySubitemAdded": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "actor": {
+        "type": "String"
+      },
+      "subitem": {
+        "type": "String"
+      },
+      "subitemCap": {
         "type": "String"
       }
     }
@@ -2046,26 +4052,47 @@
       }
     }
   },
-  "activityItemMoved": "{actor} moved it to another group",
+  "activityItemMoved": "{actor} moved it to another {group}",
   "@activityItemMoved": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "actor": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      },
+      "groupCap": {
         "type": "String"
       }
     }
   },
-  "activityItemMovedToBoard": "{actor} moved it to another board",
+  "activityItemMovedToBoard": "{actor} moved it to another {board}",
   "@activityItemMovedToBoard": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "actor": {
+        "type": "String"
+      },
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
         "type": "String"
       }
     }
   },
-  "activityItemDuplicated": "{actor} duplicated an item",
+  "activityItemDuplicated": "{actor} duplicated an {item}",
   "@activityItemDuplicated": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "actor": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
         "type": "String"
       }
     }
@@ -2113,72 +4140,128 @@
       }
     }
   },
-  "activityBoardCreated": "{actor} created the board",
+  "activityBoardCreated": "{actor} created the {board}",
   "@activityBoardCreated": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "actor": {
+        "type": "String"
+      },
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
         "type": "String"
       }
     }
   },
-  "activityBoardRenamed": "{actor} renamed the board to \"{name}\"",
+  "activityBoardRenamed": "{actor} renamed the {board} to \"{name}\"",
   "@activityBoardRenamed": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "actor": {
         "type": "String"
       },
       "name": {
         "type": "String"
+      },
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
       }
     }
   },
-  "activityBoardArchived": "{actor} archived the board",
+  "activityBoardArchived": "{actor} archived the {board}",
   "@activityBoardArchived": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "actor": {
+        "type": "String"
+      },
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
         "type": "String"
       }
     }
   },
-  "activityBoardTrashed": "{actor} deleted the board",
+  "activityBoardTrashed": "{actor} deleted the {board}",
   "@activityBoardTrashed": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "actor": {
+        "type": "String"
+      },
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
         "type": "String"
       }
     }
   },
-  "activityBoardRestored": "{actor} restored the board",
+  "activityBoardRestored": "{actor} restored the {board}",
   "@activityBoardRestored": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "actor": {
+        "type": "String"
+      },
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
         "type": "String"
       }
     }
   },
-  "activityGroupCreated": "{actor} added a group",
+  "activityGroupCreated": "{actor} added a {group}",
   "@activityGroupCreated": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "actor": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      },
+      "groupCap": {
         "type": "String"
       }
     }
   },
-  "activityGroupRenamed": "{actor} renamed a group to \"{name}\"",
+  "activityGroupRenamed": "{actor} renamed a {group} to \"{name}\"",
   "@activityGroupRenamed": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "actor": {
         "type": "String"
       },
       "name": {
         "type": "String"
+      },
+      "group": {
+        "type": "String"
+      },
+      "groupCap": {
+        "type": "String"
       }
     }
   },
-  "activityGroupDeleted": "{actor} deleted a group",
+  "activityGroupDeleted": "{actor} deleted a {group}",
   "@activityGroupDeleted": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "actor": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      },
+      "groupCap": {
         "type": "String"
       }
     }
@@ -2271,13 +4354,20 @@
       }
     }
   },
-  "activityFeedSubitemAdded": "{actor} added subitem \"{item}\"",
+  "activityFeedSubitemAdded": "{actor} added {subitem} \"{item}\"",
   "@activityFeedSubitemAdded": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "actor": {
         "type": "String"
       },
       "item": {
+        "type": "String"
+      },
+      "subitem": {
+        "type": "String"
+      },
+      "subitemCap": {
         "type": "String"
       }
     }
@@ -2296,13 +4386,20 @@
       }
     }
   },
-  "activityFeedItemMoved": "{actor} moved \"{item}\" to another group",
+  "activityFeedItemMoved": "{actor} moved \"{item}\" to another {group}",
   "@activityFeedItemMoved": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "actor": {
         "type": "String"
       },
       "item": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      },
+      "groupCap": {
         "type": "String"
       }
     }
@@ -2376,7 +4473,18 @@
       }
     }
   },
-  "itemRenameTitle": "Rename item",
+  "itemRenameTitle": "Rename {item}",
+  "@itemRenameTitle": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
+  },
   "itemArchivedToast": "Archived \"{name}\"",
   "@itemArchivedToast": {
     "placeholders": {
@@ -2401,12 +4509,18 @@
       }
     }
   },
-  "itemDeleteBody": "{count, plural, =0{It moves to the trash and is deleted for good after 30 days unless you restore it.} =1{It and its 1 subitem move to the trash and are deleted for good after 30 days unless you restore them.} other{It and its {count} subitems move to the trash and are deleted for good after 30 days unless you restore them.}}",
+  "itemDeleteBody": "{count, plural, =0{It moves to the trash and is deleted for good after 30 days unless you restore it.} =1{It and its 1 {subitem} move to the trash and are deleted for good after 30 days unless you restore them.} other{It and its {count} {subitems} move to the trash and are deleted for good after 30 days unless you restore them.}}",
   "@itemDeleteBody": {
     "description": "Delete-item dialog body; count is the number of subitems.",
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "subitem": {
+        "type": "String"
+      },
+      "subitems": {
+        "type": "String"
       }
     }
   },
@@ -2419,11 +4533,30 @@
       }
     }
   },
-  "itemTitleFallback": "Item",
+  "itemTitleFallback": "{itemCap}",
   "@itemTitleFallback": {
-    "description": "App bar title while the item loads."
+    "description": "App bar title while the item loads.",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
   },
-  "itemOpenBoard": "Open board",
+  "itemOpenBoard": "Open {board}",
+  "@itemOpenBoard": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "itemTabColumns": "Columns",
   "itemTabUpdates": "{updatesCap}",
   "itemTabUpdatesCount": "{updatesCap} ({count})",
@@ -2460,7 +4593,18 @@
       }
     }
   },
-  "itemParentFallback": "parent item",
+  "itemParentFallback": "parent {item}",
+  "@itemParentFallback": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
+  },
   "itemSetColumn": "Set {column}",
   "@itemSetColumn": {
     "description": "Placeholder for an empty editable cell; column is the lower-cased column title.",
@@ -2474,19 +4618,124 @@
   "@itemActivityUndone": {
     "description": "Tag on an activity entry that was reverted."
   },
-  "itemUpdatesEmptyTitle": "Write the first update in this item",
+  "itemUpdatesEmptyTitle": "Write the first {update} in this {item}",
+  "@itemUpdatesEmptyTitle": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "update": {
+        "type": "String"
+      },
+      "updateCap": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
+  },
   "itemUpdatesEmptyBody": "Mention someone or upload files to share\nwith your team",
-  "itemWriteUpdateHint": "Write an update… (@name to mention)",
+  "itemWriteUpdateHint": "Write an {update}… (@name to mention)",
+  "@itemWriteUpdateHint": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "update": {
+        "type": "String"
+      },
+      "updateCap": {
+        "type": "String"
+      }
+    }
+  },
   "itemWriteReplyHint": "Write a reply…",
-  "itemFilesEmptyTitle": "There are no files in this item",
-  "itemFilesEmptyBody": "Upload files to keep everything for this\nitem in one place.",
+  "itemFilesEmptyTitle": "There are no files in this {item}",
+  "@itemFilesEmptyTitle": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
+  },
+  "itemFilesEmptyBody": "Upload files to keep everything for this\n{item} in one place.",
+  "@itemFilesEmptyBody": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
+  },
   "itemUploadFile": "Upload file",
   "itemDeleteFile": "Delete file",
-  "itemSubitemsEmptyTitle": "No subitems yet",
-  "itemSubitemsEmptyBody": "Break this item into smaller steps\nyou can track one by one.",
-  "itemSubitemsEmptyReadOnly": "This item has not been broken into steps.",
-  "itemSubitemActions": "Subitem actions",
-  "itemAddSubitem": "Add subitem",
+  "itemSubitemsEmptyTitle": "No {subitems} yet",
+  "@itemSubitemsEmptyTitle": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "subitems": {
+        "type": "String"
+      },
+      "subitemsCap": {
+        "type": "String"
+      }
+    }
+  },
+  "itemSubitemsEmptyBody": "Break this {item} into smaller steps\nyou can track one by one.",
+  "@itemSubitemsEmptyBody": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
+  },
+  "itemSubitemsEmptyReadOnly": "This {item} has not been broken into steps.",
+  "@itemSubitemsEmptyReadOnly": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
+  },
+  "itemSubitemActions": "{subitemCap} actions",
+  "@itemSubitemActions": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "subitem": {
+        "type": "String"
+      },
+      "subitemCap": {
+        "type": "String"
+      }
+    }
+  },
+  "itemAddSubitem": "Add {subitem}",
+  "@itemAddSubitem": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "subitem": {
+        "type": "String"
+      },
+      "subitemCap": {
+        "type": "String"
+      }
+    }
+  },
   "itemSetShort": "Set",
   "@itemSetShort": {
     "description": "Chip on an empty, editable subitem cell."
@@ -3199,7 +5448,18 @@
   "boardColumnTypeApproval": "approval",
   "colTypeCurrency": "Currency",
   "boardColumnTypeCurrency": "currency",
-  "colSettingsFooterHintCurrency": "Total per currency under each group",
+  "colSettingsFooterHintCurrency": "Total per currency under each {group}",
+  "@colSettingsFooterHintCurrency": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "groupCap": {
+        "type": "String"
+      }
+    }
+  },
   "approvalStateNotStarted": "Not started",
   "approvalStatePending": "Pending",
   "approvalStateApproved": "Approved",
@@ -3314,9 +5574,42 @@
       }
     }
   },
-  "approvalSettingsRoles": "Board roles",
-  "approvalSettingsRoleOwners": "Board owners",
-  "approvalSettingsRoleMembers": "Board members",
+  "approvalSettingsRoles": "{boardCap} roles",
+  "@approvalSettingsRoles": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalSettingsRoleOwners": "{boardCap} owners",
+  "@approvalSettingsRoleOwners": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
+  "approvalSettingsRoleMembers": "{boardCap} members",
+  "@approvalSettingsRoleMembers": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "approvalSettingsRule": "Rule",
   "approvalSettingsDueDays": "Due in days (optional)",
   "approvalSettingsOnReject": "When rejected",
@@ -3455,8 +5748,30 @@
   "boardMenuAgile": "Backlog & sprints",
   "colTypeSprint": "Sprint",
   "boardColumnTypeSprint": "sprint",
-  "colTypeItemType": "Item type",
-  "boardColumnTypeItemType": "item type",
+  "colTypeItemType": "{itemCap} type",
+  "@colTypeItemType": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardColumnTypeItemType": "{item} type",
+  "@boardColumnTypeItemType": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
+  },
   "agileTitle": "Agile",
   "agileBacklog": "Backlog",
   "agileReleases": "Releases",
@@ -3480,7 +5795,18 @@
   "agileStatusColumn": "Status column for reports",
   "agileStatusColumnHint": "Its done labels decide what counts as finished.",
   "agileFirstStatusColumn": "First status column",
-  "agileItemTypes": "Item types",
+  "agileItemTypes": "{itemCap} types",
+  "@agileItemTypes": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
+  },
   "agileItemTypesHint": "Types such as Story or Bug. Required columns must be filled before {items} can take the type.",
   "@agileItemTypesHint": {
     "placeholders": {
@@ -3489,7 +5815,18 @@
       }
     }
   },
-  "agileNoItemTypes": "No item types yet.",
+  "agileNoItemTypes": "No {item} types yet.",
+  "@agileNoItemTypes": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
+  },
   "agileAddItemType": "Add type",
   "agileEditItemType": "Edit type",
   "agileItemTypeName": "Name",
@@ -3506,12 +5843,30 @@
       }
     }
   },
-  "agileDefaultType": "Default type for new items",
-  "agileFlaggedTitle": "{count, plural, =1{1 grandfathered item} other{{count} grandfathered items}}",
+  "agileDefaultType": "Default type for new {items}",
+  "@agileDefaultType": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
+  },
+  "agileFlaggedTitle": "{count, plural, =1{1 grandfathered {item}} other{{count} grandfathered {items}}}",
   "@agileFlaggedTitle": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "item": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
       }
     }
   },
@@ -3543,7 +5898,18 @@
       }
     }
   },
-  "agileSprintEmpty": "Drag items here to plan this sprint.",
+  "agileSprintEmpty": "Drag {items} here to plan this sprint.",
+  "@agileSprintEmpty": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
+  },
   "agileCountAndPoints": "{count, plural, =1{1 {item}} other{{count} {items}}} · {points} pts",
   "@agileCountAndPoints": {
     "placeholders": {
@@ -3566,7 +5932,18 @@
   "agileFilterLabel": "Label",
   "agileClearFilters": "Clear filters",
   "agileDragToRank": "Drag to rank",
-  "agileItemOptions": "Item options",
+  "agileItemOptions": "{itemCap} options",
+  "@agileItemOptions": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
+  },
   "agileNotEstimated": "Not estimated",
   "agileEstimateLabel": "Estimate {points}",
   "@agileEstimateLabel": {
@@ -3607,7 +5984,18 @@
   "agileStartSprint": "Start sprint",
   "agileCompleteSprint": "Complete sprint",
   "agileCannotStartSprint": "Can't start this sprint",
-  "agileSprintAlreadyActive": "Another sprint is already active on this board. Complete it before starting a new one.",
+  "agileSprintAlreadyActive": "Another sprint is already active on this {board}. Complete it before starting a new one.",
+  "@agileSprintAlreadyActive": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "agileSprintAlreadyActiveNamed": "“{name}” is already active. Only one sprint can run at a time — complete it first.",
   "@agileSprintAlreadyActiveNamed": {
     "placeholders": {
@@ -3640,7 +6028,18 @@
       }
     }
   },
-  "agileDeleteSprintBody": "Its items go back to the backlog.",
+  "agileDeleteSprintBody": "Its {items} go back to the backlog.",
+  "@agileDeleteSprintBody": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
+  },
   "agileCompleteSprintTitle": "Complete {name}",
   "@agileCompleteSprintTitle": {
     "placeholders": {
@@ -3801,19 +6200,44 @@
       }
     }
   },
-  "agileDeleteReleaseBody": "Items keep their other fix versions.",
-  "agileUnresolvedTitle": "{count, plural, =1{1 unresolved item} other{{count} unresolved items}}",
-  "@agileUnresolvedTitle": {
+  "agileDeleteReleaseBody": "{itemsCap} keep their other fix versions.",
+  "@agileDeleteReleaseBody": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
-      "count": {
-        "type": "int"
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
       }
     }
   },
-  "agileUnresolvedBody": "These items in {name} are not done. What should happen to them?",
+  "agileUnresolvedTitle": "{count, plural, =1{1 unresolved {item}} other{{count} unresolved {items}}}",
+  "@agileUnresolvedTitle": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "item": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "agileUnresolvedBody": "These {items} in {name} are not done. What should happen to them?",
   "@agileUnresolvedBody": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "name": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
         "type": "String"
       }
     }
@@ -3886,9 +6310,31 @@
   },
   "agileSeriesCreated": "Created",
   "agileSeriesResolved": "Resolved",
-  "agileSeriesItemsByDays": "Items by days to done",
+  "agileSeriesItemsByDays": "{itemsCap} by days to done",
+  "@agileSeriesItemsByDays": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
+  },
   "agileSeriesAboveP85": "Slower than p85",
-  "agileStatItems": "items",
+  "agileStatItems": "{items}",
+  "@agileStatItems": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
+  },
   "agileNoStatus": "No status",
   "agileDays": "{days} d",
   "@agileDays": {
@@ -3962,8 +6408,9 @@
       }
     }
   },
-  "agileCycleSummary": "{kind} of {count} items: median {p50}, 85th percentile {p85}, 95th percentile {p95}.",
+  "agileCycleSummary": "{kind} of {count} {items}: median {p50}, 85th percentile {p85}, 95th percentile {p95}.",
   "@agileCycleSummary": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "kind": {
         "type": "String"
@@ -3978,6 +6425,12 @@
         "type": "String"
       },
       "p95": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
         "type": "String"
       }
     }
@@ -4032,21 +6485,109 @@
     }
   },
   "errAccountReadOnly": "Your account role can only view",
-  "errBoardViewer": "You can only view this board",
-  "errBoardViewOnly": "Only owners can edit this board right now",
-  "errBoardStructureLocked": "Only owners can change columns, groups and views here",
+  "errBoardViewer": "You can only view this {board}",
+  "@errBoardViewer": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
+  "errBoardViewOnly": "Only owners can edit this {board} right now",
+  "@errBoardViewOnly": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
+  "errBoardStructureLocked": "Only owners can change columns, {groups} and views here",
+  "@errBoardStructureLocked": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "groups": {
+        "type": "String"
+      },
+      "groupsCap": {
+        "type": "String"
+      }
+    }
+  },
   "errBoardAssignedRowsOnly": "You can only edit rows assigned to you or your team",
-  "errBoardOwnerRequired": "Only board owners can do that",
+  "errBoardOwnerRequired": "Only {board} owners can do that",
+  "@errBoardOwnerRequired": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "errColumnEditRestricted": "You don't have permission to edit this column",
   "errColumnViewRestricted": "You don't have permission to see this column",
-  "errWorkspaceClosed": "This workspace is closed to non-members",
-  "errWorkspaceOwnerRequired": "Only workspace owners can do that",
+  "errWorkspaceClosed": "This {workspace} is closed to non-members",
+  "@errWorkspaceClosed": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      },
+      "workspaceCap": {
+        "type": "String"
+      }
+    }
+  },
+  "errWorkspaceOwnerRequired": "Only {workspace} owners can do that",
+  "@errWorkspaceOwnerRequired": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      },
+      "workspaceCap": {
+        "type": "String"
+      }
+    }
+  },
   "errTeamManagerRequired": "Only team owners can do that",
   "errAdminRequired": "Only admins can do that",
-  "errAutomationCreatorLostAccess": "The automation's owner can no longer edit this board",
+  "errAutomationCreatorLostAccess": "The automation's owner can no longer edit this {board}",
+  "@errAutomationCreatorLostAccess": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "errRateLimited": "Too many requests — try again in a moment",
   "errWorkflowOnlyAssignees": "Only the assignees can make this change.",
-  "errWorkflowOnlyOwners": "Only board owners can make this change.",
+  "errWorkflowOnlyOwners": "Only {board} owners can make this change.",
+  "@errWorkflowOnlyOwners": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "errWorkflowBlocked": "This is blocked by unfinished work.",
   "errWorkflowApprovalRequired": "{columns} must be approved first.",
   "@errWorkflowApprovalRequired": {
@@ -4070,7 +6611,18 @@
   "workflowPickerNoMoves": "The workflow allows no other status from here",
   "autoMissingColumn": "a deleted column",
   "autoMissingLabel": "a deleted label",
-  "autoMissingGroup": "a deleted group",
+  "autoMissingGroup": "a deleted {group}",
+  "@autoMissingGroup": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "groupCap": {
+        "type": "String"
+      }
+    }
+  },
   "autoValueEmpty": "empty",
   "autoValueChecked": "checked",
   "autoValueSet": "a value",
@@ -4543,7 +7095,18 @@
   "autoErrWeekdays": "Pick at least one weekday",
   "autoErrDayOfMonth": "Pick a day between 1 and 31",
   "autoErrStep": "This approval has no such step",
-  "autoErrNoConditions": "Scheduled rules without an item can't have conditions",
+  "autoErrNoConditions": "Scheduled rules without an {item} can't have conditions",
+  "@autoErrNoConditions": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
+  },
   "autoErrTooMany": "You can add at most {count}",
   "@autoErrTooMany": {
     "placeholders": {
@@ -4553,10 +7116,17 @@
     }
   },
   "autoErrNoActions": "Add at least one action",
-  "autoErrAfterTerminal": "Nothing can follow the previous action — the {item} has left the board",
+  "autoErrAfterTerminal": "Nothing can follow the previous action — the {item} has left the {board}",
   "@autoErrAfterTerminal": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "item": {
+        "type": "String"
+      },
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
         "type": "String"
       }
     }
@@ -4980,7 +7550,18 @@
   },
   "autoPickerEmpty": "Nothing to choose from yet",
   "autoPickColumn": "Choose a column",
-  "autoPickColumnNone": "This board has no column of the right type yet",
+  "autoPickColumnNone": "This {board} has no column of the right type yet",
+  "@autoPickColumnNone": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "autoPickLabel": "Choose a label",
   "autoPickLabelFirst": "Choose the status column first",
   "autoPickGroup": "Choose a {group}",
@@ -5020,7 +7601,18 @@
     }
   },
   "autoCatStatus": "Status",
-  "autoCatItems": "Items",
+  "autoCatItems": "{itemsCap}",
+  "@autoCatItems": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
+  },
   "autoCatDates": "Dates",
   "autoCatRecurring": "Recurring",
   "autoCatNotifications": "Notifications",
@@ -5240,12 +7832,45 @@
   "autoRunStopped": "Stopped",
   "autoRunRunning": "Running",
   "autoReasonCondition": "conditions not met",
-  "autoReasonItemGone": "the item was gone",
+  "autoReasonItemGone": "the {item} was gone",
+  "@autoReasonItemGone": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
+  },
   "autoReasonLoop": "automation loop prevented",
   "autoReasonRateLimited": "too many runs this minute",
   "autoReasonCreatorLost": "the owner lost access, so it was turned off",
-  "autoReasonInvalidConfig": "the rule no longer fits the board, so it was turned off",
-  "autoReasonBoardInactive": "the board is archived or deleted",
+  "autoReasonInvalidConfig": "the rule no longer fits the {board}, so it was turned off",
+  "@autoReasonInvalidConfig": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
+  "autoReasonBoardInactive": "the {board} is archived or deleted",
+  "@autoReasonBoardInactive": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "autoReasonActionFailed": "an action was refused",
   "autoRunsEmpty": "No runs yet",
   "autoRunNoItem": "no {item}",
@@ -5309,7 +7934,18 @@
       }
     }
   },
-  "autoDisabledCreator": "Turned off: its owner can no longer edit this board. Turning it on makes you the owner.",
+  "autoDisabledCreator": "Turned off: its owner can no longer edit this {board}. Turning it on makes you the owner.",
+  "@autoDisabledCreator": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "autoDisabledInvalid": "Turned off: {message} Edit it to fix.",
   "@autoDisabledInvalid": {
     "placeholders": {
@@ -5372,7 +8008,18 @@
       }
     }
   },
-  "wfOnlyOwners": "Only board owners",
+  "wfOnlyOwners": "Only {board} owners",
+  "@wfOnlyOwners": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "wfRequiredFilled": "{columns} filled in",
   "@wfRequiredFilled": {
     "placeholders": {
@@ -5634,7 +8281,18 @@
       }
     }
   },
-  "admTeamDeleteBody": "The team and its board access are removed. Its members stay in the organisation.",
+  "admTeamDeleteBody": "The team and its {board} access are removed. Its members stay in the organisation.",
+  "@admTeamDeleteBody": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "admNobodyToAdd": "Everyone is already in this team.",
   "admRequire2fa": "Require two-factor authentication",
   "admRequire2faBlurb": "Password sign-ins need a code from an authenticator app.",
@@ -5995,7 +8653,18 @@
       }
     }
   },
-  "admImportDefaultWorkspace": "Default workspace",
+  "admImportDefaultWorkspace": "Default {workspace}",
+  "@admImportDefaultWorkspace": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      },
+      "workspaceCap": {
+        "type": "String"
+      }
+    }
+  },
   "admImportNameColumn": "{item} name column",
   "@admImportNameColumn": {
     "placeholders": {
@@ -6067,10 +8736,17 @@
     }
   },
   "admImportPeopleHint": "Point names at members' emails; unmatched names become row errors.",
-  "admImportIntoNew": "Into a new board: {name}",
+  "admImportIntoNew": "Into a new {board}: {name}",
   "@admImportIntoNew": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "name": {
+        "type": "String"
+      },
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
         "type": "String"
       }
     }
@@ -6115,14 +8791,27 @@
       }
     }
   },
-  "admImportDone": "Imported {items} items and {subitems} subitems",
+  "admImportDone": "Imported {itemCount} {items} and {subitemCount} {subitems}",
   "@admImportDone": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
-      "items": {
+      "itemCount": {
         "type": "int"
       },
-      "subitems": {
+      "subitemCount": {
         "type": "int"
+      },
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      },
+      "subitems": {
+        "type": "String"
+      },
+      "subitemsCap": {
+        "type": "String"
       }
     }
   },
@@ -6284,7 +8973,18 @@
   },
   "outboxKindItemRename": "Rename",
   "outboxKindItemMove": "Move",
-  "outboxKindUpdate": "Update",
+  "outboxKindUpdate": "{updateCap}",
+  "@outboxKindUpdate": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "update": {
+        "type": "String"
+      },
+      "updateCap": {
+        "type": "String"
+      }
+    }
+  },
   "outboxKindApproval": "Approval",
   "outboxKindUpload": "File upload",
   "outboxKindOther": "Change",
@@ -6525,8 +9225,30 @@
   },
   "colTypeDependency": "Dependency",
   "boardColumnTypeDependency": "dependency",
-  "colTypeConnectBoards": "Connect boards",
-  "boardColumnTypeConnectBoards": "connect boards",
+  "colTypeConnectBoards": "Connect {boards}",
+  "@colTypeConnectBoards": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      },
+      "boardsCap": {
+        "type": "String"
+      }
+    }
+  },
+  "boardColumnTypeConnectBoards": "connect {boards}",
+  "@boardColumnTypeConnectBoards": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      },
+      "boardsCap": {
+        "type": "String"
+      }
+    }
+  },
   "colTypeMirror": "Mirror",
   "boardColumnTypeMirror": "mirror",
   "colTypeFormula": "Formula",
@@ -6535,16 +9257,64 @@
   "boardColumnTypeTimeTracking": "time tracking",
   "colTypeProgress": "Progress",
   "boardColumnTypeProgress": "progress",
-  "colSettingsFooterHintTimeTracking": "Total time under each group",
-  "colSettingsFooterHintProgress": "Average progress under each group",
-  "colSettingsFooterHintFormula": "Sum of numeric results under each group",
-  "colSettingsFooterHintMirror": "Sum of mirrored numbers under each group",
+  "colSettingsFooterHintTimeTracking": "Total time under each {group}",
+  "@colSettingsFooterHintTimeTracking": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "groupCap": {
+        "type": "String"
+      }
+    }
+  },
+  "colSettingsFooterHintProgress": "Average progress under each {group}",
+  "@colSettingsFooterHintProgress": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "groupCap": {
+        "type": "String"
+      }
+    }
+  },
+  "colSettingsFooterHintFormula": "Sum of numeric results under each {group}",
+  "@colSettingsFooterHintFormula": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "groupCap": {
+        "type": "String"
+      }
+    }
+  },
+  "colSettingsFooterHintMirror": "Sum of mirrored numbers under each {group}",
+  "@colSettingsFooterHintMirror": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "groupCap": {
+        "type": "String"
+      }
+    }
+  },
   "dependencyColBlockedBy": "Blocked by",
-  "dependencyColConflicts": "{count, plural, =1{1 blocker ends after this item starts} other{{count} blockers end after this item starts}}",
+  "dependencyColConflicts": "{count, plural, =1{1 blocker ends after this {item} starts} other{{count} blockers end after this {item} starts}}",
   "@dependencyColConflicts": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "item": {
+        "type": "String"
       }
     }
   },
@@ -6554,7 +9324,18 @@
   "dependencyColModeFlexible": "Flexible",
   "dependencyColModeFlexibleHint": "Conflicts are flagged, nothing is refused.",
   "dependencyColModeStrict": "Strict",
-  "dependencyColModeStrictHint": "Items can't start before their blockers end, and shift when a blocker moves.",
+  "dependencyColModeStrictHint": "{itemsCap} can't start before their blockers end, and shift when a blocker moves.",
+  "@dependencyColModeStrictHint": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
+  },
   "dependencyColDateColumn": "Date column",
   "dependencyColDateAuto": "First timeline or date column",
   "dependencyColPickTitle": "Blockers of {item}",
@@ -6565,12 +9346,73 @@
       }
     }
   },
-  "connectColBoards": "Connected boards",
-  "connectColBoardsHint": "Pick up to 10 boards whose items can be linked.",
+  "connectColBoards": "Connected {boards}",
+  "@connectColBoards": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      },
+      "boardsCap": {
+        "type": "String"
+      }
+    }
+  },
+  "connectColBoardsHint": "Pick up to 10 {boards} whose {items} can be linked.",
+  "@connectColBoardsHint": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      },
+      "boardsCap": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
+  },
   "connectColTwoWay": "Two-way connection",
-  "connectColTwoWayHint": "Adds a matching column on the connected board so links show on both sides.",
-  "connectColPaired": "Paired with a column on the connected board",
-  "connectColAllowMultiple": "Allow linking several items",
+  "connectColTwoWayHint": "Adds a matching column on the connected {board} so links show on both sides.",
+  "@connectColTwoWayHint": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
+  "connectColPaired": "Paired with a column on the connected {board}",
+  "@connectColPaired": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
+  "connectColAllowMultiple": "Allow linking several {items}",
+  "@connectColAllowMultiple": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
+  },
   "connectColRestricted": "{count} restricted",
   "@connectColRestricted": {
     "placeholders": {
@@ -6579,19 +9421,76 @@
       }
     }
   },
-  "connectColNoBoards": "Pick the connected boards in the column settings first.",
-  "connectColSearchHint": "Search items",
-  "connectColNoResults": "No matching items",
-  "connectColItems": "{count, plural, =1{1 item} other{{count} items}}",
+  "connectColNoBoards": "Pick the connected {boards} in the column settings first.",
+  "@connectColNoBoards": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      },
+      "boardsCap": {
+        "type": "String"
+      }
+    }
+  },
+  "connectColSearchHint": "Search {items}",
+  "@connectColSearchHint": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
+  },
+  "connectColNoResults": "No matching {items}",
+  "@connectColNoResults": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
+  },
+  "connectColItems": "{count, plural, =1{1 {item}} other{{count} {items}}}",
   "@connectColItems": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
       "count": {
         "type": "int"
+      },
+      "item": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
       }
     }
   },
   "mirrorColConnectColumn": "Connect column",
-  "mirrorColNoConnect": "Add a Connect boards column to this board first.",
+  "mirrorColNoConnect": "Add a Connect {boards} column to this {board} first.",
+  "@mirrorColNoConnect": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      },
+      "boardsCap": {
+        "type": "String"
+      },
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "mirrorColTarget": "Column on {board}",
   "@mirrorColTarget": {
     "placeholders": {
@@ -6699,8 +9598,30 @@
   "linksTypeParent": "Parent",
   "linksTypeChild": "Child",
   "linksTypeChildren": "Children",
-  "linksRestricted": "Restricted item",
-  "linksRestrictedHint": "On a board you can't see",
+  "linksRestricted": "Restricted {item}",
+  "@linksRestricted": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
+  },
+  "linksRestrictedHint": "On a {board} you can't see",
+  "@linksRestrictedHint": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "linksChildProgress": "{done} of {total} children done",
   "@linksChildProgress": {
     "placeholders": {
@@ -6716,8 +9637,30 @@
   "linksRemoved": "Link removed",
   "linksAdded": "Link added",
   "linksType": "Link type",
-  "linksSearchHint": "Search boards you can see",
-  "linksNoResults": "No matching items",
+  "linksSearchHint": "Search {boards} you can see",
+  "@linksSearchHint": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      },
+      "boardsCap": {
+        "type": "String"
+      }
+    }
+  },
+  "linksNoResults": "No matching {items}",
+  "@linksNoResults": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
+  },
   "linksLoadFailed": "Couldn't load links",
   "errLinkCycle": "That link would create a cycle",
   "errLinkMaxDepth": "A hierarchy can be at most {max} levels deep",
@@ -6728,25 +9671,143 @@
       }
     }
   },
-  "errLinkHasParent": "That item already has a parent. Remove it first.",
-  "errLinkDuplicate": "These items are already linked that way",
+  "errLinkHasParent": "That {item} already has a parent. Remove it first.",
+  "@errLinkHasParent": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "itemCap": {
+        "type": "String"
+      }
+    }
+  },
+  "errLinkDuplicate": "These {items} are already linked that way",
+  "@errLinkDuplicate": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      }
+    }
+  },
   "permMenu": "Permissions",
-  "permTitle": "Board permissions",
+  "permTitle": "{boardCap} permissions",
+  "@permTitle": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "permIntro": "Choose what members can change. Owners and admins can always edit everything.",
   "permModeEditEverything": "Edit everything",
-  "permModeEditEverythingBody": "Members edit items, columns, groups, views and board settings.",
+  "permModeEditEverythingBody": "Members edit {items}, columns, {groups}, views and {board} settings.",
+  "@permModeEditEverythingBody": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      },
+      "groups": {
+        "type": "String"
+      },
+      "groupsCap": {
+        "type": "String"
+      },
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "permModeEditContent": "Edit content",
-  "permModeEditContentBody": "Members add and edit items. Only owners change columns, groups, views and board settings.",
+  "permModeEditContentBody": "Members add and edit {items}. Only owners change columns, {groups}, views and {board} settings.",
+  "@permModeEditContentBody": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      },
+      "groups": {
+        "type": "String"
+      },
+      "groupsCap": {
+        "type": "String"
+      },
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "permModeAssigned": "Edit assigned rows",
   "permModeAssignedBody": "Members edit only rows assigned to them or their team. Only owners add rows or change the structure.",
   "permModeViewOnly": "View only",
-  "permModeViewOnlyBody": "Only owners edit. Members can still read and post updates.",
+  "permModeViewOnlyBody": "Only owners edit. Members can still read and post {updates}.",
+  "@permModeViewOnlyBody": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "updates": {
+        "type": "String"
+      },
+      "updatesCap": {
+        "type": "String"
+      }
+    }
+  },
   "permAssignedColumn": "Assigned through",
   "permAssignedAnyPeople": "Any People column",
   "permAssignedNoPeople": "Add a People column so rows can be assigned.",
   "permSaved": "Permissions updated",
-  "permBannerViewOnly": "This board is view-only. Only owners can make changes.",
-  "permBannerContent": "You can edit items. Only owners change columns, groups and views.",
+  "permBannerViewOnly": "This {board} is view-only. Only owners can make changes.",
+  "@permBannerViewOnly": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
+  "permBannerContent": "You can edit {items}. Only owners change columns, {groups} and views.",
+  "@permBannerContent": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      },
+      "itemsCap": {
+        "type": "String"
+      },
+      "groups": {
+        "type": "String"
+      },
+      "groupsCap": {
+        "type": "String"
+      }
+    }
+  },
   "permBannerAssigned": "You can edit rows assigned to you or your team.",
   "permColumnMenu": "Column permissions",
   "permColumnTitle": "Permissions for {column}",
@@ -6759,10 +9820,43 @@
   },
   "permColumnEdit": "Who can edit",
   "permColumnView": "Who can see",
-  "permEveryone": "Everyone on the board",
+  "permEveryone": "Everyone on the {board}",
+  "@permEveryone": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "permOnlySelected": "Only selected people and teams",
-  "permColumnHint": "Board owners and admins are never restricted.",
-  "permColumnViewHint": "People who can't see this column don't get its values anywhere: board, search, exports or notifications.",
+  "permColumnHint": "{boardCap} owners and admins are never restricted.",
+  "@permColumnHint": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
+  "permColumnViewHint": "People who can't see this column don't get its values anywhere: {board}, search, exports or notifications.",
+  "@permColumnViewHint": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "permTeams": "Teams",
   "permPeople": "People",
   "permNoTeams": "No teams yet",
@@ -6771,11 +9865,33 @@
   "permPickSomeone": "Pick at least one person or team",
   "boardTeamsTitle": "Teams",
   "boardTeamsAdd": "Add team",
-  "boardTeamsAddTitle": "Add a team to this board",
+  "boardTeamsAddTitle": "Add a team to this {board}",
+  "@boardTeamsAddTitle": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "boardTeamsRoleHint": "Everyone in the team gets this role, or their own if it is higher.",
   "boardTeamsYours": "Your team",
   "boardTeamsRemove": "Remove team",
-  "boardTeamsAllAdded": "Every team is already on this board",
+  "boardTeamsAllAdded": "Every team is already on this {board}",
+  "@boardTeamsAllAdded": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "colTypeGeo": "Geography",
   "boardColumnTypeGeo": "geography",
   "geoSummaryPoint": "Point {lat}, {lng}",
@@ -6840,7 +9956,18 @@
   "geoLabelHint": "Optional, e.g. Site A",
   "boardViewTypeMap": "Map",
   "boardViewTypeForm": "Form",
-  "mapNoGeoColumns": "Add a Geography column (or a Location with coordinates) to show this board on a map.",
+  "mapNoGeoColumns": "Add a Geography column (or a Location with coordinates) to show this {board} on a map.",
+  "@mapNoGeoColumns": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      },
+      "boardCap": {
+        "type": "String"
+      }
+    }
+  },
   "mapAddGeoColumn": "Add Geography column",
   "mapColorBy": "Color by",
   "mapColorByColumn": "Color: {column}",
@@ -6963,10 +10090,14 @@
   "orgMapsWmsUrl": "WMS overlay URL",
   "orgMapsWmsLayers": "WMS layers",
   "orgMapsWmsLayersHint": "Comma-separated layer names",
-  "boardDuplicateInBackground": "This is a big board, so it's being copied in the background. You'll get a notification when the copy is ready.",
-  "boardDuplicateProgress": "Copying items… {done} of {total}",
+  "boardDuplicateInBackground": "This is a big {board}, so it's being copied in the background. You'll get a notification when the copy is ready.",
+  "boardDuplicateProgress": "Copying {items}… {done} of {total}",
   "@boardDuplicateProgress": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
+      "items": {
+        "type": "String"
+      },
       "done": {
         "type": "int"
       },
@@ -6975,9 +10106,13 @@
       }
     }
   },
-  "boardDuplicateFailed": "Couldn't copy the board: {reason}",
+  "boardDuplicateFailed": "Couldn't copy the {board}: {reason}",
   "@boardDuplicateFailed": {
+    "description": "Nouns come from the organisation terminology (context.term).",
     "placeholders": {
+      "board": {
+        "type": "String"
+      },
       "reason": {
         "type": "String"
       }
@@ -7054,5 +10189,13 @@
   },
   "autoPeriodQuarter": "quarter",
   "autoPeriodEcQuarter": "Ethiopian quarter",
-  "autoPeriodEfyQuarter": "EFY quarter"
+  "autoPeriodEfyQuarter": "EFY quarter",
+  "@boardDuplicateInBackground": {
+    "description": "Nouns come from the organisation terminology (context.term).",
+    "placeholders": {
+      "board": {
+        "type": "String"
+      }
+    }
+  }
 }

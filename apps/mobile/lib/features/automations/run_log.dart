@@ -19,12 +19,12 @@ String runStatusLabel(AppLocalizations l10n, AutomationRun run) {
   };
   final reason = switch (run.reason) {
     'condition' => l10n.autoReasonCondition,
-    'item_gone' => l10n.autoReasonItemGone,
+    'item_gone' => l10n.autoReasonItemGone(l10n.term.item.one, l10n.term.item.oneCap),
     'loop' => l10n.autoReasonLoop,
     'rate_limited' => l10n.autoReasonRateLimited,
     'creator_lost_access' => l10n.autoReasonCreatorLost,
-    'invalid_config' => l10n.autoReasonInvalidConfig,
-    'board_inactive' => l10n.autoReasonBoardInactive,
+    'invalid_config' => l10n.autoReasonInvalidConfig(l10n.term.board.one, l10n.term.board.oneCap),
+    'board_inactive' => l10n.autoReasonBoardInactive(l10n.term.board.one, l10n.term.board.oneCap),
     'action_failed' || 'error' => l10n.autoReasonActionFailed,
     _ => null,
   };

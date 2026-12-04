@@ -10,6 +10,7 @@ import 'package:intl/intl.dart';
 import '../../../core/api/api_errors.dart';
 import '../../../core/models/models.dart';
 import '../../../l10n/l10n.dart';
+import '../../../l10n/terminology.dart';
 import '../../../ui/widgets/df_misc.dart';
 import '../cell_editors.dart' show CellEditResult;
 import '../relations/formula_editor.dart';
@@ -109,9 +110,9 @@ class ConnectBoardsColumnType extends ColumnTypeDefinition {
   @override
   IconData get pickerIcon => Icons.link_rounded;
   @override
-  String label(AppLocalizations l10n) => l10n.colTypeConnectBoards;
+  String label(AppLocalizations l10n) => l10n.colTypeConnectBoards(l10n.term.board.many, l10n.term.board.manyCap);
   @override
-  String sentenceLabel(AppLocalizations l10n) => l10n.boardColumnTypeConnectBoards;
+  String sentenceLabel(AppLocalizations l10n) => l10n.boardColumnTypeConnectBoards(l10n.term.board.many, l10n.term.board.manyCap);
   @override
   double get defaultWidth => 200;
   @override
@@ -125,7 +126,7 @@ class ConnectBoardsColumnType extends ColumnTypeDefinition {
   Future<CellEditResult> edit(CellEditRequest r) async {
     final boardIds = asIds(r.column.settings['boardIds']);
     if (boardIds.isEmpty) {
-      showDfToast(r.context, r.context.l10n.connectColNoBoards, icon: Icons.info_outline_rounded);
+      showDfToast(r.context, r.context.l10n.connectColNoBoards(r.context.term.board.many, r.context.term.board.manyCap), icon: Icons.info_outline_rounded);
       return _dismissed;
     }
     final picked = await showLinkItemPicker(
@@ -193,7 +194,7 @@ class MirrorColumnType extends ColumnTypeDefinition {
   @override
   bool get hasFooterSummaryToggle => true;
   @override
-  String footerHint(AppLocalizations l10n) => l10n.colSettingsFooterHintMirror;
+  String footerHint(AppLocalizations l10n) => l10n.colSettingsFooterHintMirror(l10n.term.group.one, l10n.term.group.oneCap);
 
   @override
   bool get hasSettingsSheet => true;
@@ -243,7 +244,7 @@ class FormulaColumnType extends ColumnTypeDefinition {
   @override
   bool get hasFooterSummaryToggle => true;
   @override
-  String footerHint(AppLocalizations l10n) => l10n.colSettingsFooterHintFormula;
+  String footerHint(AppLocalizations l10n) => l10n.colSettingsFooterHintFormula(l10n.term.group.one, l10n.term.group.oneCap);
 
   @override
   bool get hasSettingsSheet => true;
@@ -289,7 +290,7 @@ class ProgressColumnType extends ColumnTypeDefinition {
   @override
   bool get hasFooterSummaryToggle => true;
   @override
-  String footerHint(AppLocalizations l10n) => l10n.colSettingsFooterHintProgress;
+  String footerHint(AppLocalizations l10n) => l10n.colSettingsFooterHintProgress(l10n.term.group.one, l10n.term.group.oneCap);
 
   @override
   bool get hasSettingsSheet => true;
@@ -345,5 +346,5 @@ class TimeTrackingColumnType extends ColumnTypeDefinition {
   @override
   bool get hasFooterSummaryToggle => true;
   @override
-  String footerHint(AppLocalizations l10n) => l10n.colSettingsFooterHintTimeTracking;
+  String footerHint(AppLocalizations l10n) => l10n.colSettingsFooterHintTimeTracking(l10n.term.group.one, l10n.term.group.oneCap);
 }

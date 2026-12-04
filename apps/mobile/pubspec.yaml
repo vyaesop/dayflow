@@ -39,7 +39,14 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+  assets:
+    - assets/fonts/NotoSansEthiopic-OFL.txt
   fonts:
     - family: Inter
       fonts:
         - asset: assets/fonts/Inter-Variable.ttf
+    # Ge'ez script (Amharic) — Inter has no Ethiopic glyphs. SIL OFL 1.1,
+    # see assets/fonts/NotoSansEthiopic-OFL.txt.
+    - family: NotoSansEthiopic
+      fonts:
+        - asset: assets/fonts/NotoSansEthiopic-Variable.ttf

@@ -48,7 +48,7 @@ defaults filled in, plus the caller's own overrides. API tokens need
 | | `primaryColor` | `#RRGGBB`; needs **4.5:1** contrast with white (buttons put white labels on it) | `#5B5BD6` |
 | | `accentColor` | `#RRGGBB`; needs **3:1** against the light surface | none |
 | | `loginMessage` | ≤ 500 chars | none |
-| terminology | `<locale>.<noun>.singular / plural` | locales `en es zh am`; nouns `workspace board group item subitem update`; 1–40 chars, no `{ } < >` or control characters | the app's l10n strings |
+| terminology | `<locale>.<noun>.singular / plural` | locales `en es zh am`; nouns `workspace board group item subitem update`; 1–40 chars, no `{ } < >` or control characters | the app's l10n strings (`termBoard`, `termBoards`, … in `app_<locale>.arb`; Amharic: የሥራ ቦታ, ሰሌዳ, ምድብ, ንጥል, ንዑስ ንጥል, ዝማኔ) |
 | locale | `defaultLanguage` | `en es zh am` | `en` |
 | | `timezone` | IANA name (`Africa/Addis_Ababa`) | `UTC` |
 | | `calendar` | `gregorian ethiopian both` | `gregorian` |

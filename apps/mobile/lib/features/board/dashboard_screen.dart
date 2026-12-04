@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
 import 'board_controller.dart';
@@ -86,7 +87,7 @@ class DashboardScreen extends ConsumerWidget {
                   const SizedBox(height: DfSpacing.sm),
                   Text(l10n.boardDashboardEmptyTitle, style: text.titleMedium),
                   const SizedBox(height: DfSpacing.xxs),
-                  Text(l10n.boardDashboardEmptyBody, style: text.bodySmall, textAlign: TextAlign.center),
+                  Text(l10n.boardDashboardEmptyBody(context.term.item.many, context.term.item.manyCap, context.term.board.one, context.term.board.oneCap), style: text.bodySmall, textAlign: TextAlign.center),
                 ]),
               ),
             );
@@ -132,7 +133,7 @@ class _StatRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Row(children: [
-      Expanded(child: _StatTile(label: l10n.boardDashboardItems, value: DfFormat.number(context, data.itemCount))),
+      Expanded(child: _StatTile(label: l10n.boardDashboardItems(context.term.item.many, context.term.item.manyCap), value: DfFormat.number(context, data.itemCount))),
       const SizedBox(width: DfSpacing.xs),
       Expanded(
         child: _StatTile(
@@ -242,7 +243,7 @@ class _GroupChart extends StatelessWidget {
     final max = slices.fold<int>(1, (m, s) => s.count > m ? s.count : m);
     return DfCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(context.l10n.boardDashboardItemsPerGroup, style: text.titleSmall),
+        Text(context.l10n.boardDashboardItemsPerGroup(context.term.item.many, context.term.item.manyCap, context.term.group.one, context.term.group.oneCap), style: text.titleSmall),
         const SizedBox(height: DfSpacing.sm),
         for (final slice in slices)
           Padding(
@@ -327,7 +328,7 @@ class _UpcomingCard extends StatelessWidget {
         Text(l10n.boardDashboardComingUp, style: text.titleSmall),
         const SizedBox(height: DfSpacing.sm),
         if (upcoming.isEmpty)
-          Text(l10n.boardDashboardNothingScheduled, style: text.bodySmall)
+          Text(l10n.boardDashboardNothingScheduled(context.term.item.many, context.term.item.manyCap), style: text.bodySmall)
         else
           for (final entry in upcoming)
             InkWell(

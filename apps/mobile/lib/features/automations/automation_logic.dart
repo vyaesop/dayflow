@@ -30,7 +30,7 @@ class AutomationNames {
       columnOf(columnId)?.statusLabels.where((l) => l.id == labelId).firstOrNull?.label ?? l10n.autoMissingLabel;
 
   String group(AppLocalizations l10n, Object? id) =>
-      board.groups.where((g) => g.id == id).firstOrNull?.title ?? l10n.autoMissingGroup;
+      board.groups.where((g) => g.id == id).firstOrNull?.title ?? l10n.autoMissingGroup(l10n.term.group.one, l10n.term.group.oneCap);
 
   String user(AppLocalizations l10n, Object? id) =>
       members.where((m) => m.userId == id).firstOrNull?.fullName ??
@@ -336,7 +336,7 @@ Map<String, String> validateRuleDraft(AppLocalizations l10n, Terms terms, RuleDr
   // ---- conditions
   if (draft.conditions.rules.isNotEmpty) {
     if (itemlessTriggers.contains(type)) {
-      err('conditions', l10n.autoErrNoConditions);
+      err('conditions', l10n.autoErrNoConditions(l10n.term.item.one, l10n.term.item.oneCap));
     } else if (draft.conditions.rules.length > maxAutomationConditions) {
       err('conditions', l10n.autoErrTooMany(maxAutomationConditions));
     }
@@ -350,7 +350,7 @@ Map<String, String> validateRuleDraft(AppLocalizations l10n, Terms terms, RuleDr
     final path = 'actions.$i';
     final t = a['type'] as String? ?? '';
     if (i > 0 && terminalActions.contains(draft.actions[i - 1]['type'])) {
-      err(path, l10n.autoErrAfterTerminal(terms.item.one));
+      err(path, l10n.autoErrAfterTerminal(terms.item.one, l10n.term.board.one, l10n.term.board.oneCap));
     }
     if (itemActions.contains(t) && !hasItem) err(path, l10n.autoErrNeedsItem(terms.item.one));
     if (type == 'item_archived' && !archivedItemActions.contains(t)) err(path, l10n.autoErrArchived(terms.item.one));

@@ -640,12 +640,12 @@ class CycleTimeChart extends StatelessWidget {
             _Stat(label: 'p50', value: days(d.p50)),
             _Stat(label: 'p85', value: days(d.p85)),
             _Stat(label: 'p95', value: days(d.p95)),
-            _Stat(label: l10n.agileStatItems, value: '${d.count}'),
+            _Stat(label: l10n.agileStatItems(context.term.item.many, context.term.item.manyCap), value: '${d.count}'),
           ],
         ),
         const SizedBox(height: DfSpacing.xs),
         _Frame(
-          summary: l10n.agileCycleSummary(lead ? l10n.agileLeadTime : l10n.agileCycleTime, d.count, days(d.p50), days(d.p85), days(d.p95)),
+          summary: l10n.agileCycleSummary(lead ? l10n.agileLeadTime : l10n.agileCycleTime, d.count, days(d.p50), days(d.p85), days(d.p95), context.term.item.many, context.term.item.manyCap),
           maxY: maxY,
           bars: true,
           xLabels: _labels(buckets.length, (i) => '${buckets[i].days}', target: 10),
@@ -659,7 +659,7 @@ class CycleTimeChart extends StatelessWidget {
           ),
         ),
         const SizedBox(height: DfSpacing.xs),
-        ChartLegend(entries: [ChartLegendEntry(l10n.agileSeriesItemsByDays, color), ChartLegendEntry(l10n.agileSeriesAboveP85, c.scope)]),
+        ChartLegend(entries: [ChartLegendEntry(l10n.agileSeriesItemsByDays(context.term.item.many, context.term.item.manyCap), color), ChartLegendEntry(l10n.agileSeriesAboveP85, c.scope)]),
       ],
     );
   }

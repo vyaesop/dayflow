@@ -86,6 +86,11 @@ class OrgScope extends InheritedWidget {
 
   final OrgSettings settings;
 
+  /// The organisation settings of the running app, for code that has an
+  /// [AppLocalizations] but no [BuildContext] (`l10n.term`). Set by
+  /// `DayflowApp` next to `CalendarPrefs.current`; defaults until then.
+  static OrgSettings current = OrgSettings.defaults;
+
   static OrgSettings of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<OrgScope>()?.settings ?? OrgSettings.defaults;
 
@@ -105,6 +110,13 @@ extension TermContext on BuildContext {
 
   /// Whether the organisation has [feature] switched on.
   bool featureOn(OrgFeature feature) => OrgScope.of(this).enabled(feature);
+}
+
+extension TermL10n on AppLocalizations {
+  /// The organisation's nouns in this language, from [OrgScope.current] — for
+  /// helpers that receive an [AppLocalizations] rather than a context
+  /// (activity text, API error messages). Widgets use `context.term`.
+  Terms get term => Terms.resolve(this, localeName, OrgScope.current.terminology[localeName]);
 }
 
 String? _clean(String? s) {

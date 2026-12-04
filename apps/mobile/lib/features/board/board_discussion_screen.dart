@@ -9,6 +9,7 @@ import '../../core/models/models.dart';
 import '../../core/theme/motion.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/widgets/df_button.dart';
 import '../item/item_repository.dart';
 import '../item/rich_composer.dart';
@@ -68,7 +69,7 @@ class _BoardDiscussionScreenState extends ConsumerState<BoardDiscussionScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: BackButton(onPressed: () => context.pop()),
-        title: Text(l10n.boardDiscussionTitle),
+        title: Text(l10n.boardDiscussionTitle(context.term.board.one, context.term.board.oneCap)),
       ),
       body: Column(children: [
         Expanded(
@@ -100,10 +101,10 @@ class _BoardDiscussionScreenState extends ConsumerState<BoardDiscussionScreen> {
                           child: Column(mainAxisSize: MainAxisSize.min, children: [
                             const Icon(Icons.forum_outlined, size: 32, color: DfColors.textTertiary),
                             const SizedBox(height: DfSpacing.xs),
-                            Text(l10n.boardDiscussionEmptyTitle, style: text.titleMedium),
+                            Text(l10n.boardDiscussionEmptyTitle(context.term.board.one, context.term.board.oneCap), style: text.titleMedium),
                             const SizedBox(height: DfSpacing.xxs),
                             Text(
-                              l10n.boardDiscussionEmptyBody,
+                              l10n.boardDiscussionEmptyBody(context.term.update.many, context.term.update.manyCap, context.term.board.one, context.term.board.oneCap, context.term.item.one, context.term.item.oneCap),
                               textAlign: TextAlign.center,
                               style: text.bodySmall,
                             ),
@@ -149,7 +150,7 @@ class _BoardDiscussionScreenState extends ConsumerState<BoardDiscussionScreen> {
             top: false,
             child: RichComposer(
               focusNode: _composerFocus,
-              hintText: _replyTo == null ? l10n.boardDiscussionHint : l10n.boardDiscussionReplyHint,
+              hintText: _replyTo == null ? l10n.boardDiscussionHint(context.term.board.one, context.term.board.oneCap) : l10n.boardDiscussionReplyHint,
               replyingTo: _replyTo?.authorName,
               onCancelReply: () => setState(() => _replyTo = null),
               onSubmit: _post,

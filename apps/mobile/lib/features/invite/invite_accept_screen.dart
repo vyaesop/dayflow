@@ -6,6 +6,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_logo.dart';
 import '../members/members_providers.dart';
@@ -97,7 +98,7 @@ class _InviteAcceptScreenState extends ConsumerState<InviteAcceptScreen> {
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: DfSpacing.xxs),
-                  Text(l10n.inviteAllSet,
+                  Text(l10n.inviteAllSet(context.term.board.many, context.term.board.manyCap),
                       style: text.bodySmall, textAlign: TextAlign.center),
                   const SizedBox(height: DfSpacing.lg),
                   DfButton(label: l10n.inviteTakeMeThere, onPressed: () => context.go('/home')),

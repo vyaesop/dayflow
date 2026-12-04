@@ -538,7 +538,7 @@ class _RuleTile extends StatelessWidget {
                       Expanded(
                         child: Text(
                           rule.disabledReason == 'creator_lost_access'
-                              ? l10n.autoDisabledCreator
+                              ? l10n.autoDisabledCreator(context.term.board.one, context.term.board.oneCap)
                               : l10n.autoDisabledInvalid(rule.disabledMessage ?? ''),
                           style: text.bodySmall,
                         ),

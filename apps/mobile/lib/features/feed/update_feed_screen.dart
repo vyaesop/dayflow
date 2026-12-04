@@ -8,6 +8,7 @@ import '../../core/models/models.dart';
 import '../../core/theme/motion.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/widgets/df_button.dart';
 import '../home/home_providers.dart';
 import '../item/item_repository.dart';
@@ -54,8 +55,8 @@ class UpdateFeedScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: state.maybeWhen(
-          data: (entries) => Text(l10n.feedTitleWithCount(entries.length)),
-          orElse: () => Text(l10n.feedTitle),
+          data: (entries) => Text(l10n.feedTitleWithCount(entries.length, context.term.update.one, context.term.update.oneCap)),
+          orElse: () => Text(l10n.feedTitle(context.term.update.one, context.term.update.oneCap)),
         ),
         leading: BackButton(onPressed: () => context.pop()),
         actions: [
@@ -70,7 +71,7 @@ class UpdateFeedScreen extends ConsumerWidget {
           ),
           IconButton(
             icon: const Icon(Icons.tune_rounded),
-            tooltip: l10n.feedFilterByBoard,
+            tooltip: l10n.feedFilterByBoard(context.term.board.one, context.term.board.oneCap),
             onPressed: () => _pickBoard(context, ref, query),
           ),
         ],
@@ -106,12 +107,12 @@ class UpdateFeedScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: DfSpacing.sm),
                       Text(
-                        query.bookmarkedOnly ? l10n.feedNoBookmarks : l10n.feedNoUpdates,
+                        query.bookmarkedOnly ? l10n.feedNoBookmarks : l10n.feedNoUpdates(context.term.update.many, context.term.update.manyCap),
                         style: text.titleMedium,
                       ),
                       const SizedBox(height: DfSpacing.xxs),
                       Text(
-                        query.bookmarkedOnly ? l10n.feedNoBookmarksBody : l10n.feedNoUpdatesBody,
+                        query.bookmarkedOnly ? l10n.feedNoBookmarksBody(context.term.update.one, context.term.update.oneCap) : l10n.feedNoUpdatesBody(context.term.update.many, context.term.update.manyCap, context.term.board.one, context.term.board.oneCap),
                         style: text.bodySmall,
                       ),
                     ]),
@@ -161,10 +162,10 @@ class UpdateFeedScreen extends ConsumerWidget {
           children: [
             Padding(
               padding: const EdgeInsets.all(DfSpacing.md),
-              child: Text(context.l10n.feedFilterByBoard, style: Theme.of(sheetContext).textTheme.titleMedium),
+              child: Text(context.l10n.feedFilterByBoard(context.term.board.one, context.term.board.oneCap), style: Theme.of(sheetContext).textTheme.titleMedium),
             ),
             ListTile(
-              title: Text(context.l10n.feedAllBoards),
+              title: Text(context.l10n.feedAllBoards(context.term.board.many, context.term.board.manyCap)),
               trailing: query.boardId == null ? const Icon(Icons.check_rounded, color: DfColors.primary) : null,
               onTap: () {
                 ref.read(_feedFilterProvider.notifier).state =

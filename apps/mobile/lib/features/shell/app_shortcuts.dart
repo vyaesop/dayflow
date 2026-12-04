@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/layout/keyboard.dart';
 
 class OpenSearchIntent extends Intent {
@@ -90,12 +91,12 @@ Future<void> showShortcutsSheet(BuildContext context) {
       ],
     ),
     (
-      l10n.shortcutsSectionTable,
+      l10n.shortcutsSectionTable(context.term.board.one, context.term.board.oneCap),
       [
         (['↑', '↓', '←', '→'], l10n.shortcutsMoveCell),
         (['Enter'], l10n.shortcutsEditCell),
-        (['Shift', 'Enter'], l10n.shortcutsOpenItem),
-        ([mod, 'Enter'], l10n.shortcutsAddBelow),
+        (['Shift', 'Enter'], l10n.shortcutsOpenItem(context.term.item.one, context.term.item.oneCap)),
+        ([mod, 'Enter'], l10n.shortcutsAddBelow(context.term.item.one, context.term.item.oneCap)),
       ],
     ),
   ];

@@ -168,5 +168,5 @@ class CurrencyColumnType extends ColumnTypeDefinition {
   @override
   bool get hasFooterSummaryToggle => true;
   @override
-  String footerHint(AppLocalizations l10n) => l10n.colSettingsFooterHintCurrency;
+  String footerHint(AppLocalizations l10n) => l10n.colSettingsFooterHintCurrency(l10n.term.group.one, l10n.term.group.oneCap);
 }

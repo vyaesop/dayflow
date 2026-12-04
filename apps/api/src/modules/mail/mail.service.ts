@@ -47,16 +47,25 @@ export class MailService {
     await this.send(to, subject, html, `${inviterName} invited you to ${accountName} on Dayflow: ${link}`);
   }
 
-  /** Generic one-liner for in-app notification events (mentions, assignments, replies). */
-  async sendNotificationEmail(to: string, subject: string, line: string, brand?: MailBrand): Promise<void> {
+  /**
+   * Generic one-liner for in-app notification events (mentions, assignments,
+   * replies). [language] is the recipient's: Amharic gets Amharic chrome,
+   * everything else English.
+   */
+  async sendNotificationEmail(to: string, subject: string, line: string, brand?: MailBrand, language?: string | null): Promise<void> {
+    const am = language?.toLowerCase().startsWith('am') ?? false;
     const subjectLine = brand ? `[${brand.name}] ${subject}` : subject;
+    const hint = am
+      ? 'ዝርዝሩን ለማየት Dayflowን በስልክዎ ይክፈቱ። እነዚህን ኢሜይሎች በቅንብሮች &rarr; ማሳወቂያዎች ውስጥ ማጥፋት ይችላሉ።'
+      : `Open Dayflow on your phone to see the details.
+        You can turn these emails off under Settings &rarr; Notifications.`;
     const html = `
       ${this.header(brand)}
       <p style="font-size:15px;color:#1B1D29;line-height:1.6;margin:0 0 24px">${escapeHtml(line)}</p>
-      <p style="font-size:13px;color:#9CA0AF;line-height:1.6;margin:0">Open Dayflow on your phone to see the details.
-        You can turn these emails off under Settings &rarr; Notifications.</p>
+      <p style="font-size:13px;color:#9CA0AF;line-height:1.6;margin:0">${hint}</p>
       ${this.footer()}`;
-    await this.send(to, subjectLine, html, `${brand ? `${brand.name}: ` : ''}${line} — open Dayflow to see the details.`);
+    const seeDetails = am ? 'ዝርዝሩን ለማየት Dayflowን ይክፈቱ።' : 'open Dayflow to see the details.';
+    await this.send(to, subjectLine, html, `${brand ? `${brand.name}: ` : ''}${line} — ${seeDetails}`);
   }
 
   private async send(to: string, subject: string, html: string, text: string): Promise<void> {
@@ -96,7 +105,7 @@ export class MailService {
   }
 
   private header(brand?: MailBrand): string {
-    const open = `<div style="max-width:480px;margin:0 auto;padding:40px 24px;font-family:Inter,-apple-system,'Segoe UI',sans-serif">`;
+    const open = `<div style="max-width:480px;margin:0 auto;padding:40px 24px;font-family:Inter,-apple-system,'Segoe UI','Noto Sans Ethiopic',Nyala,Ebrima,sans-serif">`;
     if (!brand) {
       return `${open}
       <p style="font-size:20px;font-weight:800;color:#5B5BD6;letter-spacing:-0.02em;margin:0 0 32px">dayflow</p>`;

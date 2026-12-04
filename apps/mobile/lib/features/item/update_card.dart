@@ -7,6 +7,7 @@ import '../../core/models/models.dart';
 import '../../core/theme/motion.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/widgets/df_avatar.dart';
 import '../../ui/widgets/df_misc.dart';
 import 'item_repository.dart';
@@ -216,7 +217,7 @@ class _UpdateMenu extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => PopupMenuButton<String>(
         icon: const Icon(Icons.more_horiz_rounded, size: 18, color: DfColors.textTertiary),
-        tooltip: context.l10n.itemUpdateActions,
+        tooltip: context.l10n.itemUpdateActions(context.term.update.one, context.term.update.oneCap),
         onSelected: (action) => action == 'edit'
             ? editUpdateInSheet(context, ref, update, onChanged: onChanged)
             : deleteUpdateWithConfirm(context, ref, update, onChanged: onChanged),
@@ -252,7 +253,7 @@ Future<void> editUpdateInSheet(
         Padding(
           padding: const EdgeInsets.fromLTRB(DfSpacing.md, DfSpacing.md, DfSpacing.xs, 0),
           child: Row(children: [
-            Expanded(child: Text(l10n.itemUpdateEditTitle, style: Theme.of(sheetContext).textTheme.titleMedium)),
+            Expanded(child: Text(l10n.itemUpdateEditTitle(context.term.update.one, context.term.update.oneCap), style: Theme.of(sheetContext).textTheme.titleMedium)),
             IconButton(
               visualDensity: VisualDensity.compact,
               icon: const Icon(Icons.close_rounded, size: 20),
@@ -263,7 +264,7 @@ Future<void> editUpdateInSheet(
         ),
         RichComposer(
           initialText: initial,
-          hintText: l10n.itemUpdateEditHint,
+          hintText: l10n.itemUpdateEditHint(context.term.update.one, context.term.update.oneCap),
           autofocus: true,
           onSubmit: (markdown, attachments) async {
             if (markdown != initial) await repo.editUpdate(update.id, markdown);
@@ -292,7 +293,7 @@ Future<void> deleteUpdateWithConfirm(
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      title: Text(l10n.itemUpdateDeleteTitle, style: Theme.of(dialogContext).textTheme.titleMedium),
+      title: Text(l10n.itemUpdateDeleteTitle(context.term.update.one, context.term.update.oneCap), style: Theme.of(dialogContext).textTheme.titleMedium),
       content: Text(
         l10n.itemUpdateDeleteBody(replies),
         style: Theme.of(dialogContext).textTheme.bodyMedium,

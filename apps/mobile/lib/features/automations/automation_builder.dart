@@ -799,7 +799,7 @@ class AutomationBuilderState extends ConsumerState<AutomationBuilder> {
           error: errors['conditions'],
           children: [
             if (!conditionsAllowed)
-              Text(l10n.autoErrNoConditions, style: text.bodySmall)
+              Text(l10n.autoErrNoConditions(context.term.item.one, context.term.item.oneCap), style: text.bodySmall)
             else ...[
               if (draft.conditions.rules.length > 1)
                 SegmentedButton<String>(

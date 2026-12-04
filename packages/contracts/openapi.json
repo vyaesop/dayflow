@@ -11213,7 +11213,14 @@
           },
           "language": {
             "type": "string",
-            "example": "en"
+            "enum": [
+              "en",
+              "es",
+              "zh",
+              "am"
+            ],
+            "example": "am",
+            "description": "UI language: en, es, zh or am (Amharic)"
           },
           "timezone": {
             "type": "object",

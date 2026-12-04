@@ -251,9 +251,9 @@ class _StepEditorState extends ConsumerState<_StepEditor> {
             if (teams.isNotEmpty) chips(l10n.approvalSettingsTeams, teams, _teams),
             if (widget.peopleColumns.isNotEmpty)
               chips(l10n.approvalSettingsPeopleColumns(context.term.item.one), [for (final c in widget.peopleColumns) (id: c.id, name: c.title)], _columns),
-            chips(l10n.approvalSettingsRoles, [
-              (id: 'owner', name: l10n.approvalSettingsRoleOwners),
-              (id: 'member', name: l10n.approvalSettingsRoleMembers),
+            chips(l10n.approvalSettingsRoles(context.term.board.one, context.term.board.oneCap), [
+              (id: 'owner', name: l10n.approvalSettingsRoleOwners(context.term.board.one, context.term.board.oneCap)),
+              (id: 'member', name: l10n.approvalSettingsRoleMembers(context.term.board.one, context.term.board.oneCap)),
             ], _roles),
             const SizedBox(height: DfSpacing.md),
             DfButton(label: l10n.commonSave, onPressed: _done),

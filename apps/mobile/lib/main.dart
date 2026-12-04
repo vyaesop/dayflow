@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -30,6 +31,12 @@ void _main() {
     runApp(const _MissingConfigApp());
     return;
   }
+
+  // Bundled fonts that need attribution in the licences page.
+  LicenseRegistry.addLicense(() async* {
+    final ofl = await rootBundle.loadString('assets/fonts/NotoSansEthiopic-OFL.txt');
+    yield LicenseEntryWithLineBreaks(const ['Noto Sans Ethiopic'], ofl);
+  });
 
   // Status pickers offer only the moves a column's workflow allows.
   itemTransitionsLoader = WorkflowRepository(ApiClient.instance).transitions;
@@ -98,6 +105,8 @@ class _DayflowAppState extends ConsumerState<DayflowApp> {
         Intl.defaultLocale = context.localeTag;
         // Context-less date formatters follow the effective calendar too.
         CalendarPrefs.current = CalendarPrefs.fromSettings(org);
+        // …and so do context-less noun lookups (`l10n.term`).
+        OrgScope.current = org;
         return OrgScope(settings: org, child: child ?? const SizedBox.shrink());
       },
     );

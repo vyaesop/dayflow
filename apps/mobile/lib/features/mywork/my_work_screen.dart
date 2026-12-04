@@ -9,6 +9,7 @@ import '../../core/offline/offline_providers.dart';
 import '../../core/theme/motion.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
 import '../approvals/approvals.dart';
@@ -61,7 +62,7 @@ class MyWorkScreen extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.only(right: DfSpacing.xs, bottom: DfSpacing.xs),
                   child: _ToggleChip(
-                    label: showDone ? l10n.myWorkShowingDone : l10n.myWorkHideDone,
+                    label: showDone ? l10n.myWorkShowingDone(context.term.item.many, context.term.item.manyCap) : l10n.myWorkHideDone(context.term.item.many, context.term.item.manyCap),
                     selected: !showDone,
                     onTap: () => ref.read(myWorkShowDoneProvider.notifier).state = !showDone,
                   ),
@@ -69,7 +70,7 @@ class MyWorkScreen extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.only(right: DfSpacing.xs, bottom: DfSpacing.xs),
                   child: _ToggleChip(
-                    label: hiddenBoards.isEmpty ? l10n.myWorkBoards : l10n.myWorkBoardsFiltered,
+                    label: hiddenBoards.isEmpty ? l10n.myWorkBoards(context.term.board.many, context.term.board.manyCap) : l10n.myWorkBoardsFiltered(context.term.board.many, context.term.board.manyCap),
                     selected: hiddenBoards.isNotEmpty,
                     icon: Icons.grid_view_rounded,
                     onTap: () => _pickVisibleBoards(context, ref),
@@ -148,7 +149,7 @@ class MyWorkScreen extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.all(DfSpacing.md),
               child: Row(children: [
-                Text(context.l10n.myWorkVisibleBoards, style: Theme.of(sheetContext).textTheme.titleMedium),
+                Text(context.l10n.myWorkVisibleBoards(context.term.board.many, context.term.board.manyCap), style: Theme.of(sheetContext).textTheme.titleMedium),
                 const Spacer(),
                 TextButton(
                   onPressed: () {
@@ -344,17 +345,17 @@ class _EmptyMyWork extends StatelessWidget {
               ),
               const SizedBox(height: DfSpacing.md),
               Text(
-                filtered ? l10n.myWorkEmptyFilteredTitle : l10n.myWorkEmptyTitle,
+                filtered ? l10n.myWorkEmptyFilteredTitle(context.term.board.many, context.term.board.manyCap) : l10n.myWorkEmptyTitle(context.term.item.many, context.term.item.manyCap),
                 textAlign: TextAlign.center,
                 style: text.titleLarge,
               ),
               const SizedBox(height: DfSpacing.xxs),
               Text(
                 filtered
-                    ? l10n.myWorkEmptyFilteredBody
+                    ? l10n.myWorkEmptyFilteredBody(context.term.board.many, context.term.board.manyCap)
                     : doneCount > 0
-                        ? l10n.myWorkEmptyCompletedBody(doneCount)
-                        : l10n.myWorkEmptyBody,
+                        ? l10n.myWorkEmptyCompletedBody(doneCount, context.term.item.one, context.term.item.many, context.term.board.many)
+                        : l10n.myWorkEmptyBody(context.term.item.many, context.term.item.manyCap, context.term.board.many, context.term.board.manyCap),
                 textAlign: TextAlign.center,
                 style: text.bodySmall,
               ),

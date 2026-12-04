@@ -3,6 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'tokens.dart';
 
+/// Fonts tried after Inter for glyphs it lacks: bundled Noto Sans Ethiopic
+/// renders Ge'ez (Amharic) the same on Android, iOS and web, where the
+/// system may have no Ethiopic font at all.
+const dfFontFallback = ['NotoSansEthiopic'];
+
 /// Inter is bundled as a variable font, so every style must carry the wght
 /// axis explicitly — [FontWeight] alone does not move variable axes.
 TextStyle _inter(double size, FontWeight weight, Color color, {double? height, double letterSpacing = 0}) {
@@ -16,6 +21,7 @@ TextStyle _inter(double size, FontWeight weight, Color color, {double? height, d
   };
   return TextStyle(
     fontFamily: 'Inter',
+    fontFamilyFallback: dfFontFallback,
     fontSize: size,
     fontWeight: weight,
     fontVariations: [FontVariation('wght', wght)],
@@ -108,6 +114,7 @@ ThemeData _base(ColorScheme scheme, TextTheme text) {
     colorScheme: scheme,
     textTheme: text,
     fontFamily: 'Inter',
+    fontFamilyFallback: dfFontFallback,
     splashFactory: InkSparkle.splashFactory,
     inputDecorationTheme: InputDecorationTheme(
       filled: true,

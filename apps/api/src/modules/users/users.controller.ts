@@ -10,6 +10,7 @@ import { JwtAuthGuard } from '../../common/jwt-auth.guard';
 import type { AuthContext } from '../../common/auth-context';
 import { SessionService } from '../auth/session.service';
 import { FilesService, MAX_UPLOAD_BYTES } from '../files/files.service';
+import { LANGUAGES } from '../settings/settings.schema';
 import { SettingsService } from '../settings/settings.service';
 import { UsersService } from './users.service';
 
@@ -31,10 +32,9 @@ class UpdateMeDto {
   @MaxLength(120)
   fullName?: string;
 
-  @ApiPropertyOptional({ example: 'en' })
+  @ApiPropertyOptional({ enum: LANGUAGES, example: 'am', description: 'UI language: en, es, zh or am (Amharic)' })
   @IsOptional()
-  @IsString()
-  @MaxLength(10)
+  @IsIn(LANGUAGES)
   language?: string;
 
   @ApiPropertyOptional({ example: 'Africa/Addis_Ababa', nullable: true, description: "IANA time zone; null follows the organisation's" })

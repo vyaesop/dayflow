@@ -7,6 +7,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/widgets/df_avatar.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
@@ -29,9 +30,9 @@ String memberRoleLabel(AppLocalizations l10n, String role) => switch (role) {
 /// One-line description of what an account role can do.
 String memberRoleBlurb(AppLocalizations l10n, String role) => switch (role) {
       'admin' => l10n.membersRoleAdminBlurb,
-      'member' => l10n.membersRoleMemberBlurb,
+      'member' => l10n.membersRoleMemberBlurb(l10n.term.board.many, l10n.term.board.manyCap),
       'viewer' => l10n.membersRoleViewerBlurb,
-      'guest' => l10n.membersRoleGuestBlurb,
+      'guest' => l10n.membersRoleGuestBlurb(l10n.term.board.many, l10n.term.board.manyCap),
       _ => '',
     };
 
@@ -438,7 +439,7 @@ class _MemberTile extends ConsumerWidget {
         final confirmed = await _confirm(
           context,
           title: l10n.membersDeactivateTitle(member.fullName),
-          body: l10n.membersDeactivateBody,
+          body: l10n.membersDeactivateBody(context.term.item.many, context.term.item.manyCap, context.term.update.many, context.term.update.manyCap),
           action: l10n.membersDeactivate,
         );
         if (!confirmed || !context.mounted) return;
@@ -453,7 +454,7 @@ class _MemberTile extends ConsumerWidget {
         final confirmed = await _confirm(
           context,
           title: l10n.membersRemoveTitle(member.fullName),
-          body: l10n.membersRemoveBody,
+          body: l10n.membersRemoveBody(context.term.item.many, context.term.item.manyCap, context.term.update.many, context.term.update.manyCap),
           action: l10n.commonRemove,
         );
         if (!confirmed || !context.mounted) return;

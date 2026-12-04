@@ -18,9 +18,9 @@ class ItemIdColumnType extends ColumnTypeDefinition {
   @override
   bool get boardInfo => true;
   @override
-  String label(AppLocalizations l10n) => l10n.colTypeItemId;
+  String label(AppLocalizations l10n) => l10n.colTypeItemId(l10n.term.item.one, l10n.term.item.oneCap);
   @override
-  String sentenceLabel(AppLocalizations l10n) => l10n.boardColumnTypeItemId;
+  String sentenceLabel(AppLocalizations l10n) => l10n.boardColumnTypeItemId(l10n.term.item.one, l10n.term.item.oneCap);
   @override
   double get defaultWidth => 120;
   @override

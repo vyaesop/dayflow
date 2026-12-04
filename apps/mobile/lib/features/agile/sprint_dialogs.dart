@@ -216,7 +216,7 @@ Future<bool> startSprint(BuildContext context, AgileRepository repo, Sprint spri
         title: Text(l10n.agileCannotStartSprint),
         content: Text(
           e.data?['code'] == sprintAlreadyActive
-              ? (active == null ? l10n.agileSprintAlreadyActive : l10n.agileSprintAlreadyActiveNamed(active.name))
+              ? (active == null ? l10n.agileSprintAlreadyActive(context.term.board.one, context.term.board.oneCap) : l10n.agileSprintAlreadyActiveNamed(active.name))
               : e.message,
         ),
         actions: [FilledButton(onPressed: () => Navigator.pop(context), child: Text(l10n.commonOk))],

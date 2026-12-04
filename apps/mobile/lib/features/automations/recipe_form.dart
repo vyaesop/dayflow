@@ -141,7 +141,7 @@ String _fieldName(BuildContext context, RecipeField f) {
 
 String categoryLabel(AppLocalizations l10n, String category) => switch (category) {
       'status' => l10n.autoCatStatus,
-      'items' => l10n.autoCatItems,
+      'items' => l10n.autoCatItems(l10n.term.item.many, l10n.term.item.manyCap),
       'dates' => l10n.autoCatDates,
       'recurring' => l10n.autoCatRecurring,
       'notifications' => l10n.autoCatNotifications,

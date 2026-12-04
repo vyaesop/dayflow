@@ -6,6 +6,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/widgets/df_avatar.dart';
 import '../../ui/widgets/df_misc.dart';
 import '../members/members_providers.dart';
@@ -210,7 +211,7 @@ class _RichComposerState extends ConsumerState<RichComposer> {
               maxLines: 6,
               textInputAction: TextInputAction.newline,
               keyboardType: TextInputType.multiline,
-              decoration: InputDecoration(hintText: widget.hintText ?? l10n.itemWriteUpdateHint),
+              decoration: InputDecoration(hintText: widget.hintText ?? l10n.itemWriteUpdateHint(context.term.update.one, context.term.update.oneCap)),
             ),
           ),
           const SizedBox(width: DfSpacing.xs),
@@ -276,7 +277,7 @@ class _MentionPanel extends ConsumerWidget {
     final l10n = context.l10n;
     // The token's label is part of the user's text, so it follows their
     // language; the server resolves the mention by its `board` target.
-    final everyoneLabel = l10n.itemComposerMentionEveryone;
+    final everyoneLabel = l10n.itemComposerMentionEveryone(context.term.board.one, context.term.board.oneCap);
     final everyone = _matches(everyoneLabel) || _matches(everyoneMentionLabel) || _matches('everyone');
     if (!everyone && people.isEmpty) return const SizedBox.shrink();
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -300,7 +301,7 @@ class _MentionPanel extends ConsumerWidget {
               child: Icon(Icons.groups_rounded, size: 14, color: DfColors.primary),
             ),
             title: Text(everyoneLabel, style: text.bodyMedium),
-            subtitle: Text(l10n.itemComposerMentionEveryoneHint, style: text.labelSmall),
+            subtitle: Text(l10n.itemComposerMentionEveryoneHint(context.term.board.one, context.term.board.oneCap), style: text.labelSmall),
             onTap: () => onPick(everyoneLabel, boardMentionTarget),
           ),
         for (final member in people)

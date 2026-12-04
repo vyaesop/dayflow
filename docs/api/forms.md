@@ -52,8 +52,8 @@ capability; rotate it if a link leaks. `url` uses `PUBLIC_BASE_URL` when set.
 ## The public page: `/f/<token>`
 
 Served by the API itself (no app, no JavaScript, no third-party fonts,
-scripts, CAPTCHAs or analytics), mobile-friendly, in English, Spanish or
-Chinese: `?lang=`, else the browser's `Accept-Language`, else the
+scripts, CAPTCHAs or analytics), mobile-friendly, in English, Spanish,
+Chinese or Amharic (`am`): `?lang=`, else the browser's `Accept-Language`, else the
 organisation's default language, else English. Question texts are the
 organisation's own. Branding: display name, logo (only an uploaded
 `/v1/files/…` logo, never an external URL), primary colour.

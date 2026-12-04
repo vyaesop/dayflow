@@ -19,11 +19,21 @@ interface CopyPayload {
   comment?: string;
 }
 
+/**
+ * Email copy in the recipient's language: Amharic (`am`) or English (every
+ * other language for now). Nouns stay generic here ("item", "board") — the
+ * organisation's terminology applies in the app, where these notifications open.
+ */
 export function describeNotification(
   type: string,
   actorName: string,
   payload: CopyPayload,
+  language?: string | null,
 ): NotificationCopy | null {
+  return language?.toLowerCase().startsWith('am') ? describeAm(type, actorName, payload) : describeEn(type, actorName, payload);
+}
+
+function describeEn(type: string, actorName: string, payload: CopyPayload): NotificationCopy | null {
   const actor = actorName || 'A teammate';
   const item = payload.itemName || 'an item';
   const board = payload.boardName ? ` in ${payload.boardName}` : '';
@@ -90,6 +100,62 @@ export function describeNotification(
       };
     default:
       // Unknown types stay in-app only rather than sending a confusing email.
+      return null;
+  }
+}
+
+/** Amharic copy. Names are quoted and never take suffixes (they are the user's own words). */
+function describeAm(type: string, actorName: string, payload: CopyPayload): NotificationCopy | null {
+  const actor = actorName || 'የሥራ ባልደረባዎ';
+  const item = payload.itemName || 'አንድ ንጥል';
+  const board = payload.boardName ? ` (${payload.boardName} ሰሌዳ)` : '';
+  const quoted = (text: string | undefined) => (text ? `፦ “${text}”` : '።');
+
+  switch (type) {
+    case 'mention':
+      return { subject: `${actor} “${item}” ላይ ጠቅሰውዎታል`, line: `${actor} “${item}”${board} ላይ ጠቅሰውዎታል${quoted(payload.snippet)}` };
+    case 'reply':
+      return { subject: `${actor} ለዝማኔዎ ምላሽ ሰጥተዋል`, line: `${actor} “${item}” ላይ ለጻፉት ዝማኔ ምላሽ ሰጥተዋል${quoted(payload.snippet)}` };
+    case 'assigned':
+      return { subject: `${actor} “${item}” ላይ መድበውዎታል`, line: `${actor} “${item}”${board} ላይ መድበውዎታል።` };
+    case 'account_invite': {
+      const account = payload.accountName ?? 'አንድ ቡድን';
+      return { subject: `${actor} ወደ “${account}” ጋብዘውዎታል`, line: `${actor} በDayflow ላይ “${account}” እንዲቀላቀሉ ጋብዘውዎታል።` };
+    }
+    case 'board_invite': {
+      const name = payload.boardName ?? 'አንድ ሰሌዳ';
+      return { subject: `${actor} ወደ “${name}” አክለውዎታል`, line: `${actor} ወደ “${name}” ሰሌዳ አክለውዎታል።` };
+    }
+    case 'automation': {
+      const message = payload.message || `በ“${item}” ላይ ዝማኔ`;
+      return {
+        subject: message.length > 80 ? `${message.slice(0, 77)}…` : message,
+        line: `${message}${payload.boardName ? ` (የ${payload.boardName} አውቶሜሽን)` : ''}`,
+      };
+    }
+    case 'approval': {
+      const step = payload.stepName ? ` (${payload.stepName})` : '';
+      switch (payload.kind) {
+        case 'requested':
+          return { subject: `ይሁንታ ያስፈልጋል፦ ${item}`, line: `${actor} ለ“${item}”${step}${board} ይሁንታዎን ጠይቀዋል።` };
+        case 'reminder':
+          return { subject: `ማስታወሻ፦ የ“${item}” ይሁንታ ጊዜው አልፏል`, line: `ለ“${item}”${step}${board} የሚጠበቀው ይሁንታዎ ጊዜው አልፏል።` };
+        case 'approved':
+          return { subject: `ጸድቋል፦ ${item}`, line: `“${item}”${board} ጸድቋል።` };
+        case 'rejected':
+          return { subject: `ውድቅ ተደርጓል፦ ${item}`, line: `${actor} “${item}”${step}${board} ውድቅ አድርገዋል${quoted(payload.comment)}` };
+        default:
+          return null;
+      }
+    }
+    case 'webhook_disabled': {
+      const times = payload.failures ? `በተከታታይ ${payload.failures} ጊዜ` : 'በተደጋጋሚ';
+      return {
+        subject: 'የDayflow ዌብሁክ ተሰናክሏል',
+        line: `ወደ ${payload.url ?? 'አንድ መድረሻ'} የሚላከው ዌብሁክዎ ${times} ማድረስ ስላልተቻለ ተሰናክሏል። መድረሻውን አስተካክለው እንደገና ያንቁት።`,
+      };
+    }
+    default:
       return null;
   }
 }

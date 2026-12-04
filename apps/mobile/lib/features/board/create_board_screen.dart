@@ -41,7 +41,7 @@ List<({String key, String label, String description, IconData icon})> boardTypeO
       (
         key: 'shareable',
         label: l10n.boardTypeShareable,
-        description: l10n.boardTypeShareableDescription,
+        description: l10n.boardTypeShareableDescription(l10n.term.board.one, l10n.term.board.oneCap),
         icon: Icons.link_rounded,
       ),
     ];
@@ -103,7 +103,7 @@ class _CreateBoardScreenState extends ConsumerState<CreateBoardScreen> {
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.boardDeleteTemplateTitle(template.name), style: Theme.of(dialogContext).textTheme.titleMedium),
         content: Text(
-          l10n.boardDeleteTemplateBody,
+          l10n.boardDeleteTemplateBody(context.term.board.many, context.term.board.manyCap),
           style: Theme.of(dialogContext).textTheme.bodyMedium,
         ),
         actions: [
@@ -215,7 +215,7 @@ class _CreateBoardScreenState extends ConsumerState<CreateBoardScreen> {
                   if (custom.isNotEmpty) ...[
                     const SizedBox(height: DfSpacing.sm),
                     Text(l10n.boardYourTemplates, style: text.titleMedium),
-                    Text(l10n.boardYourTemplatesSubtitle, style: text.bodySmall),
+                    Text(l10n.boardYourTemplatesSubtitle(context.term.board.many, context.term.board.manyCap), style: text.bodySmall),
                     const SizedBox(height: DfSpacing.xs),
                     for (final template in custom)
                       _TemplateCard(
@@ -309,9 +309,9 @@ class _TemplateCard extends StatelessWidget {
     final l10n = context.l10n;
     final meta = [
       l10n.boardTemplateColumnCount(template.columnCount),
-      l10n.boardTemplateGroupCount(template.groupCount),
+      l10n.boardTemplateGroupCount(template.groupCount, context.term.group.one, context.term.group.many),
       if (template.isCustom) ...[
-        l10n.boardTemplateItemCount(template.itemCount),
+        l10n.boardTemplateItemCount(template.itemCount, context.term.item.one, context.term.item.many),
         if (template.createdByName != null && template.createdByName!.isNotEmpty)
           l10n.boardTemplateBy(template.createdByName!),
       ],

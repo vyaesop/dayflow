@@ -179,7 +179,7 @@ class _WorkflowEditorScreenState extends ConsumerState<WorkflowEditorScreen> {
                     if (!canEdit)
                       Padding(
                         padding: const EdgeInsets.only(bottom: DfSpacing.sm),
-                        child: Text(l10n.errBoardOwnerRequired, style: text.bodySmall),
+                        child: Text(l10n.errBoardOwnerRequired(context.term.board.one, context.term.board.oneCap), style: text.bodySmall),
                       ),
                     Text(l10n.wfIntro(context.term.item.many), style: text.bodyMedium),
                     SwitchListTile(
@@ -262,7 +262,7 @@ String conditionsSummary(BuildContext context, BoardDetail board, TransitionCond
   return [
     if (c.onlyAssignees)
       c.assigneeColumnId == null ? l10n.wfOnlyAssignees : l10n.wfOnlyAssigneesIn(cols([c.assigneeColumnId!])),
-    if (c.onlyBoardOwners) l10n.wfOnlyOwners,
+    if (c.onlyBoardOwners) l10n.wfOnlyOwners(context.term.board.one, context.term.board.oneCap),
     if (c.requiredColumnIds.isNotEmpty) l10n.wfRequiredFilled(cols(c.requiredColumnIds)),
     if (c.approvedColumnIds.isNotEmpty) l10n.wfApprovedFirst(cols(c.approvedColumnIds)),
     if (c.notBlocked) l10n.wfNotBlocked,
@@ -516,7 +516,7 @@ class _TransitionSheetState extends State<TransitionSheet> {
         key: const ValueKey('wf-only-owners'),
         contentPadding: EdgeInsets.zero,
         value: _c.onlyBoardOwners,
-        title: Text(l10n.wfOnlyOwners),
+        title: Text(l10n.wfOnlyOwners(context.term.board.one, context.term.board.oneCap)),
         onChanged: (on) => setState(() => _c = _c.copyWith(onlyBoardOwners: on)),
       ),
       ListTile(

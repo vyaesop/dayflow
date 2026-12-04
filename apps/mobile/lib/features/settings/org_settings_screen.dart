@@ -267,7 +267,7 @@ class _OrgSettingsFormState extends ConsumerState<_OrgSettingsForm> {
           onChanged: _canEdit ? (v) => setState(() => onChanged(v!)) : null,
         );
 
-    final termL10n = lookupAppLocalizations(Locale(_termLocale == 'am' ? 'en' : _termLocale));
+    final termL10n = lookupAppLocalizations(Locale(_termLocale));
     final defaults = Terms.resolve(termL10n, _termLocale, null);
 
     return DfMaxWidth(

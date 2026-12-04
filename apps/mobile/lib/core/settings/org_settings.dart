@@ -30,7 +30,7 @@ enum OrgFeature {
 /// Core nouns an organisation can rename.
 const termNouns = ['workspace', 'board', 'group', 'item', 'subitem', 'update'];
 
-/// Locales terminology can be set for (`am` ahead of the Amharic translation).
+/// Locales terminology can be set for (the languages the app ships).
 const termLocales = ['en', 'es', 'zh', 'am'];
 
 class OrgBranding {

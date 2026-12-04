@@ -9,6 +9,7 @@ import '../../../core/api/api_errors.dart';
 import '../../../core/models/models.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../l10n/l10n.dart';
+import '../../../l10n/terminology.dart';
 import '../../../ui/widgets/df_button.dart';
 import 'relation_cells.dart' show mirrorAggregationLabel;
 import 'relations_api.dart';
@@ -74,7 +75,7 @@ class _DependencySettingsState extends State<_DependencySettings> {
     final modes = [
       ('none', l10n.dependencyColModeNone, l10n.dependencyColModeNoneHint),
       ('flexible', l10n.dependencyColModeFlexible, l10n.dependencyColModeFlexibleHint),
-      ('strict', l10n.dependencyColModeStrict, l10n.dependencyColModeStrictHint),
+      ('strict', l10n.dependencyColModeStrict, l10n.dependencyColModeStrictHint(context.term.item.many, context.term.item.manyCap)),
     ];
     return _SettingsScaffold(
       title: _title(context, widget.column),
@@ -147,8 +148,8 @@ class _ConnectSettingsState extends State<_ConnectSettings> {
                 'allowMultiple': _allowMultiple ? null : false,
               }),
       children: [
-        Text(l10n.connectColBoards, style: text.labelMedium),
-        Text(l10n.connectColBoardsHint, style: text.bodySmall),
+        Text(l10n.connectColBoards(context.term.board.many, context.term.board.manyCap), style: text.labelMedium),
+        Text(l10n.connectColBoardsHint(context.term.board.many, context.term.board.manyCap, context.term.item.many, context.term.item.manyCap), style: text.bodySmall),
         FutureBuilder(
           future: _boards,
           builder: (context, snap) {
@@ -174,19 +175,19 @@ class _ConnectSettingsState extends State<_ConnectSettings> {
         ),
         const Divider(),
         if (_paired)
-          ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.sync_alt_rounded), title: Text(l10n.connectColPaired))
+          ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.sync_alt_rounded), title: Text(l10n.connectColPaired(context.term.board.one, context.term.board.oneCap)))
         else
           SwitchListTile.adaptive(
             key: const ValueKey('connect-two-way'),
             contentPadding: EdgeInsets.zero,
             title: Text(l10n.connectColTwoWay),
-            subtitle: Text(l10n.connectColTwoWayHint),
+            subtitle: Text(l10n.connectColTwoWayHint(context.term.board.one, context.term.board.oneCap)),
             value: _twoWay,
             onChanged: (v) => setState(() => _twoWay = v),
           ),
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
-          title: Text(l10n.connectColAllowMultiple),
+          title: Text(l10n.connectColAllowMultiple(context.term.item.many, context.term.item.manyCap)),
           value: _allowMultiple,
           onChanged: (v) => setState(() => _allowMultiple = v),
         ),
@@ -285,7 +286,7 @@ class _MirrorSettingsState extends State<_MirrorSettings> {
               }),
       children: [
         if (_connects.isEmpty)
-          Padding(padding: const EdgeInsets.all(DfSpacing.md), child: Text(l10n.mirrorColNoConnect))
+          Padding(padding: const EdgeInsets.all(DfSpacing.md), child: Text(l10n.mirrorColNoConnect(context.term.board.many, context.term.board.manyCap, context.term.board.one, context.term.board.oneCap)))
         else ...[
           DropdownButtonFormField<String>(
             key: const ValueKey('mirror-connect'),
@@ -330,7 +331,7 @@ class _MirrorSettingsState extends State<_MirrorSettings> {
           SwitchListTile.adaptive(
             contentPadding: EdgeInsets.zero,
             title: Text(l10n.colSettingsShowFooterSummary),
-            subtitle: Text(l10n.colSettingsFooterHintMirror),
+            subtitle: Text(l10n.colSettingsFooterHintMirror(context.term.group.one, context.term.group.oneCap)),
             value: _showFooter,
             onChanged: (v) => setState(() => _showFooter = v),
           ),
@@ -413,7 +414,7 @@ class _ProgressSettingsState extends State<_ProgressSettings> {
         SwitchListTile.adaptive(
           contentPadding: EdgeInsets.zero,
           title: Text(l10n.colSettingsShowFooterSummary),
-          subtitle: Text(l10n.colSettingsFooterHintProgress),
+          subtitle: Text(l10n.colSettingsFooterHintProgress(context.term.group.one, context.term.group.oneCap)),
           value: _showFooter,
           onChanged: (v) => setState(() => _showFooter = v),
         ),

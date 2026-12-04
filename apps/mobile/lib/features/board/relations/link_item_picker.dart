@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import '../../../core/api/api_errors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../l10n/l10n.dart';
+import '../../../l10n/terminology.dart';
 import '../../../ui/widgets/df_button.dart';
 import '../../../ui/widgets/df_misc.dart';
 import 'relations_api.dart';
@@ -130,7 +131,7 @@ class _LinkItemPickerState extends State<LinkItemPicker> {
           child: TextField(
             key: const ValueKey('link-picker-search'),
             controller: _query,
-            decoration: InputDecoration(prefixIcon: const Icon(Icons.search_rounded), hintText: l10n.connectColSearchHint),
+            decoration: InputDecoration(prefixIcon: const Icon(Icons.search_rounded), hintText: l10n.connectColSearchHint(context.term.item.many, context.term.item.manyCap)),
             onChanged: (_) {
               _debounce?.cancel();
               _debounce = Timer(const Duration(milliseconds: 300), _search);
@@ -149,7 +150,7 @@ class _LinkItemPickerState extends State<LinkItemPicker> {
             if (_error != null)
               Padding(padding: const EdgeInsets.all(DfSpacing.md), child: Text(_error!, style: const TextStyle(color: DfColors.danger))),
             if (!_loading && _error == null && _results.isEmpty)
-              Padding(padding: const EdgeInsets.all(DfSpacing.md), child: Text(l10n.connectColNoResults, style: text.bodySmall)),
+              Padding(padding: const EdgeInsets.all(DfSpacing.md), child: Text(l10n.connectColNoResults(context.term.item.many, context.term.item.manyCap), style: text.bodySmall)),
             for (final item in _results)
               CheckboxListTile(
                 key: ValueKey('link-picker-${item.id}'),

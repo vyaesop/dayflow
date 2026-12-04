@@ -275,15 +275,21 @@ flutter run --dart-define=API_BASE_URL=https://api.example.com
   opens the item, Ctrl/Cmd+Enter adds an item below
 
 **Languages**
-- English, Spanish and Simplified Chinese via `flutter gen-l10n` (ARB files in
-  `apps/mobile/lib/l10n/`, ICU plurals/placeholders, `intl` date and number
-  formatting through `DfFormat`)
+- English, Spanish, Simplified Chinese and Amharic via `flutter gen-l10n` (ARB
+  files in `apps/mobile/lib/l10n/`, ICU plurals/placeholders, `intl` date and
+  number formatting through `DfFormat`). Amharic is a machine-assisted first
+  pass awaiting native-speaker review — see `docs/l10n/amharic.md`; Ge'ez text
+  renders with the bundled Noto Sans Ethiopic (SIL OFL 1.1)
+- Core nouns (workspace, board, group, item, subitem, update) always come from
+  the organisation's terminology: `context.term` in widgets, `l10n.term` in
+  context-less helpers; `test/terminology_leak_test.dart` fails on a
+  hard-coded noun
 - The profile's `language` picks the locale (falling back to the device
   locale); pick it under Settings → Language, More, or the globe on Welcome
 
 To add a string: add the key to `lib/l10n/app_en.arb` (with an `@key` entry
-declaring any placeholders), add the same key to `app_es.arb` and
-`app_zh.arb`, run `flutter gen-l10n` (also runs on `flutter run`/`build`),
+declaring any placeholders), add the same key to `app_es.arb`,
+`app_zh.arb` and `app_am.arb`, run `flutter gen-l10n` (also runs on `flutter run`/`build`),
 then use `context.l10n.yourKey`. `test/l10n_test.dart` fails if the files'
 keys or placeholders drift apart.
 

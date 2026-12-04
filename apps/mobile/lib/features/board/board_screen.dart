@@ -276,7 +276,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
                     ],
                   ),
                 ),
-                orElse: () => Text(l10n.boardScreenTitleFallback),
+                orElse: () => Text(l10n.boardScreenTitleFallback(context.term.board.one, context.term.board.oneCap)),
               ),
         actions: [
           if (selecting && board != null)
@@ -322,7 +322,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
                 ),
                 PopupMenuButton<String>(
                   icon: const Icon(Icons.more_vert_rounded),
-                  tooltip: l10n.boardScreenOptions,
+                  tooltip: l10n.boardScreenOptions(context.term.board.one, context.term.board.oneCap),
                   onSelected: (action) => _onBoardAction(context, action, board, controller, view, config),
                   itemBuilder: (context) => _boardMenuItems(context.l10n, board),
                 ),
@@ -514,8 +514,8 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
               onArchive: () async {
                 final confirmed = await _confirm(
                   context,
-                  title: l10n.boardScreenArchiveItemsTitle(_selected!.length),
-                  message: l10n.boardScreenArchiveItemsBody,
+                  title: l10n.boardScreenArchiveItemsTitle(_selected!.length, context.term.item.one, context.term.item.many),
+                  message: l10n.boardScreenArchiveItemsBody(context.term.board.one, context.term.board.oneCap, context.term.item.many, context.term.item.manyCap),
                   confirmLabel: l10n.commonArchive,
                 );
                 if (confirmed && context.mounted) await _runBatch(context, controller, action: 'archive');
@@ -523,7 +523,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
               onDelete: () async {
                 final confirmed = await _confirm(
                   context,
-                  title: l10n.boardScreenDeleteItemsTitle(_selected!.length),
+                  title: l10n.boardScreenDeleteItemsTitle(_selected!.length, context.term.item.one, context.term.item.many),
                   message: l10n.boardScreenTrashBody,
                   destructive: true,
                 );
@@ -572,7 +572,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
         PopupMenuItem(value: 'sort', child: Text(l10n.boardMenuSort)),
         PopupMenuItem(value: 'filters', child: Text(l10n.boardScreenFilters)),
         PopupMenuItem(value: 'colors', child: Text(l10n.boardMenuConditionalColors)),
-        if (board.canEdit) PopupMenuItem(value: 'select', child: Text(l10n.boardMenuSelectItems)),
+        if (board.canEdit) PopupMenuItem(value: 'select', child: Text(l10n.boardMenuSelectItems(context.term.item.many, context.term.item.manyCap))),
         // Agile (hidden when the organisation switched it off).
         if (context.featureOn(OrgFeature.agile)) ...[
           const PopupMenuDivider(),
@@ -580,29 +580,29 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
           if (board.canManage) PopupMenuItem(value: 'agileSetup', child: Text(l10n.agileSetupTitle)),
         ],
         const PopupMenuDivider(),
-        PopupMenuItem(value: 'members', child: Text(l10n.boardMenuMembers)),
+        PopupMenuItem(value: 'members', child: Text(l10n.boardMenuMembers(context.term.board.one, context.term.board.oneCap))),
         if (board.canManage) PopupMenuItem(value: 'permissions', child: Text(l10n.permMenu)),
-        PopupMenuItem(value: 'discussion', child: Text(l10n.boardMenuDiscussion)),
+        PopupMenuItem(value: 'discussion', child: Text(l10n.boardMenuDiscussion(context.term.board.one, context.term.board.oneCap))),
         PopupMenuItem(value: 'activity', child: Text(l10n.boardMenuActivity)),
         if (context.featureOn(OrgFeature.automations)) PopupMenuItem(value: 'automations', child: Text(l10n.autoTitle)),
-        PopupMenuItem(value: 'archived', child: Text(l10n.boardMenuArchived)),
+        PopupMenuItem(value: 'archived', child: Text(l10n.boardMenuArchived(context.term.item.many, context.term.item.manyCap))),
         const PopupMenuDivider(),
-        if (board.canEditStructure) PopupMenuItem(value: 'rename', child: Text(l10n.boardMenuRename)),
-        if (board.canManage) PopupMenuItem(value: 'type', child: Text(l10n.boardMenuChangeType)),
+        if (board.canEditStructure) PopupMenuItem(value: 'rename', child: Text(l10n.boardMenuRename(context.term.board.one, context.term.board.oneCap))),
+        if (board.canManage) PopupMenuItem(value: 'type', child: Text(l10n.boardMenuChangeType(context.term.board.one, context.term.board.oneCap))),
         if (board.canManage) PopupMenuItem(value: 'moveBoard', child: Text(l10n.wsMoveBoardMenu)),
         if (board.canEdit) ...[
-          PopupMenuItem(value: 'duplicate', child: Text(l10n.boardMenuDuplicate)),
+          PopupMenuItem(value: 'duplicate', child: Text(l10n.boardMenuDuplicate(context.term.board.one, context.term.board.oneCap))),
           PopupMenuItem(value: 'template', child: Text(l10n.boardMenuSaveTemplate)),
         ],
-        PopupMenuItem(value: 'info', child: Text(l10n.boardMenuInfo)),
+        PopupMenuItem(value: 'info', child: Text(l10n.boardMenuInfo(context.term.board.one, context.term.board.oneCap))),
         // Hidden when the organisation switched import & export off.
         if (context.featureOn(OrgFeature.importExport)) PopupMenuItem(value: 'export', child: Text(l10n.boardMenuExport)),
         if (board.canEdit) ...[
           const PopupMenuDivider(),
-          PopupMenuItem(value: 'archive', child: Text(l10n.boardMenuArchive)),
+          PopupMenuItem(value: 'archive', child: Text(l10n.boardMenuArchive(context.term.board.one, context.term.board.oneCap))),
           PopupMenuItem(
             value: 'delete',
-            child: Text(l10n.boardMenuDelete, style: const TextStyle(color: DfColors.danger)),
+            child: Text(l10n.boardMenuDelete(context.term.board.one, context.term.board.oneCap), style: const TextStyle(color: DfColors.danger)),
           ),
         ],
       ];
@@ -720,10 +720,10 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
             Text(
               '${l10n.boardScreenInfoLine(board.workspaceName, typeLabel)}\n'
               '${[
-                l10n.boardScreenGroupCount(board.groups.length),
+                l10n.boardScreenGroupCount(board.groups.length, context.term.group.one, context.term.group.many),
                 l10n.boardScreenItemCount(board.itemCount, context.term.item.one, context.term.item.many),
                 l10n.boardScreenColumnCount(board.itemColumns.length),
-                if (board.subitemColumns.isNotEmpty) l10n.boardScreenSubitemColumnCount(board.subitemColumns.length),
+                if (board.subitemColumns.isNotEmpty) l10n.boardScreenSubitemColumnCount(board.subitemColumns.length, context.term.subitem.one),
                 l10n.boardScreenViewCount(board.views.length),
               ].join(' · ')}',
               style: Theme.of(sheetContext).textTheme.bodySmall,
@@ -764,7 +764,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
     final confirmed = await _confirm(
       context,
       title: context.l10n.boardScreenArchiveNamed(board.name),
-      message: context.l10n.boardScreenArchiveBoardBody,
+      message: context.l10n.boardScreenArchiveBoardBody(context.term.board.one, context.term.board.oneCap),
       confirmLabel: context.l10n.commonArchive,
     );
     if (!confirmed || !context.mounted) return;
@@ -780,7 +780,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
     final confirmed = await _confirm(
       context,
       title: context.l10n.boardScreenDeleteNamed(board.name),
-      message: context.l10n.boardScreenDeleteBoardBody(board.itemCount),
+      message: context.l10n.boardScreenDeleteBoardBody(board.itemCount, context.term.board.one, context.term.item.one, context.term.item.many),
       destructive: true,
     );
     if (!confirmed || !context.mounted) return;
@@ -793,7 +793,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
   }
 
   Future<void> _renameBoard(BuildContext context, BoardController controller, BoardDetail board) async {
-    final name = await promptForText(context, title: context.l10n.boardMenuRename, initial: board.name);
+    final name = await promptForText(context, title: context.l10n.boardMenuRename(context.term.board.one, context.term.board.oneCap), initial: board.name);
     if (name == null || name.isEmpty || name == board.name || !context.mounted) return;
     await _guard(context, () => controller.renameBoard(name));
   }
@@ -805,7 +805,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
         child: ListView(shrinkWrap: true, children: [
           Padding(
             padding: const EdgeInsets.all(DfSpacing.md),
-            child: Text(sheetContext.l10n.boardScreenBoardType, style: Theme.of(sheetContext).textTheme.titleMedium),
+            child: Text(sheetContext.l10n.boardScreenBoardType(sheetContext.term.board.one, sheetContext.term.board.oneCap), style: Theme.of(sheetContext).textTheme.titleMedium),
           ),
           for (final option in boardTypeOptions(sheetContext.l10n))
             ListTile(
@@ -829,9 +829,9 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
         showDfToast(
           context,
           switch (picked) {
-            'main' => context.l10n.boardScreenNowMain,
-            'private' => context.l10n.boardScreenNowPrivate,
-            _ => context.l10n.boardScreenNowShareable,
+            'main' => context.l10n.boardScreenNowMain(context.term.board.one, context.term.board.oneCap),
+            'private' => context.l10n.boardScreenNowPrivate(context.term.board.one, context.term.board.oneCap),
+            _ => context.l10n.boardScreenNowShareable(context.term.board.one, context.term.board.oneCap),
           },
         );
       }
@@ -899,7 +899,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
         columnId: columnId,
         value: value,
       );
-      if (context.mounted) showDfToast(context, context.l10n.boardScreenItemsUpdated(affected));
+      if (context.mounted) showDfToast(context, context.l10n.boardScreenItemsUpdated(affected, context.term.item.one, context.term.item.many));
     });
     if (mounted) {
       setState(() {
@@ -1326,7 +1326,7 @@ class _GroupHeader extends StatelessWidget {
             duration: const Duration(milliseconds: 160),
             child: Icon(Icons.expand_more_rounded, color: color, size: 22),
           ),
-          tooltip: group.collapsed ? l10n.boardScreenExpandGroup : l10n.boardScreenCollapseGroup,
+          tooltip: group.collapsed ? l10n.boardScreenExpandGroup(context.term.group.one, context.term.group.oneCap) : l10n.boardScreenCollapseGroup(context.term.group.one, context.term.group.oneCap),
           onPressed: () => actions.toggleCollapsed(group.id),
         ),
         Flexible(
@@ -1353,7 +1353,7 @@ class _GroupHeader extends StatelessWidget {
         if (canEdit)
           PopupMenuButton<String>(
             icon: const Icon(Icons.more_horiz_rounded, size: 20),
-            tooltip: l10n.boardScreenGroupOptions,
+            tooltip: l10n.boardScreenGroupOptions(context.term.group.one, context.term.group.oneCap),
             onSelected: (action) async {
               switch (action) {
                 case 'rename':
@@ -1367,8 +1367,8 @@ class _GroupHeader extends StatelessWidget {
                     context,
                     title: l10n.boardScreenDeleteNamed(group.title),
                     message: group.items.isEmpty
-                        ? l10n.boardScreenDeleteGroupEmpty
-                        : l10n.boardScreenDeleteGroupBody(group.items.length),
+                        ? l10n.boardScreenDeleteGroupEmpty(context.term.group.one, context.term.group.oneCap)
+                        : l10n.boardScreenDeleteGroupBody(group.items.length, context.term.group.one, context.term.item.one, context.term.item.many),
                     destructive: true,
                   );
                   if (!confirmed || !context.mounted) return;
@@ -1378,7 +1378,7 @@ class _GroupHeader extends StatelessWidget {
             itemBuilder: (context) => [
               PopupMenuItem(value: 'rename', child: Text(l10n.commonRename)),
               PopupMenuItem(value: 'color', child: Text(l10n.boardScreenChangeColor)),
-              PopupMenuItem(value: 'delete', child: Text(l10n.boardScreenDeleteGroup)),
+              PopupMenuItem(value: 'delete', child: Text(l10n.boardScreenDeleteGroup(context.term.group.one, context.term.group.oneCap))),
             ],
           ),
       ]),
@@ -1387,7 +1387,7 @@ class _GroupHeader extends StatelessWidget {
 }
 
 Future<void> _renameGroup(BuildContext context, BoardTableActions actions, BoardGroup group) async {
-  final title = await promptForText(context, title: context.l10n.boardScreenRenameGroup, initial: group.title);
+  final title = await promptForText(context, title: context.l10n.boardScreenRenameGroup(context.term.group.one, context.term.group.oneCap), initial: group.title);
   if (title == null || title.isEmpty || title == group.title || !context.mounted) return;
   await _guard(context, () => actions.renameGroup(group.id, title));
 }
@@ -1399,7 +1399,7 @@ Future<String?> _pickGroupColor(BuildContext context, String current) {
       child: Padding(
         padding: const EdgeInsets.all(DfSpacing.md),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(sheetContext.l10n.boardScreenGroupColor, style: Theme.of(sheetContext).textTheme.titleMedium),
+          Text(sheetContext.l10n.boardScreenGroupColor(sheetContext.term.group.one, sheetContext.term.group.oneCap), style: Theme.of(sheetContext).textTheme.titleMedium),
           const SizedBox(height: DfSpacing.md),
           Wrap(
             spacing: DfSpacing.sm,
@@ -1621,7 +1621,7 @@ class _UpdatesBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: context.l10n.boardScreenUpdatesCount(count),
+      label: context.l10n.boardScreenUpdatesCount(count, context.term.update.one, context.term.update.many),
       excludeSemantics: true,
       child: Padding(
         padding: const EdgeInsets.only(left: DfSpacing.xs),
@@ -1687,7 +1687,7 @@ Future<void> _editBoardCell(
 Future<void> _promptAddSubitem(BuildContext context, BoardTableActions actions, BoardItem parent) async {
   final name = await promptForText(
     context,
-    title: context.l10n.boardScreenNewSubitem,
+    title: context.l10n.boardScreenNewSubitem(context.term.subitem.one, context.term.subitem.oneCap),
     hint: context.l10n.boardScreenSubitemName(context.term.subitem.one, context.term.subitem.oneCap),
   );
   if (name == null || name.isEmpty || !context.mounted) return;
@@ -1700,7 +1700,7 @@ Future<void> _promptRenameItem(BuildContext context, BoardTableActions actions, 
   final l10n = context.l10n;
   final name = await promptForText(
     context,
-    title: sub ? l10n.boardScreenRenameSubitem : l10n.boardScreenRenameItem,
+    title: sub ? l10n.boardScreenRenameSubitem(context.term.subitem.one, context.term.subitem.oneCap) : l10n.boardScreenRenameItem(context.term.item.one, context.term.item.oneCap),
     initial: item.name,
   );
   if (name == null || name.isEmpty || name == item.name || !context.mounted) return;
@@ -1739,7 +1739,7 @@ List<_ItemAction> _itemActions(
 }) {
   final l10n = context.l10n;
   return [
-    _ItemAction(icon: Icons.open_in_new_rounded, label: l10n.boardScreenOpenItem, run: () async => onOpen()),
+    _ItemAction(icon: Icons.open_in_new_rounded, label: l10n.boardScreenOpenItem(context.term.item.one, context.term.item.oneCap), run: () async => onOpen()),
     _ItemAction(
       icon: Icons.edit_outlined,
       label: l10n.commonRename,
@@ -1750,10 +1750,10 @@ List<_ItemAction> _itemActions(
       label: l10n.commonDuplicate,
       run: () => _guard(context, () => actions.duplicateItem(item.id)),
     ),
-    _ItemAction(icon: Icons.subdirectory_arrow_right_rounded, label: l10n.boardScreenAddSubitem, run: onAddSubitem),
+    _ItemAction(icon: Icons.subdirectory_arrow_right_rounded, label: l10n.boardScreenAddSubitem(context.term.subitem.one, context.term.subitem.oneCap), run: onAddSubitem),
     _ItemAction(
       icon: Icons.drive_file_move_outlined,
-      label: l10n.boardScreenMoveToGroup,
+      label: l10n.boardScreenMoveToGroup(context.term.group.one, context.term.group.oneCap),
       run: () async {
         final target = await _pickGroup(context, board, exclude: group.id);
         if (target == null || !context.mounted) return;
@@ -1762,7 +1762,7 @@ List<_ItemAction> _itemActions(
     ),
     _ItemAction(
       icon: Icons.swap_horiz_rounded,
-      label: l10n.boardScreenMoveToBoard,
+      label: l10n.boardScreenMoveToBoard(context.term.board.one, context.term.board.oneCap),
       run: () async {
         final moved = await showMoveItemToBoardFlow(context, ref, item: item, board: board);
         if (moved && context.mounted) await _guard(context, actions.refresh);
@@ -1771,7 +1771,7 @@ List<_ItemAction> _itemActions(
     _ItemAction(
       icon: Icons.archive_outlined,
       label: l10n.commonArchive,
-      subtitle: l10n.boardScreenArchiveSubtitle,
+      subtitle: l10n.boardScreenArchiveSubtitle(context.term.board.one, context.term.board.oneCap),
       run: () => _guard(context, () => actions.archiveItem(item.id)),
     ),
     _ItemAction(
@@ -1782,7 +1782,7 @@ List<_ItemAction> _itemActions(
         final confirmed = await _confirm(
           context,
           title: l10n.boardScreenDeleteNamed(item.name),
-          message: l10n.boardScreenDeleteItemBody(item.subitems.length),
+          message: l10n.boardScreenDeleteItemBody(item.subitems.length, context.term.subitem.one, context.term.subitem.many),
           destructive: true,
         );
         if (!confirmed || !context.mounted) return;
@@ -1818,7 +1818,7 @@ List<_ItemAction> _subitemActions(BuildContext context, {required BoardItem sub,
         final confirmed = await _confirm(
           context,
           title: l10n.boardScreenDeleteNamed(sub.name),
-          message: l10n.boardScreenDeleteItemBody(0),
+          message: l10n.boardScreenDeleteItemBody(0, context.term.subitem.one, context.term.subitem.many),
           destructive: true,
         );
         if (!confirmed || !context.mounted) return;
@@ -1883,7 +1883,7 @@ Future<void> _showActionContextMenu(BuildContext context, Offset globalPosition,
 Future<String?> _pickGroup(BuildContext context, BoardDetail board, {String? exclude}) {
   final options = board.groups.where((g) => g.id != exclude).toList();
   if (options.isEmpty) {
-    showDfToast(context, context.l10n.boardScreenNoOtherGroup, icon: Icons.info_outline_rounded);
+    showDfToast(context, context.l10n.boardScreenNoOtherGroup(context.term.group.one, context.term.group.oneCap), icon: Icons.info_outline_rounded);
     return Future.value(null);
   }
   return showModalBottomSheet<String>(

@@ -336,8 +336,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get onboardingDoneTitle => '¡Listo!';
 
   @override
-  String get onboardingDoneSubtitle =>
-      'Tu espacio de trabajo está listo.\nPongamos tu trabajo en marcha.';
+  String onboardingDoneSubtitle(String workspace, String workspaceCap) {
+    return 'Tu $workspace está listo.\nPongamos tu trabajo en marcha.';
+  }
 
   @override
   String get onboardingStartExploring => 'Empezar a explorar';
@@ -451,7 +452,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get inviteAllSet => 'Todo listo: los tableros del equipo te esperan.';
+  String inviteAllSet(String boards, String boardsCap) {
+    return 'Todo listo: los $boards del equipo te esperan.';
+  }
 
   @override
   String get inviteTakeMeThere => 'Llévame allí';
@@ -470,42 +473,72 @@ class AppLocalizationsEs extends AppLocalizations {
       'Abre Más → Miembros e invitaciones e introduce su correo electrónico. Recibirán un enlace de invitación por correo; al abrirlo en un teléfono con Dayflow instalado, se unirán directamente a tu cuenta.';
 
   @override
-  String get supportFaqBoardTypesQuestion =>
-      '¿Qué diferencia hay entre los tipos de tablero?';
+  String supportFaqBoardTypesQuestion(String board, String boardCap) {
+    return '¿Qué diferencia hay entre los tipos de $board?';
+  }
 
   @override
-  String get supportFaqBoardTypesAnswer =>
-      'Los tableros principales son visibles para todos en la cuenta. Los tableros privados y compartibles solo son visibles para sus miembros y los administradores de la cuenta.';
+  String supportFaqBoardTypesAnswer(
+    String boards,
+    String boardsCap,
+    String board,
+    String boardCap,
+  ) {
+    return 'Los $boards principales son visibles para todos en la cuenta. Los $boards privados y compartibles solo son visibles para los miembros del $board y los administradores de la cuenta.';
+  }
 
   @override
   String get supportFaqNotificationsQuestion =>
       '¿De dónde vienen mis notificaciones?';
 
   @override
-  String get supportFaqNotificationsAnswer =>
-      'Recibes una notificación cuando alguien te @menciona, responde a tu actualización o te asigna un elemento. Puedes desactivar el envío por correo en Configuración → Notificaciones.';
+  String supportFaqNotificationsAnswer(
+    String update,
+    String updateCap,
+    String item,
+    String itemCap,
+  ) {
+    return 'Recibes una notificación cuando alguien te @menciona, responde a tu $update o te asigna un $item. Puedes desactivar el envío por correo en Configuración → Notificaciones.';
+  }
 
   @override
   String get supportFaqMyWorkQuestion =>
       '¿Cómo organiza Mi trabajo sus secciones?';
 
   @override
-  String get supportFaqMyWorkAnswer =>
-      'Mi trabajo reúne todos los elementos que tienes asignados mediante una columna de personas en todos los tableros que puedes ver, agrupados por la fecha del elemento: vencidos, hoy, esta semana, más adelante o sin fecha.';
+  String supportFaqMyWorkAnswer(
+    String item,
+    String itemCap,
+    String boards,
+    String boardsCap,
+  ) {
+    return 'Mi trabajo reúne cada $item que tienes asignado mediante una columna de personas en todos los $boards que puedes ver, agrupado por la fecha del $item: vencidos, hoy, esta semana, más adelante o sin fecha.';
+  }
 
   @override
   String get supportFaqOfflineQuestion => '¿Puedo usar Dayflow sin conexión?';
 
   @override
-  String get supportFaqOfflineAnswer =>
-      'Dayflow necesita conexión para cargar y guardar el trabajo. Si se corta la conexión de actualizaciones en vivo, los tableros se actualizan automáticamente cada medio minuto hasta que se recupere.';
+  String supportFaqOfflineAnswer(String boards, String boardsCap) {
+    return 'Dayflow necesita conexión para cargar y guardar el trabajo. Si se corta la conexión de actualizaciones en vivo, los $boards se actualizan automáticamente cada medio minuto hasta que se recupere.';
+  }
 
   @override
-  String get supportFaqExportQuestion => '¿Cómo exporto un tablero?';
+  String supportFaqExportQuestion(String board, String boardCap) {
+    return '¿Cómo exporto un $board?';
+  }
 
   @override
-  String get supportFaqExportAnswer =>
-      'Abre el tablero, toca el menú ⋮ y elige “Exportar a CSV”. El archivo incluye todos los grupos, elementos y columnas.';
+  String supportFaqExportAnswer(
+    String board,
+    String boardCap,
+    String group,
+    String groupCap,
+    String item,
+    String itemCap,
+  ) {
+    return 'Abre el $board, toca el menú ⋮ y elige “Exportar a CSV”. El archivo incluye cada $group, $item y columna.';
+  }
 
   @override
   String get supportStillStuck => '¿Sigues con problemas?';
@@ -529,7 +562,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get moreUpdateFeed => 'Feed de actualizaciones';
+  String moreUpdateFeed(String update, String updateCap) {
+    return 'Feed de $update';
+  }
 
   @override
   String moreNewBoard(String board) {
@@ -606,14 +641,14 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String settingsDeleteAccountBody(int days) {
+  String settingsDeleteAccountBody(int days, String boards, String items) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
       other: '$days días',
       one: '1 día',
     );
-    return 'Todo lo que hay en esta cuenta (tableros, elementos, archivos y miembros) se eliminará de forma permanente en $_temp0. Hasta entonces, cualquier administrador puede cancelarlo desde esta pantalla.';
+    return 'Todo lo que hay en esta cuenta ($boards, $items, archivos y miembros) se eliminará de forma permanente en $_temp0. Hasta entonces, cualquier administrador puede cancelarlo desde esta pantalla.';
   }
 
   @override
@@ -800,7 +835,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get boardViewOnlyToast => 'Solo puedes ver este tablero';
+  String boardViewOnlyToast(String board, String boardCap) {
+    return 'Solo puedes ver este $board';
+  }
 
   @override
   String get boardFieldName => 'Nombre';
@@ -812,8 +849,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get boardNewView => 'Nueva vista';
 
   @override
-  String get boardNoSavedViews =>
-      'Aún no hay vistas guardadas. La tabla muestra todos los elementos.';
+  String boardNoSavedViews(String item, String itemCap) {
+    return 'Aún no hay vistas guardadas. La tabla muestra cada $item.';
+  }
 
   @override
   String get boardViewOptions => 'Opciones de la vista';
@@ -822,7 +860,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get boardViewSetDefault => 'Establecer como predeterminada';
 
   @override
-  String get boardViewKeepOne => 'Un tablero conserva al menos una vista';
+  String boardViewKeepOne(String board, String boardCap) {
+    return 'Un $board conserva al menos una vista';
+  }
 
   @override
   String get boardRenameView => 'Renombrar vista';
@@ -833,8 +873,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get boardDeleteViewBody =>
-      'Se perderán sus filtros, orden y ajustes de columnas. Los elementos no se verán afectados.';
+  String boardDeleteViewBody(String items, String itemsCap) {
+    return 'Se perderán sus filtros, orden y ajustes de columnas. Los $items no se verán afectados.';
+  }
 
   @override
   String get boardCreateView => 'Crear vista';
@@ -843,23 +884,44 @@ class AppLocalizationsEs extends AppLocalizations {
   String get boardDuplicateModeStructure => 'Solo la estructura';
 
   @override
-  String get boardDuplicateModeStructureBlurb =>
-      'Columnas, grupos y vistas, sin elementos';
+  String boardDuplicateModeStructureBlurb(
+    String groups,
+    String groupsCap,
+    String items,
+    String itemsCap,
+  ) {
+    return 'Columnas, $groups y vistas, sin $items';
+  }
 
   @override
-  String get boardDuplicateModeItems => 'Estructura y elementos';
+  String boardDuplicateModeItems(String items, String itemsCap) {
+    return 'Estructura y $items';
+  }
 
   @override
-  String get boardDuplicateModeItemsBlurb =>
-      'Todo lo anterior más todos los elementos y subelementos';
+  String boardDuplicateModeItemsBlurb(
+    String item,
+    String itemCap,
+    String subitem,
+    String subitemCap,
+  ) {
+    return 'Todo lo anterior más cada $item y $subitem';
+  }
 
   @override
-  String get boardDuplicateModeItemsAndUpdates =>
-      'Estructura, elementos y actualizaciones';
+  String boardDuplicateModeItemsAndUpdates(
+    String items,
+    String itemsCap,
+    String updates,
+    String updatesCap,
+  ) {
+    return 'Estructura, $items y $updates';
+  }
 
   @override
-  String get boardDuplicateModeItemsAndUpdatesBlurb =>
-      'También copia la conversación de cada elemento';
+  String boardDuplicateModeItemsAndUpdatesBlurb(String item, String itemCap) {
+    return 'También copia la conversación de cada $item';
+  }
 
   @override
   String boardDuplicatedAs(String name) {
@@ -872,7 +934,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get boardDuplicateTitle => 'Duplicar tablero';
+  String boardDuplicateTitle(String board, String boardCap) {
+    return 'Duplicar $board';
+  }
 
   @override
   String get boardDuplicateWhatToCopy => 'Qué copiar';
@@ -884,8 +948,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get boardSaveAsTemplateTitle => 'Guardar como plantilla';
 
   @override
-  String get boardSaveAsTemplateSubtitle =>
-      'Cualquier persona de tu cuenta podrá crear un tablero a partir de ella';
+  String boardSaveAsTemplateSubtitle(String board, String boardCap) {
+    return 'Cualquier persona de tu cuenta podrá crear un $board a partir de ella';
+  }
 
   @override
   String get boardTemplateNameLabel => 'Nombre de la plantilla';
@@ -894,20 +959,34 @@ class AppLocalizationsEs extends AppLocalizations {
   String get boardTemplateDescriptionLabel => 'Descripción (opcional)';
 
   @override
-  String get boardTemplateIncludeItems => 'Incluir elementos';
+  String boardTemplateIncludeItems(String items, String itemsCap) {
+    return 'Incluir $items';
+  }
 
   @override
-  String get boardTemplateNoItems => 'Este tablero aún no tiene elementos';
+  String boardTemplateNoItems(
+    String board,
+    String boardCap,
+    String items,
+    String itemsCap,
+  ) {
+    return 'Este $board aún no tiene $items';
+  }
 
   @override
-  String boardTemplateCopiesItems(int count) {
+  String boardTemplateCopiesItems(
+    int count,
+    String item,
+    String subitems,
+    String updates,
+    String items,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other:
-          'Copia $count elementos como filas de ejemplo (sin subelementos ni actualizaciones)',
-      one:
-          'Copia 1 elemento como fila de ejemplo (sin subelementos ni actualizaciones)',
+          'Copia $count $items como filas de ejemplo (sin $subitems ni $updates)',
+      one: 'Copia 1 $item como fila de ejemplo (sin $subitems ni $updates)',
     );
     return '$_temp0';
   }
@@ -921,7 +1000,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get boardMoveToAnotherBoard => 'Mover a otro tablero';
+  String boardMoveToAnotherBoard(String board, String boardCap) {
+    return 'Mover a otro $board';
+  }
 
   @override
   String boardQuotedName(String name) {
@@ -929,15 +1010,23 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get boardSearchBoards => 'Buscar tableros';
+  String boardSearchBoards(String boards, String boardsCap) {
+    return 'Buscar $boards';
+  }
 
   @override
-  String get boardMoveNoOtherBoard =>
-      'No hay otro tablero al que mover este elemento.';
+  String boardMoveNoOtherBoard(
+    String board,
+    String boardCap,
+    String item,
+    String itemCap,
+  ) {
+    return 'No hay otro $board al que mover este $item.';
+  }
 
   @override
-  String boardMoveNoBoardsMatch(String query) {
-    return 'Ningún tablero coincide con «$query».';
+  String boardMoveNoBoardsMatch(String query, String boards, String boardsCap) {
+    return 'No hay $boards que coincidan con «$query».';
   }
 
   @override
@@ -946,17 +1035,27 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get boardMoveGroup => 'Grupo';
+  String boardMoveGroup(String group, String groupCap) {
+    return '$groupCap';
+  }
 
   @override
-  String get boardMoveTargetNoGroups => 'Ese tablero aún no tiene grupos.';
+  String boardMoveTargetNoGroups(
+    String board,
+    String boardCap,
+    String groups,
+    String groupsCap,
+  ) {
+    return 'Ese $board aún no tiene $groups.';
+  }
 
   @override
   String get boardMoveWhatMoves => 'Qué se mueve';
 
   @override
-  String get boardMoveNoValues =>
-      'Se mueve el nombre del elemento; no tiene valores de columna que trasladar.';
+  String boardMoveNoValues(String item, String itemCap) {
+    return 'Se mueve el nombre del $item; no tiene valores de columna que trasladar.';
+  }
 
   @override
   String boardMoveColumnLost(String column) {
@@ -969,21 +1068,32 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String boardMoveSubitems(int count) {
+  String boardMoveSubitems(
+    int count,
+    String subitem,
+    String board,
+    String subitems,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other:
-          '$count subelementos se mueven con él y se asignan a las columnas de subelementos del tablero de destino.',
+          '$count $subitems se mueven con él y se asignan a las columnas de $subitems del $board de destino.',
       one:
-          '1 subelemento se mueve con él y se asigna a las columnas de subelementos del tablero de destino.',
+          '1 $subitem se mueve con él y se asigna a las columnas de $subitems del $board de destino.',
     );
     return '$_temp0';
   }
 
   @override
-  String get boardMoveTravels =>
-      'Las actualizaciones, los archivos y la actividad viajan con el elemento.';
+  String boardMoveTravels(
+    String updates,
+    String updatesCap,
+    String item,
+    String itemCap,
+  ) {
+    return 'Las $updates, los archivos y la actividad viajan con el $item.';
+  }
 
   @override
   String get boardMove => 'Mover';
@@ -1040,7 +1150,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get boardColumnTypeVote => 'votación';
 
   @override
-  String get boardColumnTypeItemId => 'ID de elemento';
+  String boardColumnTypeItemId(String item, String itemCap) {
+    return 'ID de $item';
+  }
 
   @override
   String get boardColumnTypeCreationLog => 'registro de creación';
@@ -1079,8 +1191,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get boardCalendarDatesFrom => 'Fechas de';
 
   @override
-  String get boardCalendarSelectDay =>
-      'Selecciona un día para ver sus elementos';
+  String boardCalendarSelectDay(String items, String itemsCap) {
+    return 'Selecciona un día para ver sus $items';
+  }
 
   @override
   String boardCalendarNothingDue(String date) {
@@ -1097,18 +1210,27 @@ class AppLocalizationsEs extends AppLocalizations {
   String get boardCalendarNoDateTitle => 'No hay columna de fecha';
 
   @override
-  String get boardCalendarNoDateBody =>
-      'El calendario coloca los elementos según su columna de fecha.\nAñade una en la vista de tabla para usarlo.';
+  String boardCalendarNoDateBody(String items, String itemsCap) {
+    return 'El calendario coloca los $items según su columna de fecha.\nAñade una en la vista de tabla para usarlo.';
+  }
 
   @override
   String get boardDashboardEmptyTitle => 'Aún no hay nada que mostrar';
 
   @override
-  String get boardDashboardEmptyBody =>
-      'Añade elementos al tablero y este panel se completará solo.';
+  String boardDashboardEmptyBody(
+    String items,
+    String itemsCap,
+    String board,
+    String boardCap,
+  ) {
+    return 'Añade $items al $board y este panel se completará solo.';
+  }
 
   @override
-  String get boardDashboardItems => 'Elementos';
+  String boardDashboardItems(String items, String itemsCap) {
+    return '$itemsCap';
+  }
 
   @override
   String get boardDashboardDone => 'Hecho';
@@ -1125,7 +1247,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get boardDashboardStatus => 'Estado';
 
   @override
-  String get boardDashboardItemsPerGroup => 'Elementos por grupo';
+  String boardDashboardItemsPerGroup(
+    String items,
+    String itemsCap,
+    String group,
+    String groupCap,
+  ) {
+    return '$itemsCap por $group';
+  }
 
   @override
   String get boardDashboardNumbers => 'Números';
@@ -1144,8 +1273,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get boardDashboardComingUp => 'Próximamente';
 
   @override
-  String get boardDashboardNothingScheduled =>
-      'No hay nada programado: los elementos con fecha aparecen aquí.';
+  String boardDashboardNothingScheduled(String items, String itemsCap) {
+    return 'No hay nada programado: los $items con fecha aparecen aquí.';
+  }
 
   @override
   String get boardTypeMain => 'Principal';
@@ -1165,8 +1295,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get boardTypeShareable => 'Compartible';
 
   @override
-  String get boardTypeShareableDescription =>
-      'Solo por invitación: el tipo de tablero al que pueden unirse los invitados';
+  String boardTypeShareableDescription(String board, String boardCap) {
+    return 'Solo por invitación: el tipo de $board al que pueden unirse los invitados';
+  }
 
   @override
   String boardDeleteTemplateTitle(String name) {
@@ -1174,8 +1305,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get boardDeleteTemplateBody =>
-      'Los tableros ya creados a partir de ella no se verán afectados.';
+  String boardDeleteTemplateBody(String boards, String boardsCap) {
+    return 'Los $boards ya creados a partir de ella no se verán afectados.';
+  }
 
   @override
   String get boardTemplateDeleted => 'Plantilla eliminada';
@@ -1208,8 +1340,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get boardYourTemplates => 'Tus plantillas';
 
   @override
-  String get boardYourTemplatesSubtitle =>
-      'Guardadas desde tableros de esta cuenta';
+  String boardYourTemplatesSubtitle(String boards, String boardsCap) {
+    return 'Guardadas desde $boards de esta cuenta';
+  }
 
   @override
   String boardCreateBoard(String board) {
@@ -1228,23 +1361,23 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String boardTemplateGroupCount(int count) {
+  String boardTemplateGroupCount(int count, String group, String groups) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count grupos',
-      one: '1 grupo',
+      other: '$count $groups',
+      one: '1 $group',
     );
     return '$_temp0';
   }
 
   @override
-  String boardTemplateItemCount(int count) {
+  String boardTemplateItemCount(int count, String item, String items) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count elementos',
-      one: '1 elemento',
+      other: '$count $items',
+      one: '1 $item',
     );
     return '$_temp0';
   }
@@ -1279,16 +1412,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get boardPeoplePickerMeSubtitle => 'Quien esté mirando la vista';
 
   @override
-  String get boardPeoplePickerEmpty =>
-      'Aún no se ha añadido a nadie a este tablero.';
+  String boardPeoplePickerEmpty(String board, String boardCap) {
+    return 'Aún no se ha añadido a nadie a este $board.';
+  }
 
   @override
-  String boardSubitemToggle(int count, int done) {
+  String boardSubitemToggle(
+    int count,
+    int done,
+    String subitem,
+    String subitems,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count subelementos',
-      one: '1 subelemento',
+      other: '$count $subitems',
+      one: '1 $subitem',
     );
     return '$_temp0 · $done hechos';
   }
@@ -1299,26 +1438,33 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get boardSubitemOptions => 'Opciones del subelemento';
+  String boardSubitemOptions(String subitem, String subitemCap) {
+    return 'Opciones del $subitem';
+  }
 
   @override
   String get boardRoleOwner => 'Propietario';
 
   @override
-  String get boardRoleOwnerDescription =>
-      'Gestiona los miembros, la configuración y el tipo de tablero';
+  String boardRoleOwnerDescription(String board, String boardCap) {
+    return 'Gestiona los miembros, la configuración y el tipo de $board';
+  }
 
   @override
   String get boardRoleMember => 'Miembro';
 
   @override
-  String get boardRoleMemberDescription => 'Edita todo lo del tablero';
+  String boardRoleMemberDescription(String board, String boardCap) {
+    return 'Edita todo lo del $board';
+  }
 
   @override
   String get boardRoleViewer => 'Lector';
 
   @override
-  String get boardRoleViewerDescription => 'Solo lectura en este tablero';
+  String boardRoleViewerDescription(String board, String boardCap) {
+    return 'Solo lectura en este $board';
+  }
 
   @override
   String get boardRolePillOwner => 'propietario';
@@ -1330,34 +1476,47 @@ class AppLocalizationsEs extends AppLocalizations {
   String get boardRolePillViewer => 'lector';
 
   @override
-  String get boardMembersEveryoneAdded =>
-      'Todas las personas de la cuenta ya están en este tablero';
+  String boardMembersEveryoneAdded(String board, String boardCap) {
+    return 'Todas las personas de la cuenta ya están en este $board';
+  }
 
   @override
-  String get boardMembersAddToBoard => 'Añadir al tablero';
+  String boardMembersAddToBoard(String board, String boardCap) {
+    return 'Añadir al $board';
+  }
 
   @override
-  String get boardMembersCannotOwn =>
-      'Los lectores y los invitados de la cuenta no pueden ser propietarios de tableros';
+  String boardMembersCannotOwn(String boards, String boardsCap) {
+    return 'Los lectores y los invitados de la cuenta no pueden ser propietarios de $boards';
+  }
 
   @override
-  String get boardMembersLeave => 'Salir del tablero';
+  String boardMembersLeave(String board, String boardCap) {
+    return 'Salir del $board';
+  }
 
   @override
-  String get boardMembersRemove => 'Quitar del tablero';
+  String boardMembersRemove(String board, String boardCap) {
+    return 'Quitar del $board';
+  }
 
   @override
-  String get boardMembersYouLeft => 'Saliste del tablero';
+  String boardMembersYouLeft(String board, String boardCap) {
+    return 'Saliste del $board';
+  }
 
   @override
-  String get boardMembersTitle => 'Miembros del tablero';
+  String boardMembersTitle(String board, String boardCap) {
+    return 'Miembros del $board';
+  }
 
   @override
   String get boardMembersAddSomeone => 'Añadir a alguien';
 
   @override
-  String get boardMembersManageHint =>
-      'Solo los propietarios del tablero y los administradores de la cuenta pueden cambiar esta lista.';
+  String boardMembersManageHint(String board, String boardCap) {
+    return 'Solo los propietarios del $board y los administradores de la cuenta pueden cambiar esta lista.';
+  }
 
   @override
   String boardMembersYou(String name) {
@@ -1365,19 +1524,31 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get boardDiscussionTitle => 'Conversación del tablero';
+  String boardDiscussionTitle(String board, String boardCap) {
+    return 'Conversación del $board';
+  }
 
   @override
-  String get boardDiscussionEmptyTitle =>
-      'Empieza la conversación sobre este tablero';
+  String boardDiscussionEmptyTitle(String board, String boardCap) {
+    return 'Empieza la conversación sobre este $board';
+  }
 
   @override
-  String get boardDiscussionEmptyBody =>
-      'Las actualizaciones de aquí tratan sobre el tablero en general,\nno sobre un solo elemento.';
+  String boardDiscussionEmptyBody(
+    String updates,
+    String updatesCap,
+    String board,
+    String boardCap,
+    String item,
+    String itemCap,
+  ) {
+    return 'Las $updates de aquí tratan sobre el $board en general,\nno sobre un solo $item.';
+  }
 
   @override
-  String get boardDiscussionHint =>
-      'Escribe en el tablero… (@nombre para mencionar)';
+  String boardDiscussionHint(String board, String boardCap) {
+    return 'Escribe en el $board… (@nombre para mencionar)';
+  }
 
   @override
   String get boardDiscussionReplyHint => 'Escribe una respuesta…';
@@ -1423,8 +1594,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cellSignInToVote => 'Inicia sesión para votar';
 
   @override
-  String get cellOpenItemForFiles =>
-      'Abre el elemento para gestionar sus archivos';
+  String cellOpenItemForFiles(String item, String itemCap) {
+    return 'Abre el $item para gestionar sus archivos';
+  }
 
   @override
   String cellNotEditable(String column) {
@@ -1432,8 +1604,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get cellNoBoardMembers =>
-      'Todavía no se ha añadido a nadie a este tablero.';
+  String cellNoBoardMembers(String board, String boardCap) {
+    return 'Todavía no se ha añadido a nadie a este $board.';
+  }
 
   @override
   String get cellAddTime => 'Añadir hora';
@@ -1613,7 +1786,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get colTypeVote => 'Voto';
 
   @override
-  String get colTypeItemId => 'ID del elemento';
+  String colTypeItemId(String item, String itemCap) {
+    return 'ID del $item';
+  }
 
   @override
   String get colTypeCreationLog => 'Registro de creación';
@@ -1625,7 +1800,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get colTypeAutoNumber => 'Numeración automática';
 
   @override
-  String get colTypeSectionBoardInfo => 'Información del tablero';
+  String colTypeSectionBoardInfo(String board, String boardCap) {
+    return 'Información del $board';
+  }
 
   @override
   String get colTypeReadOnlyHint => 'Solo lectura, se rellena automáticamente';
@@ -1634,7 +1811,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get colTypePickerTitle => 'Añadir una columna';
 
   @override
-  String get colTypePickerTitleSubitem => 'Añadir una columna de subelementos';
+  String colTypePickerTitleSubitem(String subitem, String subitemCap) {
+    return 'Añadir una columna de $subitem';
+  }
 
   @override
   String get colTypeColumnName => 'Nombre de la columna';
@@ -1646,24 +1825,32 @@ class AppLocalizationsEs extends AppLocalizations {
   String get columnsSheetAddColumn => 'Añadir columna';
 
   @override
-  String get columnsSheetAddSubitemColumn => 'Añadir columna de subelementos';
+  String columnsSheetAddSubitemColumn(String subitem, String subitemCap) {
+    return 'Añadir columna de $subitem';
+  }
 
   @override
-  String get columnsSheetItemColumns => 'Columnas de elementos';
+  String columnsSheetItemColumns(String item, String itemCap) {
+    return 'Columnas de $item';
+  }
 
   @override
-  String get columnsSheetSubitemColumns => 'Columnas de subelementos';
+  String columnsSheetSubitemColumns(String subitem, String subitemCap) {
+    return 'Columnas de $subitem';
+  }
 
   @override
-  String get columnsSheetHintEditable =>
-      'Arrastra para reordenar el tablero. El ojo solo cambia esta vista.';
+  String columnsSheetHintEditable(String board, String boardCap) {
+    return 'Arrastra para reordenar el $board. El ojo solo cambia esta vista.';
+  }
 
   @override
   String get columnsSheetHintReadOnly => 'El ojo solo cambia esta vista.';
 
   @override
-  String get columnsSheetEmptySubitems =>
-      'Aún no hay columnas de subelementos; aparecen con el primer subelemento.';
+  String columnsSheetEmptySubitems(String subitem, String subitemCap) {
+    return 'Aún no hay columnas de $subitem; aparecen con el primer $subitem.';
+  }
 
   @override
   String get columnsSheetEmpty => 'Aún no hay columnas.';
@@ -1686,12 +1873,24 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get columnsSheetDeleteBodyItems =>
-      'Sus valores se eliminarán de todos los elementos de este tablero.';
+  String columnsSheetDeleteBodyItems(
+    String item,
+    String itemCap,
+    String board,
+    String boardCap,
+  ) {
+    return 'Sus valores se eliminarán de cada $item de este $board.';
+  }
 
   @override
-  String get columnsSheetDeleteBodySubitems =>
-      'Sus valores se eliminarán de todos los subelementos de este tablero.';
+  String columnsSheetDeleteBodySubitems(
+    String subitem,
+    String subitemCap,
+    String board,
+    String boardCap,
+  ) {
+    return 'Sus valores se eliminarán de cada $subitem de este $board.';
+  }
 
   @override
   String get colSettingsNewLabel => 'Nueva etiqueta';
@@ -1736,8 +1935,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get colSettingsOptions => 'Opciones';
 
   @override
-  String get colSettingsDoneHint =>
-      'Los elementos con una etiqueta de \"hecho\" cuentan como completados.';
+  String colSettingsDoneHint(String items, String itemsCap) {
+    return 'Los $items con una etiqueta de \"hecho\" cuentan como completados.';
+  }
 
   @override
   String get colSettingsAddLabel => 'Añadir etiqueta';
@@ -1785,8 +1985,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get colSettingsShowFooterSummary => 'Mostrar resumen en el pie';
 
   @override
-  String get colSettingsFooterHintStatus =>
-      'Distribución de etiquetas en cada grupo';
+  String colSettingsFooterHintStatus(String group, String groupCap) {
+    return 'Distribución de etiquetas en cada $group';
+  }
 
   @override
   String get colSettingsFooterHintCheckbox =>
@@ -1811,7 +2012,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ruleFieldName => 'Nombre';
 
   @override
-  String get ruleFieldGroup => 'Grupo';
+  String ruleFieldGroup(String group, String groupCap) {
+    return '$groupCap';
+  }
 
   @override
   String get ruleFieldDeleted => 'Columna eliminada';
@@ -1901,7 +2104,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get filterSheetTitle => 'Filtros';
 
   @override
-  String get filterSheetMatchLabel => 'Mostrar elementos que cumplan';
+  String filterSheetMatchLabel(String items, String itemsCap) {
+    return 'Mostrar $items que cumplan';
+  }
 
   @override
   String get filterSheetMatchAll => 'Todas';
@@ -1938,7 +2143,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get filterSheetValue => 'Valor';
 
   @override
-  String get filterSheetGroups => 'Grupos';
+  String filterSheetGroups(String groups, String groupsCap) {
+    return '$groupsCap';
+  }
 
   @override
   String get filterSheetNothingToChoose => 'Todavía no hay nada para elegir.';
@@ -1975,12 +2182,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sortSheetTitle => 'Ordenar';
 
   @override
-  String get sortSheetTieHint =>
-      'Los elementos se ordenan por la primera regla y los empates, por la siguiente.';
+  String sortSheetTieHint(String items, String itemsCap) {
+    return 'Los $items se ordenan por la primera regla y los empates, por la siguiente.';
+  }
 
   @override
-  String get sortSheetEmpty =>
-      'Los elementos siguen el orden del tablero. Añade una regla para ordenarlos.';
+  String sortSheetEmpty(
+    String items,
+    String itemsCap,
+    String board,
+    String boardCap,
+  ) {
+    return 'Los $items siguen el orden del $board. Añade una regla para ordenarlos.';
+  }
 
   @override
   String get sortSheetDesc => 'Desc.';
@@ -2001,8 +2215,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get condColorsTitle => 'Colores condicionales';
 
   @override
-  String get condColorsHint =>
-      'Gana la primera regla que coincida. Las reglas de fila tiñen todo el elemento.';
+  String condColorsHint(String item, String itemCap) {
+    return 'Gana la primera regla que coincida. Las reglas de fila tiñen todo el $item.';
+  }
 
   @override
   String get condColorsEmpty =>
@@ -2101,7 +2316,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get shortcutsSectionGeneral => 'General';
 
   @override
-  String get shortcutsSectionTable => 'Tabla del tablero';
+  String shortcutsSectionTable(String board, String boardCap) {
+    return 'Tabla del $board';
+  }
 
   @override
   String get shortcutsSearch => 'Buscar';
@@ -2119,10 +2336,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get shortcutsEditCell => 'Editar la celda seleccionada';
 
   @override
-  String get shortcutsOpenItem => 'Abrir el elemento seleccionado';
+  String shortcutsOpenItem(String item, String itemCap) {
+    return 'Abrir el $item seleccionado';
+  }
 
   @override
-  String get shortcutsAddBelow => 'Añadir un elemento debajo';
+  String shortcutsAddBelow(String item, String itemCap) {
+    return 'Añadir un $item debajo';
+  }
 
   @override
   String get appMisconfiguredTitle => 'Esta compilación está mal configurada';
@@ -2132,7 +2353,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Se compiló sin una dirección de API. Vuelve a compilar con\n--dart-define=API_BASE_URL=https://…';
 
   @override
-  String get boardScreenTitleFallback => 'Tablero';
+  String boardScreenTitleFallback(String board, String boardCap) {
+    return '$boardCap';
+  }
 
   @override
   String get boardScreenCancelSelection => 'Cancelar selección';
@@ -2168,7 +2391,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get boardScreenViews => 'Vistas';
 
   @override
-  String get boardScreenOptions => 'Opciones del tablero';
+  String boardScreenOptions(String board, String boardCap) {
+    return 'Opciones del $board';
+  }
 
   @override
   String boardScreenLiveSyncOffline(int seconds) {
@@ -2203,27 +2428,33 @@ class AppLocalizationsEs extends AppLocalizations {
   String get boardScreenDiscard => 'Descartar';
 
   @override
-  String boardScreenArchiveItemsTitle(int count) {
+  String boardScreenArchiveItemsTitle(int count, String item, String items) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '¿Archivar $count elementos?',
-      one: '¿Archivar 1 elemento?',
+      other: '¿Archivar $count $items?',
+      one: '¿Archivar 1 $item?',
     );
     return '$_temp0';
   }
 
   @override
-  String get boardScreenArchiveItemsBody =>
-      'Desaparecen del tablero y se pueden restaurar desde Elementos archivados.';
+  String boardScreenArchiveItemsBody(
+    String board,
+    String boardCap,
+    String items,
+    String itemsCap,
+  ) {
+    return 'Desaparecen del $board y se pueden restaurar desde $itemsCap archivados.';
+  }
 
   @override
-  String boardScreenDeleteItemsTitle(int count) {
+  String boardScreenDeleteItemsTitle(int count, String item, String items) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '¿Eliminar $count elementos?',
-      one: '¿Eliminar 1 elemento?',
+      other: '¿Eliminar $count $items?',
+      one: '¿Eliminar 1 $item?',
     );
     return '$_temp0';
   }
@@ -2233,12 +2464,12 @@ class AppLocalizationsEs extends AppLocalizations {
       'Se mueven a la papelera y se eliminan definitivamente después de 30 días.';
 
   @override
-  String boardScreenItemsUpdated(int count) {
+  String boardScreenItemsUpdated(int count, String item, String items) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count elementos actualizados',
-      one: '1 elemento actualizado',
+      other: '$count $items actualizados',
+      one: '1 $item actualizado',
     );
     return '$_temp0';
   }
@@ -2261,43 +2492,63 @@ class AppLocalizationsEs extends AppLocalizations {
   String get boardMenuConditionalColors => 'Colores condicionales';
 
   @override
-  String get boardMenuSelectItems => 'Seleccionar elementos';
+  String boardMenuSelectItems(String items, String itemsCap) {
+    return 'Seleccionar $items';
+  }
 
   @override
-  String get boardMenuMembers => 'Miembros del tablero';
+  String boardMenuMembers(String board, String boardCap) {
+    return 'Miembros del $board';
+  }
 
   @override
-  String get boardMenuDiscussion => 'Conversación del tablero';
+  String boardMenuDiscussion(String board, String boardCap) {
+    return 'Conversación del $board';
+  }
 
   @override
   String get boardMenuActivity => 'Registro de actividad';
 
   @override
-  String get boardMenuArchived => 'Elementos archivados';
+  String boardMenuArchived(String items, String itemsCap) {
+    return '$itemsCap archivados';
+  }
 
   @override
-  String get boardMenuRename => 'Renombrar tablero';
+  String boardMenuRename(String board, String boardCap) {
+    return 'Renombrar $board';
+  }
 
   @override
-  String get boardMenuChangeType => 'Cambiar tipo de tablero';
+  String boardMenuChangeType(String board, String boardCap) {
+    return 'Cambiar tipo de $board';
+  }
 
   @override
-  String get boardMenuDuplicate => 'Duplicar tablero';
+  String boardMenuDuplicate(String board, String boardCap) {
+    return 'Duplicar $board';
+  }
 
   @override
   String get boardMenuSaveTemplate => 'Guardar como plantilla';
 
   @override
-  String get boardMenuInfo => 'Información del tablero';
+  String boardMenuInfo(String board, String boardCap) {
+    return 'Información del $board';
+  }
 
   @override
   String get boardMenuExport => 'Exportar a CSV';
 
   @override
-  String get boardMenuArchive => 'Archivar tablero';
+  String boardMenuArchive(String board, String boardCap) {
+    return 'Archivar $board';
+  }
 
   @override
-  String get boardMenuDelete => 'Eliminar tablero';
+  String boardMenuDelete(String board, String boardCap) {
+    return 'Eliminar $board';
+  }
 
   @override
   String boardScreenInfoLine(String workspace, String type) {
@@ -2305,12 +2556,12 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String boardScreenGroupCount(int count) {
+  String boardScreenGroupCount(int count, String group, String groups) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count grupos',
-      one: '1 grupo',
+      other: '$count $groups',
+      one: '1 $group',
     );
     return '$_temp0';
   }
@@ -2338,12 +2589,12 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String boardScreenSubitemColumnCount(int count) {
+  String boardScreenSubitemColumnCount(int count, String subitem) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count columnas de subelementos',
-      one: '1 columna de subelementos',
+      other: '$count columnas de $subitem',
+      one: '1 columna de $subitem',
     );
     return '$_temp0';
   }
@@ -2381,38 +2632,49 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get boardScreenArchiveBoardBody =>
-      'El tablero desaparece de las listas. Sus datos se conservan y se puede restaurar en cualquier momento.';
+  String boardScreenArchiveBoardBody(String board, String boardCap) {
+    return 'El $board desaparece de las listas. Sus datos se conservan y se puede restaurar en cualquier momento.';
+  }
 
   @override
-  String boardScreenDeleteBoardBody(int count) {
+  String boardScreenDeleteBoardBody(
+    int count,
+    String board,
+    String item,
+    String items,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other:
-          'El tablero y sus $count elementos se mueven a la papelera y se eliminan definitivamente después de 30 días.',
+          'El $board y sus $count $items se mueven a la papelera y se eliminan definitivamente después de 30 días.',
       one:
-          'El tablero y su elemento se mueven a la papelera y se eliminan definitivamente después de 30 días.',
+          'El $board y su $item se mueven a la papelera y se eliminan definitivamente después de 30 días.',
       zero:
-          'El tablero se mueve a la papelera y se elimina definitivamente después de 30 días.',
+          'El $board se mueve a la papelera y se elimina definitivamente después de 30 días.',
     );
     return '$_temp0';
   }
 
   @override
-  String get boardScreenBoardType => 'Tipo de tablero';
+  String boardScreenBoardType(String board, String boardCap) {
+    return 'Tipo de $board';
+  }
 
   @override
-  String get boardScreenNowMain =>
-      'El tablero ahora es visible para todos en la cuenta';
+  String boardScreenNowMain(String board, String boardCap) {
+    return 'El $board ahora es visible para todos en la cuenta';
+  }
 
   @override
-  String get boardScreenNowPrivate =>
-      'El tablero ahora es privado: solo para miembros';
+  String boardScreenNowPrivate(String board, String boardCap) {
+    return 'El $board ahora es privado: solo para miembros';
+  }
 
   @override
-  String get boardScreenNowShareable =>
-      'El tablero ahora se puede compartir: solo para miembros';
+  String boardScreenNowShareable(String board, String boardCap) {
+    return 'El $board ahora se puede compartir: solo para miembros';
+  }
 
   @override
   String boardScreenNewGroup(String group) {
@@ -2428,33 +2690,50 @@ class AppLocalizationsEs extends AppLocalizations {
   String get boardScreenWhichStatus => '¿Qué columna de estado?';
 
   @override
-  String get boardScreenExpandGroup => 'Expandir grupo';
+  String boardScreenExpandGroup(String group, String groupCap) {
+    return 'Expandir $group';
+  }
 
   @override
-  String get boardScreenCollapseGroup => 'Contraer grupo';
+  String boardScreenCollapseGroup(String group, String groupCap) {
+    return 'Contraer $group';
+  }
 
   @override
-  String get boardScreenRenameGroup => 'Renombrar grupo';
+  String boardScreenRenameGroup(String group, String groupCap) {
+    return 'Renombrar $group';
+  }
 
   @override
-  String get boardScreenGroupOptions => 'Opciones del grupo';
+  String boardScreenGroupOptions(String group, String groupCap) {
+    return 'Opciones del $group';
+  }
 
   @override
   String get boardScreenChangeColor => 'Cambiar color';
 
   @override
-  String get boardScreenDeleteGroup => 'Eliminar grupo';
+  String boardScreenDeleteGroup(String group, String groupCap) {
+    return 'Eliminar $group';
+  }
 
   @override
-  String get boardScreenDeleteGroupEmpty => 'Se eliminará el grupo.';
+  String boardScreenDeleteGroupEmpty(String group, String groupCap) {
+    return 'Se eliminará el $group.';
+  }
 
   @override
-  String boardScreenDeleteGroupBody(int count) {
+  String boardScreenDeleteGroupBody(
+    int count,
+    String group,
+    String item,
+    String items,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Esto elimina el grupo y sus $count elementos.',
-      one: 'Esto elimina el grupo y su elemento.',
+      other: 'Esto elimina el $group y sus $count $items.',
+      one: 'Esto elimina el $group y su $item.',
     );
     return '$_temp0';
   }
@@ -2465,21 +2744,25 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get boardScreenGroupColor => 'Color del grupo';
+  String boardScreenGroupColor(String group, String groupCap) {
+    return 'Color del $group';
+  }
 
   @override
-  String boardScreenUpdatesCount(int count) {
+  String boardScreenUpdatesCount(int count, String update, String updates) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count actualizaciones',
-      one: '1 actualización',
+      other: '$count $updates',
+      one: '1 $update',
     );
     return '$_temp0';
   }
 
   @override
-  String get boardScreenNewSubitem => 'Nuevo subelemento';
+  String boardScreenNewSubitem(String subitem, String subitemCap) {
+    return 'Nuevo $subitem';
+  }
 
   @override
   String boardScreenSubitemName(String subitem, String subitemCap) {
@@ -2492,39 +2775,54 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get boardScreenOpenItem => 'Abrir elemento';
+  String boardScreenOpenItem(String item, String itemCap) {
+    return 'Abrir $item';
+  }
 
   @override
-  String get boardScreenItemOptions => 'Opciones del elemento';
+  String boardScreenItemOptions(String item, String itemCap) {
+    return 'Opciones del $item';
+  }
 
   @override
-  String get boardScreenRenameItem => 'Renombrar elemento';
+  String boardScreenRenameItem(String item, String itemCap) {
+    return 'Renombrar $item';
+  }
 
   @override
-  String get boardScreenRenameSubitem => 'Renombrar subelemento';
+  String boardScreenRenameSubitem(String subitem, String subitemCap) {
+    return 'Renombrar $subitem';
+  }
 
   @override
-  String get boardScreenAddSubitem => 'Añadir subelemento';
+  String boardScreenAddSubitem(String subitem, String subitemCap) {
+    return 'Añadir $subitem';
+  }
 
   @override
-  String get boardScreenMoveToGroup => 'Mover a grupo';
+  String boardScreenMoveToGroup(String group, String groupCap) {
+    return 'Mover a $group';
+  }
 
   @override
-  String get boardScreenMoveToBoard => 'Mover a tablero';
+  String boardScreenMoveToBoard(String board, String boardCap) {
+    return 'Mover a $board';
+  }
 
   @override
-  String get boardScreenArchiveSubtitle =>
-      'Se oculta del tablero y se puede restaurar en cualquier momento';
+  String boardScreenArchiveSubtitle(String board, String boardCap) {
+    return 'Se oculta del $board y se puede restaurar en cualquier momento';
+  }
 
   @override
-  String boardScreenDeleteItemBody(int count) {
+  String boardScreenDeleteItemBody(int count, String subitem, String subitems) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other:
-          'Se mueve a la papelera y se elimina definitivamente después de 30 días. Sus $count subelementos también.',
+          'Se mueve a la papelera y se elimina definitivamente después de 30 días. Sus $count $subitems también.',
       one:
-          'Se mueve a la papelera y se elimina definitivamente después de 30 días. Su subelemento también.',
+          'Se mueve a la papelera y se elimina definitivamente después de 30 días. Su $subitem también.',
       zero:
           'Se mueve a la papelera y se elimina definitivamente después de 30 días.',
     );
@@ -2532,7 +2830,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get boardScreenNoOtherGroup => 'No hay otro grupo al que mover';
+  String boardScreenNoOtherGroup(String group, String groupCap) {
+    return 'No hay otro $group al que mover';
+  }
 
   @override
   String get boardScreenMoveTo => 'Mover a';
@@ -2548,7 +2848,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get gridItemColumn => 'Elemento';
+  String gridItemColumn(String item, String itemCap) {
+    return '$itemCap';
+  }
 
   @override
   String gridResizeColumn(String column) {
@@ -2561,14 +2863,20 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String gridLabel(int rows) {
+  String gridLabel(
+    int rows,
+    String board,
+    String boardCap,
+    String item,
+    String items,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       rows,
       locale: localeName,
-      other: '$rows elementos',
-      one: '1 elemento',
+      other: '$rows $items',
+      one: '1 $item',
     );
-    return 'Tabla del tablero, $_temp0';
+    return 'Tabla del $board, $_temp0';
   }
 
   @override
@@ -2583,16 +2891,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String get itemUpdateRemoveBookmark => 'Quitar de guardados';
 
   @override
-  String get itemUpdateActions => 'Acciones de la actualización';
+  String itemUpdateActions(String update, String updateCap) {
+    return 'Acciones de la $update';
+  }
 
   @override
-  String get itemUpdateEditTitle => 'Editar actualización';
+  String itemUpdateEditTitle(String update, String updateCap) {
+    return 'Editar $update';
+  }
 
   @override
-  String get itemUpdateEditHint => 'Edita tu actualización…';
+  String itemUpdateEditHint(String update, String updateCap) {
+    return 'Edita tu $update…';
+  }
 
   @override
-  String get itemUpdateDeleteTitle => '¿Eliminar esta actualización?';
+  String itemUpdateDeleteTitle(String update, String updateCap) {
+    return '¿Eliminar esta $update?';
+  }
 
   @override
   String itemUpdateDeleteBody(int count) {
@@ -2651,11 +2967,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get itemComposerNumberedList => 'Lista numerada';
 
   @override
-  String get itemComposerMentionEveryone => 'Todos en este tablero';
+  String itemComposerMentionEveryone(String board, String boardCap) {
+    return 'Todos en este $board';
+  }
 
   @override
-  String get itemComposerMentionEveryoneHint =>
-      'Notifica a todos los miembros de este tablero';
+  String itemComposerMentionEveryoneHint(String board, String boardCap) {
+    return 'Notifica a todos los miembros de este $board';
+  }
 
   @override
   String get homeSwitchAccount => 'Cambiar de cuenta';
@@ -2722,16 +3041,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String get homeRemoveFromFavorites => 'Quitar de favoritos';
 
   @override
-  String get myWorkHideDone => 'Ocultar elementos terminados';
+  String myWorkHideDone(String items, String itemsCap) {
+    return 'Ocultar $items terminados';
+  }
 
   @override
-  String get myWorkShowingDone => 'Mostrando elementos terminados';
+  String myWorkShowingDone(String items, String itemsCap) {
+    return 'Mostrando $items terminados';
+  }
 
   @override
-  String get myWorkBoards => 'Tableros';
+  String myWorkBoards(String boards, String boardsCap) {
+    return '$boardsCap';
+  }
 
   @override
-  String get myWorkBoardsFiltered => 'Tableros (filtrados)';
+  String myWorkBoardsFiltered(String boards, String boardsCap) {
+    return '$boardsCap (filtrados)';
+  }
 
   @override
   String get myWorkOverdue => 'Vencidos';
@@ -2752,31 +3079,49 @@ class AppLocalizationsEs extends AppLocalizations {
   String get myWorkDone => 'Terminados';
 
   @override
-  String get myWorkVisibleBoards => 'Tableros visibles';
+  String myWorkVisibleBoards(String boards, String boardsCap) {
+    return '$boardsCap visibles';
+  }
 
   @override
-  String get myWorkEmptyFilteredTitle => 'No hay nada en los tableros visibles';
+  String myWorkEmptyFilteredTitle(String boards, String boardsCap) {
+    return 'No hay nada en los $boards visibles';
+  }
 
   @override
-  String get myWorkEmptyFilteredBody =>
-      'Ajusta el filtro de tableros para ver más.';
+  String myWorkEmptyFilteredBody(String boards, String boardsCap) {
+    return 'Ajusta el filtro de $boards para ver más.';
+  }
 
   @override
-  String get myWorkEmptyTitle => '¡Bien hecho!\nNo tienes elementos aquí.';
+  String myWorkEmptyTitle(String items, String itemsCap) {
+    return '¡Bien hecho!\nNo tienes $items aquí.';
+  }
 
   @override
-  String get myWorkEmptyBody =>
-      'Para que aparezcan elementos en Mi trabajo, necesitas una columna\nde Personas en los tableros correspondientes.';
+  String myWorkEmptyBody(
+    String items,
+    String itemsCap,
+    String boards,
+    String boardsCap,
+  ) {
+    return 'Para que aparezcan $items en Mi trabajo, necesitas una columna\nde Personas en los $boards correspondientes.';
+  }
 
   @override
-  String myWorkEmptyCompletedBody(int count) {
+  String myWorkEmptyCompletedBody(
+    int count,
+    String item,
+    String items,
+    String boards,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other:
-          'Has completado $count elementos.\nPara que aparezcan elementos aquí, necesitas una columna\nde Personas en los tableros correspondientes.',
+          'Has completado $count $items.\nPara que aparezcan $items aquí, necesitas una columna\nde Personas en los $boards correspondientes.',
       one:
-          'Has completado 1 elemento.\nPara que aparezcan elementos aquí, necesitas una columna\nde Personas en los tableros correspondientes.',
+          'Has completado 1 $item.\nPara que aparezcan $items aquí, necesitas una columna\nde Personas en los $boards correspondientes.',
     );
     return '$_temp0';
   }
@@ -2792,13 +3137,13 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String notificationsReplied(String actor) {
-    return '$actor respondió a tu actualización';
+  String notificationsReplied(String actor, String update, String updateCap) {
+    return '$actor respondió a tu $update';
   }
 
   @override
-  String notificationsNewUpdate(String item) {
-    return 'Nueva actualización en \"$item\"';
+  String notificationsNewUpdate(String item, String update, String updateCap) {
+    return 'Nueva $update en \"$item\"';
   }
 
   @override
@@ -2848,7 +3193,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Aquí recibirás una notificación cada vez\nque pase algo importante.';
 
   @override
-  String get searchHint => 'Buscar tableros y elementos';
+  String searchHint(
+    String boards,
+    String boardsCap,
+    String items,
+    String itemsCap,
+  ) {
+    return 'Buscar $boards y $items';
+  }
 
   @override
   String get searchMinChars => 'Escribe al menos dos caracteres';
@@ -2859,17 +3211,23 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get searchBoards => 'Tableros';
+  String searchBoards(String boards, String boardsCap) {
+    return '$boardsCap';
+  }
 
   @override
-  String get searchItems => 'Elementos';
+  String searchItems(String items, String itemsCap) {
+    return '$itemsCap';
+  }
 
   @override
-  String get feedTitle => 'Feed de actualizaciones';
+  String feedTitle(String update, String updateCap) {
+    return 'Feed de $update';
+  }
 
   @override
-  String feedTitleWithCount(int count) {
-    return 'Feed de actualizaciones ($count)';
+  String feedTitleWithCount(int count, String update, String updateCap) {
+    return 'Feed de $update ($count)';
   }
 
   @override
@@ -2879,24 +3237,37 @@ class AppLocalizationsEs extends AppLocalizations {
   String get feedBookmarksOnly => 'Solo guardados';
 
   @override
-  String get feedFilterByBoard => 'Filtrar por tablero';
+  String feedFilterByBoard(String board, String boardCap) {
+    return 'Filtrar por $board';
+  }
 
   @override
   String get feedNoBookmarks => 'Aún no hay guardados';
 
   @override
-  String get feedNoUpdates => 'Aún no hay actualizaciones';
+  String feedNoUpdates(String updates, String updatesCap) {
+    return 'Aún no hay $updates';
+  }
 
   @override
-  String get feedNoBookmarksBody =>
-      'Guarda una actualización para encontrarla aquí más tarde.';
+  String feedNoBookmarksBody(String update, String updateCap) {
+    return 'Guarda una $update para encontrarla aquí más tarde.';
+  }
 
   @override
-  String get feedNoUpdatesBody =>
-      'Aquí llegan las actualizaciones de todos los tableros.';
+  String feedNoUpdatesBody(
+    String updates,
+    String updatesCap,
+    String board,
+    String boardCap,
+  ) {
+    return 'Aquí llegan las $updates de cada $board.';
+  }
 
   @override
-  String get feedAllBoards => 'Todos los tableros';
+  String feedAllBoards(String boards, String boardsCap) {
+    return 'Todos los $boards';
+  }
 
   @override
   String get membersTitle => 'Miembros';
@@ -2972,8 +3343,14 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get membersDeactivateBody =>
-      'No podrá iniciar sesión en esta cuenta hasta que se reactive. Sus elementos y actualizaciones se conservan.';
+  String membersDeactivateBody(
+    String items,
+    String itemsCap,
+    String updates,
+    String updatesCap,
+  ) {
+    return 'No podrá iniciar sesión en esta cuenta hasta que se reactive. Sus $items y $updates se conservan.';
+  }
 
   @override
   String membersDeactivated(String name) {
@@ -2991,8 +3368,14 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get membersRemoveBody =>
-      'Perderá el acceso a esta cuenta. Sus elementos y actualizaciones se conservan.';
+  String membersRemoveBody(
+    String items,
+    String itemsCap,
+    String updates,
+    String updatesCap,
+  ) {
+    return 'Perderá el acceso a esta cuenta. Sus $items y $updates se conservan.';
+  }
 
   @override
   String membersRemoved(String name) {
@@ -3029,14 +3412,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get membersRoleAdminBlurb => 'Acceso total, puede gestionar miembros';
 
   @override
-  String get membersRoleMemberBlurb => 'Puede crear y editar tableros';
+  String membersRoleMemberBlurb(String boards, String boardsCap) {
+    return 'Puede crear y editar $boards';
+  }
 
   @override
   String get membersRoleViewerBlurb => 'Acceso de solo lectura';
 
   @override
-  String get membersRoleGuestBlurb =>
-      'Solo ve los tableros compartibles a los que se le añade';
+  String membersRoleGuestBlurb(String boards, String boardsCap) {
+    return 'Solo ve los $boards compartibles a los que se le añade';
+  }
 
   @override
   String get archiveTitle => 'Archivo y papelera';
@@ -3069,10 +3455,14 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get archiveBoards => 'Tableros';
+  String archiveBoards(String boards, String boardsCap) {
+    return '$boardsCap';
+  }
 
   @override
-  String get archiveItems => 'Elementos';
+  String archiveItems(String items, String itemsCap) {
+    return '$itemsCap';
+  }
 
   @override
   String get archiveStampArchived => 'Archivado';
@@ -3127,18 +3517,27 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get archivePrivateBoard => 'Tablero privado';
+  String archivePrivateBoard(String board, String boardCap) {
+    return '$boardCap privado';
+  }
 
   @override
-  String get archiveShareableBoard => 'Tablero compartible';
+  String archiveShareableBoard(String board, String boardCap) {
+    return '$boardCap compartible';
+  }
 
   @override
-  String archiveBoardMeta(String workspace, int count) {
+  String archiveBoardMeta(
+    String workspace,
+    int count,
+    String item,
+    String items,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count elementos',
-      one: '1 elemento',
+      other: '$count $items',
+      one: '1 $item',
     );
     return '$workspace · $_temp0';
   }
@@ -3155,12 +3554,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String get archiveEmptyTitle => 'No hay nada en el archivo';
 
   @override
-  String get archiveTrashEmptyBody =>
-      'Los tableros y elementos eliminados se quedan aquí 30 días\nantes de borrarse definitivamente.';
+  String archiveTrashEmptyBody(
+    String boards,
+    String boardsCap,
+    String items,
+    String itemsCap,
+  ) {
+    return 'Los $boards y $items eliminados se quedan aquí 30 días\nantes de borrarse definitivamente.';
+  }
 
   @override
-  String get archiveEmptyBody =>
-      'Los tableros y elementos archivados aparecen aquí,\nlistos para restaurarlos cuando los necesites.';
+  String archiveEmptyBody(
+    String boards,
+    String boardsCap,
+    String items,
+    String itemsCap,
+  ) {
+    return 'Los $boards y $items archivados aparecen aquí,\nlistos para restaurarlos cuando los necesites.';
+  }
 
   @override
   String get activityTitle => 'Actividad';
@@ -3169,7 +3580,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get activityGroupAll => 'Todo';
 
   @override
-  String get activityGroupItems => 'Elementos';
+  String activityGroupItems(String items, String itemsCap) {
+    return '$itemsCap';
+  }
 
   @override
   String get activityGroupValues => 'Valores';
@@ -3178,7 +3591,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get activityGroupStructure => 'Estructura';
 
   @override
-  String get activityGroupBoard => 'Tablero';
+  String activityGroupBoard(String board, String boardCap) {
+    return '$boardCap';
+  }
 
   @override
   String get activityPerson => 'Persona';
@@ -3226,8 +3641,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Prueba con otro grupo u otra persona.';
 
   @override
-  String get activityEmptyBody =>
-      'Todos los cambios de este tablero se registran aquí,\ny los recientes se pueden deshacer.';
+  String activityEmptyBody(String board, String boardCap) {
+    return 'Todos los cambios de este $board se registran aquí,\ny los recientes se pueden deshacer.';
+  }
 
   @override
   String get activityLoadOlder => 'Cargar actividad anterior';
@@ -3289,13 +3705,13 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String activityItemCreated(String actor) {
-    return '$actor creó este elemento';
+  String activityItemCreated(String actor, String item, String itemCap) {
+    return '$actor creó este $item';
   }
 
   @override
-  String activitySubitemAdded(String actor) {
-    return '$actor añadió un subelemento';
+  String activitySubitemAdded(String actor, String subitem, String subitemCap) {
+    return '$actor añadió un $subitem';
   }
 
   @override
@@ -3304,18 +3720,18 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String activityItemMoved(String actor) {
-    return '$actor lo movió a otro grupo';
+  String activityItemMoved(String actor, String group, String groupCap) {
+    return '$actor lo movió a otro $group';
   }
 
   @override
-  String activityItemMovedToBoard(String actor) {
-    return '$actor lo movió a otro tablero';
+  String activityItemMovedToBoard(String actor, String board, String boardCap) {
+    return '$actor lo movió a otro $board';
   }
 
   @override
-  String activityItemDuplicated(String actor) {
-    return '$actor duplicó un elemento';
+  String activityItemDuplicated(String actor, String item, String itemCap) {
+    return '$actor duplicó un $item';
   }
 
   @override
@@ -3344,43 +3760,53 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String activityBoardCreated(String actor) {
-    return '$actor creó el tablero';
+  String activityBoardCreated(String actor, String board, String boardCap) {
+    return '$actor creó el $board';
   }
 
   @override
-  String activityBoardRenamed(String actor, String name) {
-    return '$actor cambió el nombre del tablero a \"$name\"';
+  String activityBoardRenamed(
+    String actor,
+    String name,
+    String board,
+    String boardCap,
+  ) {
+    return '$actor cambió el nombre del $board a \"$name\"';
   }
 
   @override
-  String activityBoardArchived(String actor) {
-    return '$actor archivó el tablero';
+  String activityBoardArchived(String actor, String board, String boardCap) {
+    return '$actor archivó el $board';
   }
 
   @override
-  String activityBoardTrashed(String actor) {
-    return '$actor eliminó el tablero';
+  String activityBoardTrashed(String actor, String board, String boardCap) {
+    return '$actor eliminó el $board';
   }
 
   @override
-  String activityBoardRestored(String actor) {
-    return '$actor restauró el tablero';
+  String activityBoardRestored(String actor, String board, String boardCap) {
+    return '$actor restauró el $board';
   }
 
   @override
-  String activityGroupCreated(String actor) {
-    return '$actor añadió un grupo';
+  String activityGroupCreated(String actor, String group, String groupCap) {
+    return '$actor añadió un $group';
   }
 
   @override
-  String activityGroupRenamed(String actor, String name) {
-    return '$actor cambió el nombre de un grupo a \"$name\"';
+  String activityGroupRenamed(
+    String actor,
+    String name,
+    String group,
+    String groupCap,
+  ) {
+    return '$actor cambió el nombre de un $group a \"$name\"';
   }
 
   @override
-  String activityGroupDeleted(String actor) {
-    return '$actor eliminó un grupo';
+  String activityGroupDeleted(String actor, String group, String groupCap) {
+    return '$actor eliminó un $group';
   }
 
   @override
@@ -3429,8 +3855,13 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String activityFeedSubitemAdded(String actor, String item) {
-    return '$actor añadió el subelemento \"$item\"';
+  String activityFeedSubitemAdded(
+    String actor,
+    String item,
+    String subitem,
+    String subitemCap,
+  ) {
+    return '$actor añadió el $subitem \"$item\"';
   }
 
   @override
@@ -3439,8 +3870,13 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String activityFeedItemMoved(String actor, String item) {
-    return '$actor movió \"$item\" a otro grupo';
+  String activityFeedItemMoved(
+    String actor,
+    String item,
+    String group,
+    String groupCap,
+  ) {
+    return '$actor movió \"$item\" a otro $group';
   }
 
   @override
@@ -3478,7 +3914,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get itemRenameTitle => 'Cambiar nombre del elemento';
+  String itemRenameTitle(String item, String itemCap) {
+    return 'Cambiar nombre del $item';
+  }
 
   @override
   String itemArchivedToast(String name) {
@@ -3496,14 +3934,14 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String itemDeleteBody(int count) {
+  String itemDeleteBody(int count, String subitem, String subitems) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other:
-          'El elemento y sus $count subelementos se moverán a la papelera y se eliminarán definitivamente después de 30 días, a menos que los restaures.',
+          'Se moverá a la papelera junto con sus $count $subitems y se eliminarán definitivamente después de 30 días, a menos que los restaures.',
       one:
-          'El elemento y su subelemento se moverán a la papelera y se eliminarán definitivamente después de 30 días, a menos que los restaures.',
+          'Se moverá a la papelera junto con su $subitem y se eliminarán definitivamente después de 30 días, a menos que los restaures.',
       zero:
           'Se moverá a la papelera y se eliminará definitivamente después de 30 días, a menos que lo restaures.',
     );
@@ -3516,10 +3954,14 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get itemTitleFallback => 'Elemento';
+  String itemTitleFallback(String item, String itemCap) {
+    return '$itemCap';
+  }
 
   @override
-  String get itemOpenBoard => 'Abrir tablero';
+  String itemOpenBoard(String board, String boardCap) {
+    return 'Abrir $board';
+  }
 
   @override
   String get itemTabColumns => 'Columnas';
@@ -3548,7 +3990,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get itemParentFallback => 'elemento principal';
+  String itemParentFallback(String item, String itemCap) {
+    return '$item principal';
+  }
 
   @override
   String itemSetColumn(String column) {
@@ -3559,26 +4003,36 @@ class AppLocalizationsEs extends AppLocalizations {
   String get itemActivityUndone => 'deshecho';
 
   @override
-  String get itemUpdatesEmptyTitle =>
-      'Escribe la primera actualización de este elemento';
+  String itemUpdatesEmptyTitle(
+    String update,
+    String updateCap,
+    String item,
+    String itemCap,
+  ) {
+    return 'Escribe la primera $update de este $item';
+  }
 
   @override
   String get itemUpdatesEmptyBody =>
       'Menciona a alguien o sube archivos para compartirlos\ncon tu equipo';
 
   @override
-  String get itemWriteUpdateHint =>
-      'Escribe una actualización… (@nombre para mencionar)';
+  String itemWriteUpdateHint(String update, String updateCap) {
+    return 'Escribe una $update… (@nombre para mencionar)';
+  }
 
   @override
   String get itemWriteReplyHint => 'Escribe una respuesta…';
 
   @override
-  String get itemFilesEmptyTitle => 'No hay archivos en este elemento';
+  String itemFilesEmptyTitle(String item, String itemCap) {
+    return 'No hay archivos en este $item';
+  }
 
   @override
-  String get itemFilesEmptyBody =>
-      'Sube archivos para tener todo lo de este\nelemento en un solo lugar.';
+  String itemFilesEmptyBody(String item, String itemCap) {
+    return 'Sube archivos para tener todo lo de este\n$item en un solo lugar.';
+  }
 
   @override
   String get itemUploadFile => 'Subir archivo';
@@ -3587,21 +4041,29 @@ class AppLocalizationsEs extends AppLocalizations {
   String get itemDeleteFile => 'Eliminar archivo';
 
   @override
-  String get itemSubitemsEmptyTitle => 'Aún no hay subelementos';
+  String itemSubitemsEmptyTitle(String subitems, String subitemsCap) {
+    return 'Aún no hay $subitems';
+  }
 
   @override
-  String get itemSubitemsEmptyBody =>
-      'Divide este elemento en pasos más pequeños\nque puedas seguir uno a uno.';
+  String itemSubitemsEmptyBody(String item, String itemCap) {
+    return 'Divide este $item en pasos más pequeños\nque puedas seguir uno a uno.';
+  }
 
   @override
-  String get itemSubitemsEmptyReadOnly =>
-      'Este elemento no se ha dividido en pasos.';
+  String itemSubitemsEmptyReadOnly(String item, String itemCap) {
+    return 'Este $item no se ha dividido en pasos.';
+  }
 
   @override
-  String get itemSubitemActions => 'Acciones del subelemento';
+  String itemSubitemActions(String subitem, String subitemCap) {
+    return 'Acciones del $subitem';
+  }
 
   @override
-  String get itemAddSubitem => 'Añadir subelemento';
+  String itemAddSubitem(String subitem, String subitemCap) {
+    return 'Añadir $subitem';
+  }
 
   @override
   String get itemSetShort => 'Establecer';
@@ -4221,7 +4683,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get boardColumnTypeCurrency => 'moneda';
 
   @override
-  String get colSettingsFooterHintCurrency => 'Total por moneda en cada grupo';
+  String colSettingsFooterHintCurrency(String group, String groupCap) {
+    return 'Total por moneda en cada $group';
+  }
 
   @override
   String get approvalStateNotStarted => 'Sin iniciar';
@@ -4351,13 +4815,19 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get approvalSettingsRoles => 'Roles del tablero';
+  String approvalSettingsRoles(String board, String boardCap) {
+    return 'Roles del $board';
+  }
 
   @override
-  String get approvalSettingsRoleOwners => 'Propietarios del tablero';
+  String approvalSettingsRoleOwners(String board, String boardCap) {
+    return 'Propietarios del $board';
+  }
 
   @override
-  String get approvalSettingsRoleMembers => 'Miembros del tablero';
+  String approvalSettingsRoleMembers(String board, String boardCap) {
+    return 'Miembros del $board';
+  }
 
   @override
   String get approvalSettingsRule => 'Regla';
@@ -4498,10 +4968,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get boardColumnTypeSprint => 'sprint';
 
   @override
-  String get colTypeItemType => 'Tipo de elemento';
+  String colTypeItemType(String item, String itemCap) {
+    return 'Tipo de $item';
+  }
 
   @override
-  String get boardColumnTypeItemType => 'tipo de elemento';
+  String boardColumnTypeItemType(String item, String itemCap) {
+    return 'tipo de $item';
+  }
 
   @override
   String get agileTitle => 'Ágil';
@@ -4559,7 +5033,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get agileFirstStatusColumn => 'Primera columna de estado';
 
   @override
-  String get agileItemTypes => 'Tipos de elemento';
+  String agileItemTypes(String item, String itemCap) {
+    return 'Tipos de $item';
+  }
 
   @override
   String agileItemTypesHint(String items) {
@@ -4567,7 +5043,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get agileNoItemTypes => 'Aún no hay tipos de elemento.';
+  String agileNoItemTypes(String item, String itemCap) {
+    return 'Aún no hay tipos de $item.';
+  }
 
   @override
   String get agileAddItemType => 'Añadir tipo';
@@ -4600,15 +5078,17 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get agileDefaultType => 'Tipo predeterminado para elementos nuevos';
+  String agileDefaultType(String items, String itemsCap) {
+    return 'Tipo predeterminado para $items nuevos';
+  }
 
   @override
-  String agileFlaggedTitle(int count) {
+  String agileFlaggedTitle(int count, String item, String items) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count elementos heredados',
-      one: '1 elemento heredado',
+      other: '$count $items heredados',
+      one: '1 $item heredado',
     );
     return '$_temp0';
   }
@@ -4648,8 +5128,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get agileSprintEmpty =>
-      'Arrastra elementos aquí para planificar este sprint.';
+  String agileSprintEmpty(String items, String itemsCap) {
+    return 'Arrastra $items aquí para planificar este sprint.';
+  }
 
   @override
   String agileCountAndPoints(
@@ -4683,7 +5164,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get agileDragToRank => 'Arrastra para ordenar';
 
   @override
-  String get agileItemOptions => 'Opciones del elemento';
+  String agileItemOptions(String item, String itemCap) {
+    return 'Opciones del $item';
+  }
 
   @override
   String get agileNotEstimated => 'Sin estimar';
@@ -4771,8 +5254,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get agileCannotStartSprint => 'No se puede iniciar este sprint';
 
   @override
-  String get agileSprintAlreadyActive =>
-      'Ya hay otro sprint activo en este tablero. Complétalo antes de iniciar uno nuevo.';
+  String agileSprintAlreadyActive(String board, String boardCap) {
+    return 'Ya hay otro sprint activo en este $board. Complétalo antes de iniciar uno nuevo.';
+  }
 
   @override
   String agileSprintAlreadyActiveNamed(String name) {
@@ -4795,7 +5279,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get agileDeleteSprintBody => 'Sus elementos vuelven al backlog.';
+  String agileDeleteSprintBody(String items, String itemsCap) {
+    return 'Sus $items vuelven al backlog.';
+  }
 
   @override
   String agileCompleteSprintTitle(String name) {
@@ -4950,23 +5436,24 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get agileDeleteReleaseBody =>
-      'Los elementos conservan sus otras versiones de corrección.';
+  String agileDeleteReleaseBody(String items, String itemsCap) {
+    return 'Los $items conservan sus otras versiones de corrección.';
+  }
 
   @override
-  String agileUnresolvedTitle(int count) {
+  String agileUnresolvedTitle(int count, String item, String items) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count elementos sin resolver',
-      one: '1 elemento sin resolver',
+      other: '$count $items sin resolver',
+      one: '1 $item sin resolver',
     );
     return '$_temp0';
   }
 
   @override
-  String agileUnresolvedBody(String name) {
-    return 'Estos elementos de $name no están terminados. ¿Qué hacemos con ellos?';
+  String agileUnresolvedBody(String name, String items, String itemsCap) {
+    return 'Estos $items de $name no están terminados. ¿Qué hacemos con ellos?';
   }
 
   @override
@@ -5100,13 +5587,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get agileSeriesResolved => 'Resueltos';
 
   @override
-  String get agileSeriesItemsByDays => 'Elementos por días hasta terminar';
+  String agileSeriesItemsByDays(String items, String itemsCap) {
+    return '$itemsCap por días hasta terminar';
+  }
 
   @override
   String get agileSeriesAboveP85 => 'Más lento que p85';
 
   @override
-  String get agileStatItems => 'elementos';
+  String agileStatItems(String items, String itemsCap) {
+    return '$items';
+  }
 
   @override
   String get agileNoStatus => 'Sin estado';
@@ -5154,8 +5645,10 @@ class AppLocalizationsEs extends AppLocalizations {
     String p50,
     String p85,
     String p95,
+    String items,
+    String itemsCap,
   ) {
-    return '$kind de $count elementos: mediana $p50, percentil 85 $p85, percentil 95 $p95.';
+    return '$kind de $count $items: mediana $p50, percentil 85 $p85, percentil 95 $p95.';
   }
 
   @override
@@ -5220,23 +5713,28 @@ class AppLocalizationsEs extends AppLocalizations {
   String get errAccountReadOnly => 'Tu rol en la cuenta solo permite ver';
 
   @override
-  String get errBoardViewer => 'Solo puedes ver este tablero';
+  String errBoardViewer(String board, String boardCap) {
+    return 'Solo puedes ver este $board';
+  }
 
   @override
-  String get errBoardViewOnly =>
-      'Ahora solo los propietarios pueden editar este tablero';
+  String errBoardViewOnly(String board, String boardCap) {
+    return 'Ahora solo los propietarios pueden editar este $board';
+  }
 
   @override
-  String get errBoardStructureLocked =>
-      'Solo los propietarios pueden cambiar columnas, grupos y vistas aquí';
+  String errBoardStructureLocked(String groups, String groupsCap) {
+    return 'Solo los propietarios pueden cambiar columnas, $groups y vistas aquí';
+  }
 
   @override
   String get errBoardAssignedRowsOnly =>
       'Solo puedes editar filas asignadas a ti o a tu equipo';
 
   @override
-  String get errBoardOwnerRequired =>
-      'Solo los propietarios del tablero pueden hacerlo';
+  String errBoardOwnerRequired(String board, String boardCap) {
+    return 'Solo los propietarios del $board pueden hacerlo';
+  }
 
   @override
   String get errColumnEditRestricted =>
@@ -5247,12 +5745,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'No tienes permiso para ver esta columna';
 
   @override
-  String get errWorkspaceClosed =>
-      'Este espacio de trabajo está cerrado para no miembros';
+  String errWorkspaceClosed(String workspace, String workspaceCap) {
+    return 'Este $workspace está cerrado para no miembros';
+  }
 
   @override
-  String get errWorkspaceOwnerRequired =>
-      'Solo los propietarios del espacio de trabajo pueden hacerlo';
+  String errWorkspaceOwnerRequired(String workspace, String workspaceCap) {
+    return 'Solo los propietarios del $workspace pueden hacerlo';
+  }
 
   @override
   String get errTeamManagerRequired =>
@@ -5262,8 +5762,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get errAdminRequired => 'Solo los administradores pueden hacerlo';
 
   @override
-  String get errAutomationCreatorLostAccess =>
-      'El propietario de la automatización ya no puede editar este tablero';
+  String errAutomationCreatorLostAccess(String board, String boardCap) {
+    return 'El propietario de la automatización ya no puede editar este $board';
+  }
 
   @override
   String get errRateLimited =>
@@ -5274,8 +5775,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Solo las personas asignadas pueden hacer este cambio.';
 
   @override
-  String get errWorkflowOnlyOwners =>
-      'Solo los propietarios del tablero pueden hacer este cambio.';
+  String errWorkflowOnlyOwners(String board, String boardCap) {
+    return 'Solo los propietarios del $board pueden hacer este cambio.';
+  }
 
   @override
   String get errWorkflowBlocked => 'Está bloqueado por trabajo sin terminar.';
@@ -5311,7 +5813,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get autoMissingLabel => 'una etiqueta eliminada';
 
   @override
-  String get autoMissingGroup => 'un grupo eliminado';
+  String autoMissingGroup(String group, String groupCap) {
+    return 'un $group eliminado';
+  }
 
   @override
   String get autoValueEmpty => 'vacío';
@@ -5643,8 +6147,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get autoErrStep => 'Esta aprobación no tiene ese paso';
 
   @override
-  String get autoErrNoConditions =>
-      'Las reglas programadas sin elemento no pueden tener condiciones';
+  String autoErrNoConditions(String item, String itemCap) {
+    return 'Las reglas programadas sin $item no pueden tener condiciones';
+  }
 
   @override
   String autoErrTooMany(int count) {
@@ -5655,8 +6160,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get autoErrNoActions => 'Añade al menos una acción';
 
   @override
-  String autoErrAfterTerminal(String item) {
-    return 'Nada puede seguir a la acción anterior: el $item ya salió del tablero';
+  String autoErrAfterTerminal(String item, String board, String boardCap) {
+    return 'Nada puede seguir a la acción anterior: el $item ya salió del $board';
   }
 
   @override
@@ -5884,8 +6389,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get autoPickColumn => 'Elige una columna';
 
   @override
-  String get autoPickColumnNone =>
-      'Este tablero aún no tiene una columna del tipo adecuado';
+  String autoPickColumnNone(String board, String boardCap) {
+    return 'Este $board aún no tiene una columna del tipo adecuado';
+  }
 
   @override
   String get autoPickLabel => 'Elige una etiqueta';
@@ -5939,7 +6445,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get autoCatStatus => 'Estado';
 
   @override
-  String get autoCatItems => 'Elementos';
+  String autoCatItems(String items, String itemsCap) {
+    return '$itemsCap';
+  }
 
   @override
   String get autoCatDates => 'Fechas';
@@ -6320,7 +6828,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get autoReasonCondition => 'no se cumplieron las condiciones';
 
   @override
-  String get autoReasonItemGone => 'el elemento ya no estaba';
+  String autoReasonItemGone(String item, String itemCap) {
+    return 'el $item ya no estaba';
+  }
 
   @override
   String get autoReasonLoop => 'se evitó un bucle de automatizaciones';
@@ -6333,11 +6843,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'el propietario perdió el acceso y se desactivó';
 
   @override
-  String get autoReasonInvalidConfig =>
-      'la regla ya no encaja con el tablero y se desactivó';
+  String autoReasonInvalidConfig(String board, String boardCap) {
+    return 'la regla ya no encaja con el $board y se desactivó';
+  }
 
   @override
-  String get autoReasonBoardInactive => 'el tablero está archivado o eliminado';
+  String autoReasonBoardInactive(String board, String boardCap) {
+    return 'el $board está archivado o eliminado';
+  }
 
   @override
   String get autoReasonActionFailed => 'se rechazó una acción';
@@ -6422,8 +6935,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get autoDisabledCreator =>
-      'Desactivada: su propietario ya no puede editar este tablero. Al activarla, pasas a ser el propietario.';
+  String autoDisabledCreator(String board, String boardCap) {
+    return 'Desactivada: su propietario ya no puede editar este $board. Al activarla, pasas a ser el propietario.';
+  }
 
   @override
   String autoDisabledInvalid(String message) {
@@ -6520,7 +7034,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get wfOnlyOwners => 'Solo los propietarios del tablero';
+  String wfOnlyOwners(String board, String boardCap) {
+    return 'Solo los propietarios del $board';
+  }
 
   @override
   String wfRequiredFilled(String columns) {
@@ -7043,8 +7559,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get admTeamDeleteBody =>
-      'Se eliminan el equipo y su acceso a los tableros. Sus miembros siguen en la organización.';
+  String admTeamDeleteBody(String board, String boardCap) {
+    return 'Se eliminan el equipo y su acceso a cada $board. Sus miembros siguen en la organización.';
+  }
 
   @override
   String get admNobodyToAdd => 'Todos ya están en este equipo.';
@@ -7691,7 +8208,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get admImportDefaultWorkspace => 'Espacio de trabajo predeterminado';
+  String admImportDefaultWorkspace(String workspace, String workspaceCap) {
+    return '$workspaceCap predeterminado';
+  }
 
   @override
   String admImportNameColumn(String item) {
@@ -7770,8 +8289,8 @@ class AppLocalizationsEs extends AppLocalizations {
       'Asocia los nombres al correo de los miembros; los que no coincidan serán errores de fila.';
 
   @override
-  String admImportIntoNew(String name) {
-    return 'En un tablero nuevo: $name';
+  String admImportIntoNew(String name, String board, String boardCap) {
+    return 'En un $board nuevo: $name';
   }
 
   @override
@@ -7802,8 +8321,15 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String admImportDone(int items, int subitems) {
-    return 'Importados $items elementos y $subitems subelementos';
+  String admImportDone(
+    int itemCount,
+    int subitemCount,
+    String items,
+    String itemsCap,
+    String subitems,
+    String subitemsCap,
+  ) {
+    return 'Importados $itemCount $items y $subitemCount $subitems';
   }
 
   @override
@@ -8019,7 +8545,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get outboxKindItemMove => 'Movimiento';
 
   @override
-  String get outboxKindUpdate => 'Actualización';
+  String outboxKindUpdate(String update, String updateCap) {
+    return '$updateCap';
+  }
 
   @override
   String get outboxKindApproval => 'Aprobación';
@@ -8256,10 +8784,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get boardColumnTypeDependency => 'dependencia';
 
   @override
-  String get colTypeConnectBoards => 'Conectar tableros';
+  String colTypeConnectBoards(String boards, String boardsCap) {
+    return 'Conectar $boards';
+  }
 
   @override
-  String get boardColumnTypeConnectBoards => 'conectar tableros';
+  String boardColumnTypeConnectBoards(String boards, String boardsCap) {
+    return 'conectar $boards';
+  }
 
   @override
   String get colTypeMirror => 'Espejo';
@@ -8286,31 +8818,35 @@ class AppLocalizationsEs extends AppLocalizations {
   String get boardColumnTypeProgress => 'progreso';
 
   @override
-  String get colSettingsFooterHintTimeTracking =>
-      'Tiempo total bajo cada grupo';
+  String colSettingsFooterHintTimeTracking(String group, String groupCap) {
+    return 'Tiempo total bajo cada $group';
+  }
 
   @override
-  String get colSettingsFooterHintProgress => 'Progreso medio bajo cada grupo';
+  String colSettingsFooterHintProgress(String group, String groupCap) {
+    return 'Progreso medio bajo cada $group';
+  }
 
   @override
-  String get colSettingsFooterHintFormula =>
-      'Suma de los resultados numéricos bajo cada grupo';
+  String colSettingsFooterHintFormula(String group, String groupCap) {
+    return 'Suma de los resultados numéricos bajo cada $group';
+  }
 
   @override
-  String get colSettingsFooterHintMirror =>
-      'Suma de los números reflejados bajo cada grupo';
+  String colSettingsFooterHintMirror(String group, String groupCap) {
+    return 'Suma de los números reflejados bajo cada $group';
+  }
 
   @override
   String get dependencyColBlockedBy => 'Bloqueado por';
 
   @override
-  String dependencyColConflicts(int count) {
+  String dependencyColConflicts(int count, String item) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other:
-          '$count bloqueadores terminan después de que empiece este elemento',
-      one: '1 bloqueador termina después de que empiece este elemento',
+      other: '$count bloqueadores terminan después de que empiece este $item',
+      one: '1 bloqueador termina después de que empiece este $item',
     );
     return '$_temp0';
   }
@@ -8336,8 +8872,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dependencyColModeStrict => 'Estricto';
 
   @override
-  String get dependencyColModeStrictHint =>
-      'Los elementos no pueden empezar antes de que terminen sus bloqueadores y se desplazan cuando un bloqueador se mueve.';
+  String dependencyColModeStrictHint(String items, String itemsCap) {
+    return 'Los $items no pueden empezar antes de que terminen sus bloqueadores y se desplazan cuando un bloqueador se mueve.';
+  }
 
   @override
   String get dependencyColDateColumn => 'Columna de fecha';
@@ -8351,25 +8888,37 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get connectColBoards => 'Tableros conectados';
+  String connectColBoards(String boards, String boardsCap) {
+    return '$boardsCap conectados';
+  }
 
   @override
-  String get connectColBoardsHint =>
-      'Elige hasta 10 tableros cuyos elementos se puedan vincular.';
+  String connectColBoardsHint(
+    String boards,
+    String boardsCap,
+    String items,
+    String itemsCap,
+  ) {
+    return 'Elige hasta 10 $boards cuyos $items se puedan vincular.';
+  }
 
   @override
   String get connectColTwoWay => 'Conexión bidireccional';
 
   @override
-  String get connectColTwoWayHint =>
-      'Añade una columna equivalente en el tablero conectado para que los vínculos se vean en ambos lados.';
+  String connectColTwoWayHint(String board, String boardCap) {
+    return 'Añade una columna equivalente en el $board conectado para que los vínculos se vean en ambos lados.';
+  }
 
   @override
-  String get connectColPaired =>
-      'Emparejada con una columna del tablero conectado';
+  String connectColPaired(String board, String boardCap) {
+    return 'Emparejada con una columna del $board conectado';
+  }
 
   @override
-  String get connectColAllowMultiple => 'Permitir vincular varios elementos';
+  String connectColAllowMultiple(String items, String itemsCap) {
+    return 'Permitir vincular varios $items';
+  }
 
   @override
   String connectColRestricted(int count) {
@@ -8377,22 +8926,27 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get connectColNoBoards =>
-      'Primero elige los tableros conectados en la configuración de la columna.';
+  String connectColNoBoards(String boards, String boardsCap) {
+    return 'Primero elige los $boards conectados en la configuración de la columna.';
+  }
 
   @override
-  String get connectColSearchHint => 'Buscar elementos';
+  String connectColSearchHint(String items, String itemsCap) {
+    return 'Buscar $items';
+  }
 
   @override
-  String get connectColNoResults => 'No hay elementos que coincidan';
+  String connectColNoResults(String items, String itemsCap) {
+    return 'No hay $items que coincidan';
+  }
 
   @override
-  String connectColItems(int count) {
+  String connectColItems(int count, String item, String items) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count elementos',
-      one: '1 elemento',
+      other: '$count $items',
+      one: '1 $item',
     );
     return '$_temp0';
   }
@@ -8401,8 +8955,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mirrorColConnectColumn => 'Columna de conexión';
 
   @override
-  String get mirrorColNoConnect =>
-      'Primero añade una columna Conectar tableros a este tablero.';
+  String mirrorColNoConnect(
+    String boards,
+    String boardsCap,
+    String board,
+    String boardCap,
+  ) {
+    return 'Primero añade una columna Conectar $boards a este $board.';
+  }
 
   @override
   String mirrorColTarget(String board) {
@@ -8612,10 +9172,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get linksTypeChildren => 'Hijos';
 
   @override
-  String get linksRestricted => 'Elemento restringido';
+  String linksRestricted(String item, String itemCap) {
+    return '$itemCap restringido';
+  }
 
   @override
-  String get linksRestrictedHint => 'En un tablero que no puedes ver';
+  String linksRestrictedHint(String board, String boardCap) {
+    return 'En un $board que no puedes ver';
+  }
 
   @override
   String linksChildProgress(int done, int total) {
@@ -8635,10 +9199,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get linksType => 'Tipo de vínculo';
 
   @override
-  String get linksSearchHint => 'Buscar en los tableros que puedes ver';
+  String linksSearchHint(String boards, String boardsCap) {
+    return 'Buscar en los $boards que puedes ver';
+  }
 
   @override
-  String get linksNoResults => 'No hay elementos que coincidan';
+  String linksNoResults(String items, String itemsCap) {
+    return 'No hay $items que coincidan';
+  }
 
   @override
   String get linksLoadFailed => 'No se pudieron cargar los vínculos';
@@ -8652,17 +9220,22 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get errLinkHasParent =>
-      'Ese elemento ya tiene un padre. Quítalo primero.';
+  String errLinkHasParent(String item, String itemCap) {
+    return 'Ese $item ya tiene un padre. Quítalo primero.';
+  }
 
   @override
-  String get errLinkDuplicate => 'Estos elementos ya están vinculados así';
+  String errLinkDuplicate(String items, String itemsCap) {
+    return 'Estos $items ya están vinculados así';
+  }
 
   @override
   String get permMenu => 'Permisos';
 
   @override
-  String get permTitle => 'Permisos del tablero';
+  String permTitle(String board, String boardCap) {
+    return 'Permisos del $board';
+  }
 
   @override
   String get permIntro =>
@@ -8672,15 +9245,31 @@ class AppLocalizationsEs extends AppLocalizations {
   String get permModeEditEverything => 'Editar todo';
 
   @override
-  String get permModeEditEverythingBody =>
-      'Los miembros editan elementos, columnas, grupos, vistas y la configuración del tablero.';
+  String permModeEditEverythingBody(
+    String items,
+    String itemsCap,
+    String groups,
+    String groupsCap,
+    String board,
+    String boardCap,
+  ) {
+    return 'Los miembros editan $items, columnas, $groups, vistas y la configuración del $board.';
+  }
 
   @override
   String get permModeEditContent => 'Editar contenido';
 
   @override
-  String get permModeEditContentBody =>
-      'Los miembros añaden y editan elementos. Solo los propietarios cambian columnas, grupos, vistas y la configuración.';
+  String permModeEditContentBody(
+    String items,
+    String itemsCap,
+    String groups,
+    String groupsCap,
+    String board,
+    String boardCap,
+  ) {
+    return 'Los miembros añaden y editan $items. Solo los propietarios cambian columnas, $groups, vistas y la configuración del $board.';
+  }
 
   @override
   String get permModeAssigned => 'Editar filas asignadas';
@@ -8693,8 +9282,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get permModeViewOnly => 'Solo lectura';
 
   @override
-  String get permModeViewOnlyBody =>
-      'Solo editan los propietarios. Los miembros pueden leer y publicar actualizaciones.';
+  String permModeViewOnlyBody(String updates, String updatesCap) {
+    return 'Solo editan los propietarios. Los miembros pueden leer y publicar $updates.';
+  }
 
   @override
   String get permAssignedColumn => 'Asignado mediante';
@@ -8710,12 +9300,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get permSaved => 'Permisos actualizados';
 
   @override
-  String get permBannerViewOnly =>
-      'Este tablero es de solo lectura. Solo los propietarios pueden hacer cambios.';
+  String permBannerViewOnly(String board, String boardCap) {
+    return 'Este $board es de solo lectura. Solo los propietarios pueden hacer cambios.';
+  }
 
   @override
-  String get permBannerContent =>
-      'Puedes editar elementos. Solo los propietarios cambian columnas, grupos y vistas.';
+  String permBannerContent(
+    String items,
+    String itemsCap,
+    String groups,
+    String groupsCap,
+  ) {
+    return 'Puedes editar $items. Solo los propietarios cambian columnas, $groups y vistas.';
+  }
 
   @override
   String get permBannerAssigned =>
@@ -8736,18 +9333,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get permColumnView => 'Quién puede ver';
 
   @override
-  String get permEveryone => 'Todos en el tablero';
+  String permEveryone(String board, String boardCap) {
+    return 'Todos en el $board';
+  }
 
   @override
   String get permOnlySelected => 'Solo personas y equipos seleccionados';
 
   @override
-  String get permColumnHint =>
-      'Los propietarios del tablero y los administradores nunca tienen restricciones.';
+  String permColumnHint(String board, String boardCap) {
+    return 'Los propietarios del $board y los administradores nunca tienen restricciones.';
+  }
 
   @override
-  String get permColumnViewHint =>
-      'Quien no puede ver esta columna no recibe sus valores en ningún sitio: tablero, búsqueda, exportaciones ni notificaciones.';
+  String permColumnViewHint(String board, String boardCap) {
+    return 'Quien no puede ver esta columna no recibe sus valores en ningún sitio: $board, búsqueda, exportaciones ni notificaciones.';
+  }
 
   @override
   String get permTeams => 'Equipos';
@@ -8774,7 +9375,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get boardTeamsAdd => 'Añadir equipo';
 
   @override
-  String get boardTeamsAddTitle => 'Añadir un equipo a este tablero';
+  String boardTeamsAddTitle(String board, String boardCap) {
+    return 'Añadir un equipo a este $board';
+  }
 
   @override
   String get boardTeamsRoleHint =>
@@ -8787,7 +9390,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get boardTeamsRemove => 'Quitar equipo';
 
   @override
-  String get boardTeamsAllAdded => 'Todos los equipos ya están en este tablero';
+  String boardTeamsAllAdded(String board, String boardCap) {
+    return 'Todos los equipos ya están en este $board';
+  }
 
   @override
   String get colTypeGeo => 'Geografía';
@@ -8889,8 +9494,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get boardViewTypeForm => 'Formulario';
 
   @override
-  String get mapNoGeoColumns =>
-      'Añade una columna de Geografía (o una Ubicación con coordenadas) para ver este tablero en un mapa.';
+  String mapNoGeoColumns(String board, String boardCap) {
+    return 'Añade una columna de Geografía (o una Ubicación con coordenadas) para ver este $board en un mapa.';
+  }
 
   @override
   String get mapAddGeoColumn => 'Añadir columna de Geografía';
@@ -9102,17 +9708,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get orgMapsWmsLayersHint => 'Nombres de capas separados por comas';
 
   @override
-  String get boardDuplicateInBackground =>
-      'Es un tablero grande, así que se copia en segundo plano. Recibirás una notificación cuando la copia esté lista.';
-
-  @override
-  String boardDuplicateProgress(int done, int total) {
-    return 'Copiando elementos… $done de $total';
+  String boardDuplicateInBackground(String board) {
+    return 'Este $board es grande, así que se copia en segundo plano. Recibirás una notificación cuando la copia esté lista.';
   }
 
   @override
-  String boardDuplicateFailed(String reason) {
-    return 'No se pudo copiar el tablero: $reason';
+  String boardDuplicateProgress(String items, int done, int total) {
+    return 'Copiando $items… $done de $total';
+  }
+
+  @override
+  String boardDuplicateFailed(String board, String reason) {
+    return 'No se pudo copiar el $board: $reason';
   }
 
   @override

@@ -63,7 +63,7 @@ class StatusColumnType extends ColumnTypeDefinition {
   @override
   bool get hasFooterSummaryToggle => true;
   @override
-  String footerHint(AppLocalizations l10n) => l10n.colSettingsFooterHintStatus;
+  String footerHint(AppLocalizations l10n) => l10n.colSettingsFooterHintStatus(l10n.term.group.one, l10n.term.group.oneCap);
 }
 
 /// Shared behaviour of `dropdown` and `tags`.
