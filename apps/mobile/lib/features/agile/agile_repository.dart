@@ -61,7 +61,7 @@ class AgileRepository {
         '/boards/$boardId/backlog/rank',
         body: {
           'itemIds': itemIds,
-          if (top) 'afterItemId': null else if (afterItemId != null) 'afterItemId': afterItemId,
+          if (top) 'afterItemId': null else 'afterItemId': ?afterItemId,
           'beforeItemId': ?beforeItemId,
         },
       );

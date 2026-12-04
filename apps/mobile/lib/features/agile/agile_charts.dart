@@ -1,13 +1,14 @@
-/// Agile report charts (fl_chart). Each chart is a pure widget over a report
-/// model so it can be tested with fixtures. Colours come from the theme
-/// tokens (light and dark), every chart carries a text legend, and the chart
-/// area exposes a one-sentence summary to screen readers (the drawing itself
-/// is excluded from semantics).
+/// Agile report charts, drawn with [CustomPainter] (no charting package:
+/// the shapes are simple — lines, stacked areas, grouped bars). Each chart is
+/// a pure widget over a report model so it can be tested with fixtures.
+/// Colours come from the theme tokens (light and dark), axis labels are real
+/// text widgets (calendar-aware via [formatCompactDay]), every chart carries a
+/// text legend, and the plot exposes a one-sentence summary to screen readers
+/// (the drawing itself is excluded from semantics).
 library;
 
 import 'dart:math' as math;
 
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/tokens.dart';
@@ -34,28 +35,18 @@ class AgileChartColors {
   Color get ideal => isDark ? DfColors.textTertiaryDark : DfColors.textTertiary;
   Color get grid => isDark ? DfColors.borderDark : DfColors.border;
   Color get axis => isDark ? DfColors.textSecondaryDark : DfColors.textSecondary;
-  Color get tooltip => isDark ? DfColors.surfaceAltDark : DfColors.textPrimary;
 }
 
 /// "13" / "13.5" in the active locale.
-String formatAmount(BuildContext context, num value) =>
-    DfFormat.number(context, value, decimals: value == value.roundToDouble() ? 0 : 1);
+String formatAmount(BuildContext context, num value) => DfFormat.number(context, value, decimals: value == value.roundToDouble() ? 0 : 1);
 
 /// "points" / the organisation's plural item noun.
-String unitLabel(BuildContext context, String unit) =>
-    unit == 'count' ? context.term.item.many : context.l10n.agileUnitPoints;
+String unitLabel(BuildContext context, String unit) => unit == 'count' ? context.term.item.many : context.l10n.agileUnitPoints;
 
-Duration _animation(BuildContext context) =>
-    MediaQuery.maybeDisableAnimationsOf(context) == true ? Duration.zero : const Duration(milliseconds: 250);
-
-TextStyle _axisStyle(BuildContext context) =>
-    (Theme.of(context).textTheme.labelSmall ?? const TextStyle(fontSize: 11)).copyWith(color: AgileChartColors.of(context).axis);
+String _dayLabel(BuildContext context, DateTime day) => formatCompactDay(day, locale: context.localeTag, prefs: CalendarPrefs.of(context));
 
 /// Every n-th label so about [target] fit.
 int _every(int count, {int target = 5}) => math.max(1, (count / target).ceil());
-
-String _dayLabel(BuildContext context, DateTime day) =>
-    formatCompactDay(day, locale: context.localeTag, prefs: CalendarPrefs.of(context));
 
 double _niceMax(double value) {
   if (value <= 0) return 4;
@@ -66,55 +57,7 @@ double _niceMax(double value) {
   return 10 * magnitude;
 }
 
-FlTitlesData _titles(
-  BuildContext context, {
-  required String Function(int index) bottom,
-  required int count,
-  double reserved = 28,
-  int? every,
-}) {
-  final style = _axisStyle(context);
-  final step = every ?? _every(count);
-  return FlTitlesData(
-    topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-    rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-    leftTitles: AxisTitles(
-      sideTitles: SideTitles(
-        showTitles: true,
-        reservedSize: 36,
-        getTitlesWidget: (value, meta) {
-          if (value != meta.min && value != meta.max && value != (meta.min + meta.max) / 2) return const SizedBox.shrink();
-          return SideTitleWidget(meta: meta, child: Text(formatAmount(context, value), style: style));
-        },
-      ),
-    ),
-    bottomTitles: AxisTitles(
-      sideTitles: SideTitles(
-        showTitles: true,
-        reservedSize: reserved,
-        interval: 1,
-        getTitlesWidget: (value, meta) {
-          final i = value.round();
-          if (value != i || i < 0 || i >= count || i % step != 0) return const SizedBox.shrink();
-          return SideTitleWidget(
-            meta: meta,
-            child: Text(bottom(i), style: style, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis),
-          );
-        },
-      ),
-    ),
-  );
-}
-
-FlGridData _grid(BuildContext context) {
-  final c = AgileChartColors.of(context);
-  return FlGridData(
-    drawVerticalLine: false,
-    getDrawingHorizontalLine: (_) => FlLine(color: c.grid, strokeWidth: 1),
-  );
-}
-
-// ------------------------------------------------------------------- shells
+// ------------------------------------------------------------------ shells
 
 /// One legend entry.
 class ChartLegendEntry {
@@ -133,35 +76,24 @@ class ChartLegend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.labelSmall;
-    return Wrap(spacing: DfSpacing.sm, runSpacing: DfSpacing.xxs, children: [
-      for (final e in entries)
-        Row(mainAxisSize: MainAxisSize.min, children: [
-          Container(
-            width: e.dashed ? 14 : 10,
-            height: e.dashed ? 2 : 10,
-            decoration: BoxDecoration(color: e.color, borderRadius: BorderRadius.circular(e.dashed ? 1 : 3)),
+    return Wrap(
+      spacing: DfSpacing.sm,
+      runSpacing: DfSpacing.xxs,
+      children: [
+        for (final e in entries)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: e.dashed ? 14 : 10,
+                height: e.dashed ? 2 : 10,
+                decoration: BoxDecoration(color: e.color, borderRadius: BorderRadius.circular(e.dashed ? 1 : 3)),
+              ),
+              const SizedBox(width: DfSpacing.xxs),
+              Text(e.label, style: style),
+            ],
           ),
-          const SizedBox(width: DfSpacing.xxs),
-          Text(e.label, style: style),
-        ]),
-    ]);
-  }
-}
-
-/// The plot area: a fixed height, the summary as its semantics label.
-class _Plot extends StatelessWidget {
-  const _Plot({required this.summary, required this.child});
-
-  final String summary;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      container: true,
-      image: true,
-      label: summary,
-      child: ExcludeSemantics(child: SizedBox(height: 200, child: Padding(padding: const EdgeInsets.only(top: DfSpacing.xs, right: DfSpacing.xs), child: child))),
+      ],
     );
   }
 }
@@ -178,14 +110,319 @@ class ChartEmpty extends StatelessWidget {
     return SizedBox(
       height: 200,
       child: Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 32, color: AgileChartColors.of(context).ideal),
-          const SizedBox(height: DfSpacing.xs),
-          Text(message, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
-        ]),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 32, color: AgileChartColors.of(context).ideal),
+            const SizedBox(height: DfSpacing.xs),
+            Text(message, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
+          ],
+        ),
       ),
     );
   }
+}
+
+/// Plot area with a y axis (0, half, max) and x labels under it. [bars]
+/// centres x labels in slots; lines put them on points. The drawing is
+/// excluded from semantics; [summary] describes it instead.
+class _Frame extends StatelessWidget {
+  const _Frame({required this.summary, required this.maxY, required this.xLabels, required this.painter, this.bars = false});
+
+  final String summary;
+  final double maxY;
+
+  /// One per x position; null = no label there.
+  final List<String?> xLabels;
+  final CustomPainter painter;
+  final bool bars;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = (Theme.of(context).textTheme.labelSmall ?? const TextStyle(fontSize: 11)).copyWith(
+      color: AgileChartColors.of(context).axis,
+    );
+    final n = xLabels.length;
+    return Semantics(
+      container: true,
+      image: true,
+      label: summary,
+      // Axis labels and drawing are visual only; the summary describes them.
+      child: ExcludeSemantics(
+        child: SizedBox(
+          height: 220,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                width: 36,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 34, right: 4),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(formatAmount(context, maxY), style: style),
+                      Text(formatAmount(context, maxY / 2), style: style),
+                      Text(formatAmount(context, 0), style: style),
+                    ],
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: CustomPaint(painter: painter, size: Size.infinite),
+                    ),
+                    SizedBox(
+                      height: 34,
+                      child: LayoutBuilder(
+                        builder: (context, c) {
+                          final w = c.maxWidth;
+                          final slot = n == 0 ? w : (bars ? w / n : (n > 1 ? w / (n - 1) : w));
+                          final labelWidth = math.max(48.0, math.min(96.0, slot * 1.6));
+                          return Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              for (var i = 0; i < n; i++)
+                                if (xLabels[i] case final label?)
+                                  Positioned(
+                                    top: 4,
+                                    left: (bars ? (i + 0.5) * slot : (n > 1 ? i * slot : w / 2)) - labelWidth / 2,
+                                    width: labelWidth,
+                                    child: Text(
+                                      label,
+                                      style: style,
+                                      textAlign: TextAlign.center,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                            ],
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------- painters
+
+class _Line {
+  const _Line(this.values, this.color, {this.dashed = false, this.width = 2.5, this.fill});
+
+  /// One per x position; null = gap (e.g. future days).
+  final List<double?> values;
+  final Color color;
+  final bool dashed;
+  final double width;
+
+  /// Fills the area under the line (down to [_Area.below] or 0).
+  final Color? fill;
+}
+
+class _Area {
+  const _Area(this.top, this.below, this.color);
+
+  final List<double> top;
+
+  /// Null = baseline 0.
+  final List<double>? below;
+  final Color color;
+}
+
+class _LinePainter extends CustomPainter {
+  _LinePainter({
+    required this.maxY,
+    required this.count,
+    required this.grid,
+    this.lines = const [],
+    this.areas = const [],
+    this.markers = const [],
+    this.markerColor,
+  });
+
+  final double maxY;
+  final int count;
+  final Color grid;
+  final List<_Line> lines;
+  final List<_Area> areas;
+
+  /// x positions with a dashed vertical marker (scope changes).
+  final List<int> markers;
+  final Color? markerColor;
+
+  double _x(int i, Size s) => count <= 1 ? s.width / 2 : i * s.width / (count - 1);
+  double _y(double v, Size s) => s.height - (v / maxY).clamp(0, 1.05) * s.height;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    _paintGrid(canvas, size, grid);
+    for (final a in areas) {
+      final path = Path()..moveTo(_x(0, size), _y(a.top.first, size));
+      for (var i = 1; i < a.top.length; i++) {
+        path.lineTo(_x(i, size), _y(a.top[i], size));
+      }
+      for (var i = a.top.length - 1; i >= 0; i--) {
+        path.lineTo(_x(i, size), _y(a.below?[i] ?? 0, size));
+      }
+      canvas.drawPath(path..close(), Paint()..color = a.color);
+    }
+    for (final m in markers) {
+      _dashed(
+        canvas,
+        Offset(_x(m, size), 0),
+        Offset(_x(m, size), size.height),
+        Paint()
+          ..color = markerColor ?? grid
+          ..strokeWidth = 1,
+      );
+    }
+    for (final line in lines) {
+      final paint = Paint()
+        ..color = line.color
+        ..strokeWidth = line.width
+        ..style = PaintingStyle.stroke
+        ..strokeJoin = StrokeJoin.round;
+      // Contiguous runs of non-null values.
+      Path? run;
+      final runs = <Path>[];
+      int? first;
+      var last = 0;
+      for (var i = 0; i < line.values.length; i++) {
+        final v = line.values[i];
+        if (v == null) {
+          run = null;
+          continue;
+        }
+        final p = Offset(_x(i, size), _y(v, size));
+        if (run == null) {
+          run = Path()..moveTo(p.dx, p.dy);
+          runs.add(run);
+          first ??= i;
+        } else {
+          run.lineTo(p.dx, p.dy);
+        }
+        last = i;
+      }
+      if (line.fill != null && first != null) {
+        final area = Path()..moveTo(_x(first, size), size.height);
+        for (var i = first; i <= last; i++) {
+          final v = line.values[i];
+          if (v != null) area.lineTo(_x(i, size), _y(v, size));
+        }
+        area
+          ..lineTo(_x(last, size), size.height)
+          ..close();
+        canvas.drawPath(area, Paint()..color = line.fill!);
+      }
+      for (final r in runs) {
+        if (line.dashed) {
+          for (final metric in r.computeMetrics()) {
+            for (var d = 0.0; d < metric.length; d += 10) {
+              canvas.drawPath(metric.extractPath(d, math.min(d + 6, metric.length)), paint);
+            }
+          }
+        } else {
+          canvas.drawPath(r, paint);
+        }
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _LinePainter old) => true;
+}
+
+class _BarGroup {
+  const _BarGroup(this.values, this.colors);
+
+  final List<double> values;
+  final List<Color> colors;
+}
+
+class _BarPainter extends CustomPainter {
+  _BarPainter({required this.maxY, required this.groups, required this.grid, this.reference, this.referenceColor});
+
+  final double maxY;
+  final List<_BarGroup> groups;
+  final Color grid;
+
+  /// A dashed horizontal line (e.g. average velocity).
+  final double? reference;
+  final Color? referenceColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    _paintGrid(canvas, size, grid);
+    if (groups.isEmpty) return;
+    final slot = size.width / groups.length;
+    for (final (i, g) in groups.indexed) {
+      final rods = g.values.length;
+      final rodWidth = math.min(18.0, math.max(3.0, slot * 0.7 / rods));
+      final start = (i + 0.5) * slot - rodWidth * rods / 2;
+      for (var r = 0; r < rods; r++) {
+        final h = (g.values[r] / maxY).clamp(0, 1) * size.height;
+        if (h <= 0) continue;
+        canvas.drawRRect(
+          RRect.fromRectAndCorners(
+            Rect.fromLTWH(start + r * rodWidth + 1, size.height - h, rodWidth - 2, h),
+            topLeft: const Radius.circular(3),
+            topRight: const Radius.circular(3),
+          ),
+          Paint()..color = g.colors[r],
+        );
+      }
+    }
+    if (reference case final ref?) {
+      final y = size.height - (ref / maxY).clamp(0, 1) * size.height;
+      _dashed(
+        canvas,
+        Offset(0, y),
+        Offset(size.width, y),
+        Paint()
+          ..color = referenceColor ?? grid
+          ..strokeWidth = 1.5,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _BarPainter old) => true;
+}
+
+void _paintGrid(Canvas canvas, Size size, Color color) {
+  final paint = Paint()
+    ..color = color
+    ..strokeWidth = 1;
+  for (final f in const [0.0, 0.5, 1.0]) {
+    final y = size.height * f;
+    canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+  }
+}
+
+void _dashed(Canvas canvas, Offset a, Offset b, Paint paint) {
+  final length = (b - a).distance;
+  if (length == 0) return;
+  final dir = (b - a) / length;
+  for (var d = 0.0; d < length; d += 8) {
+    canvas.drawLine(a + dir * d, a + dir * math.min(d + 4, length), paint);
+  }
+}
+
+List<String?> _labels(int count, String Function(int i) label, {int target = 5}) {
+  final step = _every(count, target: target);
+  return [for (var i = 0; i < count; i++) i % step == 0 ? label(i) : null];
 }
 
 // ---------------------------------------------------------------- burndown
@@ -207,94 +444,64 @@ class BurnChart extends StatelessWidget {
     final c = AgileChartColors.of(context);
     final days = report.days;
     final unit = unitLabel(context, report.unit);
-    List<FlSpot> spots(double? Function(BurndownDay d) pick) => [
-          for (final (i, d) in days.indexed)
-            if (pick(d) case final v?) FlSpot(i.toDouble(), v),
-        ];
-    LineChartBarData line(List<FlSpot> s, Color color, {List<int>? dash, bool fill = false}) => LineChartBarData(
-          spots: s,
-          color: color,
-          barWidth: dash == null ? 2.5 : 1.5,
-          dashArray: dash,
-          isCurved: false,
-          dotData: const FlDotData(show: false),
-          belowBarData: BarAreaData(show: fill, color: color.withValues(alpha: 0.12)),
-        );
-
-    final bars = mode == BurnMode.burndown
+    final lines = mode == BurnMode.burndown
         ? [
-            line([for (final (i, d) in days.indexed) FlSpot(i.toDouble(), d.ideal)], c.ideal, dash: const [6, 4]),
-            line(spots((d) => d.remaining), c.primary, fill: true),
+            _Line([for (final d in days) d.ideal], c.ideal, dashed: true, width: 1.5),
+            _Line([for (final d in days) d.remaining], c.primary, fill: c.primary.withValues(alpha: 0.12)),
           ]
         : [
-            line(spots((d) => d.scope), c.scope),
-            line(spots((d) => d.completed), c.completed, fill: true),
+            _Line([for (final d in days) d.scope], c.scope),
+            _Line([for (final d in days) d.completed], c.completed, fill: c.completed.withValues(alpha: 0.12)),
           ];
-    final values = [
+    final top = [
       for (final d in days) ...[d.ideal, d.scope ?? 0, d.completed ?? 0, d.remaining ?? 0],
-    ];
-    // Scope changes per day, drawn as markers.
-    final changeDays = <int>{};
-    for (final change in report.scopeChanges) {
-      final day = DateTime(change.at.year, change.at.month, change.at.day);
-      final index = days.indexWhere((d) => d.date == day);
-      if (index >= 0) changeDays.add(index);
-    }
+    ].fold(0.0, math.max);
+    final maxY = _niceMax(top);
+    final markers = <int>{
+      for (final change in report.scopeChanges) days.indexWhere((d) => d.date == DateTime(change.at.year, change.at.month, change.at.day)),
+    }..remove(-1);
     final summary = mode == BurnMode.burndown
         ? l10n.agileBurndownSummary(formatAmount(context, report.remainingAtEnd), formatAmount(context, report.committed), unit)
         : l10n.agileBurnupSummary(formatAmount(context, report.completedAtEnd), formatAmount(context, report.scopeAtEnd), unit);
 
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      _Plot(
-        summary: summary,
-        child: LineChart(
-          LineChartData(
-            minX: 0,
-            maxX: math.max(1, days.length - 1).toDouble(),
-            minY: 0,
-            maxY: _niceMax(values.fold(0.0, math.max)),
-            lineBarsData: bars,
-            gridData: _grid(context),
-            borderData: FlBorderData(show: false),
-            titlesData: _titles(context, count: days.length, bottom: (i) => _dayLabel(context, days[i].date)),
-            extraLinesData: ExtraLinesData(verticalLines: [
-              for (final i in changeDays) VerticalLine(x: i.toDouble(), color: c.scope.withValues(alpha: 0.7), strokeWidth: 1, dashArray: const [3, 3]),
-            ]),
-            lineTouchData: LineTouchData(
-              touchTooltipData: LineTouchTooltipData(
-                getTooltipColor: (_) => c.tooltip,
-                getTooltipItems: (touched) => [
-                  for (final s in touched)
-                    LineTooltipItem(
-                      '${_dayLabel(context, days[s.x.round()].date)}: ${formatAmount(context, s.y)}',
-                      const TextStyle(color: Colors.white, fontSize: 12),
-                    ),
-                ],
-              ),
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _Frame(
+          summary: summary,
+          maxY: maxY,
+          xLabels: _labels(days.length, (i) => _dayLabel(context, days[i].date)),
+          painter: _LinePainter(
+            maxY: maxY,
+            count: days.length,
+            grid: c.grid,
+            lines: lines,
+            markers: markers.toList(),
+            markerColor: c.scope.withValues(alpha: 0.7),
           ),
-          duration: _animation(context),
         ),
-      ),
-      const SizedBox(height: DfSpacing.xs),
-      ChartLegend(entries: [
-        if (mode == BurnMode.burndown) ...[
-          ChartLegendEntry(l10n.agileSeriesRemaining, c.primary),
-          ChartLegendEntry(l10n.agileSeriesIdeal, c.ideal, dashed: true),
-        ] else ...[
-          ChartLegendEntry(l10n.agileSeriesScope, c.scope),
-          ChartLegendEntry(l10n.agileSeriesCompleted, c.completed),
+        const SizedBox(height: DfSpacing.xs),
+        ChartLegend(
+          entries: [
+            if (mode == BurnMode.burndown) ...[
+              ChartLegendEntry(l10n.agileSeriesRemaining, c.primary),
+              ChartLegendEntry(l10n.agileSeriesIdeal, c.ideal, dashed: true),
+            ] else ...[
+              ChartLegendEntry(l10n.agileSeriesScope, c.scope),
+              ChartLegendEntry(l10n.agileSeriesCompleted, c.completed),
+            ],
+            if (markers.isNotEmpty) ChartLegendEntry(l10n.agileSeriesScopeChange, c.scope, dashed: true),
+          ],
+        ),
+        if (report.added > 0 || report.removed > 0) ...[
+          const SizedBox(height: DfSpacing.xxs),
+          Text(
+            l10n.agileScopeChanges(formatAmount(context, report.added), formatAmount(context, report.removed), unit),
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
         ],
-        if (changeDays.isNotEmpty) ChartLegendEntry(l10n.agileSeriesScopeChange, c.scope, dashed: true),
-      ]),
-      if (report.added > 0 || report.removed > 0) ...[
-        const SizedBox(height: DfSpacing.xxs),
-        Text(
-          l10n.agileScopeChanges(formatAmount(context, report.added), formatAmount(context, report.removed), unit),
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
       ],
-    ]);
+    );
   }
 }
 
@@ -314,52 +521,39 @@ class VelocityChart extends StatelessWidget {
     final sprints = report.sprints;
     final unit = unitLabel(context, report.unit);
     final maxY = _niceMax([for (final s in sprints) math.max(s.committed, s.completed)].fold(0.0, math.max));
-    String label(int i) {
-      final s = sprints[i];
-      // Ethiopian-calendar organisations: the EFY period under the name.
-      return s.period == null ? s.name : '${s.name}\n${s.period!.label}';
-    }
-
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      _Plot(
-        summary: l10n.agileVelocitySummary(sprints.length, formatAmount(context, report.averageCompleted), unit),
-        child: BarChart(
-          BarChartData(
-            maxY: maxY,
-            alignment: BarChartAlignment.spaceAround,
-            gridData: _grid(context),
-            borderData: FlBorderData(show: false),
-            titlesData: _titles(context, count: sprints.length, bottom: label, reserved: sprints.any((s) => s.period != null) ? 40 : 28, every: _every(sprints.length, target: 8)),
-            extraLinesData: ExtraLinesData(horizontalLines: [
-              HorizontalLine(y: report.averageCompleted, color: c.completed.withValues(alpha: 0.8), strokeWidth: 1, dashArray: const [6, 4]),
-            ]),
-            barGroups: [
-              for (final (i, s) in sprints.indexed)
-                BarChartGroupData(x: i, barsSpace: 3, barRods: [
-                  BarChartRodData(toY: s.committed, color: c.committed, width: 10, borderRadius: BorderRadius.circular(3)),
-                  BarChartRodData(toY: s.completed, color: c.completed, width: 10, borderRadius: BorderRadius.circular(3)),
-                ]),
-            ],
-            barTouchData: BarTouchData(
-              touchTooltipData: BarTouchTooltipData(
-                getTooltipColor: (_) => c.tooltip,
-                getTooltipItem: (group, groupIndex, rod, rodIndex) => BarTooltipItem(
-                  '${sprints[groupIndex].name}\n${rodIndex == 0 ? l10n.agileSeriesCommitted : l10n.agileSeriesCompleted}: ${formatAmount(context, rod.toY)}',
-                  const TextStyle(color: Colors.white, fontSize: 12),
-                ),
-              ),
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _Frame(
+          summary: l10n.agileVelocitySummary(sprints.length, formatAmount(context, report.averageCompleted), unit),
+          maxY: maxY,
+          bars: true,
+          // Ethiopian-calendar organisations: the EFY period under the name.
+          xLabels: _labels(
+            sprints.length,
+            (i) => sprints[i].period == null ? sprints[i].name : '${sprints[i].name}\n${sprints[i].period!.label}',
+            target: 8,
           ),
-          duration: _animation(context),
+          painter: _BarPainter(
+            maxY: maxY,
+            grid: c.grid,
+            groups: [
+              for (final s in sprints) _BarGroup([s.committed, s.completed], [c.committed, c.completed]),
+            ],
+            reference: report.averageCompleted,
+            referenceColor: c.completed,
+          ),
         ),
-      ),
-      const SizedBox(height: DfSpacing.xs),
-      ChartLegend(entries: [
-        ChartLegendEntry(l10n.agileSeriesCommitted, c.committed),
-        ChartLegendEntry(l10n.agileSeriesCompleted, c.completed),
-        ChartLegendEntry(l10n.agileSeriesAverage(formatAmount(context, report.averageCompleted)), c.completed, dashed: true),
-      ]),
-    ]);
+        const SizedBox(height: DfSpacing.xs),
+        ChartLegend(
+          entries: [
+            ChartLegendEntry(l10n.agileSeriesCommitted, c.committed),
+            ChartLegendEntry(l10n.agileSeriesCompleted, c.completed),
+            ChartLegendEntry(l10n.agileSeriesAverage(formatAmount(context, report.averageCompleted)), c.completed, dashed: true),
+          ],
+        ),
+      ],
+    );
   }
 }
 
@@ -378,58 +572,39 @@ class CumulativeFlowChart extends StatelessWidget {
     if (report.isEmpty) return ChartEmpty(message: l10n.agileReportNoData);
     final c = AgileChartColors.of(context);
     final days = report.days;
-    final named = report.labels.where((l) => l.id != 'none').toList().reversed.toList();
-    final none = report.labels.where((l) => l.id == 'none');
-    final order = [...named, ...none];
+    final order = [...report.labels.where((l) => l.id != 'none').toList().reversed, ...report.labels.where((l) => l.id == 'none')];
     Color colorOf(FlowLabel l) => l.id == 'none' ? c.ideal : DfColors.token(l.color);
     String nameOf(FlowLabel l) => l.id == 'none' ? l10n.agileNoStatus : l.label;
 
     // Running totals per day, bottom series first.
     final stacks = <List<double>>[];
     for (final (k, label) in order.indexed) {
-      stacks.add([
-        for (final (i, d) in days.indexed) (k == 0 ? 0.0 : stacks[k - 1][i]) + (d.counts[label.id] ?? 0),
-      ]);
+      stacks.add([for (final (i, d) in days.indexed) (k == 0 ? 0.0 : stacks[k - 1][i]) + (d.counts[label.id] ?? 0)]);
     }
-    final top = stacks.isEmpty ? 0.0 : stacks.last.fold(0.0, math.max);
+    final maxY = _niceMax(stacks.isEmpty ? 0 : stacks.last.fold(0.0, math.max));
     final latest = days.last.counts;
 
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      _Plot(
-        summary: l10n.agileFlowSummary(
-          [for (final l in report.labels) '${nameOf(l)} ${latest[l.id] ?? 0}'].join(', '),
-        ),
-        child: LineChart(
-          LineChartData(
-            minX: 0,
-            maxX: math.max(1, days.length - 1).toDouble(),
-            minY: 0,
-            maxY: _niceMax(top),
-            lineBarsData: [
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _Frame(
+          summary: l10n.agileFlowSummary([for (final l in report.labels) '${nameOf(l)} ${latest[l.id] ?? 0}'].join(', ')),
+          maxY: maxY,
+          xLabels: _labels(days.length, (i) => _dayLabel(context, days[i].date)),
+          painter: _LinePainter(
+            maxY: maxY,
+            count: days.length,
+            grid: c.grid,
+            areas: [
               for (final (k, label) in order.indexed)
-                LineChartBarData(
-                  spots: [for (final (i, v) in stacks[k].indexed) FlSpot(i.toDouble(), v)],
-                  color: colorOf(label),
-                  barWidth: 1,
-                  dotData: const FlDotData(show: false),
-                  belowBarData: BarAreaData(show: k == 0, color: colorOf(label).withValues(alpha: 0.55)),
-                ),
+                _Area(stacks[k], k == 0 ? null : stacks[k - 1], colorOf(label).withValues(alpha: 0.6)),
             ],
-            betweenBarsData: [
-              for (var k = 1; k < order.length; k++)
-                BetweenBarsData(fromIndex: k - 1, toIndex: k, color: colorOf(order[k]).withValues(alpha: 0.55)),
-            ],
-            gridData: _grid(context),
-            borderData: FlBorderData(show: false),
-            titlesData: _titles(context, count: days.length, bottom: (i) => _dayLabel(context, days[i].date)),
-            lineTouchData: const LineTouchData(enabled: false),
           ),
-          duration: _animation(context),
         ),
-      ),
-      const SizedBox(height: DfSpacing.xs),
-      ChartLegend(entries: [for (final l in report.labels) ChartLegendEntry(nameOf(l), colorOf(l))]),
-    ]);
+        const SizedBox(height: DfSpacing.xs),
+        ChartLegend(entries: [for (final l in report.labels) ChartLegendEntry(nameOf(l), colorOf(l))]),
+      ],
+    );
   }
 }
 
@@ -455,53 +630,38 @@ class CycleTimeChart extends StatelessWidget {
     String days(double? v) => v == null ? '—' : l10n.agileDays(formatAmount(context, v));
     final color = lead ? c.created : c.primary;
 
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Wrap(spacing: DfSpacing.xs, runSpacing: DfSpacing.xxs, children: [
-        _Stat(label: 'p50', value: days(d.p50)),
-        _Stat(label: 'p85', value: days(d.p85)),
-        _Stat(label: 'p95', value: days(d.p95)),
-        _Stat(label: l10n.agileStatItems, value: '${d.count}'),
-      ]),
-      _Plot(
-        summary: l10n.agileCycleSummary(lead ? l10n.agileLeadTime : l10n.agileCycleTime, d.count, days(d.p50), days(d.p85), days(d.p95)),
-        child: BarChart(
-          BarChartData(
-            maxY: maxY,
-            alignment: BarChartAlignment.spaceAround,
-            gridData: _grid(context),
-            borderData: FlBorderData(show: false),
-            titlesData: _titles(context, count: buckets.length, bottom: (i) => '${buckets[i].days}', every: _every(buckets.length, target: 10)),
-            barGroups: [
-              for (final (i, b) in buckets.indexed)
-                BarChartGroupData(x: i, barRods: [
-                  BarChartRodData(
-                    toY: b.count.toDouble(),
-                    // Buckets past the 85th percentile stand out.
-                    color: d.p85 != null && b.days > d.p85! ? c.scope : color,
-                    width: math.max(4, math.min(18, 240 / buckets.length)),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ]),
-            ],
-            barTouchData: BarTouchData(
-              touchTooltipData: BarTouchTooltipData(
-                getTooltipColor: (_) => c.tooltip,
-                getTooltipItem: (group, groupIndex, rod, rodIndex) => BarTooltipItem(
-                  '${days(buckets[groupIndex].days.toDouble())}: ${rod.toY.round()}',
-                  const TextStyle(color: Colors.white, fontSize: 12),
-                ),
-              ),
-            ),
-          ),
-          duration: _animation(context),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: DfSpacing.xs,
+          runSpacing: DfSpacing.xxs,
+          children: [
+            _Stat(label: 'p50', value: days(d.p50)),
+            _Stat(label: 'p85', value: days(d.p85)),
+            _Stat(label: 'p95', value: days(d.p95)),
+            _Stat(label: l10n.agileStatItems, value: '${d.count}'),
+          ],
         ),
-      ),
-      const SizedBox(height: DfSpacing.xs),
-      ChartLegend(entries: [
-        ChartLegendEntry(l10n.agileSeriesItemsByDays, color),
-        ChartLegendEntry(l10n.agileSeriesAboveP85, c.scope),
-      ]),
-    ]);
+        const SizedBox(height: DfSpacing.xs),
+        _Frame(
+          summary: l10n.agileCycleSummary(lead ? l10n.agileLeadTime : l10n.agileCycleTime, d.count, days(d.p50), days(d.p85), days(d.p95)),
+          maxY: maxY,
+          bars: true,
+          xLabels: _labels(buckets.length, (i) => '${buckets[i].days}', target: 10),
+          painter: _BarPainter(
+            maxY: maxY,
+            grid: c.grid,
+            groups: [
+              // Buckets past the 85th percentile stand out.
+              for (final b in buckets) _BarGroup([b.count.toDouble()], [d.p85 != null && b.days > d.p85! ? c.scope : color]),
+            ],
+          ),
+        ),
+        const SizedBox(height: DfSpacing.xs),
+        ChartLegend(entries: [ChartLegendEntry(l10n.agileSeriesItemsByDays, color), ChartLegendEntry(l10n.agileSeriesAboveP85, c.scope)]),
+      ],
+    );
   }
 }
 
@@ -521,10 +681,14 @@ class _Stat extends StatelessWidget {
         color: isDark ? DfColors.surfaceAltDark : DfColors.surfaceAlt,
         borderRadius: BorderRadius.circular(DfRadius.sm),
       ),
-      child: Text.rich(TextSpan(children: [
-        TextSpan(text: '$label ', style: text.labelSmall),
-        TextSpan(text: value, style: text.titleSmall),
-      ])),
+      child: Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(text: '$label ', style: text.labelSmall),
+            TextSpan(text: value, style: text.titleSmall),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -545,83 +709,54 @@ class CreatedResolvedChart extends StatelessWidget {
     if (report.isEmpty) return ChartEmpty(message: l10n.agileReportNoData);
     final c = AgileChartColors.of(context);
     final summary = l10n.agileCreatedResolvedSummary(report.totalCreated, report.totalResolved);
-    final legend = ChartLegend(entries: [
-      ChartLegendEntry(l10n.agileSeriesCreated, c.created),
-      ChartLegendEntry(l10n.agileSeriesResolved, c.resolved),
-    ]);
 
     final Widget chart;
     if (report.periods.isNotEmpty) {
       final periods = report.periods;
-      chart = BarChart(
-        BarChartData(
-          maxY: _niceMax(periods.map((p) => math.max(p.created, p.resolved).toDouble()).fold(0.0, math.max)),
-          alignment: BarChartAlignment.spaceAround,
-          gridData: _grid(context),
-          borderData: FlBorderData(show: false),
-          titlesData: _titles(context, count: periods.length, bottom: (i) => periods[i].label, reserved: 32, every: _every(periods.length, target: 6)),
-          barGroups: [
-            for (final (i, p) in periods.indexed)
-              BarChartGroupData(x: i, barsSpace: 3, barRods: [
-                BarChartRodData(toY: p.created.toDouble(), color: c.created, width: 9, borderRadius: BorderRadius.circular(2)),
-                BarChartRodData(toY: p.resolved.toDouble(), color: c.resolved, width: 9, borderRadius: BorderRadius.circular(2)),
-              ]),
+      final maxY = _niceMax(periods.map((p) => math.max(p.created, p.resolved).toDouble()).fold(0.0, math.max));
+      chart = _Frame(
+        summary: summary,
+        maxY: maxY,
+        bars: true,
+        xLabels: _labels(periods.length, (i) => periods[i].label, target: 6),
+        painter: _BarPainter(
+          maxY: maxY,
+          grid: c.grid,
+          groups: [
+            for (final p in periods) _BarGroup([p.created.toDouble(), p.resolved.toDouble()], [c.created, c.resolved]),
           ],
-          barTouchData: BarTouchData(
-            touchTooltipData: BarTouchTooltipData(
-              getTooltipColor: (_) => c.tooltip,
-              getTooltipItem: (group, groupIndex, rod, rodIndex) => BarTooltipItem(
-                '${periods[groupIndex].label}\n${rodIndex == 0 ? l10n.agileSeriesCreated : l10n.agileSeriesResolved}: ${rod.toY.round()}',
-                const TextStyle(color: Colors.white, fontSize: 12),
-              ),
-            ),
-          ),
         ),
-        duration: _animation(context),
       );
     } else {
       final days = report.days;
       var created = 0.0, resolved = 0.0;
-      final createdSpots = <FlSpot>[], resolvedSpots = <FlSpot>[];
-      for (final (i, d) in days.indexed) {
-        created += d.created;
-        resolved += d.resolved;
-        createdSpots.add(FlSpot(i.toDouble(), created));
-        resolvedSpots.add(FlSpot(i.toDouble(), resolved));
+      final createdLine = <double>[], resolvedLine = <double>[];
+      for (final d in days) {
+        createdLine.add(created += d.created);
+        resolvedLine.add(resolved += d.resolved);
       }
-      LineChartBarData line(List<FlSpot> s, Color color) =>
-          LineChartBarData(spots: s, color: color, barWidth: 2.5, dotData: const FlDotData(show: false));
-      chart = LineChart(
-        LineChartData(
-          minX: 0,
-          maxX: math.max(1, days.length - 1).toDouble(),
-          minY: 0,
-          maxY: _niceMax(math.max(created, resolved)),
-          lineBarsData: [line(createdSpots, c.created), line(resolvedSpots, c.resolved)],
-          betweenBarsData: [BetweenBarsData(fromIndex: 0, toIndex: 1, color: c.created.withValues(alpha: 0.10))],
-          gridData: _grid(context),
-          borderData: FlBorderData(show: false),
-          titlesData: _titles(context, count: days.length, bottom: (i) => _dayLabel(context, days[i].date)),
-          lineTouchData: LineTouchData(
-            touchTooltipData: LineTouchTooltipData(
-              getTooltipColor: (_) => c.tooltip,
-              getTooltipItems: (touched) => [
-                for (final s in touched)
-                  LineTooltipItem(
-                    '${s.barIndex == 0 ? l10n.agileSeriesCreated : l10n.agileSeriesResolved}: ${s.y.round()}',
-                    const TextStyle(color: Colors.white, fontSize: 12),
-                  ),
-              ],
-            ),
-          ),
+      final maxY = _niceMax(math.max(created, resolved));
+      chart = _Frame(
+        summary: summary,
+        maxY: maxY,
+        xLabels: _labels(days.length, (i) => _dayLabel(context, days[i].date)),
+        painter: _LinePainter(
+          maxY: maxY,
+          count: days.length,
+          grid: c.grid,
+          lines: [_Line(createdLine, c.created), _Line(resolvedLine, c.resolved)],
         ),
-        duration: _animation(context),
       );
     }
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      _Plot(summary: summary, child: chart),
-      const SizedBox(height: DfSpacing.xs),
-      legend,
-    ]);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        chart,
+        const SizedBox(height: DfSpacing.xs),
+        ChartLegend(
+          entries: [ChartLegendEntry(l10n.agileSeriesCreated, c.created), ChartLegendEntry(l10n.agileSeriesResolved, c.resolved)],
+        ),
+      ],
+    );
   }
 }

@@ -95,7 +95,7 @@ class _AgileSetupFormState extends State<AgileSetupForm> {
   late bool _sprints = widget.settings.sprintsEnabled;
   late String? _estimate = widget.settings.estimateColumnId;
   late String? _status = widget.settings.statusColumnId;
-  late List<ItemTypeDef> _types = [...widget.settings.itemTypes];
+  late final List<ItemTypeDef> _types = [...widget.settings.itemTypes];
   late String? _defaultType = widget.settings.defaultItemTypeId;
   bool _saving = false;
 

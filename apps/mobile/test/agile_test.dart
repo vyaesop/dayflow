@@ -11,6 +11,7 @@ import 'package:dayflow/features/agile/reports_view.dart';
 import 'package:dayflow/features/agile/sprint_dialogs.dart';
 import 'package:dayflow/features/board/column_types/column_type_registry.dart';
 import 'package:dayflow/l10n/l10n.dart';
+import 'package:dayflow/l10n/terminology.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -145,7 +146,7 @@ final _velocity = VelocityReport.fromJson({
         'name': 'Sprint ${i + 1}',
         'committed': 20,
         'completed': 15 + i * 2,
-        'completedAt': '2026-1${i}-15T10:00:00Z',
+        'completedAt': '2026-1$i-15T10:00:00Z',
         // Ethiopian-calendar organisation: the fiscal period of completion.
         'period': {'year': 2019, 'quarter': 2, 'key': 'EFY2019-Q2', 'label': 'EFY2019 Q2', 'monthKey': 'EC2019-0${i + 2}', 'monthLabel': '$ec 2019'},
       },
@@ -231,6 +232,10 @@ Widget _app(Widget child, {List<Override> overrides = const [], bool dark = fals
 
 /// Drags the handle of [itemId] onto [target] and drops it.
 Future<void> _dragTo(WidgetTester tester, String itemId, Finder target) async {
+  // On a phone the backlog scrolls: bring both ends of the drag on screen.
+  await tester.ensureVisible(target);
+  await tester.ensureVisible(find.byKey(ValueKey('drag-$itemId')));
+  await tester.pumpAndSettle();
   final gesture = await tester.startGesture(tester.getCenter(find.byKey(ValueKey('drag-$itemId'))));
   await gesture.moveBy(const Offset(0, -20));
   await tester.pump();

@@ -508,10 +508,6 @@ class SprintHeader extends StatelessWidget {
           child: Text(s.isActive ? l10n.agileSprintActive : l10n.agileSprintPlanned, style: text.labelSmall?.copyWith(color: stateColor)),
         ),
         const Spacer(),
-        if (canEdit && s.isPlanned)
-          TextButton(key: ValueKey('start-${s.id}'), onPressed: () => onAction('start'), child: Text(l10n.agileStartSprint)),
-        if (canEdit && s.isActive)
-          TextButton(key: ValueKey('complete-${s.id}'), onPressed: () => onAction('complete'), child: Text(l10n.agileCompleteSprint)),
         if (canEdit)
           PopupMenuButton<String>(
             tooltip: l10n.agileSprintOptions,
@@ -574,6 +570,13 @@ class SprintHeader extends StatelessWidget {
         if (over) Text(l10n.agileOverCapacity(formatAmount(context, s.overCapacityBy)), style: text.bodySmall?.copyWith(color: DfColors.danger)),
         if (s.unestimatedCount > 0) Text(l10n.agileUnestimated(s.unestimatedCount), style: text.bodySmall),
       ]),
+      if (canEdit && !s.isClosed)
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: s.isActive
+              ? TextButton(key: ValueKey('complete-${s.id}'), onPressed: () => onAction('complete'), child: Text(l10n.agileCompleteSprint))
+              : TextButton(key: ValueKey('start-${s.id}'), onPressed: () => onAction('start'), child: Text(l10n.agileStartSprint)),
+        ),
     ]);
   }
 }
