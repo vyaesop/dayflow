@@ -241,9 +241,8 @@ class OutboxEvent {
 ///   the same item move their `expectedVersion` to the version it returned,
 ///   so a burst of offline edits does not conflict with itself.
 class Outbox extends ChangeNotifier {
-  Outbox({OutboxTransport? transport, ConnectivityMonitor? connectivity, DateTime Function()? clock, Random? random})
-      : transport = transport,
-        _connectivity = connectivity ?? ConnectivityMonitor.instance,
+  Outbox({this.transport, ConnectivityMonitor? connectivity, DateTime Function()? clock, Random? random})
+      : _connectivity = connectivity ?? ConnectivityMonitor.instance,
         _clock = clock ?? DateTime.now,
         _random = random ?? Random();
 

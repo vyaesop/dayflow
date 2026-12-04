@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/models/models.dart';
+import '../../core/offline/outbox.dart';
 import '../../core/theme/motion.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
@@ -469,13 +470,27 @@ class _UpdatesTabState extends ConsumerState<_UpdatesTab> {
 
   Future<void> _post(String markdown, List<PlatformFile> attachments) async {
     final repo = ref.read(itemRepositoryProvider);
-    final created = await repo.postUpdate(itemId: widget.item.id, body: markdown, parentId: _replyTo?.id);
+    final tempId = Outbox.newTempId();
+    var queued = false;
+    String updateId;
+    try {
+      updateId = (await repo.postUpdate(itemId: widget.item.id, body: markdown, parentId: _replyTo?.id, tempId: tempId)).id;
+    } on QueuedOfflineException {
+      // Offline: attachments queue behind the update and follow its local id.
+      updateId = tempId;
+      queued = true;
+    }
     for (final file in attachments) {
       final bytes = file.bytes;
       if (bytes == null) continue;
-      await repo.uploadFile(bytes: bytes, filename: file.name, updateId: created.id);
+      try {
+        await repo.uploadFile(bytes: bytes, filename: file.name, updateId: updateId, queueOffline: true);
+      } on QueuedOfflineException {
+        queued = true;
+      }
     }
     if (mounted) setState(() => _replyTo = null);
+    if (queued && mounted) showDfToast(context, context.l10n.offlineSavedToast, icon: Icons.cloud_upload_outlined);
     widget.onChanged();
   }
 
@@ -576,8 +591,12 @@ class _FilesTabState extends ConsumerState<_FilesTab> {
     if (file == null || file.bytes == null || !mounted) return;
     setState(() => _uploading = true);
     try {
-      await ref.read(itemRepositoryProvider).uploadFile(bytes: file.bytes!, filename: file.name, itemId: widget.item.id);
+      await ref
+          .read(itemRepositoryProvider)
+          .uploadFile(bytes: file.bytes!, filename: file.name, itemId: widget.item.id, queueOffline: true);
       ref.invalidate(itemFilesProvider(widget.item.id));
+    } on QueuedOfflineException {
+      if (mounted) showDfToast(context, context.l10n.offlineSavedToast, icon: Icons.cloud_upload_outlined);
     } on ApiException catch (e) {
       if (mounted) _toastError(context, e);
     } finally {

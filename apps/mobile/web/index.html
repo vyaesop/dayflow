@@ -1,46 +1,108 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
+  <!-- Replaced by `flutter build --base-href`; must start and end with "/". -->
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Dayflow — boards, items and approvals for your team. Works offline.">
+  <meta name="theme-color" content="#5B5BD6">
 
-  <!-- iOS meta tags & icons -->
+  <!-- iOS / installed-app meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="dayflow">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Dayflow">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
-
-  <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>dayflow</title>
+  <title>Dayflow</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    html, body { margin: 0; height: 100%; background: #F7F8FA; }
+    @media (prefers-color-scheme: dark) { html, body { background: #121319; } }
+    /* Shown until Flutter paints its first frame (slow links see a branded page, not white). */
+    #df-splash { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+    #df-splash img { width: 96px; height: 96px; animation: df-pulse 1.4s ease-in-out infinite; }
+    @keyframes df-pulse { 50% { opacity: .55; } }
+    .df-pwa-bar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 10;
+      display: none; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px;
+      background: #1B1D29; color: #fff; font: 14px/1.3 system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
+    .df-pwa-bar button { border: 0; border-radius: 8px; padding: 6px 12px; font: inherit; cursor: pointer;
+      background: #5B5BD6; color: #fff; }
+    .df-pwa-bar button.df-quiet { background: transparent; color: #C9C9F0; }
+  </style>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
+  <div id="df-splash"><img src="icons/Icon-192.png" alt="Dayflow"></div>
+  <div id="df-update" class="df-pwa-bar" role="status">
+    <span data-t="update"></span><button id="df-update-go" data-t="reload"></button>
+  </div>
+  <div id="df-install" class="df-pwa-bar">
+    <span data-t="install"></span><button id="df-install-go" data-t="installGo"></button>
+    <button id="df-install-no" class="df-quiet" data-t="notNow"></button>
+  </div>
+  <script>
+    // PWA glue (docs/architecture/offline.md#installable-web-app): service
+    // worker registration, the "new version" prompt and the Chromium install
+    // prompt. API responses are never cached here — the app keeps its own
+    // offline data in IndexedDB.
+    (function () {
+      var T = {
+        en: { update: 'A new version of Dayflow is available.', reload: 'Reload', install: 'Install Dayflow on this device?', installGo: 'Install', notNow: 'Not now' },
+        es: { update: 'Hay una nueva versión de Dayflow.', reload: 'Recargar', install: '¿Instalar Dayflow en este dispositivo?', installGo: 'Instalar', notNow: 'Ahora no' },
+        zh: { update: 'Dayflow 有新版本可用。', reload: '重新加载', install: '在此设备上安装 Dayflow？', installGo: '安装', notNow: '以后再说' }
+      };
+      var t = T[(navigator.language || 'en').slice(0, 2)] || T.en;
+      document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = t[el.getAttribute('data-t')]; });
+      window.addEventListener('flutter-first-frame', function () {
+        var s = document.getElementById('df-splash'); if (s) s.remove();
+      });
 
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+      if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+        var refreshing = false;
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          if (refreshing) return; refreshing = true; location.reload();
+        });
+        var offerUpdate = function (worker) {
+          var bar = document.getElementById('df-update');
+          bar.style.display = 'flex';
+          document.getElementById('df-update-go').onclick = function () { worker.postMessage({ type: 'SKIP_WAITING' }); };
+        };
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('sw.js').then(function (reg) {
+            if (reg.waiting && navigator.serviceWorker.controller) offerUpdate(reg.waiting);
+            reg.addEventListener('updatefound', function () {
+              var w = reg.installing;
+              w && w.addEventListener('statechange', function () {
+                if (w.state === 'installed' && navigator.serviceWorker.controller) offerUpdate(w);
+              });
+            });
+            // Long-lived tabs: look for a new deploy every 30 minutes.
+            setInterval(function () { reg.update().catch(function () {}); }, 30 * 60 * 1000);
+          }).catch(function () { /* no sw.js in `flutter run`; fine */ });
+        });
+      }
+
+      var deferred = null;
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        try { if (localStorage.getItem('df-install-dismissed')) return; } catch (_) {}
+        deferred = e;
+        document.getElementById('df-install').style.display = 'flex';
+      });
+      document.getElementById('df-install-go').onclick = function () {
+        document.getElementById('df-install').style.display = 'none';
+        if (deferred) { deferred.prompt(); deferred = null; }
+      };
+      document.getElementById('df-install-no').onclick = function () {
+        document.getElementById('df-install').style.display = 'none';
+        try { localStorage.setItem('df-install-dismissed', '1'); } catch (_) {}
+      };
+      window.addEventListener('appinstalled', function () { document.getElementById('df-install').style.display = 'none'; });
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

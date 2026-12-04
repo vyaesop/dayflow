@@ -1,5 +1,4 @@
 import 'package:path_provider/path_provider.dart';
-import 'package:sembast/sembast.dart';
 import 'package:sembast/sembast_io.dart';
 
 /// Android, iOS and desktop: one sembast file in the app's support directory

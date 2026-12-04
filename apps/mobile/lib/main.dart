@@ -4,6 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import 'app/router.dart';
+import 'core/api/api_client.dart';
+import 'core/offline/connectivity_monitor.dart';
+import 'core/offline/outbox.dart';
 import 'core/errors/error_reporting.dart';
 import 'core/realtime/realtime_client.dart';
 import 'core/settings/org_settings.dart';
@@ -43,7 +46,20 @@ class _DayflowAppState extends ConsumerState<DayflowApp> {
     super.initState();
     // Backoff timers pause with the app; returning to the foreground should
     // re-establish live updates immediately, not after the backoff runs out.
-    _lifecycle = AppLifecycleListener(onResume: RealtimeClient.instance.reconnectNow);
+    _lifecycle = AppLifecycleListener(onResume: () {
+      RealtimeClient.instance.reconnectNow();
+      // Sync on resume: queued writes go out as soon as the app is back in
+      // front (no background worker; see docs/architecture/offline.md).
+      ConnectivityMonitor.instance.checkNow();
+      Outbox.instance.flush();
+    });
+    // Offline support: watch the link; when it comes back, replay the outbox
+    // and resume realtime (which re-subscribes boards with sinceSeq).
+    ApiClient.instance; // installs the outbox transport
+    ConnectivityMonitor.instance
+      ..addReconnectListener(() => Outbox.instance.flush())
+      ..addReconnectListener(RealtimeClient.instance.reconnectNow);
+    ConnectivityMonitor.instance.start(healthUrl: '${apiBaseUrl()}/healthz');
   }
 
   @override

@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 
 /// A user-presentable API failure.
 class ApiException implements Exception {
-  const ApiException(this.message, {this.statusCode, this.data, this.network = false, String? code}) : _code = code;
+  const ApiException(this.message, {this.statusCode, this.data, this.network = false, String? code}) : _explicitCode = code;
 
   final String message;
   final int? statusCode;
@@ -15,7 +15,7 @@ class ApiException implements Exception {
   /// as opposed to the server rejecting it.
   final bool network;
 
-  final String? _code;
+  final String? _explicitCode;
 
   bool get isUnauthorized => statusCode == 401;
 
@@ -26,7 +26,7 @@ class ApiException implements Exception {
   bool get isNetworkError => network;
 
   /// The machine-readable `code` of the error body (`stale_version`, …).
-  String? get code => _code ?? data?['code'] as String?;
+  String? get code => _explicitCode ?? data?['code'] as String?;
 
   static ApiException from(Object error) {
     if (error is ApiException) return error;

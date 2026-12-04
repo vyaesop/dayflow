@@ -22,6 +22,7 @@ import '../home/home_providers.dart';
 import '../item/item_detail_screen.dart';
 import '../item/item_repository.dart';
 import '../members/members_providers.dart';
+import '../offline/sync_status.dart';
 import 'batch_bar.dart';
 import 'board_actions.dart';
 import 'board_controller.dart';
@@ -1498,7 +1499,10 @@ class _ItemRow extends ConsumerWidget {
                     _accentBar(),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: text.bodyMedium),
+                      Row(children: [
+                        Flexible(child: Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: text.bodyMedium)),
+                        PendingSyncMark(itemId: item.id),
+                      ]),
                       const SizedBox(height: DfSpacing.xxs),
                       // Every visible column gets a tappable cell; unset ones show a subtle "+".
                       Wrap(spacing: DfSpacing.xxs, runSpacing: DfSpacing.xxs, children: [

@@ -23,7 +23,6 @@ import { FilesModule } from './modules/files/files.module';
 import { HealthModule } from './modules/health/health.module';
 import { HomeModule } from './modules/home/home.module';
 import { IdempotencyModule } from './modules/idempotency/idempotency.module';
-import { IdempotencyModule } from './modules/idempotency/idempotency.module';
 import { ItemsModule } from './modules/items/items.module';
 import { MailModule } from './modules/mail/mail.module';
 import { MaintenanceModule } from './modules/maintenance/maintenance.module';
@@ -66,6 +65,7 @@ import { WorkspacesModule } from './modules/workspaces/workspaces.module';
     DbModule,
     ObservabilityModule,
     EventsModule,
+    IdempotencyModule,
     AccessModule,
     RelationsModule,
     RealtimeModule,

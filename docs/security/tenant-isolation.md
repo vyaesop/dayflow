@@ -73,7 +73,7 @@ production — see [DEPLOY.md](../../DEPLOY.md#database-roles-and-row-level-secu
   `board_imports`, `board_exports`, `item_links`, `audit_log`,
   `account_security_policies`, `account_settings`, `sso_connections`, `sso_domains`,
   `sso_login_states`, `scim_tokens`, `scim_external_ids`, `installed_packs`
-  (migration 0015) (+ `accounts`,
+  (migration 0015), `idempotency_keys` (migration 0018) (+ `accounts`,
   `templates`).
 - Tables that got a denormalised `account_id` (backfilled, `NOT NULL`, set by
   a `BEFORE INSERT OR UPDATE OF <parent key>` trigger from the parent, so
@@ -151,6 +151,7 @@ Call-site `withRlsBypass(reason, …)`:
 | `scim.token-lookup` | `ScimAuthGuard` | the SCIM token names its account |
 | `settings.public-branding` | `SettingsService.publicBranding` (`GET /v1/public/accounts/:slug/branding`) | slug → account lookup only; the settings read runs under `runAsAccount` |
 | `jobs.worker` | `JobsService.drain` (inline worker, `worker.ts`, cron drain endpoint) | the queue spans accounts; event subscribers are narrowed back with `runAsAccount(event.accountId)` |
+| `idempotency.purge-scan` | `IdempotencyService.purgeExpired` (hourly `idempotency.purge` job) | lists accounts with expired idempotency keys; the deletes run per account under `runAsAccount` |
 | `realtime.fan-out`, `realtime.catch-up` | `EventStream` | loads NOTIFY'd events of every account; the gateway then fans out per account under `runAsAccount` |
 
 Not a bypass but outside requests: WebSocket subscribe/unsubscribe/close run

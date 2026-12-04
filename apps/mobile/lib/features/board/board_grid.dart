@@ -625,6 +625,7 @@ class _BoardGridState extends ConsumerState<_BoardGrid> {
           Expanded(
             child: Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.bodyMedium),
           ),
+          PendingSyncMark(itemId: item.id),
           if (item.updatesCount > 0) _UpdatesBadge(count: item.updatesCount),
           const SizedBox(width: DfSpacing.xs),
         ]),
