@@ -2,6 +2,7 @@ import { BadRequestException, Body, Controller, Delete, Get, HttpCode, Param, Pa
 import { RequiresFeature } from '../settings/feature.guard';
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { CurrentAuth } from '../../common/current-auth.decorator';
+import { ApiTokenScope } from '../../common/api-scopes';
 import { JwtAuthGuard } from '../../common/jwt-auth.guard';
 import type { AuthContext } from '../../common/auth-context';
 import { AgileService } from './agile.service';
@@ -39,6 +40,7 @@ function unitOf(raw: string | undefined): ReportUnit {
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
 @RequiresFeature('agile')
+@ApiTokenScope({ read: 'boards:read', write: 'boards:write' })
 @Controller()
 export class AgileController {
   constructor(

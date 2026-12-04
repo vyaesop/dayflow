@@ -60,6 +60,12 @@ Every session payload now includes `sessionId`.
 - A revoked session's access token gets **401 `session_revoked`** on its next request; a
   deactivated/removed member gets **401 `membership_inactive`**. Treat both like a failed
   refresh (back to login).
+- Realtime (`/v1/realtime`) applies the same checks: when the socket authenticates, on every
+  `subscribe`, every `REALTIME_RECHECK_MS` (60 s) and immediately when a session is revoked, a
+  member deactivated/removed or the IP allowlist changed (signalled across instances on the
+  `dayflow_access` LISTEN/NOTIFY channel). The client then receives `{type:'error', code}`
+  (`session_revoked` | `membership_inactive` | `ip_not_allowed`) and the socket closes with
+  **4401** (4403 for `ip_not_allowed`). Treat 4401 like a failed refresh; do not reconnect in a loop.
 
 ## Me
 
@@ -84,6 +90,14 @@ Every session payload now includes `sessionId`.
   The allowlist applies to every request of the account's sessions, to new logins and
   refreshes, to SCIM, and (via `SessionGate`) to API tokens.
 - `POST /admin/members/:userId/sessions/revoke` → `{ revoked }` (this account only).
+- `GET /admin/sessions` → active sessions of the account's members, newest activity first:
+  the `/me/sessions` shape plus `userId`, `email`, `fullName` (max 500).
+- `DELETE /admin/sessions/:id` → 204; signs out one session of this account (404 for another
+  account's), audited as `session.revoked_by_admin`.
+- The policy payload also carries `passwordPolicy: { minLength, historyCount, breachCheck }` —
+  server configuration (`PASSWORD_*`), read-only.
+- `GET /members` adds, for admins, `lastActiveAt` (latest session activity in this account, or
+  null) and `twoFactor` per member.
 
 ### Audit log
 - `GET /admin/audit-log?actorUserId&action&from&to&cursor&limit` → `{ entries, nextCursor }`.

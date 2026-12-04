@@ -116,6 +116,59 @@ describe('API tokens', () => {
     expect(doc.paths['/v1/auth/otp/request']).toBeUndefined();
     expect(doc.paths['/v1/api-tokens']).toBeUndefined();
     expect(doc.paths['/v1/updates/{id}/like'].post.deprecated).toBe(true);
+    // Areas opened to tokens later: automations, agile, teams, links, approvals, file versions.
+    expect(doc.paths['/v1/boards/{boardId}/automations'].get['x-required-scope']).toBe('automations:read');
+    expect(doc.paths['/v1/boards/{boardId}/automations'].post['x-required-scope']).toBe('automations:write');
+    expect(doc.paths['/v1/boards/{id}/sprints'].post['x-required-scope']).toBe('boards:write');
+    expect(doc.paths['/v1/teams'].get['x-required-scope']).toBe('account:read');
+    expect(doc.paths['/v1/teams'].post['x-required-scope']).toBe('teams:write');
+    expect(doc.paths['/v1/items/{id}/links'].post['x-required-scope']).toBe('boards:write');
+    expect(doc.paths['/v1/boards/{id}/formulas/validate'].post['x-required-scope']).toBe('boards:read');
+    expect(doc.paths['/v1/items/{itemId}/approvals/{columnId}/approve'].post['x-required-scope']).toBe('boards:write');
+    expect(doc.paths['/v1/files/{id}/versions'].get['x-required-scope']).toBe('boards:read');
+  });
+
+  it('opens automations, agile, teams and item links to tokens with the right scopes', async () => {
+    const admin = await signup();
+    const scopes = expectStatus(await admin.call('GET', '/v1/api-tokens/scopes'), 200).body.map((s: { scope: string }) => s.scope);
+    expect(scopes).toEqual(expect.arrayContaining(['automations:read', 'automations:write', 'teams:write']));
+
+    const workspaces = expectStatus(await admin.call('GET', '/v1/workspaces'), 200).body;
+    const board = expectStatus(await admin.call('POST', '/v1/boards', { workspaceId: workspaces[0].id, name: 'Token areas', template: 'blank' }), 201).body;
+    const full = expectStatus(await admin.call('GET', `/v1/boards/${board.id}`), 200).body;
+    const item = async (name: string) =>
+      expectStatus(await admin.call('POST', `/v1/boards/${board.id}/items`, { groupId: full.groups[0].id, name }), 201).body.id as string;
+    const [a, b] = [await item('A'), await item('B')];
+    const rule = { trigger: { type: 'item_created' }, actions: [{ type: 'archive_item' }] };
+
+    const reader = await createToken(admin, { scopes: ['boards:read', 'account:read'] });
+    // Agile and links: boards:read reads, boards:write is needed to write.
+    expectStatus(await request('GET', `/v1/boards/${board.id}/agile`, { token: reader }), 200);
+    expectStatus(await request('GET', `/v1/boards/${board.id}/sprints`, { token: reader }), 200);
+    expectStatus(await request('GET', `/v1/items/${a}/links`, { token: reader }), 200);
+    const linkDenied = await request('POST', `/v1/items/${a}/links`, { token: reader, body: { type: 'blocks', itemId: b } });
+    expect(linkDenied.status).toBe(403);
+    expect(linkDenied.body).toMatchObject({ code: 'insufficient_scope', requiredScope: 'boards:write' });
+    // Automations need their own scope; boards:read is not enough.
+    const autoDenied = await request('GET', `/v1/boards/${board.id}/automations`, { token: reader });
+    expect(autoDenied.body).toMatchObject({ code: 'insufficient_scope', requiredScope: 'automations:read' });
+    // Teams: account:read lists, teams:write manages.
+    expectStatus(await request('GET', '/v1/teams', { token: reader }), 200);
+    const teamDenied = await request('POST', '/v1/teams', { token: reader, body: { name: 'Nope' } });
+    expect(teamDenied.body).toMatchObject({ code: 'insufficient_scope', requiredScope: 'teams:write' });
+
+    const writer = await createToken(admin, { scopes: ['boards:write', 'automations:write', 'teams:write'] });
+    expectStatus(await request('POST', `/v1/items/${a}/links`, { token: writer, body: { type: 'blocks', itemId: b } }), 201);
+    expectStatus(await request('POST', `/v1/boards/${board.id}/releases`, { token: writer, body: { name: 'v1.0' } }), 201);
+    const created = expectStatus(await request('POST', `/v1/boards/${board.id}/automations`, { token: writer, body: rule }), 201).body;
+    expectStatus(await request('GET', `/v1/automations/${created.id}`, { token: writer }), 200);
+    const team = expectStatus(await request('POST', '/v1/teams', { token: writer, body: { name: 'Token team' } }), 201).body;
+    expect((await request('DELETE', `/v1/teams/${team.id}`, { token: writer })).status).toBeLessThan(300);
+
+    // Scopes still never exceed the user's rights: a member's teams:write token cannot create teams.
+    const member = await addMember(admin, 'member');
+    const memberToken = await createToken(member, { scopes: ['teams:write'] });
+    expect((await request('POST', '/v1/teams', { token: memberToken, body: { name: 'Member team' } })).status).toBe(403);
   });
 });
 

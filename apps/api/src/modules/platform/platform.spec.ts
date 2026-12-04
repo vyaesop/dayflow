@@ -10,7 +10,7 @@ import { buildPublicOpenApi } from './docs/public-openapi';
 import { coerceCell, parseDate, parseNumber, suggestType } from './imports/coerce';
 import { parseCsv, parseCsvText } from './imports/csv';
 import { isJiraHeaders, jiraMapping } from './imports/jira';
-import { previewColumns } from './imports/mapping';
+import { cellValue, previewColumns, remapValue, validateMapping } from './imports/mapping';
 import { mondayStructure, tabularStructure, type SourceRecord, type StructureEvent } from './imports/structure';
 import { readXlsxRows } from './imports/xlsx';
 import { SecretBox, signatureHeader, verifySignature } from './webhooks/signature';
@@ -59,6 +59,10 @@ describe('API tokens', () => {
     expect(scopeSatisfied(['boards:read'], 'boards:write')).toBe(false);
     expect(scopeSatisfied(['admin'], 'webhooks:write')).toBe(true);
     expect(scopeSatisfied(['boards:write'], 'updates:write')).toBe(false);
+    expect(scopeSatisfied(['automations:write'], 'automations:read')).toBe(true);
+    expect(scopeSatisfied(['automations:read'], 'automations:write')).toBe(false);
+    expect(scopeSatisfied(['boards:write'], 'automations:read')).toBe(false);
+    expect(scopeSatisfied(['admin'], 'teams:write')).toBe(true);
   });
 
   it('computes token-bucket charges and headers', () => {
@@ -180,6 +184,24 @@ describe('SSRF guards', () => {
     expect(await lookup(['93.184.216.34'])).toEqual({ err: null, address: '93.184.216.34' });
     const mixed = await lookup(['93.184.216.34', '10.0.0.5']);
     expect(mixed.err?.message).toMatch(/blocked address \(10\.0\.0\.5\)/);
+  });
+});
+
+describe('import value maps', () => {
+  it('remaps status labels and list entries case-insensitively, dropping empty targets', () => {
+    expect(remapValue('in prog', { 'In Prog': 'Working on it' }, false)).toBe('Working on it');
+    expect(remapValue('Other', { 'In Prog': 'Working on it' }, false)).toBe('Other');
+    expect(remapValue('J. Smith; bob', { 'j. smith': 'jane@agency.gov', Bob: '' }, true)).toBe('jane@agency.gov');
+    const record = { line: 2, cells: ['x', 'Done', 'a, b'] } as never;
+    expect(cellValue(record, 2, undefined, true, { a: 'b' })).toBe('b');
+    expect(cellValue(record, 1, undefined, false)).toBe('Done');
+  });
+
+  it('validates value maps', () => {
+    const base = { nameColumn: 0, columns: [{ index: 1, action: 'create' as const, type: 'status' as const, title: 'S', valueMap: { a: 'b' } }] };
+    expect(validateMapping({ ...base, target: { boardId: 'x' } }, ['n', 's'], [])).toEqual([]);
+    const bad = { ...base, columns: [{ ...base.columns[0], valueMap: { a: 1 } as never }] };
+    expect(validateMapping({ ...bad, target: { boardId: 'x' } }, ['n', 's'], [])[0]).toContain('invalid valueMap');
   });
 });
 

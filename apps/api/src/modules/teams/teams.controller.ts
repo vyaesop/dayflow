@@ -13,6 +13,7 @@ import {
   ValidateIf,
 } from 'class-validator';
 import { CurrentAuth } from '../../common/current-auth.decorator';
+import { ApiTokenScope } from '../../common/api-scopes';
 import { JwtAuthGuard } from '../../common/jwt-auth.guard';
 import type { AuthContext } from '../../common/auth-context';
 import { TEAM_COLORS, TeamsService } from './teams.service';
@@ -103,6 +104,7 @@ export class ChangeTeamMemberRoleDto {
 @ApiTags('teams')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
+@ApiTokenScope({ read: 'account:read', write: 'teams:write' })
 @Controller('teams')
 export class TeamsController {
   constructor(private readonly teams: TeamsService) {}

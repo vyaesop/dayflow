@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { and, asc, gte, inArray, isNotNull, sql } from 'drizzle-orm';
 import { Client } from 'pg';
 import type { Env } from '../../config/env';
-import { Database, DRIZZLE, listenDatabaseUrl } from '../../db/db.module';
+import { Database, DRIZZLE, listenDatabaseUrl, type Executor } from '../../db/db.module';
 import { domainEvents } from '../../db/schema';
 import { withRlsBypass } from '../../db/tenant-scope';
 import type { CommitBucket } from './commit-scope';
@@ -21,11 +21,25 @@ export interface PresenceSignal {
   avatarUrl?: string | null;
 }
 
+/**
+ * Someone's access may have shrunk: a session was revoked, a membership
+ * deactivated/removed, or an account's IP allowlist changed. Realtime
+ * connections matching every given field re-check themselves.
+ */
+export interface AccessSignal {
+  accountId?: string;
+  userId?: string;
+  sessionId?: string;
+}
+
 type Mode = 'idle' | 'listen' | 'local';
 
 const CHANNEL_EVENTS = 'dayflow_events';
 const CHANNEL_JOBS = 'dayflow_jobs';
 const CHANNEL_PRESENCE = 'dayflow_presence';
+const CHANNEL_ACCESS = 'dayflow_access';
+/** Without LISTEN the signal is emitted in-process; wait for the caller's transaction to commit first. */
+const LOCAL_ACCESS_DELAY_MS = 250;
 /** NOTIFY payloads are capped at 8000 bytes; stay well clear. */
 const MAX_NOTIFY_BYTES = 7_000;
 
@@ -61,6 +75,7 @@ export class EventStream implements OnModuleDestroy {
   private readonly eventListeners = new Set<(events: DomainEvent[]) => void>();
   private readonly presenceListeners = new Set<(signal: PresenceSignal) => void>();
   private readonly jobListeners = new Set<() => void>();
+  private readonly accessListeners = new Set<(signal: AccessSignal) => void>();
 
   constructor(
     @Inject(DRIZZLE) private readonly db: Database,
@@ -87,6 +102,28 @@ export class EventStream implements OnModuleDestroy {
   onPresence(listener: (signal: PresenceSignal) => void): () => void {
     this.presenceListeners.add(listener);
     return () => this.presenceListeners.delete(listener);
+  }
+
+  onAccessChange(listener: (signal: AccessSignal) => void): () => void {
+    this.accessListeners.add(listener);
+    return () => this.accessListeners.delete(listener);
+  }
+
+  /**
+   * Announces an access change to every instance. Pass the transaction the
+   * change is made in: NOTIFY is then delivered only on COMMIT. Never throws —
+   * realtime connections re-check periodically anyway.
+   */
+  async publishAccessChange(signal: AccessSignal, exec: Executor = this.db): Promise<void> {
+    if (this.mode !== 'listen') {
+      setTimeout(() => this.emitAccess(signal), LOCAL_ACCESS_DELAY_MS).unref?.();
+      return;
+    }
+    try {
+      await exec.execute(sql`select pg_notify(${CHANNEL_ACCESS}, ${JSON.stringify(signal)})`);
+    } catch (err) {
+      this.logger.warn(`Access-change notify failed: ${(err as Error).message}`);
+    }
   }
 
   onJobsAvailable(listener: () => void): () => void {
@@ -141,7 +178,7 @@ export class EventStream implements OnModuleDestroy {
       client.on('notification', (msg) => this.onNotification(msg.channel, msg.payload ?? ''));
       client.on('error', (err) => this.onConnectionLost(client, err));
       client.on('end', () => this.onConnectionLost(client, new Error('connection ended')));
-      await client.query(`LISTEN ${CHANNEL_EVENTS}; LISTEN ${CHANNEL_JOBS}; LISTEN ${CHANNEL_PRESENCE}`);
+      await client.query(`LISTEN ${CHANNEL_EVENTS}; LISTEN ${CHANNEL_JOBS}; LISTEN ${CHANNEL_PRESENCE}; LISTEN ${CHANNEL_ACCESS}`);
     } catch (err) {
       await client.end().catch(() => undefined);
       this.mode = 'local';
@@ -212,6 +249,14 @@ export class EventStream implements OnModuleDestroy {
       }
       return;
     }
+    if (channel === CHANNEL_ACCESS) {
+      try {
+        this.emitAccess(JSON.parse(payload) as AccessSignal);
+      } catch {
+        // malformed — ignore
+      }
+      return;
+    }
     if (channel === CHANNEL_EVENTS) {
       const id = Number(payload);
       if (!Number.isFinite(id)) return;
@@ -249,6 +294,16 @@ export class EventStream implements OnModuleDestroy {
 
   private emitPresence(signal: PresenceSignal): void {
     for (const listener of this.presenceListeners) listener(signal);
+  }
+
+  private emitAccess(signal: AccessSignal): void {
+    for (const listener of this.accessListeners) {
+      try {
+        listener(signal);
+      } catch (err) {
+        this.logger.warn(`Access listener failed: ${(err as Error).message}`);
+      }
+    }
   }
 
   private emitJobs(): void {

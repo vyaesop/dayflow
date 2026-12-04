@@ -73,6 +73,33 @@ describe('sessions', () => {
     expectStatus(await admin.call('PATCH', `/v1/members/${dan.userId}`, { role: 'member' }), 200);
     expect((await dan.call('GET', '/v1/admin/audit-log')).status).toBe(403);
   });
+
+  it("lists the account's sessions for admins, revokes one, and shows last activity and 2FA per member", async () => {
+    const admin = await signup();
+    const bob = await addMember(admin, 'member');
+    expectStatus(await bob.call('GET', '/v1/me'), 200);
+
+    expect((await bob.call('GET', '/v1/admin/sessions')).status).toBe(403);
+    const sessions = expectStatus(await admin.call('GET', '/v1/admin/sessions'), 200).body;
+    const bobs = sessions.find((s: { userId: string }) => s.userId === bob.userId);
+    expect(bobs).toMatchObject({ email: bob.email, current: false, accountId: admin.accountId });
+    expect(sessions.some((s: { current: boolean; userId: string }) => s.current && s.userId === admin.userId)).toBe(true);
+
+    // Another account's admin cannot see or revoke it.
+    const outsider = await signup();
+    expect(JSON.stringify(expectStatus(await outsider.call('GET', '/v1/admin/sessions'), 200).body)).not.toContain(bob.userId);
+    expect((await outsider.call('DELETE', `/v1/admin/sessions/${bobs.id}`)).status).toBe(404);
+
+    expectStatus(await admin.call('DELETE', `/v1/admin/sessions/${bobs.id}`), 204);
+    expect((await bob.call('GET', '/v1/me')).status).toBe(401);
+
+    const directory = expectStatus(await admin.call('GET', '/v1/members'), 200).body;
+    const row = directory.members.find((m: { userId: string }) => m.userId === bob.userId);
+    expect(row).toMatchObject({ lastActiveAt: expect.any(String), twoFactor: false });
+
+    const policy = expectStatus(await admin.call('GET', '/v1/admin/security/policy'), 200).body;
+    expect(policy.passwordPolicy).toMatchObject({ minLength: expect.any(Number), historyCount: expect.any(Number) });
+  });
 });
 
 describe('two-factor authentication', () => {
