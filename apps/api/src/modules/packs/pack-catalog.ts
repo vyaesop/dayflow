@@ -115,7 +115,8 @@ export function templateFromPack(pack: Pack): BoardTemplate {
     description: pack.manifest.description,
     icon: pack.manifest.icon,
     accentColor: pack.manifest.accentColor,
-    columns: board.columns.map((c) => ({ type: c.type, title: c.title, settings: c.settings, scope: c.scope })),
+    columns: board.columns.map((c) => ({ type: c.type, title: c.title, settings: c.settings, scope: c.scope, key: c.key })),
+    boardKey: board.key,
     groups: board.groups.map((g) => ({ title: g.title, color: g.color })),
     items: board.items.map((item) => ({
       name: item.name,

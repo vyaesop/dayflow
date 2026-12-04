@@ -9,6 +9,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/models/models.dart';
 import '../../core/realtime/realtime_client.dart';
 import '../agile/agile_repository.dart' show AgileColumnDirectory;
+import 'relations/relations_api.dart' show RelationColumnDirectory, RelationsApi;
 import 'board_filters.dart';
 import 'board_paging.dart';
 import 'board_repository.dart';
@@ -113,6 +114,7 @@ class BoardController extends AutoDisposeFamilyAsyncNotifier<BoardDetail, String
     final load = await _repo.fetchAuto(boardId);
     // Sprint / item-type cells resolve names through their board.
     AgileColumnDirectory.register(boardId, load.board.columns);
+    RelationColumnDirectory.register(boardId, load.board.columns);
     if (load.itemsIncluded) {
       _paged = false;
       _queryBody = null;
@@ -254,6 +256,9 @@ class BoardController extends AutoDisposeFamilyAsyncNotifier<BoardDetail, String
   /// Events carry only what changed, so anything we cannot apply confidently
   /// (an item arriving for an unknown group, a reorder we have no positions
   /// for) falls back to a refetch rather than guessing.
+  @visibleForTesting
+  void debugApplyEvent(BoardEvent event) => _applyRemoteEvent(event);
+
   void _applyRemoteEvent(BoardEvent event) {
     final board = _board;
     if (board == null) return;
@@ -375,6 +380,14 @@ class BoardController extends AutoDisposeFamilyAsyncNotifier<BoardDetail, String
       case 'resync':
         unawaited(_refetch());
 
+      // Formula / mirror / progress values may have changed: re-read them.
+      case 'item.computed_changed':
+        final ids = [
+          for (final id in (event.data['itemIds'] as List<dynamic>? ?? const []))
+            if (board.findItem('$id') != null) '$id',
+        ];
+        if (ids.isNotEmpty) unawaited(_refreshComputed(board.id, ids));
+
       // Presence: who else has this board open right now.
       case 'presence':
         final list = event.data['viewers'] as List<dynamic>? ?? const [];
@@ -392,6 +405,26 @@ class BoardController extends AutoDisposeFamilyAsyncNotifier<BoardDetail, String
       case 'presence.left':
         final userId = event.data['userId'] as String?;
         state = AsyncData(board.copyWith(viewers: board.viewers.where((v) => v.userId != userId).toList()));
+    }
+  }
+
+  /// Merges fresh computed values (`GET /boards/:id/computed`) into the items.
+  Future<void> _refreshComputed(String boardId, List<String> itemIds) async {
+    try {
+      final values = await RelationsApi.instance.computed(boardId, itemIds);
+      var current = _board;
+      if (current == null || current.id != boardId) return;
+      for (final MapEntry(key: itemId, value: cells) in values.entries) {
+        if (current!.findItem(itemId) == null) continue;
+        current = current.withItem(itemId, (item) {
+          var next = item;
+          cells.forEach((columnId, value) => next = next.withCell(columnId, value is Map<String, dynamic> ? value : null));
+          return next;
+        });
+      }
+      state = AsyncData(current!);
+    } catch (_) {
+      // A failed refresh keeps the last values; the next event or refetch heals it.
     }
   }
 

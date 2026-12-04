@@ -48,6 +48,12 @@ class _Choice {
 ///
 /// Returns the full merged `settings` map ready to PATCH, or null if cancelled.
 Future<Map<String, dynamic>?> editColumnSettings(BuildContext context, BoardColumn column, {BoardDetail? board}) async {
+  final definition = ColumnTypes.of(column.type);
+  if (definition.hasSettingsSheet && board != null) {
+    // Relation and computed types reference other columns and boards: their own sheet.
+    final changes = await definition.editSettings(context, column, board);
+    return changes == null ? null : mergeColumnSettings(column.settings, changes);
+  }
   if (column.type == 'approval' && board != null) {
     // Steps reference the board's people, teams and columns: their own sheet.
     final changes = await editApprovalSettings(context, column, board);

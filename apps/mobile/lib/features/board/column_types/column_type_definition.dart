@@ -105,6 +105,10 @@ abstract class ColumnTypeDefinition {
   /// Read-only "Board info" type (listed in its own picker section).
   bool get boardInfo => false;
 
+  /// False for item-level-only types (dependency, connect boards, mirror):
+  /// the subitem column picker leaves them out.
+  bool get allowedOnSubitems => true;
+
   /// Icon next to the column's name (column list, filter/sort fields).
   IconData get icon => pickerIcon ?? Icons.view_column_outlined;
 
@@ -196,6 +200,15 @@ abstract class ColumnTypeDefinition {
 
   /// Subtitle of that switch.
   String footerHint(AppLocalizations l10n) => '';
+
+  /// The type has its own settings sheet ([editSettings]) instead of the
+  /// generic one, shown when the column is created and from its settings.
+  bool get hasSettingsSheet => false;
+
+  /// Opens the type's settings sheet for [column] on [board] (a column with
+  /// an empty id while it is being created). Returns the settings changes
+  /// (null values remove keys) or null when cancelled.
+  Future<Map<String, dynamic>?> editSettings(BuildContext context, BoardColumn column, BoardDetail board) async => null;
 }
 
 /// Definition used for a type no definition is registered for: every hook

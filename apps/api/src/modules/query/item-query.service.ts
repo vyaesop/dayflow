@@ -1,8 +1,12 @@
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
-import { sql, type SQL } from 'drizzle-orm';
+import { inArray, sql, type SQL } from 'drizzle-orm';
 import { Database, DRIZZLE } from '../../db/db.module';
+import { columns, columnValues } from '../../db/schema';
 import type { AuthContext } from '../../common/auth-context';
 import { BoardAccessService } from '../access/board-access.service';
+import { stripHiddenValues } from '../access/column-permissions';
+import { COMPUTED_COLUMN_TYPES, hasComputedColumns } from '../relations/computed';
+import { RelationsService, type ChildProgress } from '../relations/relations.service';
 import { decodeCursor, encodeCursor } from './cursor';
 
 export type CrossBoardSort = 'date' | 'name' | 'created_at' | 'updated_at';
@@ -50,6 +54,15 @@ export interface CrossBoardItem {
   assigneeIds: string[];
   createdAt: string;
   updatedAt: string;
+  /**
+   * Values of the item's link-backed and computed columns (formula, mirror,
+   * progress, time tracking, connect, dependency) — columnId → value, as
+   * merged into `item.values` by the board payload. Columns hidden from the
+   * caller are absent and never feed a formula or progress column.
+   */
+  computed: Record<string, unknown>;
+  /** Children done/total, for items with children (as in board payloads). */
+  childProgress?: ChildProgress;
 }
 
 export interface CrossBoardPage {
@@ -86,6 +99,7 @@ interface Row extends Record<string, unknown> {
   parent_item_id: string | null;
   created_at: Date | string;
   updated_at: Date | string;
+  serial: number;
   date: string | null;
   label_id: string | null;
   labels: unknown;
@@ -116,9 +130,14 @@ export class ItemQueryService {
   constructor(
     @Inject(DRIZZLE) private readonly db: Database,
     private readonly boardAccess: BoardAccessService,
+    private readonly relations: RelationsService,
   ) {}
 
-  async query(auth: AuthContext, input: CrossBoardQuery): Promise<CrossBoardPage> {
+  /**
+   * `options.computed: false` skips the computed values (internal callers that
+   * only need names, dates and statuses, e.g. My Work).
+   */
+  async query(auth: AuthContext, input: CrossBoardQuery, options: { computed?: boolean } = {}): Promise<CrossBoardPage> {
     for (const d of [input.dateFrom, input.dateTo]) {
       if (d !== undefined && !ISO_DATE.test(d)) throw new BadRequestException('dateFrom/dateTo must be YYYY-MM-DD');
     }
@@ -217,7 +236,7 @@ export class ItemQueryService {
         order by c.board_id, c.scope, c.type, c.position, c.id
       ),
       cand as materialized (
-        select i.id, i.name, i.board_id, i.group_id, i.parent_item_id, i.created_at, i.updated_at,
+        select i.id, i.name, i.board_id, i.group_id, i.parent_item_id, i.created_at, i.updated_at, i.serial,
                (case when i.parent_item_id is null then 'items' else 'subitems' end)::column_scope as scope
         from items i join vis on vis.id = i.board_id
         where ${sql.join(candidate, sql` and `)}
@@ -242,7 +261,7 @@ export class ItemQueryService {
       with ${ctes}
       select i.id, i.name, i.board_id, vis.name as board_name, vis.type as board_type, vis.workspace_id,
              w.name as workspace_name, i.group_id, g.title as group_title, g.color as group_color,
-             i.parent_item_id, i.created_at, i.updated_at,
+             i.parent_item_id, i.created_at, i.updated_at, i.serial,
              dc.value ->> 'date' as date,
              case when jsonb_typeof(sc.value -> 'labelId') = 'string' then sc.value ->> 'labelId' end as label_id,
              sc.settings -> 'labels' as labels,
@@ -282,7 +301,61 @@ export class ItemQueryService {
       total = Number(counted.rows[0]?.n ?? 0);
     }
 
-    return { items: page.map(present), nextCursor, total };
+    const presented = page.map(present);
+    if (options.computed !== false) await this.mergeComputed(auth, page, presented, new Set(hidden));
+    return { items: presented, nextCursor, total };
+  }
+
+  /**
+   * Adds computed values the way the board payload does
+   * (`RelationsService.computeForItems`), for every board on the page at once:
+   * one query for the boards' columns, one for the page's stored cells, then
+   * the relation service's constant number of batched queries.
+   */
+  private async mergeComputed(auth: AuthContext, rows: Row[], out: CrossBoardItem[], hidden: Set<string>): Promise<void> {
+    if (rows.length === 0) return;
+    const boardIds = [...new Set(rows.map((r) => r.board_id))];
+    const cols = (await this.db.select().from(columns).where(inArray(columns.boardId, boardIds))).filter((c) => !hidden.has(c.id));
+    if (!hasComputedColumns(cols)) return;
+    const columnsByBoard = new Map<string, typeof cols>();
+    for (const c of cols) columnsByBoard.set(c.boardId, [...(columnsByBoard.get(c.boardId) ?? []), c]);
+    for (const list of columnsByBoard.values()) list.sort((a, b) => a.position - b.position);
+
+    const itemIds = rows.map((r) => r.id);
+    const stored = new Map<string, Record<string, unknown>>();
+    const valueRows = await this.db
+      .select({ itemId: columnValues.itemId, columnId: columnValues.columnId, value: columnValues.value })
+      .from(columnValues)
+      .where(sql`${columnValues.itemId} = any(${sql.param(itemIds)}::uuid[])`);
+    for (const v of valueRows) {
+      const bag = stored.get(v.itemId) ?? {};
+      bag[v.columnId] = v.value;
+      stored.set(v.itemId, bag);
+    }
+    for (const [id, bag] of stored) stored.set(id, stripHiddenValues(bag, hidden));
+
+    const computed = await this.relations.computeForItems(
+      this.db,
+      auth,
+      rows.map((r) => ({
+        id: r.id,
+        name: r.name,
+        boardId: r.board_id,
+        parentItemId: r.parent_item_id,
+        serial: Number(r.serial ?? 0),
+        createdAt: new Date(r.created_at),
+        updatedAt: new Date(r.updated_at),
+      })),
+      columnsByBoard,
+      stored,
+    );
+    const computedTypes = new Map(cols.map((c) => [c.id, COMPUTED_COLUMN_TYPES.has(c.type)] as const));
+    for (const item of out) {
+      const values = computed.values.get(item.id) ?? {};
+      item.computed = Object.fromEntries(Object.entries(values).filter(([id]) => computedTypes.get(id) && !hidden.has(id)));
+      const progress = computed.childProgress.get(item.id);
+      if (progress) item.childProgress = progress;
+    }
   }
 
   /** Every match, following cursors to the end (My Work's unpaged response). */
@@ -290,7 +363,7 @@ export class ItemQueryService {
     const out: CrossBoardItem[] = [];
     let cursor: string | undefined;
     do {
-      const page = await this.query(auth, { ...input, limit: CROSS_BOARD_MAX_LIMIT, cursor });
+      const page = await this.query(auth, { ...input, limit: CROSS_BOARD_MAX_LIMIT, cursor }, { computed: false });
       out.push(...page.items);
       cursor = page.nextCursor ?? undefined;
     } while (cursor);
@@ -361,6 +434,7 @@ function present(row: Row): CrossBoardItem {
     assigneeIds: row.assignee_ids ?? [],
     createdAt: iso(row.created_at),
     updatedAt: iso(row.updated_at),
+    computed: {},
   };
 }
 

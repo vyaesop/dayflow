@@ -9,6 +9,8 @@ import 'core/realtime/realtime_client.dart';
 import 'core/settings/org_settings.dart';
 import 'core/api/api_client.dart';
 import 'core/theme/theme.dart';
+import 'features/board/board_repository.dart';
+import 'features/board/cell_editors.dart' show peopleTeamsLoader;
 import 'features/workflows/workflow_models.dart';
 import 'l10n/l10n.dart';
 import 'l10n/locale_controller.dart';
@@ -29,6 +31,9 @@ void _main() {
 
   // Status pickers offer only the moves a column's workflow allows.
   itemTransitionsLoader = WorkflowRepository(ApiClient.instance).transitions;
+  peopleTeamsLoader = () async => [
+    for (final t in await BoardRepository(ApiClient.instance).accountTeams()) (id: t.id, name: t.name, color: t.color),
+  ];
   runApp(const ProviderScope(child: DayflowApp()));
 }
 

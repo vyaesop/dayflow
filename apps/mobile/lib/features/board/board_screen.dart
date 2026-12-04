@@ -23,11 +23,13 @@ import '../home/home_providers.dart';
 import '../item/item_detail_screen.dart';
 import '../item/item_repository.dart';
 import '../members/members_providers.dart';
+import '../workspaces/workspace_sheets.dart' show showMoveBoardSheet;
 import 'batch_bar.dart';
 import 'board_actions.dart';
 import 'board_controller.dart';
 import 'board_filters.dart';
 import 'board_members_sheet.dart';
+import 'board_permissions.dart';
 import 'board_paging.dart';
 import 'board_repository.dart';
 import 'cell_editors.dart';
@@ -246,7 +248,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
             ? Text(l10n.boardScreenSelectedCount(_selected!.length))
             : state.maybeWhen(
                 data: (board) => GestureDetector(
-                  onTap: board.canEdit ? () => _renameBoard(context, controller, board) : null,
+                  onTap: board.canEditStructure ? () => _renameBoard(context, controller, board) : null,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -335,6 +337,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
           onRetry: () => ref.invalidate(boardControllerProvider(boardId)),
         ),
         data: (board) => Column(children: [
+          BoardPermissionBanner(board: board),
           // Degraded-link notice: the board still converges via polling, but
           // people should know edits from others arrive on a delay.
           ValueListenableBuilder(
@@ -559,7 +562,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
   // -------------------------------------------------------------- board menu
 
   List<PopupMenuEntry<String>> _boardMenuItems(AppLocalizations l10n, BoardDetail board) => [
-        if (board.canEdit) ...[
+        if (board.canEditStructure) ...[
           PopupMenuItem(value: 'group', child: Text(l10n.boardMenuAddGroup(context.term.group.one))),
           PopupMenuItem(value: 'column', child: Text(l10n.boardMenuAddColumn)),
         ],
@@ -577,13 +580,15 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
         ],
         const PopupMenuDivider(),
         PopupMenuItem(value: 'members', child: Text(l10n.boardMenuMembers)),
+        if (board.canManage) PopupMenuItem(value: 'permissions', child: Text(l10n.permMenu)),
         PopupMenuItem(value: 'discussion', child: Text(l10n.boardMenuDiscussion)),
         PopupMenuItem(value: 'activity', child: Text(l10n.boardMenuActivity)),
         if (context.featureOn(OrgFeature.automations)) PopupMenuItem(value: 'automations', child: Text(l10n.autoTitle)),
         PopupMenuItem(value: 'archived', child: Text(l10n.boardMenuArchived)),
         const PopupMenuDivider(),
-        if (board.canEdit) PopupMenuItem(value: 'rename', child: Text(l10n.boardMenuRename)),
+        if (board.canEditStructure) PopupMenuItem(value: 'rename', child: Text(l10n.boardMenuRename)),
         if (board.canManage) PopupMenuItem(value: 'type', child: Text(l10n.boardMenuChangeType)),
+        if (board.canManage) PopupMenuItem(value: 'moveBoard', child: Text(l10n.wsMoveBoardMenu)),
         if (board.canEdit) ...[
           PopupMenuItem(value: 'duplicate', child: Text(l10n.boardMenuDuplicate)),
           PopupMenuItem(value: 'template', child: Text(l10n.boardMenuSaveTemplate)),
@@ -613,9 +618,9 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
       case 'group':
         await _addGroup(context, controller);
       case 'column':
-        final picked = await showAddColumnSheet(context);
+        final picked = await showAddColumnSheet(context, board: board);
         if (picked == null || !context.mounted) return;
-        await _guard(context, () => controller.addColumn(type: picked.type, title: picked.title));
+        await _guard(context, () => controller.addColumn(type: picked.type, title: picked.title, settings: picked.settings));
       case 'columns':
         await showColumnsSheet(context, boardId: boardId, config: config, onConfigChanged: _setWorking);
       case 'views':
@@ -645,6 +650,8 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
         setState(() => _selected = {});
       case 'members':
         await showBoardMembersSheet(context, ref, boardId: boardId);
+      case 'permissions':
+        await showBoardPermissionsSheet(context, board: board);
       case 'agile':
         await context.push('/boards/$boardId/agile');
       case 'agileSetup':
@@ -661,6 +668,9 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
         await _renameBoard(context, controller, board);
       case 'type':
         await _changeBoardType(context, board);
+      case 'moveBoard':
+        await showMoveBoardSheet(context, boardId: board.id, boardName: board.name);
+        ref.invalidate(boardControllerProvider(board.id));
       case 'duplicate':
         await showDuplicateBoardSheet(context, ref, board);
       case 'template':
@@ -1061,7 +1071,7 @@ class _BoardTableBodyState extends State<BoardTableBody> {
     final columns = visibleColumns(board.itemColumns, config);
     final autoNumbers = autoNumberIndex(board);
     final filtersActive = config.hasFilters || quick.isActive;
-    final canReorder = !filtersActive && !config.hasSort && board.canEdit && widget.selectedIds == null;
+    final canReorder = !filtersActive && !config.hasSort && board.canEditAllItems && widget.selectedIds == null;
     final originals = {for (final g in board.groups) g.id: g};
     final layout =
         widget.layout ?? (DfWindowSize.of(context).isExpanded ? BoardTableLayout.grid : BoardTableLayout.list);
@@ -1134,7 +1144,7 @@ class _BoardTableBodyState extends State<BoardTableBody> {
               onToggleSelected: widget.onToggleSelected,
               onOpenItem: widget.onOpenItem,
             ),
-        if (board.canEdit && widget.selectedIds == null)
+        if (board.canEditStructure && widget.selectedIds == null)
           Padding(
             padding: const EdgeInsets.all(DfSpacing.md),
             child: DfButton(
@@ -1196,7 +1206,7 @@ class _GroupSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = DfColors.token(group.color);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final canEdit = board.canEdit;
+    final canEdit = board.canCreateItems;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: DfSpacing.md),
@@ -1302,7 +1312,7 @@ class _GroupHeader extends StatelessWidget {
     final color = DfColors.token(group.color);
     final text = Theme.of(context).textTheme;
     final done = group.doneCount(board.columns);
-    final canEdit = board.canEdit;
+    final canEdit = board.canEditStructure;
     final l10n = context.l10n;
 
     return Padding(
@@ -1465,7 +1475,7 @@ class _ItemRow extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final isPending = item.id == pendingItemId;
     final selecting = selected != null;
-    final canEdit = board.canEdit && !isPending;
+    final canEdit = board.canEditItem(item) && !isPending;
     final rowColor = rowColorFor(item, config, board.columns, ctx);
     final subitemCount = item.subitems.length;
 
@@ -1491,7 +1501,7 @@ class _ItemRow extends ConsumerWidget {
               : DfColors.token(rowColor).withValues(alpha: 0.12),
           child: GestureDetector(
             // Right-click (desktop/web) opens the same actions as long-press.
-            onSecondaryTapUp: isPending || selecting || !board.canEdit
+            onSecondaryTapUp: isPending || selecting || !board.canEditItem(item)
                 ? null
                 : (details) => _showActionContextMenu(context, details.globalPosition, menu()),
             child: InkWell(
@@ -1500,7 +1510,7 @@ class _ItemRow extends ConsumerWidget {
                   : selecting
                       ? onToggleSelected
                       : () => _openItem(context, item, onOpenItem),
-              onLongPress: isPending || selecting || !board.canEdit
+              onLongPress: isPending || selecting || !board.canEditItem(item)
                   ? null
                   : () => _showActionSheet(context, item.name, menu()),
               child: Padding(
@@ -1536,7 +1546,7 @@ class _ItemRow extends ConsumerWidget {
                             column: column,
                             item: item,
                             members: board.members,
-                            enabled: canEdit && !selecting,
+                            enabled: canEdit && column.canEdit && !selecting,
                             autoNumber: autoNumber,
                             tint: cellColorFor(item, column, config, board.columns, ctx),
                             onEdit: () => _editCell(context, ref, column, item),
@@ -1556,11 +1566,11 @@ class _ItemRow extends ConsumerWidget {
             columns: board.subitemColumns,
             members: board.members,
             accent: accent,
-            canEdit: board.canEdit && !selecting,
+            canEdit: board.canEditItem(item) && !selecting,
             onEditCell: (sub, column) => _editCell(context, ref, column, sub),
             onOpen: (sub) => _openItem(context, sub, onOpenItem),
             onMenu: (sub) => _showActionSheet(context, sub.name, _subitemActions(context, sub: sub, actions: actions)),
-            onAdd: board.canEdit && !selecting ? () => _addSubitem(context) : null,
+            onAdd: board.canCreateItems && !selecting ? () => _addSubitem(context) : null,
           ),
       ]),
     );
@@ -1643,6 +1653,10 @@ Future<void> _editBoardCell(
 }) async {
   // Assignment is account-scoped, so the picker offers account members rather
   // than only those explicitly added to this board.
+  if (!column.isReadOnly && !board.canEditCell(target, column)) {
+    showDfToast(context, boardEditRefusal(context.l10n, board, target, column), icon: Icons.lock_outline_rounded);
+    return;
+  }
   final assignable = await ref.read(assignableMembersProvider.future).catchError((Object _) => board.members);
   if (!context.mounted) return;
 

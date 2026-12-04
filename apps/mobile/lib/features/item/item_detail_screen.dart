@@ -22,6 +22,7 @@ import '../board/column_types/column_type_registry.dart';
 import '../board/column_types/column_type_definition.dart' show CellDetailPanelRequest;
 import '../members/members_providers.dart';
 import 'file_versions_sheet.dart';
+import 'item_links.dart';
 import 'item_repository.dart';
 import 'rich_composer.dart';
 import 'update_card.dart';
@@ -345,7 +346,7 @@ class _ColumnsTab extends ConsumerWidget {
               },
             ));
             if (panel != null) return Padding(padding: const EdgeInsets.only(bottom: DfSpacing.xs), child: panel);
-            final editable = item.canEdit && !column.isReadOnly;
+            final editable = item.canEdit && column.canEdit && !column.isReadOnly;
             return Padding(
               padding: const EdgeInsets.only(bottom: DfSpacing.xs),
               child: DfCard(
@@ -381,6 +382,15 @@ class _ColumnsTab extends ConsumerWidget {
                 .fadeIn(duration: DfMotion.expressiveShort, curve: DfMotion.enter)
                 .slideY(begin: 0.08, end: 0, duration: DfMotion.expressiveShort, curve: DfMotion.enter);
           }),
+        const SizedBox(height: DfSpacing.xs),
+        ItemLinksPanel(
+          itemId: item.id,
+          canEdit: item.canEdit,
+          onChanged: () {
+            onChanged();
+            ref.invalidate(boardControllerProvider(item.boardId));
+          },
+        ),
         const SizedBox(height: DfSpacing.md),
         // Activity lives under Columns, as secondary context.
         if (item.activity.isNotEmpty) ...[

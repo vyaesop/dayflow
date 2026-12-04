@@ -25,6 +25,7 @@ import { BoardAccessService } from '../src/modules/access/board-access.service';
 import type { QueryColumn, ViewConfig } from '../src/modules/boards/view-query';
 import { BoardQueryPlan } from '../src/modules/query/board-items.service';
 import { ItemQueryService } from '../src/modules/query/item-query.service';
+import { RelationsService } from '../src/modules/relations/relations.service';
 import { QueryCapabilitiesService } from '../src/modules/query/query-capabilities.service';
 import { compileView } from '../src/modules/query/view-sql';
 import { SearchService } from '../src/modules/search/search.service';
@@ -281,7 +282,7 @@ async function run(pool: Pool, db: Database, s: Seeded): Promise<void> {
       return Reflect.get(target, prop, receiver);
     },
   }) as Database;
-  const crossBoard = new ItemQueryService(capturing, new BoardAccessService(db));
+  const crossBoard = new ItemQueryService(capturing, new BoardAccessService(db), new RelationsService(new BoardAccessService(db)));
   for (const [label, input] of [
     ['cross-board: assigned to me (My Work backbone)', { assigneeIds: ['me'] }],
     ['cross-board: assigned to me, not done, due this month', { assigneeIds: ['me'], done: false, dateFrom: monthStart(), dateTo: monthEnd() }],

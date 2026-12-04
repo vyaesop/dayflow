@@ -14,6 +14,8 @@ import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
 import '../members/members_screen.dart' show memberRoleLabel;
 import '../../ui/layout/adaptive.dart';
+import '../workspaces/workspace_api.dart' show WorkspaceTree;
+import '../workspaces/workspace_sheets.dart';
 import 'home_providers.dart';
 
 /// Home tab: greeting, setup progress, favorites, recently visited, workspaces.
@@ -327,16 +329,59 @@ class _WorkspacesSection extends StatelessWidget {
         Row(children: [
           const Icon(Icons.workspaces_outlined, size: 20, color: DfColors.textSecondary),
           const SizedBox(width: DfSpacing.xxs),
-          Text(context.l10n.navWorkspaces(context.term.workspace.manyCap), style: Theme.of(context).textTheme.titleMedium),
+          Expanded(
+            child: Text(context.l10n.navWorkspaces(context.term.workspace.manyCap), style: Theme.of(context).textTheme.titleMedium),
+          ),
+          const CreateWorkspaceButton(key: ValueKey('home-ws-create'), iconSize: 20),
         ]),
         const SizedBox(height: DfSpacing.xs),
         for (final workspace in workspaces) ...[
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: DfSpacing.xxs),
-            child: Text(workspace.name, style: Theme.of(context).textTheme.labelMedium),
-          ),
-          for (final board in workspace.boards) _BoardTile(board: board),
+          Row(children: [
+            Flexible(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: DfSpacing.xxs),
+                child: Text(workspace.name, style: Theme.of(context).textTheme.labelMedium, overflow: TextOverflow.ellipsis),
+              ),
+            ),
+            const SizedBox(width: DfSpacing.xxs),
+            ClosedWorkspaceBadge(workspace: workspace),
+            const Spacer(),
+            WorkspaceMenuButton(key: ValueKey('home-ws-menu-${workspace.id}'), workspace: workspace),
+          ]),
+          for (final folder in workspace.topFolders) ...[
+            _FolderHeader(workspace: workspace, folder: folder),
+            for (final sub in workspace.subfolders(folder.id)) ...[
+              _FolderHeader(workspace: workspace, folder: sub, indent: DfSpacing.md),
+              for (final board in workspace.boardsIn(sub.id))
+                Padding(padding: const EdgeInsets.only(left: DfSpacing.md * 2), child: _BoardTile(board: board)),
+            ],
+            for (final board in workspace.boardsIn(folder.id))
+              Padding(padding: const EdgeInsets.only(left: DfSpacing.md), child: _BoardTile(board: board)),
+          ],
+          for (final board in workspace.boardsIn(null)) _BoardTile(board: board),
         ],
+      ]),
+    );
+  }
+}
+
+class _FolderHeader extends StatelessWidget {
+  const _FolderHeader({required this.workspace, required this.folder, this.indent = 0});
+
+  final WorkspaceSummary workspace;
+  final WorkspaceFolder folder;
+  final double indent;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      key: ValueKey('home-folder-${folder.id}'),
+      padding: EdgeInsets.only(left: indent, bottom: DfSpacing.xxs),
+      child: Row(children: [
+        const Icon(Icons.folder_outlined, size: 18, color: DfColors.textSecondary),
+        const SizedBox(width: DfSpacing.xxs),
+        Expanded(child: Text(folder.name, style: Theme.of(context).textTheme.labelMedium, overflow: TextOverflow.ellipsis)),
+        FolderMenuButton(workspace: workspace, folder: folder),
       ]),
     );
   }

@@ -114,12 +114,16 @@ class BoardSummary {
     this.type = 'main',
     this.updatedAt,
     this.visitedAt,
+    this.folderId,
   });
 
   final String id;
   final String name;
   final String workspaceName;
   final bool isFavorite;
+
+  /// Folder inside its workspace (`GET /workspaces`), null at the top level.
+  final String? folderId;
 
   /// main | shareable | private — drives the lock/share badge in lists.
   final String type;
@@ -134,6 +138,7 @@ class BoardSummary {
         type: json['type'] as String? ?? 'main',
         updatedAt: json['updatedAt'] != null ? DateTime.tryParse(json['updatedAt'] as String) : null,
         visitedAt: json['visitedAt'] != null ? DateTime.tryParse(json['visitedAt'] as String) : null,
+        folderId: json['folderId'] as String?,
       );
 
   BoardSummary copyWith({bool? isFavorite}) => BoardSummary(
@@ -144,6 +149,7 @@ class BoardSummary {
         type: type,
         updatedAt: updatedAt,
         visitedAt: visitedAt,
+        folderId: folderId,
       );
 }
 
@@ -181,11 +187,39 @@ class HomeOverview {
 }
 
 class WorkspaceSummary {
-  const WorkspaceSummary({required this.id, required this.name, required this.boards});
+  const WorkspaceSummary({
+    required this.id,
+    required this.name,
+    required this.boards,
+    this.description,
+    this.kind = 'open',
+    this.myRole,
+    this.isMember = true,
+    this.canManage = false,
+    this.canAddBoards = true,
+    this.folders = const [],
+  });
 
   final String id;
   final String name;
   final List<BoardSummary> boards;
+  final String? description;
+
+  /// `open` (every member of the account) or `closed` (workspace members only).
+  final String kind;
+
+  /// owner | member | null (not a member).
+  final String? myRole;
+
+  /// False for a closed workspace reached only through boards you were added to.
+  final bool isMember;
+
+  /// Settings and membership (workspace owners, admins).
+  final bool canManage;
+  final bool canAddBoards;
+  final List<WorkspaceFolder> folders;
+
+  bool get isClosed => kind == 'closed';
 
   factory WorkspaceSummary.fromJson(Map<String, dynamic> json) => WorkspaceSummary(
         id: json['id'] as String,
@@ -193,6 +227,34 @@ class WorkspaceSummary {
         boards: (json['boards'] as List<dynamic>? ?? const [])
             .map((b) => BoardSummary.fromJson({...b as Map<String, dynamic>, 'workspaceName': json['name']}))
             .toList(),
+        description: json['description'] as String?,
+        kind: json['kind'] as String? ?? 'open',
+        myRole: json['myRole'] as String?,
+        isMember: json['isMember'] as bool? ?? true,
+        canManage: json['canManage'] as bool? ?? false,
+        canAddBoards: json['canAddBoards'] as bool? ?? true,
+        folders: (json['folders'] as List<dynamic>? ?? const [])
+            .map((f) => WorkspaceFolder.fromJson(f as Map<String, dynamic>))
+            .toList(),
+      );
+}
+
+/// A folder in a workspace (one nesting level: [parentFolderId] is a top-level folder).
+class WorkspaceFolder {
+  const WorkspaceFolder({required this.id, required this.name, this.color, this.parentFolderId, this.position = 0});
+
+  final String id;
+  final String name;
+  final String? color;
+  final String? parentFolderId;
+  final double position;
+
+  factory WorkspaceFolder.fromJson(Map<String, dynamic> json) => WorkspaceFolder(
+        id: json['id'] as String,
+        name: json['name'] as String? ?? '',
+        color: json['color'] as String?,
+        parentFolderId: json['parentFolderId'] as String?,
+        position: (json['position'] as num?)?.toDouble() ?? 0,
       );
 }
 
@@ -262,7 +324,7 @@ class StatusLabel {
 }
 
 /// Column types whose cells are rendered from item metadata and never written.
-const readOnlyColumnTypes = {'item_id', 'creation_log', 'last_updated', 'auto_number'};
+const readOnlyColumnTypes = {'item_id', 'creation_log', 'last_updated', 'auto_number', 'formula', 'mirror', 'progress'};
 
 class BoardColumn {
   const BoardColumn({
@@ -273,6 +335,8 @@ class BoardColumn {
     required this.position,
     this.scope = 'items',
     this.width,
+    this.canEdit = true,
+    this.permissions,
   });
 
   final String id;
@@ -280,6 +344,19 @@ class BoardColumn {
   final String title;
   final Map<String, dynamic> settings;
   final double position;
+
+  /// Server-computed: the caller may write this column's cells (board role,
+  /// permission mode and column permissions). Older servers omit it (true).
+  final bool canEdit;
+
+  /// Column permissions `{edit?: {userIds, teamIds}, view?: {userIds, teamIds}}`, or null (unrestricted).
+  final Map<String, dynamic>? permissions;
+
+  /// Edit restricted to some people/teams.
+  bool get hasEditRestriction => permissions?['edit'] is Map;
+
+  /// View restricted to some people/teams.
+  bool get hasViewRestriction => permissions?['view'] is Map;
 
   /// `items` (the board's rows) or `subitems` (the subitem column set).
   final String scope;
@@ -313,6 +390,8 @@ class BoardColumn {
         position: (json['position'] as num?)?.toDouble() ?? 0,
         scope: json['scope'] as String? ?? 'items',
         width: (json['width'] as num?)?.toDouble(),
+        canEdit: json['canEdit'] as bool? ?? true,
+        permissions: json['permissions'] is Map<String, dynamic> ? json['permissions'] as Map<String, dynamic> : null,
       );
 
   BoardColumn copyWith({String? title, Map<String, dynamic>? settings, double? position, double? width}) => BoardColumn(
@@ -323,6 +402,8 @@ class BoardColumn {
         position: position ?? this.position,
         scope: scope,
         width: width ?? this.width,
+        canEdit: canEdit,
+        permissions: permissions,
       );
 }
 
@@ -535,10 +616,48 @@ class BoardMemberEntry {
       );
 }
 
+/// A team on a board (`GET /boards/:id/members` and `GET /boards/:id` → `teams`).
+class BoardTeam {
+  const BoardTeam({
+    required this.teamId,
+    required this.name,
+    required this.role,
+    this.color,
+    this.avatarUrl,
+    this.memberCount = 0,
+    this.isMine = false,
+  });
+
+  final String teamId;
+  final String name;
+
+  /// Role on this board: owner | member | viewer.
+  final String role;
+  final String? color;
+  final String? avatarUrl;
+  final int memberCount;
+
+  /// The caller belongs to this team.
+  final bool isMine;
+
+  factory BoardTeam.fromJson(Map<String, dynamic> json) => BoardTeam(
+        teamId: json['teamId'] as String? ?? json['id'] as String,
+        name: json['name'] as String? ?? '',
+        role: json['role'] as String? ?? 'member',
+        color: json['color'] as String?,
+        avatarUrl: resolveMediaUrl(json['avatarUrl'] as String?),
+        memberCount: (json['memberCount'] as num?)?.toInt() ?? 0,
+        isMine: json['isMine'] as bool? ?? false,
+      );
+}
+
 class BoardMemberList {
-  const BoardMemberList({required this.members, required this.canManage});
+  const BoardMemberList({required this.members, required this.canManage, this.teams = const []});
 
   final List<BoardMemberEntry> members;
+
+  /// Teams on the board with their role.
+  final List<BoardTeam> teams;
 
   /// True when the caller is a board owner or an account admin.
   final bool canManage;
@@ -548,7 +667,62 @@ class BoardMemberList {
             .map((m) => BoardMemberEntry.fromJson(m as Map<String, dynamic>))
             .toList(),
         canManage: json['canManage'] as bool? ?? false,
+        teams: [
+          for (final t in (json['teams'] as List<dynamic>? ?? const []))
+            if (t is Map<String, dynamic>) BoardTeam.fromJson(t),
+        ],
       );
+}
+
+/// Board permission modes (`PATCH /boards/:id {permissionMode}`), in menu order.
+const boardPermissionModes = ['edit_everything', 'edit_content', 'edit_assigned_rows', 'view_only'];
+
+/// What the caller may do on a board (`GET /boards/:id` → `permissionMode`,
+/// `assignedColumnId`, `me`). Null flags come from older servers and fall
+/// back to [BoardDetail.canEdit].
+class BoardAccess {
+  const BoardAccess({
+    this.permissionMode = 'edit_everything',
+    this.assignedColumnId,
+    this.userId,
+    this.role,
+    this.canEditStructure,
+    this.canCreateItems,
+    this.canEditAllItems,
+    this.canPostUpdates,
+    this.teamIds = const [],
+  });
+
+  final String permissionMode;
+
+  /// People column deciding "assigned" under `edit_assigned_rows` (null = any People column).
+  final String? assignedColumnId;
+  final String? userId;
+
+  /// Effective board role (owner | member | viewer), highest of direct and team roles.
+  final String? role;
+  final bool? canEditStructure;
+  final bool? canCreateItems;
+  final bool? canEditAllItems;
+  final bool? canPostUpdates;
+
+  /// The caller's teams (team assignment under `edit_assigned_rows`).
+  final List<String> teamIds;
+
+  factory BoardAccess.fromJson(Map<String, dynamic> board) {
+    final me = board['me'] as Map<String, dynamic>? ?? const {};
+    return BoardAccess(
+      permissionMode: board['permissionMode'] as String? ?? 'edit_everything',
+      assignedColumnId: board['assignedColumnId'] as String?,
+      userId: me['userId'] as String?,
+      role: me['role'] as String?,
+      canEditStructure: me['canEditStructure'] as bool?,
+      canCreateItems: me['canCreateItems'] as bool?,
+      canEditAllItems: me['canEditAllItems'] as bool?,
+      canPostUpdates: me['canPostUpdates'] as bool?,
+      teamIds: [for (final t in (me['teamIds'] as List<dynamic>? ?? const [])) '$t'],
+    );
+  }
 }
 
 /// A saved view: name, type and the raw config (parsed by the view engine).
@@ -628,7 +802,61 @@ class BoardDetail {
     this.canManage = false,
     this.seq = 0,
     this.viewers = const [],
+    this.access = const BoardAccess(),
+    this.teams = const [],
   });
+
+  /// Permission mode and the caller's finer-grained rights.
+  final BoardAccess access;
+
+  /// Teams on the board with their role.
+  final List<BoardTeam> teams;
+
+  String get permissionMode => access.permissionMode;
+
+  /// Columns, groups, views, board name and settings.
+  bool get canEditStructure => access.canEditStructure ?? canEdit;
+  bool get canCreateItems => access.canCreateItems ?? canEdit;
+  bool get canEditAllItems => access.canEditAllItems ?? canEdit;
+  bool get canPostUpdates => access.canPostUpdates ?? canEdit;
+
+  /// The caller may edit [item] (under `edit_assigned_rows`: assigned to them
+  /// or one of their teams through the assigned People column, or, for a
+  /// subitem, its parent is).
+  bool canEditItem(BoardItem item) {
+    if (!canEdit) return false;
+    if (canEditAllItems) return true;
+    if (_assignedToMe(item)) return true;
+    final parentId = item.parentItemId;
+    if (parentId == null) return false;
+    final parent = findItem(parentId);
+    return parent != null && _assignedToMe(parent);
+  }
+
+  /// The caller may write [column]'s cell on [item].
+  bool canEditCell(BoardItem item, BoardColumn column) => column.canEdit && !column.isReadOnly && canEditItem(item);
+
+  bool _assignedToMe(BoardItem item) {
+    final me = access.userId;
+    final teamIds = access.teamIds.toSet();
+    final level = item.isSubitem ? 'subitems' : 'items';
+    // As on the server: the chosen column decides for its own level; the
+    // other level (or no valid choice) falls back to any People column.
+    final chosen = columns.where((c) => c.id == access.assignedColumnId).firstOrNull?.scope;
+    final peopleColumns = columns.where((c) =>
+        c.type == 'people' &&
+        c.scope == level &&
+        (chosen == null || c.scope != chosen || c.id == access.assignedColumnId));
+    for (final column in peopleColumns) {
+      final cell = item.values[column.id];
+      if (cell is! Map) continue;
+      final users = (cell['userIds'] as List<dynamic>? ?? const []);
+      final teams = (cell['teamIds'] as List<dynamic>? ?? const []);
+      if (me != null && users.contains(me)) return true;
+      if (teams.any(teamIds.contains)) return true;
+    }
+    return false;
+  }
 
   final String id;
   final String name;
@@ -683,6 +911,11 @@ class BoardDetail {
       canEdit: me['canEdit'] as bool? ?? true,
       canManage: me['canManage'] as bool? ?? false,
       seq: (json['seq'] as num?)?.toInt() ?? 0,
+      access: BoardAccess.fromJson(json),
+      teams: [
+        for (final t in (json['teams'] as List<dynamic>? ?? const []))
+          if (t is Map<String, dynamic>) BoardTeam.fromJson(t),
+      ],
     );
   }
 
@@ -711,6 +944,8 @@ class BoardDetail {
         canManage: canManage,
         seq: seq,
         viewers: viewers ?? this.viewers,
+        access: access,
+        teams: teams,
       );
 
   /// Replaces one group in place, preserving order.

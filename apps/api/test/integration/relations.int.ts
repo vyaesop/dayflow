@@ -295,3 +295,86 @@ describe('duplicate and move', () => {
     expect(links.links).toEqual([expect.objectContaining({ type: 'is_blocked_by' })]);
   });
 });
+
+describe('computed values in cross-board query and templates', () => {
+  it('returns formula and progress values in POST /items/query, respecting column permissions', async () => {
+    const admin = await signup();
+    const bob = await addMember(admin, 'member');
+    const board = await makeBoard(admin);
+    const budget = await column(admin, board.id, 'number', 'Budget');
+    const secret = await column(admin, board.id, 'number', 'Secret');
+    const double = await column(admin, board.id, 'formula', 'Double', { formula: '{Budget} * 2' });
+    const leak = await column(admin, board.id, 'formula', 'Leak', { formula: '{Secret} + 1' });
+    const privateF = await column(admin, board.id, 'formula', 'Private', { formula: '{Budget} + 1' });
+    const dev = await column(admin, board.id, 'status', 'Dev');
+    const progress = await column(admin, board.id, 'progress', 'Progress', { columns: [{ columnId: dev.id, weight: 1 }] });
+    const i = await item(admin, board, 'Costed row');
+    await setCell(admin, i, budget.id, { number: 25 });
+    await setCell(admin, i, secret.id, { number: 41 });
+    await setCell(admin, i, dev.id, { labelId: 'done' });
+    for (const c of [secret, privateF]) {
+      expectStatus(await admin.call('PUT', `/v1/columns/${c.id}/permissions`, { permissions: { view: { userIds: [admin.userId] } } }), 200);
+    }
+
+    const find = async (who: Session) => {
+      const page = expectStatus(await who.call('POST', '/v1/items/query', { boardIds: [board.id] }), 200).body;
+      return page.items.find((x: any) => x.id === i);
+    };
+    const asAdmin = await find(admin);
+    expect(asAdmin.computed[double.id]).toMatchObject({ type: 'number', value: 50 });
+    expect(asAdmin.computed[leak.id]).toMatchObject({ type: 'number', value: 42 });
+    expect(asAdmin.computed[privateF.id]).toMatchObject({ value: 26 });
+    expect(asAdmin.computed[progress.id]).toEqual({ percent: 100 });
+    // Stored cells are not part of `computed`.
+    expect(asAdmin.computed[budget.id]).toBeUndefined();
+
+    const asBob = await find(bob);
+    expect(asBob.computed[double.id]).toMatchObject({ type: 'number', value: 50 });
+    // A formula over a hidden column cannot read it; a hidden formula is absent.
+    expect(asBob.computed[leak.id]).toMatchObject({ type: 'error', error: { code: '#REF!' } });
+    expect(asBob.computed).not.toHaveProperty(privateF.id);
+    expect(JSON.stringify(asBob.computed)).not.toMatch(/"value":(42|41|26)[,}]/);
+    expect(asBob.computed[progress.id]).toEqual({ percent: 100 });
+  });
+
+  it('remaps formula, progress and dependency settings when a board is created from a saved template', async () => {
+    const admin = await signup();
+    const board = await makeBoard(admin);
+    const srcBudget = await column(admin, board.id, 'number', 'Budget');
+    await column(admin, board.id, 'formula', 'Double', { formula: '{Budget} * 2' });
+    const dev = await column(admin, board.id, 'status', 'Dev');
+    await column(admin, board.id, 'progress', 'Progress', { columns: [{ columnId: dev.id, weight: 2 }] });
+    const timeline = await column(admin, board.id, 'timeline', 'Timeline');
+    await column(admin, board.id, 'dependency', 'Depends on', { mode: 'flexible', dateColumnId: timeline.id });
+    const src = await item(admin, board, 'Template row');
+    await setCell(admin, src, srcBudget.id, { number: 21 });
+
+    const template = expectStatus(
+      await admin.call('POST', `/v1/boards/${board.id}/save-as-template`, { name: `Costing ${randomUUID().slice(0, 6)}`, includeItems: true }),
+      201,
+    ).body;
+    const workspaces = expectStatus(await admin.call('GET', '/v1/workspaces'), 200).body;
+    const created = expectStatus(
+      await admin.call('POST', '/v1/boards', { workspaceId: workspaces[0].id, name: 'From template', template: template.key }),
+      201,
+    ).body;
+    const fresh = expectStatus(await admin.call('GET', `/v1/boards/${created.id}`), 200).body;
+    const byTitle = (title: string) => fresh.columns.find((c: any) => c.title === title);
+    const ownIds = new Set(fresh.columns.map((c: any) => c.id));
+    expect(byTitle('Double').settings.formula).toBe(`{${byTitle('Budget').id}} * 2`);
+    expect(byTitle('Progress').settings.columns).toEqual([{ columnId: byTitle('Dev').id, weight: 2 }]);
+    expect(byTitle('Depends on').settings.dateColumnId).toBe(byTitle('Timeline').id);
+    for (const c of fresh.columns) expect(JSON.stringify(c.settings)).not.toContain(srcBudget.id);
+    expect(ownIds.size).toBe(fresh.columns.length);
+
+    // The copied item evaluates (no #REF!), and so does a new one.
+    const copied = fresh.groups.flatMap((g: any) => g.items).find((x: any) => x.name === 'Template row');
+    expect(copied.values[byTitle('Double').id]).toMatchObject({ type: 'number', value: 42 });
+    const row = await item(admin, { id: created.id, groupId: fresh.groups[0].id }, 'New row');
+    await setCell(admin, row, byTitle('Budget').id, { number: 5 });
+    await setCell(admin, row, byTitle('Dev').id, { labelId: 'done' });
+    const values = (await boardItem(admin, created.id, row)).values;
+    expect(values[byTitle('Double').id]).toMatchObject({ type: 'number', value: 10 });
+    expect(values[byTitle('Progress').id]).toEqual({ percent: 100 });
+  });
+});

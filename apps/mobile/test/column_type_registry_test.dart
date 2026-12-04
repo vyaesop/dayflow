@@ -50,6 +50,8 @@ void main() {
     expect(columnTypeCatalog.first.type, 'status');
     expect(columnTypeCatalog.where((e) => e.boardInfo).map((e) => e.type),
         ['item_id', 'creation_log', 'last_updated', 'auto_number']);
-    expect(columnTypeCatalog.map((e) => e.type), isNot(contains('formula')));
+    expect(columnTypeCatalog.map((e) => e.type),
+        containsAll(['formula', 'progress', 'time_tracking', 'connect_boards', 'mirror', 'dependency']));
+    expect(columnTypeCatalog.map((e) => e.type), isNot(contains('sprint')));
   });
 }

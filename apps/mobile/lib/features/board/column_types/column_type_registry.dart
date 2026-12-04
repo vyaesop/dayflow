@@ -14,6 +14,7 @@ import 'date_types.dart';
 import 'money_types.dart';
 import 'number_types.dart';
 import 'people_types.dart';
+import 'relation_types.dart';
 import 'simple_types.dart';
 import 'text_types.dart';
 
@@ -42,6 +43,13 @@ abstract final class ColumnTypes {
     FilesColumnType(),
     RatingColumnType(),
     VoteColumnType(),
+    // Relations and computed values (docs/api/relations.md).
+    FormulaColumnType(),
+    ProgressColumnType(),
+    TimeTrackingColumnType(),
+    ConnectBoardsColumnType(),
+    MirrorColumnType(),
+    DependencyColumnType(),
     ItemIdColumnType(),
     CreationLogColumnType(),
     LastUpdatedColumnType(),
@@ -49,14 +57,6 @@ abstract final class ColumnTypes {
     SprintColumnType(),
     ItemTypeColumnType(),
     AutoNumberColumnType(),
-    // Known to the API but not yet rendered or editable on mobile: they keep
-    // the fallback behaviour and stay out of the picker.
-    FallbackColumnType('dependency'),
-    FallbackColumnType('connect_boards'),
-    FallbackColumnType('mirror'),
-    FallbackColumnType('formula'),
-    FallbackColumnType('time_tracking'),
-    FallbackColumnType('progress'),
   ];
 
   static final Map<String, ColumnTypeDefinition> _byId = {for (final d in all) d.id: d};
