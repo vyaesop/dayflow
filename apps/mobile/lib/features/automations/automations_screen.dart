@@ -60,7 +60,10 @@ class AutomationsScreen extends ConsumerWidget {
     }
     final board = ref.watch(boardControllerProvider(boardId));
     return board.when(
-      loading: () => Scaffold(appBar: AppBar(title: Text(l10n.autoTitle)), body: const Center(child: CircularProgressIndicator())),
+      loading: () => Scaffold(
+        appBar: AppBar(title: Text(l10n.autoTitle)),
+        body: const Center(child: CircularProgressIndicator()),
+      ),
       error: (e, _) => Scaffold(
         appBar: AppBar(title: Text(l10n.autoTitle)),
         body: _EmptyState(icon: Icons.error_outline_rounded, title: l10n.autoLoadFailed, body: context.apiErrorText(e)),
@@ -102,21 +105,23 @@ class _AutomationsCenterState extends ConsumerState<AutomationsCenter> {
       setState(() => _panel = panel);
       return;
     }
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (pageContext) => Scaffold(
-        appBar: AppBar(title: Text(_panelTitle(panel))),
-        body: DfMaxWidth(child: _panelBody(panel, close: () => Navigator.of(pageContext).pop())),
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (pageContext) => Scaffold(
+          appBar: AppBar(title: Text(_panelTitle(panel))),
+          body: DfMaxWidth(child: _panelBody(panel, close: () => Navigator.of(pageContext).pop())),
+        ),
       ),
-    ));
+    );
   }
 
   void _closePanel() => setState(() => _panel = null);
 
   String? get _panelRuleId => switch (_panel) {
-        _BuilderPanel(:final rule) => rule?.id,
-        _RunsPanel(:final rule) => rule.id,
-        _ => null,
-      };
+    _BuilderPanel(:final rule) => rule?.id,
+    _RunsPanel(:final rule) => rule.id,
+    _ => null,
+  };
 
   String _panelTitle(_Panel panel) {
     final l10n = context.l10n;
@@ -136,21 +141,21 @@ class _AutomationsCenterState extends ConsumerState<AutomationsCenter> {
 
     return switch (panel) {
       _BuilderPanel(:final rule) => AutomationBuilder(
-          key: ValueKey('builder-${rule?.id ?? 'new'}'),
-          board: board,
-          members: _members,
-          rule: rule,
-          onSaved: saved,
-          onCancel: close,
-        ),
+        key: ValueKey('builder-${rule?.id ?? 'new'}'),
+        board: board,
+        members: _members,
+        rule: rule,
+        onSaved: saved,
+        onCancel: close,
+      ),
       _RecipePanel(:final recipe) => RecipeForm(
-          key: ValueKey('recipe-${recipe.key}'),
-          recipe: recipe,
-          board: board,
-          members: _members,
-          onCreated: saved,
-          onCancel: close,
-        ),
+        key: ValueKey('recipe-${recipe.key}'),
+        recipe: recipe,
+        board: board,
+        members: _members,
+        onCreated: saved,
+        onCancel: close,
+      ),
       _RunsPanel(:final rule) => RunLogList(key: ValueKey('runs-${rule.id}'), board: board, ruleId: rule.id),
     };
   }
@@ -191,11 +196,11 @@ class _AutomationsCenterState extends ConsumerState<AutomationsCenter> {
   }
 
   Future<void> _test(AutomationRule rule) => showDryRunSheet(
-        context,
-        board: board,
-        names: _names,
-        run: (itemId) => ref.read(automationRepositoryProvider).testSaved(rule.id, itemId),
-      );
+    context,
+    board: board,
+    names: _names,
+    run: (itemId) => ref.read(automationRepositoryProvider).testSaved(rule.id, itemId),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -204,33 +209,44 @@ class _AutomationsCenterState extends ConsumerState<AutomationsCenter> {
     final panel = _panel;
     final tabs = DefaultTabController(
       length: 3,
-      child: Column(children: [
-        TabBar(
-          isScrollable: !wide,
-          tabAlignment: wide ? TabAlignment.fill : TabAlignment.start,
-          tabs: [Tab(text: l10n.autoTabRules), Tab(text: l10n.autoTabRecipes), Tab(text: l10n.autoRunLog)],
-        ),
-        Expanded(
-          child: TabBarView(children: [
-            _rulesTab(),
-            _recipesTab(),
-            RunLogList(
-              board: board,
-              ruleNames: {
-                for (final r in ref.watch(boardAutomationsProvider(board.id)).valueOrNull ?? const <AutomationRule>[])
-                  r.id: context.ruleText(r, _names),
-              },
+      child: Column(
+        children: [
+          TabBar(
+            isScrollable: !wide,
+            tabAlignment: wide ? TabAlignment.fill : TabAlignment.start,
+            tabs: [
+              Tab(text: l10n.autoTabRules),
+              Tab(text: l10n.autoTabRecipes),
+              Tab(text: l10n.autoRunLog),
+            ],
+          ),
+          Expanded(
+            child: TabBarView(
+              children: [
+                _rulesTab(),
+                _recipesTab(),
+                RunLogList(
+                  board: board,
+                  ruleNames: {
+                    for (final r in ref.watch(boardAutomationsProvider(board.id)).valueOrNull ?? const <AutomationRule>[])
+                      r.id: context.ruleText(r, _names),
+                  },
+                ),
+              ],
             ),
-          ]),
-        ),
-      ]),
+          ),
+        ],
+      ),
     );
     return Scaffold(
       appBar: AppBar(
-        title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(l10n.autoTitle),
-          Text(board.name, style: Theme.of(context).textTheme.labelSmall),
-        ]),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.autoTitle),
+            Text(board.name, style: Theme.of(context).textTheme.labelSmall),
+          ],
+        ),
         actions: [
           if (board.canEdit)
             Padding(
@@ -249,16 +265,25 @@ class _AutomationsCenterState extends ConsumerState<AutomationsCenter> {
               panelWidth: 480,
               panel: panel == null
                   ? null
-                  : Column(key: ValueKey(panel), children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(DfSpacing.md, DfSpacing.sm, DfSpacing.xs, 0),
-                        child: Row(children: [
-                          Expanded(child: Text(_panelTitle(panel), style: Theme.of(context).textTheme.titleMedium)),
-                          IconButton(icon: const Icon(Icons.close_rounded), tooltip: l10n.commonClose, onPressed: _closePanel),
-                        ]),
+                  // Own Material: list tiles in the panel paint their ink on it.
+                  : Material(
+                      key: ValueKey(panel),
+                      type: MaterialType.transparency,
+                      child: Column(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(DfSpacing.md, DfSpacing.sm, DfSpacing.xs, 0),
+                            child: Row(
+                              children: [
+                                Expanded(child: Text(_panelTitle(panel), style: Theme.of(context).textTheme.titleMedium)),
+                                IconButton(icon: const Icon(Icons.close_rounded), tooltip: l10n.commonClose, onPressed: _closePanel),
+                              ],
+                            ),
+                          ),
+                          Expanded(child: _panelBody(panel, close: _closePanel)),
+                        ],
                       ),
-                      Expanded(child: _panelBody(panel, close: _closePanel)),
-                    ]),
+                    ),
               child: tabs,
             )
           : tabs,
@@ -281,25 +306,37 @@ class _AutomationsCenterState extends ConsumerState<AutomationsCenter> {
       data: (list) => RefreshIndicator(
         onRefresh: () => ref.refresh(boardAutomationsProvider(board.id).future),
         child: list.isEmpty
-            ? ListView(children: [
-                _EmptyState(
-                  icon: Icons.bolt_rounded,
-                  title: l10n.autoEmptyTitle,
-                  body: l10n.autoEmptyBody(context.term.board.one),
-                  action: board.canEdit
-                      ? Wrap(spacing: DfSpacing.xs, runSpacing: DfSpacing.xs, alignment: WrapAlignment.center, children: [
-                          Builder(
-                            builder: (tabContext) => DfButton(
-                              label: l10n.autoBrowseRecipes,
-                              expand: false,
-                              onPressed: () => DefaultTabController.of(tabContext).animateTo(1),
-                            ),
-                          ),
-                          DfButton(label: l10n.autoNew, expand: false, variant: DfButtonVariant.tonal, onPressed: () => _open(const _BuilderPanel(null))),
-                        ])
-                      : null,
-                ),
-              ])
+            ? ListView(
+                children: [
+                  _EmptyState(
+                    icon: Icons.bolt_rounded,
+                    title: l10n.autoEmptyTitle,
+                    body: l10n.autoEmptyBody(context.term.board.one),
+                    action: board.canEdit
+                        ? Wrap(
+                            spacing: DfSpacing.xs,
+                            runSpacing: DfSpacing.xs,
+                            alignment: WrapAlignment.center,
+                            children: [
+                              Builder(
+                                builder: (tabContext) => DfButton(
+                                  label: l10n.autoBrowseRecipes,
+                                  expand: false,
+                                  onPressed: () => DefaultTabController.of(tabContext).animateTo(1),
+                                ),
+                              ),
+                              DfButton(
+                                label: l10n.autoNew,
+                                expand: false,
+                                variant: DfButtonVariant.tonal,
+                                onPressed: () => _open(const _BuilderPanel(null)),
+                              ),
+                            ],
+                          )
+                        : null,
+                  ),
+                ],
+              )
             : DfMaxWidth(
                 child: ListView.separated(
                   padding: const EdgeInsets.all(DfSpacing.md),
@@ -337,53 +374,60 @@ class _AutomationsCenterState extends ConsumerState<AutomationsCenter> {
           if (_query.isEmpty) return true;
           return recipeTemplate(l10n, context.term, r).toLowerCase().contains(_query.toLowerCase());
         }).toList();
-        return CustomScrollView(slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(DfSpacing.md, DfSpacing.md, DfSpacing.md, 0),
-            sliver: SliverToBoxAdapter(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                TextField(
-                  decoration: InputDecoration(prefixIcon: const Icon(Icons.search_rounded), hintText: l10n.recipeSearch, isDense: true),
-                  onChanged: (v) => setState(() => _query = v.trim()),
-                ),
-                const SizedBox(height: DfSpacing.xs),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(children: [
-                    for (final c in ['', ...categories])
-                      Padding(
-                        padding: const EdgeInsets.only(right: DfSpacing.xs),
-                        child: ChoiceChip(
-                          label: Text(c.isEmpty ? l10n.autoCatAll : categoryLabel(l10n, c)),
-                          selected: _category == c,
-                          onSelected: (_) => setState(() => _category = c),
-                        ),
+        return CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(DfSpacing.md, DfSpacing.md, DfSpacing.md, 0),
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TextField(
+                      decoration: InputDecoration(prefixIcon: const Icon(Icons.search_rounded), hintText: l10n.recipeSearch, isDense: true),
+                      onChanged: (v) => setState(() => _query = v.trim()),
+                    ),
+                    const SizedBox(height: DfSpacing.xs),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          for (final c in ['', ...categories])
+                            Padding(
+                              padding: const EdgeInsets.only(right: DfSpacing.xs),
+                              child: ChoiceChip(
+                                label: Text(c.isEmpty ? l10n.autoCatAll : categoryLabel(l10n, c)),
+                                selected: _category == c,
+                                onSelected: (_) => setState(() => _category = c),
+                              ),
+                            ),
+                        ],
                       ),
-                  ]),
+                    ),
+                  ],
                 ),
-              ]),
-            ),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.all(DfSpacing.md),
-            sliver: SliverGrid(
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 420,
-                mainAxisExtent: 132,
-                crossAxisSpacing: DfSpacing.sm,
-                mainAxisSpacing: DfSpacing.sm,
-              ),
-              delegate: SliverChildBuilderDelegate(
-                (context, i) => RecipeCard(
-                  key: ValueKey('recipe-card-${shown[i].key}'),
-                  recipe: shown[i],
-                  onTap: board.canEdit ? () => _open(_RecipePanel(shown[i])) : () {},
-                ),
-                childCount: shown.length,
               ),
             ),
-          ),
-        ]);
+            SliverPadding(
+              padding: const EdgeInsets.all(DfSpacing.md),
+              sliver: SliverGrid(
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 420,
+                  mainAxisExtent: 132,
+                  crossAxisSpacing: DfSpacing.sm,
+                  mainAxisSpacing: DfSpacing.sm,
+                ),
+                delegate: SliverChildBuilderDelegate(
+                  (context, i) => RecipeCard(
+                    key: ValueKey('recipe-card-${shown[i].key}'),
+                    recipe: shown[i],
+                    onTap: board.canEdit ? () => _open(_RecipePanel(shown[i])) : () {},
+                  ),
+                  childCount: shown.length,
+                ),
+              ),
+            ),
+          ],
+        );
       },
     );
   }
@@ -437,65 +481,73 @@ class _RuleTile extends StatelessWidget {
             borderRadius: BorderRadius.circular(DfRadius.md),
             border: Border.all(color: selected ? DfColors.primary : (isDark ? DfColors.borderDark : DfColors.border)),
           ),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Icon(Icons.bolt_rounded, color: rule.enabled ? DfColors.primary : DfColors.textTertiary),
-              ),
-              const SizedBox(width: DfSpacing.xs),
-              Expanded(
-                child: Text(
-                  sentence,
-                  style: text.bodyLarge?.copyWith(color: rule.enabled ? null : DfColors.textSecondary),
-                ),
-              ),
-              Switch(
-                key: ValueKey('toggle-${rule.id}'),
-                value: rule.enabled,
-                onChanged: canEdit ? onToggle : null,
-              ),
-              PopupMenuButton<String>(
-                tooltip: l10n.commonMore,
-                onSelected: (v) => switch (v) {
-                  'edit' => onEdit(),
-                  'test' => onTest(),
-                  'runs' => onRuns(),
-                  'delete' => onDelete(),
-                  _ => null,
-                },
-                itemBuilder: (_) => [
-                  if (canEdit) PopupMenuItem(value: 'edit', child: Text(l10n.commonEdit)),
-                  PopupMenuItem(value: 'test', child: Text(l10n.autoTest)),
-                  PopupMenuItem(value: 'runs', child: Text(l10n.autoRunLog)),
-                  if (canEdit) PopupMenuItem(value: 'delete', child: Text(l10n.commonDelete, style: const TextStyle(color: DfColors.danger))),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Icon(Icons.bolt_rounded, color: rule.enabled ? DfColors.primary : DfColors.textTertiary),
+                  ),
+                  const SizedBox(width: DfSpacing.xs),
+                  Expanded(
+                    child: Text(sentence, style: text.bodyLarge?.copyWith(color: rule.enabled ? null : DfColors.textSecondary)),
+                  ),
+                  Switch(key: ValueKey('toggle-${rule.id}'), value: rule.enabled, onChanged: canEdit ? onToggle : null),
+                  PopupMenuButton<String>(
+                    tooltip: l10n.commonMore,
+                    onSelected: (v) => switch (v) {
+                      'edit' => onEdit(),
+                      'test' => onTest(),
+                      'runs' => onRuns(),
+                      'delete' => onDelete(),
+                      _ => null,
+                    },
+                    itemBuilder: (_) => [
+                      if (canEdit) PopupMenuItem(value: 'edit', child: Text(l10n.commonEdit)),
+                      PopupMenuItem(value: 'test', child: Text(l10n.autoTest)),
+                      PopupMenuItem(value: 'runs', child: Text(l10n.autoRunLog)),
+                      if (canEdit)
+                        PopupMenuItem(
+                          value: 'delete',
+                          child: Text(l10n.commonDelete, style: const TextStyle(color: DfColors.danger)),
+                        ),
+                    ],
+                  ),
                 ],
               ),
-            ]),
-            Padding(
-              padding: const EdgeInsets.only(left: 32),
-              child: Row(children: [
-                if (status != null) ...[Icon(status.icon, size: 14, color: status.color), const SizedBox(width: 4)],
-                Expanded(child: Text(meta.join(' · '), style: text.bodySmall)),
-              ]),
-            ),
-            if (rule.disabledReason != null)
               Padding(
-                padding: const EdgeInsets.only(left: 32, top: DfSpacing.xxs),
-                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Icon(Icons.warning_amber_rounded, size: 16, color: DfColors.statusAmber),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(
-                      rule.disabledReason == 'creator_lost_access'
-                          ? l10n.autoDisabledCreator
-                          : l10n.autoDisabledInvalid(rule.disabledMessage ?? ''),
-                      style: text.bodySmall,
-                    ),
-                  ),
-                ]),
+                padding: const EdgeInsets.only(left: 32),
+                child: Row(
+                  children: [
+                    if (status != null) ...[Icon(status.icon, size: 14, color: status.color), const SizedBox(width: 4)],
+                    Expanded(child: Text(meta.join(' · '), style: text.bodySmall)),
+                  ],
+                ),
               ),
-          ]),
+              if (rule.disabledReason != null)
+                Padding(
+                  padding: const EdgeInsets.only(left: 32, top: DfSpacing.xxs),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.warning_amber_rounded, size: 16, color: DfColors.statusAmber),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          rule.disabledReason == 'creator_lost_access'
+                              ? l10n.autoDisabledCreator
+                              : l10n.autoDisabledInvalid(rule.disabledMessage ?? ''),
+                          style: text.bodySmall,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -516,14 +568,21 @@ class _EmptyState extends StatelessWidget {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(DfSpacing.xl),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          CircleAvatar(radius: 28, backgroundColor: DfColors.primarySubtle, child: Icon(icon, color: DfColors.primary, size: 28)),
-          const SizedBox(height: DfSpacing.md),
-          Text(title, style: text.titleMedium, textAlign: TextAlign.center),
-          const SizedBox(height: DfSpacing.xxs),
-          Text(body, style: text.bodySmall, textAlign: TextAlign.center),
-          if (action != null) ...[const SizedBox(height: DfSpacing.md), action!],
-        ]),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircleAvatar(
+              radius: 28,
+              backgroundColor: DfColors.primarySubtle,
+              child: Icon(icon, color: DfColors.primary, size: 28),
+            ),
+            const SizedBox(height: DfSpacing.md),
+            Text(title, style: text.titleMedium, textAlign: TextAlign.center),
+            const SizedBox(height: DfSpacing.xxs),
+            Text(body, style: text.bodySmall, textAlign: TextAlign.center),
+            if (action != null) ...[const SizedBox(height: DfSpacing.md), action!],
+          ],
+        ),
       ),
     );
   }
