@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/api/api_client.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/models/models.dart';
+import '../../core/offline/offline_providers.dart';
 import '../../core/theme/motion.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
@@ -22,6 +23,7 @@ class NotificationFeed {
 }
 
 final notificationsProvider = FutureProvider.autoDispose<NotificationFeed>((ref) async {
+  refreshWhenRevalidated(ref, '/notifications');
   final json = await ApiClient.instance.get('/notifications');
   return NotificationFeed(
     items: (json['notifications'] as List<dynamic>? ?? const [])

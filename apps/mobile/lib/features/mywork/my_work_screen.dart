@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/models/models.dart';
+import '../../core/offline/offline_providers.dart';
 import '../../core/theme/motion.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
@@ -22,6 +23,7 @@ final myWorkHiddenBoardsProvider = StateProvider<Set<String>>((ref) => {});
 
 final myWorkProvider = FutureProvider.autoDispose<MyWork>((ref) async {
   final includeDone = ref.watch(myWorkShowDoneProvider);
+  refreshWhenRevalidated(ref, '/my-work');
   return MyWork.fromJson(
     await ApiClient.instance.get('/my-work', query: {'includeDone': '$includeDone'}),
   );

@@ -4452,4 +4452,119 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get budgetEmpty =>
       'Mark currency columns as Budget, Committed or Actual to see the roll-up.';
+
+  @override
+  String offlineBannerSince(String time) {
+    return 'Offline — showing saved data, last synced $time';
+  }
+
+  @override
+  String get offlineBanner => 'Offline — showing saved data';
+
+  @override
+  String syncPendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes waiting to sync',
+      one: '1 change waiting to sync',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncFailedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes couldn\'t be saved',
+      one: '1 change couldn\'t be saved',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncStatusSynced => 'All changes saved';
+
+  @override
+  String get syncStatusSyncing => 'Syncing…';
+
+  @override
+  String get syncStatusOffline => 'Offline';
+
+  @override
+  String get syncStatusReview => 'Review';
+
+  @override
+  String get pendingChangesTitle => 'Pending changes';
+
+  @override
+  String get pendingChangesEmpty => 'Everything is synced.';
+
+  @override
+  String get pendingChangesHint =>
+      'Changes made without a connection are kept on this device and sent in order when you are back online.';
+
+  @override
+  String get pendingChangesSyncNow => 'Sync now';
+
+  @override
+  String get pendingChangesRetry => 'Retry';
+
+  @override
+  String get pendingChangesKeepMine => 'Keep mine';
+
+  @override
+  String get pendingChangesDiscard => 'Discard';
+
+  @override
+  String get pendingChangesWaiting => 'Waiting to sync';
+
+  @override
+  String get pendingChangesSending => 'Sending…';
+
+  @override
+  String pendingChangesFailed(String reason) {
+    return 'Not saved: $reason';
+  }
+
+  @override
+  String get pendingChangesConflictHint =>
+      'Someone else changed this first. Keep mine overwrites their change; Discard shows theirs.';
+
+  @override
+  String get outboxKindCell => 'Cell edit';
+
+  @override
+  String outboxKindItemCreate(String item) {
+    return 'New $item';
+  }
+
+  @override
+  String get outboxKindItemRename => 'Rename';
+
+  @override
+  String get outboxKindItemMove => 'Move';
+
+  @override
+  String get outboxKindUpdate => 'Update';
+
+  @override
+  String get outboxKindApproval => 'Approval';
+
+  @override
+  String get outboxKindUpload => 'File upload';
+
+  @override
+  String get outboxKindOther => 'Change';
+
+  @override
+  String get offlineSavedToast =>
+      'Saved on this device — it will sync when you\'re back online';
+
+  @override
+  String get pendingSyncMarkPending => 'Waiting to sync';
+
+  @override
+  String get pendingSyncMarkFailed => 'Not saved — open Pending changes';
 }

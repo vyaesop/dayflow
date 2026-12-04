@@ -6,6 +6,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../api/api_client.dart';
 import '../auth/auth_controller.dart';
+import '../offline/offline_providers.dart';
 
 /// Modules an organisation can switch off (`features` in
 /// `GET /v1/account/settings`). The server refuses a disabled module with
@@ -217,6 +218,7 @@ final orgSettingsLoaderProvider = Provider<Future<OrgSettings> Function()>(
 final orgSettingsProvider = FutureProvider<OrgSettings?>((ref) async {
   final key = ref.watch(authControllerProvider.select((s) => s is SignedIn ? '${s.me.account.id}|${s.me.id}' : null));
   if (key == null) return null;
+  refreshWhenRevalidated(ref, '/account/settings');
   try {
     final settings = await ref.read(orgSettingsLoaderProvider)();
     _cacheBranding(settings.branding);

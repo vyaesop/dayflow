@@ -7180,6 +7180,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mark currency columns as Budget, Committed or Actual to see the roll-up.'**
   String get budgetEmpty;
+
+  /// No description provided for @offlineBannerSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline — showing saved data, last synced {time}'**
+  String offlineBannerSince(String time);
+
+  /// No description provided for @offlineBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline — showing saved data'**
+  String get offlineBanner;
+
+  /// No description provided for @syncPendingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change waiting to sync} other{{count} changes waiting to sync}}'**
+  String syncPendingCount(int count);
+
+  /// No description provided for @syncFailedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change couldn\'t be saved} other{{count} changes couldn\'t be saved}}'**
+  String syncFailedCount(int count);
+
+  /// No description provided for @syncStatusSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'All changes saved'**
+  String get syncStatusSynced;
+
+  /// No description provided for @syncStatusSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing…'**
+  String get syncStatusSyncing;
+
+  /// No description provided for @syncStatusOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get syncStatusOffline;
+
+  /// No description provided for @syncStatusReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get syncStatusReview;
+
+  /// No description provided for @pendingChangesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending changes'**
+  String get pendingChangesTitle;
+
+  /// No description provided for @pendingChangesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is synced.'**
+  String get pendingChangesEmpty;
+
+  /// No description provided for @pendingChangesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes made without a connection are kept on this device and sent in order when you are back online.'**
+  String get pendingChangesHint;
+
+  /// No description provided for @pendingChangesSyncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get pendingChangesSyncNow;
+
+  /// No description provided for @pendingChangesRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get pendingChangesRetry;
+
+  /// No description provided for @pendingChangesKeepMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep mine'**
+  String get pendingChangesKeepMine;
+
+  /// No description provided for @pendingChangesDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get pendingChangesDiscard;
+
+  /// No description provided for @pendingChangesWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to sync'**
+  String get pendingChangesWaiting;
+
+  /// No description provided for @pendingChangesSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get pendingChangesSending;
+
+  /// No description provided for @pendingChangesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved: {reason}'**
+  String pendingChangesFailed(String reason);
+
+  /// No description provided for @pendingChangesConflictHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone else changed this first. Keep mine overwrites their change; Discard shows theirs.'**
+  String get pendingChangesConflictHint;
+
+  /// No description provided for @outboxKindCell.
+  ///
+  /// In en, this message translates to:
+  /// **'Cell edit'**
+  String get outboxKindCell;
+
+  /// No description provided for @outboxKindItemCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'New {item}'**
+  String outboxKindItemCreate(String item);
+
+  /// No description provided for @outboxKindItemRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get outboxKindItemRename;
+
+  /// No description provided for @outboxKindItemMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get outboxKindItemMove;
+
+  /// No description provided for @outboxKindUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get outboxKindUpdate;
+
+  /// No description provided for @outboxKindApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Approval'**
+  String get outboxKindApproval;
+
+  /// No description provided for @outboxKindUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'File upload'**
+  String get outboxKindUpload;
+
+  /// No description provided for @outboxKindOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get outboxKindOther;
+
+  /// No description provided for @offlineSavedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this device — it will sync when you\'re back online'**
+  String get offlineSavedToast;
+
+  /// No description provided for @pendingSyncMarkPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to sync'**
+  String get pendingSyncMarkPending;
+
+  /// No description provided for @pendingSyncMarkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved — open Pending changes'**
+  String get pendingSyncMarkFailed;
 }
 
 class _AppLocalizationsDelegate
