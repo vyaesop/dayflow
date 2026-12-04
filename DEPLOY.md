@@ -379,3 +379,11 @@ survive the loss of the Neon project, and move data between providers.
 | `APP_VERSION` | — | Optional release name attached to Sentry events |
 | `SHUTDOWN_DRAIN_DELAY_MS` | `0` | Readiness-fail period before closing the listener |
 | `SHUTDOWN_TIMEOUT_MS` | `15000` | Hard deadline for graceful shutdown |
+
+## Web app (PWA)
+
+Build the client with `flutter build web --release --dart-define=API_BASE_URL=…`
+then `node tool/pwa_postbuild.mjs` (in `apps/mobile`), and deploy `build/web`.
+Serve `index.html` and `sw.js` with `Cache-Control: no-cache` so a deploy is
+noticed (the app then offers "A new version is available — Reload"); other
+files may be cached. See `docs/architecture/offline.md`.

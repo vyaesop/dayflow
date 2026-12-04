@@ -1,8 +1,13 @@
 import '../../core/api/api_client.dart';
 import '../../core/models/models.dart';
+import '../../core/offline/outbox.dart';
 import 'board_paging.dart';
 
 /// Every board mutation the client can perform.
+///
+/// The writes a field worker makes offline — item create, rename, move and
+/// cell writes — go through the [Outbox]: sent at once when possible, queued
+/// (with an idempotency key) otherwise. See docs/architecture/offline.md.
 class BoardRepository {
   BoardRepository(this._api);
 
@@ -25,7 +30,7 @@ class BoardRepository {
     String? cursor,
     int limit = boardPageSize,
   }) async =>
-      BoardItemsPage.fromJson(await _api.post('/boards/$boardId/items/query', body: {
+      BoardItemsPage.fromJson(await _api.post('/boards/$boardId/items/query', cacheRead: true, body: {
         ...query,
         'groupId': ?groupId,
         'cursor': ?cursor,
@@ -176,19 +181,33 @@ class BoardRepository {
 
   // -------------------------------------------------------------------- items
 
+  /// Creates an item. Offline it is queued under [tempId] (generated when
+  /// omitted) and [QueuedOfflineException] carries that id.
   Future<BoardItem> createItem({
     required String boardId,
     required String groupId,
     required String name,
     String? afterItemId,
     bool atTop = false,
+    String? tempId,
   }) async {
-    final json = await _api.post('/boards/$boardId/items', body: {
-      'groupId': groupId,
-      'name': name,
-      // Omitted entirely means "append"; explicit null means "put it first".
-      if (atTop || afterItemId != null) 'afterItemId': afterItemId,
-    });
+    final localId = tempId ?? Outbox.newTempId();
+    final json = await Outbox.instance.submit(
+      kind: OutboxKind.itemCreate,
+      method: 'POST',
+      path: '/boards/$boardId/items',
+      body: {
+        'groupId': groupId,
+        'name': name,
+        // Omitted entirely means "append"; explicit null means "put it first".
+        if (atTop || afterItemId != null) 'afterItemId': afterItemId,
+      },
+      boardId: boardId,
+      itemId: localId,
+      tempId: localId,
+      label: name,
+    );
+    if (json == null) throw QueuedOfflineException(tempId: localId);
     return BoardItem.fromJson(json);
   }
 
@@ -198,12 +217,25 @@ class BoardRepository {
   /// Renames an item; with [expectedVersion] the server answers 409 if someone
   /// changed it since. Returns the item's new version.
   Future<int?> renameItem(String itemId, String name, {int? expectedVersion}) async {
-    final json = await _api.patch('/items/$itemId', body: {'name': name, 'expectedVersion': ?expectedVersion});
-    return (json['version'] as num?)?.toInt();
+    final json = await Outbox.instance.submit(
+      kind: OutboxKind.itemRename,
+      method: 'PATCH',
+      path: '/items/$itemId',
+      body: {'name': name, 'expectedVersion': ?expectedVersion},
+      itemId: itemId,
+      label: name,
+    );
+    // null: queued offline — the optimistic name stays.
+    return (json?['version'] as num?)?.toInt();
   }
 
-  Future<void> moveItem({required String itemId, String? groupId, String? afterItemId}) =>
-      _api.post('/items/$itemId/move', body: {'groupId': ?groupId, 'afterItemId': afterItemId});
+  Future<void> moveItem({required String itemId, String? groupId, String? afterItemId}) => Outbox.instance.submit(
+        kind: OutboxKind.itemMove,
+        method: 'POST',
+        path: '/items/$itemId/move',
+        body: {'groupId': ?groupId, 'afterItemId': afterItemId},
+        itemId: itemId,
+      );
 
   Future<BoardItem> duplicateItem(String itemId) async =>
       BoardItem.fromJson(await _api.post('/items/$itemId/duplicate'));
@@ -234,10 +266,15 @@ class BoardRepository {
     required Map<String, dynamic>? value,
     int? expectedVersion,
   }) async {
-    final json = await _api.put(
-      '/items/$itemId/columns/$columnId',
+    final json = await Outbox.instance.submit(
+      kind: OutboxKind.cell,
+      method: 'PUT',
+      path: '/items/$itemId/columns/$columnId',
       body: {'value': value, 'expectedVersion': ?expectedVersion},
+      itemId: itemId,
     );
+    // Queued offline: keep the value as written, no new version yet.
+    if (json == null) return (value: value, version: null);
     return (value: json['value'] as Map<String, dynamic>?, version: (json['version'] as num?)?.toInt());
   }
 

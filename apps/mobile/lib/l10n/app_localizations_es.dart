@@ -7924,4 +7924,119 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get admTypeRating => 'Valoración';
+
+  @override
+  String offlineBannerSince(String time) {
+    return 'Sin conexión: mostrando datos guardados, última sincronización $time';
+  }
+
+  @override
+  String get offlineBanner => 'Sin conexión: mostrando datos guardados';
+
+  @override
+  String syncPendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cambios pendientes de sincronizar',
+      one: '1 cambio pendiente de sincronizar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncFailedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cambios no se pudieron guardar',
+      one: '1 cambio no se pudo guardar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncStatusSynced => 'Todos los cambios guardados';
+
+  @override
+  String get syncStatusSyncing => 'Sincronizando…';
+
+  @override
+  String get syncStatusOffline => 'Sin conexión';
+
+  @override
+  String get syncStatusReview => 'Revisar';
+
+  @override
+  String get pendingChangesTitle => 'Cambios pendientes';
+
+  @override
+  String get pendingChangesEmpty => 'Todo está sincronizado.';
+
+  @override
+  String get pendingChangesHint =>
+      'Los cambios hechos sin conexión se guardan en este dispositivo y se envían en orden cuando vuelvas a estar en línea.';
+
+  @override
+  String get pendingChangesSyncNow => 'Sincronizar ahora';
+
+  @override
+  String get pendingChangesRetry => 'Reintentar';
+
+  @override
+  String get pendingChangesKeepMine => 'Conservar el mío';
+
+  @override
+  String get pendingChangesDiscard => 'Descartar';
+
+  @override
+  String get pendingChangesWaiting => 'Pendiente de sincronizar';
+
+  @override
+  String get pendingChangesSending => 'Enviando…';
+
+  @override
+  String pendingChangesFailed(String reason) {
+    return 'No guardado: $reason';
+  }
+
+  @override
+  String get pendingChangesConflictHint =>
+      'Otra persona lo cambió antes. «Conservar el mío» sobrescribe su cambio; «Descartar» muestra el suyo.';
+
+  @override
+  String get outboxKindCell => 'Edición de celda';
+
+  @override
+  String outboxKindItemCreate(String item) {
+    return 'Nuevo $item';
+  }
+
+  @override
+  String get outboxKindItemRename => 'Cambio de nombre';
+
+  @override
+  String get outboxKindItemMove => 'Movimiento';
+
+  @override
+  String get outboxKindUpdate => 'Actualización';
+
+  @override
+  String get outboxKindApproval => 'Aprobación';
+
+  @override
+  String get outboxKindUpload => 'Subida de archivo';
+
+  @override
+  String get outboxKindOther => 'Cambio';
+
+  @override
+  String get offlineSavedToast =>
+      'Guardado en este dispositivo: se sincronizará cuando vuelvas a estar en línea';
+
+  @override
+  String get pendingSyncMarkPending => 'Pendiente de sincronizar';
+
+  @override
+  String get pendingSyncMarkFailed => 'No guardado: abre Cambios pendientes';
 }

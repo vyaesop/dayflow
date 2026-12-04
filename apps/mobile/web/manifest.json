@@ -1,23 +1,28 @@
 {
-    "name": "dayflow",
-    "short_name": "dayflow",
+    "name": "Dayflow",
+    "short_name": "Dayflow",
+    "id": "/",
     "start_url": ".",
+    "scope": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#F7F8FA",
+    "theme_color": "#5B5BD6",
+    "description": "Boards, items and approvals for your team — works offline.",
+    "orientation": "any",
+    "categories": ["productivity", "business"],
     "prefer_related_applications": false,
     "icons": [
         {
             "src": "icons/Icon-192.png",
             "sizes": "192x192",
-            "type": "image/png"
+            "type": "image/png",
+            "purpose": "any"
         },
         {
             "src": "icons/Icon-512.png",
             "sizes": "512x512",
-            "type": "image/png"
+            "type": "image/png",
+            "purpose": "any"
         },
         {
             "src": "icons/Icon-maskable-192.png",

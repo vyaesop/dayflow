@@ -35,7 +35,10 @@ android {
         applicationId = "app.dayflow.dayflow"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        // API 24 (Android 7.0): covers the low-end and second-hand devices common in
+        // Ethiopia while keeping TLS 1.2+ and a modern network stack; see
+        // docs/architecture/offline.md#android.
+        minSdk = 24
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName

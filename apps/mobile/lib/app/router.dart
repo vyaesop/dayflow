@@ -15,7 +15,7 @@ import '../features/activity/board_activity_screen.dart';
 import '../features/admin/admin_console_screen.dart';
 import '../features/agile/agile_screen.dart';
 import '../features/agile/agile_setup_screen.dart';
-import '../features/archive/archive_screen.dart';
+import '../features/archive/archive_screen.dart' deferred as archive;
 import '../features/board/board_discussion_screen.dart';
 import '../features/board/board_screen.dart';
 import '../features/board/calendar_screen.dart';
@@ -35,13 +35,14 @@ import '../features/onboarding/done_screen.dart';
 import '../features/onboarding/notifications_screen.dart';
 import '../features/onboarding/onboarding_wizard_screen.dart';
 import '../features/search/search_screen.dart';
-import '../features/settings/org_settings_screen.dart';
-import '../features/settings/solution_packs_screen.dart';
+import '../features/settings/org_settings_screen.dart' deferred as org_settings;
+import '../features/settings/solution_packs_screen.dart' deferred as packs;
 import '../features/settings/settings_screen.dart';
 import '../features/shell/app_shell.dart';
 import '../features/shell/home_shell.dart';
-import '../features/support/support_screen.dart';
+import '../features/support/support_screen.dart' deferred as support;
 import '../features/splash/splash_screen.dart';
+import 'deferred_page.dart';
 import '../features/welcome/welcome_screen.dart';
 
 final _rootKey = GlobalKey<NavigatorState>();
@@ -181,14 +182,18 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/archive',
-            builder: (context, state) => ArchiveScreen(
-              boardId: state.uri.queryParameters['boardId'],
-              initialTab: int.tryParse(state.uri.queryParameters['tab'] ?? '0') ?? 0,
+            // Rarely used screens are deferred (smaller first load on the web).
+            builder: (context, state) => DeferredPage(
+              load: archive.loadLibrary,
+              builder: () => archive.ArchiveScreen(
+                boardId: state.uri.queryParameters['boardId'],
+                initialTab: int.tryParse(state.uri.queryParameters['tab'] ?? '0') ?? 0,
+              ),
             ),
           ),
           GoRoute(
             path: '/support',
-            builder: (context, state) => const SupportScreen(),
+            builder: (context, state) => DeferredPage(load: support.loadLibrary, builder: () => support.SupportScreen()),
           ),
           GoRoute(
             path: '/feed',
@@ -220,7 +225,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/settings/organisation',
-            builder: (context, state) => const OrgSettingsScreen(),
+            builder: (context, state) =>
+                DeferredPage(load: org_settings.loadLibrary, builder: () => org_settings.OrgSettingsScreen()),
           ),
           GoRoute(
             path: '/settings/security',
@@ -236,7 +242,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '/settings/packs',
-            builder: (context, state) => const SolutionPacksScreen(),
+            builder: (context, state) => DeferredPage(load: packs.loadLibrary, builder: () => packs.SolutionPacksScreen()),
           ),
 
           StatefulShellRoute.indexedStack(

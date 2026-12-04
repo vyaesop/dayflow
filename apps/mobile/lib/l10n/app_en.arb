@@ -6225,5 +6225,70 @@
   "admTypePhone": "Phone",
   "admTypeLink": "Link",
   "admTypeLocation": "Location",
-  "admTypeRating": "Rating"
+  "admTypeRating": "Rating",
+  "offlineBannerSince": "Offline — showing saved data, last synced {time}",
+  "@offlineBannerSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineBanner": "Offline — showing saved data",
+  "syncPendingCount": "{count, plural, =1{1 change waiting to sync} other{{count} changes waiting to sync}}",
+  "@syncPendingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncFailedCount": "{count, plural, =1{1 change couldn't be saved} other{{count} changes couldn't be saved}}",
+  "@syncFailedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncStatusSynced": "All changes saved",
+  "syncStatusSyncing": "Syncing…",
+  "syncStatusOffline": "Offline",
+  "syncStatusReview": "Review",
+  "pendingChangesTitle": "Pending changes",
+  "pendingChangesEmpty": "Everything is synced.",
+  "pendingChangesHint": "Changes made without a connection are kept on this device and sent in order when you are back online.",
+  "pendingChangesSyncNow": "Sync now",
+  "pendingChangesRetry": "Retry",
+  "pendingChangesKeepMine": "Keep mine",
+  "pendingChangesDiscard": "Discard",
+  "pendingChangesWaiting": "Waiting to sync",
+  "pendingChangesSending": "Sending…",
+  "pendingChangesFailed": "Not saved: {reason}",
+  "@pendingChangesFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "pendingChangesConflictHint": "Someone else changed this first. Keep mine overwrites their change; Discard shows theirs.",
+  "outboxKindCell": "Cell edit",
+  "outboxKindItemCreate": "New {item}",
+  "@outboxKindItemCreate": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "outboxKindItemRename": "Rename",
+  "outboxKindItemMove": "Move",
+  "outboxKindUpdate": "Update",
+  "outboxKindApproval": "Approval",
+  "outboxKindUpload": "File upload",
+  "outboxKindOther": "Change",
+  "offlineSavedToast": "Saved on this device — it will sync when you're back online",
+  "pendingSyncMarkPending": "Waiting to sync",
+  "pendingSyncMarkFailed": "Not saved — open Pending changes"
 }

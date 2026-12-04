@@ -7562,4 +7562,115 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get admTypeRating => '评分';
+
+  @override
+  String offlineBannerSince(String time) {
+    return '离线 — 显示已保存的数据，上次同步 $time';
+  }
+
+  @override
+  String get offlineBanner => '离线 — 显示已保存的数据';
+
+  @override
+  String syncPendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 项更改等待同步',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncFailedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 项更改未能保存',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncStatusSynced => '所有更改已保存';
+
+  @override
+  String get syncStatusSyncing => '正在同步…';
+
+  @override
+  String get syncStatusOffline => '离线';
+
+  @override
+  String get syncStatusReview => '查看';
+
+  @override
+  String get pendingChangesTitle => '待同步的更改';
+
+  @override
+  String get pendingChangesEmpty => '全部已同步。';
+
+  @override
+  String get pendingChangesHint => '无网络时所做的更改保存在本设备上，恢复联网后按顺序发送。';
+
+  @override
+  String get pendingChangesSyncNow => '立即同步';
+
+  @override
+  String get pendingChangesRetry => '重试';
+
+  @override
+  String get pendingChangesKeepMine => '保留我的';
+
+  @override
+  String get pendingChangesDiscard => '放弃';
+
+  @override
+  String get pendingChangesWaiting => '等待同步';
+
+  @override
+  String get pendingChangesSending => '正在发送…';
+
+  @override
+  String pendingChangesFailed(String reason) {
+    return '未保存：$reason';
+  }
+
+  @override
+  String get pendingChangesConflictHint =>
+      '其他人先修改了此内容。“保留我的”会覆盖他们的更改；“放弃”则显示他们的版本。';
+
+  @override
+  String get outboxKindCell => '单元格编辑';
+
+  @override
+  String outboxKindItemCreate(String item) {
+    return '新$item';
+  }
+
+  @override
+  String get outboxKindItemRename => '重命名';
+
+  @override
+  String get outboxKindItemMove => '移动';
+
+  @override
+  String get outboxKindUpdate => '动态';
+
+  @override
+  String get outboxKindApproval => '审批';
+
+  @override
+  String get outboxKindUpload => '文件上传';
+
+  @override
+  String get outboxKindOther => '更改';
+
+  @override
+  String get offlineSavedToast => '已保存在本设备上 — 恢复联网后将自动同步';
+
+  @override
+  String get pendingSyncMarkPending => '等待同步';
+
+  @override
+  String get pendingSyncMarkFailed => '未保存 — 打开待同步的更改';
 }

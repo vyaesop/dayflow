@@ -127,6 +127,13 @@
       "when": 1794763422290,
       "tag": "0017_approval_currency",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1795616741049,
+      "tag": "0018_idempotency_keys",
+      "breakpoints": true
     }
   ]
 }

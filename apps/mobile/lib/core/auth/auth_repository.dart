@@ -1,4 +1,6 @@
 import '../api/api_client.dart';
+import '../api/api_exception.dart';
+import '../offline/offline_session.dart';
 import '../models/models.dart';
 import 'token_store.dart';
 
@@ -132,6 +134,19 @@ class AuthRepository {
     try {
       final json = await _api.post('/auth/refresh', body: {'refreshToken': refresh}, noAuth: true);
       return await _storeSession(json);
+    } on ApiException catch (e) {
+      // No connection: open the last session from the device (cached data,
+      // queued writes). The tokens are kept; the first request that reaches
+      // the server refreshes them, or signs out if they were revoked.
+      if (e.isNetworkError) {
+        final last = await OfflineSession.instance.lastSession();
+        if (last != null) {
+          await OfflineSession.instance.resume(last);
+          return Me.fromJson(last);
+        }
+      }
+      await TokenStore.instance.clear();
+      return null;
     } catch (_) {
       await TokenStore.instance.clear();
       return null;
@@ -148,6 +163,8 @@ class AuthRepository {
       }
     }
     await TokenStore.instance.clear();
+    // Nothing of this session stays on the device.
+    await OfflineSession.instance.wipe();
   }
 
   Future<Me> markChecklistStep(String step) async {
@@ -163,6 +180,8 @@ class AuthRepository {
       accessToken: json['accessToken'] as String,
       refreshToken: json['refreshToken'] as String,
     );
+    // Scopes the device cache and outbox to this account and user.
+    await OfflineSession.instance.begin(json);
     return Me.fromJson(json);
   }
 }

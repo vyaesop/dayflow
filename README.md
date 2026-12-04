@@ -224,6 +224,29 @@ flutter run --dart-define=API_BASE_URL=https://api.example.com
 - Company-wide Update Feed with board filter and bookmarks-only view
 - Board CSV export (copies to clipboard in-app, or `GET /v1/boards/:id/export.csv`)
 
+**Offline & unreliable networks (see `docs/architecture/offline.md`)**
+- Every authenticated write accepts an `Idempotency-Key`: a retry within 24 h
+  replays the stored response instead of writing twice; the same key with a
+  different request answers 422 (table `idempotency_keys`, under RLS, purged
+  hourly per account)
+- The app caches what the user opened (home, My Work, boards and their loaded
+  pages, items with updates, notifications, org settings) on the device —
+  sembast on a file (Android) or IndexedDB (web) — and shows it at once,
+  refreshing in the background; "Offline — showing saved data, last synced
+  HH:MM" when there is no connection
+- Offline writes (cell edits, item create/rename/move, updates, approval
+  actions, files up to 5 MB) queue in an outbox with idempotency keys and
+  `expectedVersion`, replay in order with backoff when the link returns, and
+  show as pending rows; conflicts and workflow/permission/approval-lock
+  rejections become failed changes with the server's reason, to retry or
+  discard in the Pending changes sheet
+- Device data is per account and user: switching accounts drops the other
+  account's cache, logging out wipes everything
+- Installable web app (manifest, icons, service worker for the app shell,
+  update and install prompts; build with `node tool/pwa_postbuild.mjs` after
+  `flutter build web`) and an Android release setup (minSdk 24, HTTPS-only
+  release network config, adaptive icon and splash)
+
 **Profile & settings**
 - Profile photo upload, name and personal-status editing, change password
   (revokes other sessions), notification preferences, send feedback
@@ -339,8 +362,13 @@ Also outstanding:
   `--dart-define=SENTRY_DSN=…`), but needs a Sentry project/DSN to turn on.
 - **Release packaging.** Android release signing reads
   `android/key.properties` (see `apps/mobile/android/RELEASE_SIGNING.md`) and
-  falls back to the debug key with a warning; a real keystore, icon set and
-  splash art are still needed before a store submission.
+  falls back to the debug key with a warning; a real keystore is still needed
+  before a store submission (icons and splash are generated from the Dayflow
+  mark by `flutter test tool/generate_icons.dart`).
+- **Background sync.** Queued offline writes sync while the app is open, on
+  resume and when connectivity returns; there is no background worker yet.
+- **WASM web build.** Blocked by `flutter_secure_storage_web` 1.x (dart:html);
+  the web build uses CanvasKit/JS.
 - **Coach-marks tour, workdocs, audio notes, document scan.** Not started
   (several are deferred to v1.1 in the plan).
 - **Server-generated text.** API error messages and server-provided content

@@ -13,6 +13,7 @@ import '../../ui/layout/keyboard.dart';
 import '../../ui/widgets/df_avatar.dart';
 import '../../ui/widgets/df_logo.dart';
 import '../home/home_providers.dart';
+import '../offline/sync_status.dart';
 import 'app_shortcuts.dart';
 import 'home_shell.dart';
 
@@ -116,6 +117,11 @@ class AdaptiveAppShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = DfWindowSize.of(context);
+    // Offline / pending-sync banner above every signed-in page.
+    final child = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const OfflineBanner(),
+      Expanded(child: this.child),
+    ]);
     if (size.isCompact) return AppShortcuts(child: child);
 
     // Pages pushed imperatively (a board opened from Home) do not always
@@ -640,6 +646,7 @@ class _TopBar extends ConsumerWidget {
           ),
         ),
         const Spacer(),
+        const SyncStatusButton(),
         IconButton(
           key: const ValueKey('top-bar-shortcuts'),
           icon: const Icon(Icons.keyboard_outlined),

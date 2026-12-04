@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/api/api_client.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/models/models.dart';
+import '../../core/offline/outbox.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
 import '../../l10n/terminology.dart';
@@ -245,12 +246,24 @@ class ApprovalRepository {
     String? comment,
     List<String>? userIds,
     List<String>? teamIds,
-  }) async =>
-      _parse(await _api!.post('/items/$itemId/approvals/$columnId/$action', body: {
+  }) async {
+    // Offline the action is queued ([QueuedOfflineException]); a server
+    // rejection on replay (approval lock, state changed) shows in Pending changes.
+    final json = await Outbox.instance.submit(
+      kind: OutboxKind.approval,
+      method: 'POST',
+      path: '/items/$itemId/approvals/$columnId/$action',
+      body: {
         if (comment != null && comment.isNotEmpty) 'comment': comment,
         'userIds': ?userIds,
         'teamIds': ?teamIds,
-      }));
+      },
+      itemId: itemId,
+      label: action,
+    );
+    if (json == null) throw const QueuedOfflineException();
+    return _parse(json);
+  }
 
   Future<List<AwaitingApproval>> awaitingMe() async {
     final json = await _api!.get('/my-work');
@@ -383,6 +396,8 @@ class _ApprovalPanelState extends ConsumerState<ApprovalPanel> {
       if (!mounted) return;
       setState(() => _apply(snap));
       widget.onChanged?.call();
+    } on QueuedOfflineException {
+      if (mounted) showDfToast(context, context.l10n.offlineSavedToast, icon: Icons.cloud_upload_outlined);
     } on ApiException catch (e) {
       if (mounted) showDfToast(context, e.message, icon: Icons.error_outline_rounded);
     } finally {
