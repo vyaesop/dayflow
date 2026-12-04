@@ -10,7 +10,6 @@ import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
 import '../../l10n/terminology.dart';
 import '../../ui/widgets/df_button.dart';
-import '../../ui/widgets/df_misc.dart';
 import '../home/home_providers.dart';
 import 'admin_api.dart';
 import 'admin_common.dart';
@@ -253,6 +252,7 @@ class ImportWizardState extends ConsumerState<ImportWizard> {
           child: DropdownButtonFormField<String>(
             key: const ValueKey('import-source'),
             initialValue: _source,
+            isExpanded: true,
             decoration: InputDecoration(labelText: l10n.admImportSource, isDense: true),
             items: [
               DropdownMenuItem(value: 'auto', child: Text(l10n.admImportSourceAuto)),

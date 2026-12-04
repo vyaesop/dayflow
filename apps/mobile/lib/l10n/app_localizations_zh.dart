@@ -4312,4 +4312,1288 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get budgetEmpty => '将货币列标记为预算、已承诺或实际即可查看汇总。';
+
+  @override
+  String get acctSecurityTitle => '安全与登录';
+
+  @override
+  String get acct2faTitle => '双重验证';
+
+  @override
+  String get acct2faBlurb => '使用密码登录时，要求输入身份验证器应用中的验证码。';
+
+  @override
+  String get acct2faTurnOn => '开启双重验证';
+
+  @override
+  String get acct2faDisable => '关闭双重验证';
+
+  @override
+  String get acct2faDisabled => '双重验证已关闭';
+
+  @override
+  String get acct2faScan =>
+      '用身份验证器应用（Google Authenticator、Microsoft Authenticator、1Password 等）扫描此二维码，或手动输入密钥。';
+
+  @override
+  String get acct2faManualKey => '设置密钥';
+
+  @override
+  String get acct2faCodeLabel => '6 位验证码';
+
+  @override
+  String get acct2faConfirm => '确认并开启';
+
+  @override
+  String get acct2faVerify => '验证';
+
+  @override
+  String get acct2faSetupTitle => '设置双重验证';
+
+  @override
+  String get acct2faRequiredByOrg => '你的组织要求开启双重验证。完成设置后即可登录。';
+
+  @override
+  String get acct2faEnterCode => '请输入身份验证器应用中的验证码。';
+
+  @override
+  String get acct2faEnterRecovery => '请输入一个恢复码。每个恢复码只能使用一次。';
+
+  @override
+  String get acct2faUseRecovery => '使用恢复码';
+
+  @override
+  String get acct2faUseApp => '使用身份验证器应用';
+
+  @override
+  String get acct2faExpired => '此登录步骤已过期，请重新开始。';
+
+  @override
+  String get acctRecoveryCodeLabel => '恢复码';
+
+  @override
+  String get acctRecoveryTitle => '恢复码';
+
+  @override
+  String get acctRecoveryIntro => '请把这些恢复码保存在安全的地方。手机丢失时，每个恢复码可登录一次。它们不会再次显示。';
+
+  @override
+  String get acctRecoverySaved => '我已保存恢复码';
+
+  @override
+  String get acctRecoveryRegenerate => '生成新恢复码';
+
+  @override
+  String acctRecoveryRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '剩余 $count 个恢复码',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get acctCodeOrRecovery => '验证码或恢复码';
+
+  @override
+  String get acctUsePasswordInstead => '改用密码';
+
+  @override
+  String get acctUseCodeInstead => '改用验证码';
+
+  @override
+  String get acctSessionsTitle => '已登录的设备';
+
+  @override
+  String get acctSessionsBlurb => '退出你不认识的设备。';
+
+  @override
+  String get acctSignOut => '退出';
+
+  @override
+  String get acctSignOutSession => '退出此会话？';
+
+  @override
+  String get acctSignOutOthers => '退出其他所有设备';
+
+  @override
+  String get acctSignOutOthersBody => '其他所有设备将在下次请求时退出，本设备保持登录。';
+
+  @override
+  String get acctThisSession => '本设备';
+
+  @override
+  String get acctUnknownDevice => '未知设备';
+
+  @override
+  String get acctMethodPassword => '密码';
+
+  @override
+  String get acctMethodOtp => '邮箱验证码';
+
+  @override
+  String get acctMethodGoogle => 'Google';
+
+  @override
+  String get acctMethodSsoOidc => 'SSO（OIDC）';
+
+  @override
+  String get acctMethodSsoSaml => 'SSO（SAML）';
+
+  @override
+  String get acctMethodSignup => '注册';
+
+  @override
+  String get acctMethodOther => '其他';
+
+  @override
+  String get acctErrInvalidCode => '验证码不正确，请重试。';
+
+  @override
+  String get acctErr2faLocked => '错误次数过多，请 15 分钟后重试。';
+
+  @override
+  String get acctErrInvalidPassword => '当前密码不正确。';
+
+  @override
+  String get loginSsoTitle => '使用你的组织账号登录';
+
+  @override
+  String get loginSsoBlurb => '输入工作邮箱，我们会把你带到组织的登录页面。';
+
+  @override
+  String get loginSsoRequired => '你的组织要求使用单点登录，请使用组织账号继续。';
+
+  @override
+  String get loginSsoContinue => '使用组织账号继续';
+
+  @override
+  String loginSsoOpened(String name) {
+    return '请在浏览器中完成 $name 的登录，完成后会自动返回这里。';
+  }
+
+  @override
+  String get loginSsoNotUsed => '该邮箱所属组织未使用单点登录。';
+
+  @override
+  String get loginSsoUsePassword => '改用密码登录';
+
+  @override
+  String get loginSsoBrowserFailed => '无法打开浏览器。';
+
+  @override
+  String get loginSsoSigningIn => '正在登录…';
+
+  @override
+  String get loginSsoFailed => '登录未完成';
+
+  @override
+  String get loginSsoTryAgain => '重试';
+
+  @override
+  String get loginSsoErrDomain => '你的邮箱域名未在该组织中验证。';
+
+  @override
+  String get loginSsoErrNotProvisioned => '你在该组织中还没有账号，请联系管理员添加。';
+
+  @override
+  String get loginSsoErrInactive => '你在该组织的访问已被停用。';
+
+  @override
+  String get loginSsoErrDisabled => '该组织已关闭单点登录。';
+
+  @override
+  String get loginSsoErrExpired => '登录超时，请重新开始。';
+
+  @override
+  String get loginSsoErrGeneric => '身份提供方拒绝了此次登录。';
+
+  @override
+  String get admTitle => '管理';
+
+  @override
+  String get admAdminOnly => '只有管理员可以打开管理控制台。';
+
+  @override
+  String get admSectionMembers => '成员';
+
+  @override
+  String get admSectionMembersBlurb => '角色、状态、最近活动、邀请';
+
+  @override
+  String get admSectionTeams => '团队';
+
+  @override
+  String get admSectionTeamsBlurb => '创建团队并管理成员和负责人';
+
+  @override
+  String get admSectionSecurity => '安全';
+
+  @override
+  String get admSectionSecurityBlurb => '双重验证策略、IP 白名单、会话';
+
+  @override
+  String get admSectionSso => '单点登录';
+
+  @override
+  String get admSectionSsoBlurb => 'OIDC / SAML、域名、自动开通、SCIM';
+
+  @override
+  String get admSectionAudit => '审计日志';
+
+  @override
+  String get admSectionAuditBlurb => '谁在何时何地做了什么';
+
+  @override
+  String get admSectionApi => 'API 令牌';
+
+  @override
+  String get admSectionApiBlurb => '用于集成的个人令牌和账户令牌';
+
+  @override
+  String get admSectionWebhooks => 'Webhook';
+
+  @override
+  String get admSectionWebhooksBlurb => '将事件推送到其他系统';
+
+  @override
+  String get admSectionData => '导入与导出';
+
+  @override
+  String admSectionDataBlurb(String board) {
+    return '导入数据、将$board导出为 Excel、存储用量';
+  }
+
+  @override
+  String get admAdd => '添加';
+
+  @override
+  String get admCreate => '创建';
+
+  @override
+  String get admNext => '下一步';
+
+  @override
+  String get admBack => '返回';
+
+  @override
+  String get admRename => '重命名';
+
+  @override
+  String get admRevoke => '撤销';
+
+  @override
+  String get admRefresh => '刷新';
+
+  @override
+  String get admDownload => '下载';
+
+  @override
+  String get admTurnOn => '开启';
+
+  @override
+  String get admLoadMore => '加载更多';
+
+  @override
+  String get admCopied => '已复制';
+
+  @override
+  String get admSecret => '密钥';
+
+  @override
+  String get admSecretShownOnce => '请立即复制：它只显示一次，无法找回。';
+
+  @override
+  String get admSecretSaved => '我已复制';
+
+  @override
+  String admFileSaved(String name) {
+    return '已保存 $name';
+  }
+
+  @override
+  String get admFileCopied => '已复制到剪贴板';
+
+  @override
+  String get admStatusActive => '启用';
+
+  @override
+  String get adm2faOn => '双重验证';
+
+  @override
+  String get admNeverActive => '从未';
+
+  @override
+  String get admNeverUsed => '从未使用';
+
+  @override
+  String admLastActive(String when) {
+    return '最近活动 $when';
+  }
+
+  @override
+  String admDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admErrInvalidCidr(String list) {
+    return '不是有效的 IP 地址或 CIDR 网段：$list';
+  }
+
+  @override
+  String admErrExcludesYou(String ip) {
+    return '此列表会把你锁在外面：你当前的地址 $ip 不在其中。';
+  }
+
+  @override
+  String get admErrOidcDiscovery => '无法读取签发方的 OpenID 配置，请检查签发方 URL。';
+
+  @override
+  String get admErrSamlMetadata => '无法读取 SAML 元数据。';
+
+  @override
+  String get admErrNoVerifiedDomain => '强制单点登录前，请至少验证一个邮箱域名。';
+
+  @override
+  String get admErrTxtNotFound => '尚未找到 DNS TXT 记录。DNS 变更可能需要一段时间，请稍后再试。';
+
+  @override
+  String get admErrDomainClaimed => '其他组织已验证此域名。';
+
+  @override
+  String get admErrLastVerifiedDomain => '这是强制单点登录时最后一个已验证域名，请先关闭强制。';
+
+  @override
+  String get admErrWebhookChallenge => '该 URL 未通过验证：必须在 10 秒内返回 challenge 值。';
+
+  @override
+  String get admErrInvalidUrl => '请输入有效的 https 地址。';
+
+  @override
+  String get admErrFeatureDisabled => '你的组织已关闭此功能。';
+
+  @override
+  String get admSearchMembers => '搜索成员';
+
+  @override
+  String get admFilterAll => '全部';
+
+  @override
+  String get admFilterActive => '启用';
+
+  @override
+  String admFilterDeactivated(int count) {
+    return '已停用（$count）';
+  }
+
+  @override
+  String get admRevokeSessions => '退出所有设备';
+
+  @override
+  String admRevokeSessionsTitle(String name) {
+    return '让 $name 退出所有设备？';
+  }
+
+  @override
+  String get admRevokeSessionsBody => '其所有设备将立即退出本组织，之后可以重新登录。';
+
+  @override
+  String admSessionsRevoked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已退出 $count 个会话',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admTeamCreate => '新建团队';
+
+  @override
+  String get admTeamName => '团队名称';
+
+  @override
+  String get admTeamDescription => '描述';
+
+  @override
+  String admTeamCreated(String name) {
+    return '已创建团队 $name';
+  }
+
+  @override
+  String get admTeamsEmpty => '暂无团队。';
+
+  @override
+  String admTeamMemberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 名成员',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admTeamOwner => '负责人';
+
+  @override
+  String get admTeamMember => '成员';
+
+  @override
+  String get admTeamMakeOwner => '设为负责人';
+
+  @override
+  String get admTeamMakeMember => '设为成员';
+
+  @override
+  String get admTeamAddMembers => '添加成员';
+
+  @override
+  String admTeamDeleteTitle(String name) {
+    return '删除 $name？';
+  }
+
+  @override
+  String get admTeamDeleteBody => '团队及其看板访问权限将被删除，成员仍保留在组织中。';
+
+  @override
+  String get admNobodyToAdd => '所有人都已在该团队中。';
+
+  @override
+  String get admRequire2fa => '要求双重验证';
+
+  @override
+  String get admRequire2faBlurb => '使用密码登录时需要身份验证器应用中的验证码。';
+
+  @override
+  String get admRequire2faNote => '未开启双重验证的成员将在下次用密码登录时进行设置。单点登录遵循身份提供方的规则。';
+
+  @override
+  String get admRequire2faConfirm => '未开启双重验证的成员需在下次密码登录时完成设置。';
+
+  @override
+  String get admPasswordPolicy => '密码策略';
+
+  @override
+  String get admPasswordPolicyBlurb => '由服务器运维方设置，适用于所有新密码。';
+
+  @override
+  String admPasswordMinLength(int count) {
+    return '至少 $count 个字符';
+  }
+
+  @override
+  String admPasswordHistory(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '不能重复使用最近 $count 个密码',
+      zero: '可以重复使用旧密码',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admPasswordBreachOn => '拒绝出现在已知泄露数据中的密码';
+
+  @override
+  String get admPasswordBreachOff => '未启用泄露密码检查';
+
+  @override
+  String get admIpAllowlist => 'IP 白名单';
+
+  @override
+  String get admIpAllowlistBlurb =>
+      '只有这些地址或 CIDR 网段可以访问本组织：登录、应用、API 令牌和 SCIM。';
+
+  @override
+  String get admIpAllowlistEmpty => '无限制：允许所有地址。';
+
+  @override
+  String get admIpHint => '203.0.113.0/24 或 2001:db8::/32';
+
+  @override
+  String admYourIp(String ip) {
+    return '你当前的地址：$ip';
+  }
+
+  @override
+  String get admAddMyIp => '添加我的地址';
+
+  @override
+  String get admOrgSessions => '活动会话';
+
+  @override
+  String get admOrgSessionsBlurb => '本组织中所有已登录的设备。';
+
+  @override
+  String get admNoSessions => '没有活动会话。';
+
+  @override
+  String admRevokeOneBody(String name) {
+    return '$name 将立即在该设备上退出。';
+  }
+
+  @override
+  String get admSsoConnection => '身份提供方';
+
+  @override
+  String get admSsoConnectionBlurb =>
+      '允许成员使用组织账号登录（Microsoft Entra ID、Okta、Keycloak、Google Workspace 等）。';
+
+  @override
+  String get admSsoNotConfigured => '尚未设置。';
+
+  @override
+  String get admSsoEnabled => '已开启';
+
+  @override
+  String get admSsoDisabled => '已关闭';
+
+  @override
+  String get admSsoEnforced => '强制';
+
+  @override
+  String get admSsoSetUp => '设置单点登录';
+
+  @override
+  String get admSsoEdit => '编辑连接';
+
+  @override
+  String get admSsoRemove => '移除连接';
+
+  @override
+  String get admSsoRemoveBody => '成员将重新使用密码或邮箱验证码登录。';
+
+  @override
+  String get admSsoSaved => '单点登录连接已保存';
+
+  @override
+  String get admSsoStepProtocol => '协议';
+
+  @override
+  String get admSsoStepIdp => '配置身份提供方';
+
+  @override
+  String get admSsoStepDetails => '身份提供方信息';
+
+  @override
+  String get admSsoStepReview => '检查并保存';
+
+  @override
+  String get admSsoOidcBlurb => '推荐用于 Entra ID、Okta、Keycloak 和 Google。';
+
+  @override
+  String get admSsoSamlBlurb => '适用于仅支持 SAML 的身份提供方（ADFS、Shibboleth 等）。';
+
+  @override
+  String get admSsoIdpOidcIntro => '在身份提供方中将 Dayflow 注册为 Web 应用，并使用以下重定向 URI：';
+
+  @override
+  String get admSsoIdpSamlIntro => '在身份提供方中用以下值创建 SAML 应用，或提供元数据 URL：';
+
+  @override
+  String get admSsoRedirectUri => '重定向 URI';
+
+  @override
+  String get admSsoScopes => '作用域';
+
+  @override
+  String get admSsoSpEntityId => '实体 ID（Audience）';
+
+  @override
+  String get admSsoAcsUrl => '断言消费服务 URL';
+
+  @override
+  String get admSsoSpMetadataUrl => '服务提供方元数据';
+
+  @override
+  String get admSsoSamlAttributes =>
+      '请在 email 或 mail 属性中（或以邮箱形式的 NameID）发送邮箱，并对断言签名。';
+
+  @override
+  String get admSsoIssuer => '签发方 URL';
+
+  @override
+  String get admSsoClientId => '客户端 ID';
+
+  @override
+  String get admSsoClientSecret => '客户端密钥';
+
+  @override
+  String get admSsoSecretKeep => '留空则保留已保存的密钥';
+
+  @override
+  String get admSsoOidcDiscoveryNote => '保存时会校验签发方；客户端密钥加密存储，不会再次显示。';
+
+  @override
+  String get admSsoMetadataUrl => '元数据 URL';
+
+  @override
+  String get admSsoMetadataXml => '元数据 XML';
+
+  @override
+  String get admSsoManual => '手动';
+
+  @override
+  String get admSsoIdpEntityId => '身份提供方实体 ID';
+
+  @override
+  String get admSsoIdpSsoUrl => '单点登录 URL';
+
+  @override
+  String get admSsoCertificate => '签名证书（PEM）';
+
+  @override
+  String admSsoCertInfo(String subject, String date) {
+    return '证书 $subject，有效期至 $date';
+  }
+
+  @override
+  String get admSsoReviewNote => '保存时会检查身份提供方。在开启单点登录并验证域名之前，成员不受影响。';
+
+  @override
+  String get admSsoEnableNow => '开启单点登录';
+
+  @override
+  String get admSsoEnableNowBlurb => '已验证域名的成员可使用“使用组织账号继续”。';
+
+  @override
+  String get admSsoDomains => '邮箱域名';
+
+  @override
+  String get admSsoDomainsBlurb => '通过 DNS TXT 记录证明域名归属。只有已验证域名的邮箱可以通过身份提供方登录。';
+
+  @override
+  String get admSsoVerified => '已验证';
+
+  @override
+  String get admSsoPending => '未验证';
+
+  @override
+  String get admSsoTxtInstructions => '在 DNS 服务商处添加以下 TXT 记录，然后点击“验证”：';
+
+  @override
+  String get admSsoTxtName => '名称（主机）';
+
+  @override
+  String get admSsoTxtValue => '值';
+
+  @override
+  String get admSsoVerify => '验证';
+
+  @override
+  String admSsoDomainVerified(String domain) {
+    return '$domain 已验证';
+  }
+
+  @override
+  String admSsoLastChecked(String when) {
+    return '上次检查 $when';
+  }
+
+  @override
+  String get admSsoAddDomain => '添加域名';
+
+  @override
+  String admSsoRemoveDomain(String domain) {
+    return '移除 $domain？';
+  }
+
+  @override
+  String get admSsoRemoveDomainBody => '该域名的成员将无法再通过身份提供方登录。';
+
+  @override
+  String get admSsoOptions => '登录选项';
+
+  @override
+  String get admSsoJit => '即时开通';
+
+  @override
+  String get admSsoJitBlurb => '已验证域名的人员首次登录时自动创建成员身份。';
+
+  @override
+  String get admSsoDefaultRole => '新成员的角色';
+
+  @override
+  String get admSsoEnforce => '强制单点登录';
+
+  @override
+  String get admSsoEnforceBlurb => '本组织将拒绝密码、邮箱验证码和 Google 登录。';
+
+  @override
+  String get admSsoEnforceNeeds => '请先开启单点登录并验证域名。';
+
+  @override
+  String get admSsoEnforceConfirmTitle => '强制单点登录？';
+
+  @override
+  String get admSsoEnforceConfirmBody =>
+      '所有人都必须通过身份提供方登录。若其配置错误或不可用，成员将无法登录。请先测试一次登录。';
+
+  @override
+  String get admSsoBreakGlass =>
+      '应急通道：身份提供方故障时，管理员仍可用邮件一次性验证码登录。每次此类登录都会记入审计日志（auth.login.break_glass）。';
+
+  @override
+  String get admScim => 'SCIM 自动开通';
+
+  @override
+  String get admScimBlurb => '让身份提供方自动创建、更新、停用成员和团队。';
+
+  @override
+  String get admScimBaseUrl => 'SCIM 基础 URL';
+
+  @override
+  String admScimActive(String hint, String when) {
+    return '令牌 $hint 已启用 · 最近使用 $when';
+  }
+
+  @override
+  String get admScimNone => '尚无 SCIM 令牌。';
+
+  @override
+  String get admScimCreate => '生成令牌';
+
+  @override
+  String get admScimRotate => '轮换令牌';
+
+  @override
+  String get admScimRotateBody => '当前令牌会立即失效，请在身份提供方中更新为新令牌。';
+
+  @override
+  String get admScimTokenTitle => 'SCIM 令牌';
+
+  @override
+  String get admScimRevokeTitle => '撤销 SCIM 令牌？';
+
+  @override
+  String get admScimRevokeBody => '在生成新令牌之前，身份提供方的自动开通将停止。';
+
+  @override
+  String get admAuditActor => '操作人';
+
+  @override
+  String get admAuditAnyone => '任何人';
+
+  @override
+  String get admAuditAction => '操作';
+
+  @override
+  String get admAuditPresets => '常用操作';
+
+  @override
+  String get admAuditFrom => '开始';
+
+  @override
+  String get admAuditTo => '结束';
+
+  @override
+  String get admClearFilters => '清除筛选';
+
+  @override
+  String get admExportCsv => '导出 CSV';
+
+  @override
+  String get admAuditEmpty => '没有符合筛选条件的记录。';
+
+  @override
+  String get admAuditTarget => '对象';
+
+  @override
+  String get admAuditIp => 'IP 地址';
+
+  @override
+  String get admAuditDevice => '设备';
+
+  @override
+  String get admAuditRequest => '请求 ID';
+
+  @override
+  String admActorToken(String name) {
+    return '$name 的 API 令牌';
+  }
+
+  @override
+  String get admActorScim => 'SCIM 自动开通';
+
+  @override
+  String get admActorSystem => '系统';
+
+  @override
+  String get admActorUnknown => '未知';
+
+  @override
+  String get admTokenCreate => '新建令牌';
+
+  @override
+  String get admTokenShowAll => '所有成员的令牌';
+
+  @override
+  String get admTokenIntro => '令牌以创建者身份操作，权限不会超过创建者；作用域可进一步收窄权限。';
+
+  @override
+  String get admTokensEmpty => '暂无 API 令牌。';
+
+  @override
+  String get admTokenPersonal => '个人';
+
+  @override
+  String get admTokenAccount => '账户';
+
+  @override
+  String get admTokenPersonalBlurb => '以你的身份和当前角色操作。';
+
+  @override
+  String get admTokenAccountBlurb => '用于全组织集成；如果你不再是管理员，令牌将失效。';
+
+  @override
+  String get admTokenName => '名称';
+
+  @override
+  String get admTokenNameHint => '例如：报表看板';
+
+  @override
+  String get admTokenScopes => '作用域';
+
+  @override
+  String get admTokenExpiry => '有效期';
+
+  @override
+  String get admTokenNoExpiry => '永不过期';
+
+  @override
+  String admTokenCreated(String name) {
+    return '已创建令牌 $name';
+  }
+
+  @override
+  String admTokenExpires(String date) {
+    return '$date 过期';
+  }
+
+  @override
+  String admTokenLastUsed(String when, String ip) {
+    return '最近于 $when 从 $ip 使用';
+  }
+
+  @override
+  String get admTokenExpired => '已过期';
+
+  @override
+  String get admTokenRevoked => '已撤销';
+
+  @override
+  String admTokenRevokeTitle(String name) {
+    return '撤销 $name？';
+  }
+
+  @override
+  String get admTokenRevokeBody => '使用此令牌的集成将立即停止工作。';
+
+  @override
+  String get admWebhookCreate => '新建 Webhook';
+
+  @override
+  String get admWebhooksEmpty => '暂无 Webhook。';
+
+  @override
+  String get admWebhookUrl => '端点 URL';
+
+  @override
+  String get admWebhookChallengeNote => '我们会先发送 challenge，你的端点必须返回相同的值。';
+
+  @override
+  String get admWebhookDescription => '描述';
+
+  @override
+  String get admWebhookAccountWide => '整个组织';
+
+  @override
+  String admWebhookBoard(String name) {
+    return '仅 $name';
+  }
+
+  @override
+  String get admWebhookAllEvents => '所有事件';
+
+  @override
+  String admWebhookEventCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个事件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admWebhookDisabled => '已停用';
+
+  @override
+  String get admWebhookDisabledFailures => '多次投递失败后已自动停用。';
+
+  @override
+  String get admWebhookDisabledCreator => '创建者已离开组织，因此已停用。';
+
+  @override
+  String get admWebhookDisabledManual => '已被管理员停用。';
+
+  @override
+  String get admWebhookReenable => '重新启用';
+
+  @override
+  String get admWebhookReenabled => 'Webhook 已重新启用';
+
+  @override
+  String admWebhookFailing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '连续失败 $count 次',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admWebhookSecretTitle => '签名密钥';
+
+  @override
+  String get admWebhookSecretNote => '用于验证 Dayflow-Signature 请求头。它只显示一次。';
+
+  @override
+  String get admWebhookSendTest => '发送测试事件';
+
+  @override
+  String admWebhookTestResult(String status, int ms) {
+    return '测试已发送：$status，耗时 $ms 毫秒';
+  }
+
+  @override
+  String get admWebhookRotate => '轮换密钥';
+
+  @override
+  String get admWebhookRotateBody => '旧密钥不再用于新的投递，请更新你的端点。';
+
+  @override
+  String get admWebhookDeleteTitle => '删除此 Webhook？';
+
+  @override
+  String get admWebhookDeleteBody => '将不再向此 URL 发送事件。';
+
+  @override
+  String get admWebhookDeliveries => '最近投递';
+
+  @override
+  String get admWebhookNoDeliveries => '暂无投递记录。';
+
+  @override
+  String get admWebhookTest => '测试';
+
+  @override
+  String get admWebhookRedeliver => '重新投递';
+
+  @override
+  String get admWebhookRedelivered => '已加入重新投递队列';
+
+  @override
+  String admLatency(int ms) {
+    return '$ms 毫秒';
+  }
+
+  @override
+  String admAttempts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次尝试',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admImportTitle => '导入数据';
+
+  @override
+  String get admImportBlurb =>
+      '支持 CSV、Excel、Jira CSV 或 monday.com 导出的 Excel（最大 20 MB、50,000 行）。';
+
+  @override
+  String get admImportStepUpload => '上传';
+
+  @override
+  String get admImportStepMap => '映射列';
+
+  @override
+  String get admImportStepConfirm => '确认';
+
+  @override
+  String get admImportStepRun => '导入';
+
+  @override
+  String get admImportFormats => '系统会自动识别文件类型；识别有误时可手动选择。';
+
+  @override
+  String get admImportSource => '文件类型';
+
+  @override
+  String get admImportSourceAuto => '自动识别';
+
+  @override
+  String get admImportChooseFile => '选择文件';
+
+  @override
+  String admImportDetected(String file, String source) {
+    return '$file · $source';
+  }
+
+  @override
+  String admImportNewBoard(String board) {
+    return '新$board';
+  }
+
+  @override
+  String admImportExistingBoard(String board) {
+    return '已有$board';
+  }
+
+  @override
+  String admImportBoardName(String board) {
+    return '$board名称';
+  }
+
+  @override
+  String get admImportDefaultWorkspace => '默认工作区';
+
+  @override
+  String admImportNameColumn(String item) {
+    return '$item名称列';
+  }
+
+  @override
+  String admImportGroupColumn(String groups) {
+    return '按此列分为$groups';
+  }
+
+  @override
+  String get admImportNoGrouping => '不分组';
+
+  @override
+  String get admImportColumns => '列';
+
+  @override
+  String admImportDetectedType(String type) {
+    return '识别为：$type';
+  }
+
+  @override
+  String admImportDateRate(int percent) {
+    return '$percent% 的日期可识别';
+  }
+
+  @override
+  String admImportPeopleRate(int percent) {
+    return '$percent% 匹配到成员';
+  }
+
+  @override
+  String admImportEmpty(int count) {
+    return '$count 个空值';
+  }
+
+  @override
+  String get admImportMappedExisting => '导入到同名的已有列。';
+
+  @override
+  String get admImportType => '类型';
+
+  @override
+  String get admImportColumnTitle => '列标题';
+
+  @override
+  String admImportLabelValues(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个标签',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admImportLabelHint => '导入前可重命名或合并标签（Done、Closed、Resolved 会标记为完成）。';
+
+  @override
+  String admImportPeopleValues(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 人',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admImportPeopleHint => '将姓名对应到成员邮箱；未匹配的姓名会记为行错误。';
+
+  @override
+  String admImportIntoNew(String name) {
+    return '导入新建的：$name';
+  }
+
+  @override
+  String admImportIntoExisting(String name) {
+    return '导入到 $name';
+  }
+
+  @override
+  String admImportSummary(int created, int skipped) {
+    return '导入 $created 列，跳过 $skipped 列。';
+  }
+
+  @override
+  String admImportValuesRemapped(int count) {
+    return '已重命名或匹配 $count 个值。';
+  }
+
+  @override
+  String get admImportWorkflowNote => '流程规则仍然生效：被流程拒绝的状态会记为行错误。';
+
+  @override
+  String get admImportStart => '开始导入';
+
+  @override
+  String admImportProgress(int done, int total) {
+    return '$done / $total 行';
+  }
+
+  @override
+  String admImportDone(int items, int subitems) {
+    return '已导入 $items 个条目和 $subitems 个子条目';
+  }
+
+  @override
+  String admImportFailed(String reason) {
+    return '失败：$reason';
+  }
+
+  @override
+  String admImportRowErrors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个行错误',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admImportRowError(int row, String message) {
+    return '第 $row 行：$message';
+  }
+
+  @override
+  String admImportCellError(int row, String column, String message) {
+    return '第 $row 行，$column：$message';
+  }
+
+  @override
+  String admImportOpenBoard(String board) {
+    return '打开$board';
+  }
+
+  @override
+  String get admImportAnother => '导入其他文件';
+
+  @override
+  String admExportTitle(String board) {
+    return '将$board导出为 Excel';
+  }
+
+  @override
+  String get admExportBlurb => '格式与 monday.com 导出一致，可再次导入。文件保留 7 天。';
+
+  @override
+  String admExportIncludeUpdates(String updates) {
+    return '包含$updates';
+  }
+
+  @override
+  String get admExportStart => '导出为 Excel';
+
+  @override
+  String get admExportRunning => '正在生成文件…';
+
+  @override
+  String admExportReady(String file, String size) {
+    return '$file（$size）已就绪';
+  }
+
+  @override
+  String get admStorageTitle => '存储';
+
+  @override
+  String get admStorageStored => '已存储';
+
+  @override
+  String get admStorageFiles => '文件';
+
+  @override
+  String get admStorageVersions => '版本';
+
+  @override
+  String get admStorageAllVersions => '所有版本';
+
+  @override
+  String get admTypeText => '文本';
+
+  @override
+  String get admTypeLongText => '长文本';
+
+  @override
+  String get admTypeNumber => '数字';
+
+  @override
+  String get admTypeStatus => '状态';
+
+  @override
+  String get admTypeDropdown => '下拉';
+
+  @override
+  String get admTypeTags => '标签';
+
+  @override
+  String get admTypePeople => '人员';
+
+  @override
+  String get admTypeDate => '日期';
+
+  @override
+  String get admTypeTimeline => '时间线';
+
+  @override
+  String get admTypeCheckbox => '复选框';
+
+  @override
+  String get admTypeEmail => '邮箱';
+
+  @override
+  String get admTypePhone => '电话';
+
+  @override
+  String get admTypeLink => '链接';
+
+  @override
+  String get admTypeLocation => '位置';
+
+  @override
+  String get admTypeRating => '评分';
 }

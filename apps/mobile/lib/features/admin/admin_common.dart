@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -15,7 +14,7 @@ import '../../ui/widgets/df_misc.dart';
 /// Shared pieces of the admin console and the account security screens.
 
 /// The stable `code` of an API error body, if any.
-String? apiErrorCode(Object error) => error is ApiException ? error.data?['code'] as String? : null;
+String? apiErrorCode(Object error) => error is ApiException ? (error.data?['code'] as String?) : null;
 
 /// A localized message for the identity/platform error codes an admin can
 /// fix; anything else shows the server's message. Kept small and local until

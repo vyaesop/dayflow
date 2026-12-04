@@ -8,7 +8,10 @@ import '../features/auth/create_account_screen.dart';
 import '../features/auth/email_screen.dart';
 import '../features/auth/otp_screen.dart';
 import '../features/auth/password_login_screen.dart';
+import '../features/account_security/login_steps.dart';
+import '../features/account_security/my_security_screen.dart';
 import '../features/activity/board_activity_screen.dart';
+import '../features/admin/admin_console_screen.dart';
 import '../features/archive/archive_screen.dart';
 import '../features/board/board_discussion_screen.dart';
 import '../features/board/board_screen.dart';
@@ -63,7 +66,11 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final auth = ref.read(authControllerProvider);
       final path = state.matchedLocation;
-      final inAuthFlow = path.startsWith('/auth') || path == '/welcome' || path.startsWith('/onboarding');
+      final inAuthFlow = path.startsWith('/auth') ||
+          path == '/welcome' ||
+          path.startsWith('/onboarding') ||
+          path == '/sso/callback' ||
+          path == '/callback';
 
       // An invite deep link can land before a session exists: stash the token
       // (it also survives restarts) so the accept screen runs after sign-in.
@@ -98,6 +105,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/auth/password', builder: (context, state) => const PasswordLoginScreen()),
       GoRoute(path: '/auth/create', builder: (context, state) => const CreateAccountScreen()),
       GoRoute(path: '/auth/accounts', builder: (context, state) => const AccountPickerScreen()),
+      GoRoute(path: '/auth/2fa', builder: (context, state) => const TwoFactorLoginScreen()),
+      GoRoute(path: '/auth/sso', builder: (context, state) => const SsoLoginScreen()),
+      // SSO hand-off: the web return URL, and dayflow://sso/callback (host "sso", path "/callback").
+      GoRoute(path: '/sso/callback', builder: (context, state) => SsoCallbackScreen(params: state.uri.queryParameters)),
+      GoRoute(path: '/callback', builder: (context, state) => SsoCallbackScreen(params: state.uri.queryParameters)),
       GoRoute(path: '/onboarding', builder: (context, state) => const OnboardingWizardScreen()),
       GoRoute(
         path: '/onboarding/notifications',
@@ -191,6 +203,18 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/settings/organisation',
             builder: (context, state) => const OrgSettingsScreen(),
+          ),
+          GoRoute(
+            path: '/settings/security',
+            builder: (context, state) => const MySecurityScreen(),
+          ),
+          GoRoute(
+            path: '/admin',
+            builder: (context, state) => const AdminConsoleScreen(),
+          ),
+          GoRoute(
+            path: '/admin/:section',
+            builder: (context, state) => AdminConsoleScreen(section: state.pathParameters['section']),
           ),
           GoRoute(
             path: '/settings/packs',

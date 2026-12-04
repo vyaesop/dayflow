@@ -128,6 +128,19 @@ class _EmailScreenState extends ConsumerState<EmailScreen> {
               loading: _loading,
               onPressed: _valid ? _continue : null,
             ),
+            if (!widget.isSignup) ...[
+              const SizedBox(height: DfSpacing.xs),
+              DfButton(
+                key: const ValueKey('auth-sso'),
+                label: l10n.loginSsoContinue,
+                variant: DfButtonVariant.text,
+                icon: const Icon(Icons.apartment_rounded, size: 20),
+                onPressed: () {
+                  ref.read(signupFlowProvider.notifier).start(email: _email.text.trim(), isSignup: false);
+                  context.push('/auth/sso');
+                },
+              ),
+            ],
           ],
         ),
       ),

@@ -11,6 +11,7 @@ import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_otp_input.dart';
+import '../account_security/login_steps.dart';
 import 'signup_flow_state.dart';
 
 /// "We've sent you an email" — 6-digit verification with resend cooldown.
@@ -82,6 +83,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
           }
       }
     } on ApiException catch (e) {
+      if (mounted && handleLoginGate(context, ref, e)) return;
       setState(() {
         _hasError = true;
         _errorMessage = e.message;

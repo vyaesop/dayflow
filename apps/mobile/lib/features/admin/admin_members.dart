@@ -277,10 +277,9 @@ class AdminTeamsSection extends ConsumerWidget {
         ],
       ),
     );
+    // Not disposed here: the dialog may still be animating out with them.
     final teamName = name.text.trim();
     final desc = description.text.trim();
-    name.dispose();
-    description.dispose();
     if (ok != true || teamName.isEmpty) return;
     try {
       await ref.read(adminApiProvider).createTeam(name: teamName, description: desc);
@@ -390,7 +389,6 @@ class _TeamDialog extends ConsumerWidget {
                 ),
               );
               final name = controller.text.trim();
-              controller.dispose();
               if (ok == true && name.isNotEmpty && context.mounted) await _run(context, ref, (api) => api.renameTeam(teamId, name));
             },
           ),

@@ -36,7 +36,11 @@
         "summary": "An item's links (both directions) with the linked items' board and status; restricted ones are not named",
         "tags": [
           "relations"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       },
       "post": {
         "operationId": "RelationsController_addLink",
@@ -73,7 +77,11 @@
         "summary": "Link this item to another (blocks, is_blocked_by, relates_to, duplicates, clones, parent, child, …)",
         "tags": [
           "relations"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/item-links/{id}": {
@@ -102,7 +110,11 @@
         "summary": "Remove a link (anyone who can edit either item)",
         "tags": [
           "relations"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/boards/{id}/computed": {
@@ -138,7 +150,11 @@
         "summary": "Recomputed link-backed and computed column values for some items (after item.computed_changed)",
         "tags": [
           "relations"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/formulas/functions": {
@@ -159,7 +175,11 @@
         "tags": [
           "relations"
         ],
-        "x-dayflow-feature": "formulas"
+        "x-dayflow-feature": "formulas",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/boards/{id}/formulas/validate": {
@@ -199,7 +219,10 @@
         "tags": [
           "relations"
         ],
-        "x-dayflow-feature": "formulas"
+        "x-dayflow-feature": "formulas",
+        "x-dayflow-token-scope": {
+          "any": "boards:read"
+        }
       }
     },
     "/v1/items/{id}/columns/{columnId}/time-entries": {
@@ -237,7 +260,11 @@
         "tags": [
           "relations"
         ],
-        "x-dayflow-feature": "time_tracking"
+        "x-dayflow-feature": "time_tracking",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       },
       "post": {
         "operationId": "RelationsController_addEntry",
@@ -283,7 +310,11 @@
         "tags": [
           "relations"
         ],
-        "x-dayflow-feature": "time_tracking"
+        "x-dayflow-feature": "time_tracking",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/items/{id}/columns/{columnId}/timer/start": {
@@ -321,7 +352,11 @@
         "tags": [
           "relations"
         ],
-        "x-dayflow-feature": "time_tracking"
+        "x-dayflow-feature": "time_tracking",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/items/{id}/columns/{columnId}/timer/stop": {
@@ -359,7 +394,11 @@
         "tags": [
           "relations"
         ],
-        "x-dayflow-feature": "time_tracking"
+        "x-dayflow-feature": "time_tracking",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/time-entries/{id}": {
@@ -399,7 +438,11 @@
         "tags": [
           "relations"
         ],
-        "x-dayflow-feature": "time_tracking"
+        "x-dayflow-feature": "time_tracking",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       },
       "delete": {
         "operationId": "RelationsController_deleteEntry",
@@ -427,7 +470,11 @@
         "tags": [
           "relations"
         ],
-        "x-dayflow-feature": "time_tracking"
+        "x-dayflow-feature": "time_tracking",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/auth/otp/request": {
@@ -4028,7 +4075,11 @@
         "summary": "Teams of the account (guests: only their own), with member counts and your role",
         "tags": [
           "teams"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "account:read",
+          "write": "teams:write"
+        }
       },
       "post": {
         "operationId": "TeamsController_create",
@@ -4056,7 +4107,11 @@
         "summary": "Create a team (account admins)",
         "tags": [
           "teams"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "account:read",
+          "write": "teams:write"
+        }
       }
     },
     "/v1/teams/{id}": {
@@ -4085,7 +4140,11 @@
         "summary": "A team with its members",
         "tags": [
           "teams"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "account:read",
+          "write": "teams:write"
+        }
       },
       "patch": {
         "operationId": "TeamsController_update",
@@ -4122,7 +4181,11 @@
         "summary": "Rename a team or change its description, color or avatar (team owners and admins)",
         "tags": [
           "teams"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "account:read",
+          "write": "teams:write"
+        }
       },
       "delete": {
         "operationId": "TeamsController_remove",
@@ -4149,7 +4212,11 @@
         "summary": "Delete a team (account admins); its board memberships go with it",
         "tags": [
           "teams"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "account:read",
+          "write": "teams:write"
+        }
       }
     },
     "/v1/teams/{id}/members": {
@@ -4188,7 +4255,11 @@
         "summary": "Add people to a team, or set their team role (team owners and admins)",
         "tags": [
           "teams"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "account:read",
+          "write": "teams:write"
+        }
       }
     },
     "/v1/teams/{id}/members/{userId}": {
@@ -4235,7 +4306,11 @@
         "summary": "Change someone's team role (team owners and admins)",
         "tags": [
           "teams"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "account:read",
+          "write": "teams:write"
+        }
       },
       "delete": {
         "operationId": "TeamsController_removeMember",
@@ -4270,7 +4345,11 @@
         "summary": "Remove someone from a team (team owners and admins; anyone may leave)",
         "tags": [
           "teams"
-        ]
+        ],
+        "x-dayflow-token-scope": {
+          "read": "account:read",
+          "write": "teams:write"
+        }
       }
     },
     "/v1/workspaces": {
@@ -4918,7 +4997,11 @@
         "tags": [
           "agile"
         ],
-        "x-dayflow-feature": "agile"
+        "x-dayflow-feature": "agile",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       },
       "patch": {
         "operationId": "AgileController_updateSettings",
@@ -4956,7 +5039,11 @@
         "tags": [
           "agile"
         ],
-        "x-dayflow-feature": "agile"
+        "x-dayflow-feature": "agile",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/boards/{id}/agile/items": {
@@ -4986,7 +5073,11 @@
         "tags": [
           "agile"
         ],
-        "x-dayflow-feature": "agile"
+        "x-dayflow-feature": "agile",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/boards/{id}/agile/backfill-history": {
@@ -5016,7 +5107,11 @@
         "tags": [
           "agile"
         ],
-        "x-dayflow-feature": "agile"
+        "x-dayflow-feature": "agile",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/boards/{id}/backlog": {
@@ -5046,7 +5141,11 @@
         "tags": [
           "agile"
         ],
-        "x-dayflow-feature": "agile"
+        "x-dayflow-feature": "agile",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/boards/{id}/backlog/rank": {
@@ -5086,7 +5185,11 @@
         "tags": [
           "agile"
         ],
-        "x-dayflow-feature": "agile"
+        "x-dayflow-feature": "agile",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/columns/{id}/workflow": {
@@ -5116,7 +5219,11 @@
         "tags": [
           "agile"
         ],
-        "x-dayflow-feature": "agile"
+        "x-dayflow-feature": "agile",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       },
       "put": {
         "operationId": "AgileController_setWorkflow",
@@ -5154,7 +5261,11 @@
         "tags": [
           "agile"
         ],
-        "x-dayflow-feature": "agile"
+        "x-dayflow-feature": "agile",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       },
       "delete": {
         "operationId": "AgileController_deleteWorkflow",
@@ -5182,7 +5293,11 @@
         "tags": [
           "agile"
         ],
-        "x-dayflow-feature": "agile"
+        "x-dayflow-feature": "agile",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/items/{id}/transitions": {
@@ -5220,7 +5335,11 @@
         "tags": [
           "agile"
         ],
-        "x-dayflow-feature": "agile"
+        "x-dayflow-feature": "agile",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/items/{id}/status-history": {
@@ -5258,7 +5377,11 @@
         "tags": [
           "agile"
         ],
-        "x-dayflow-feature": "agile"
+        "x-dayflow-feature": "agile",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/boards/{id}/sprints": {
@@ -5296,7 +5419,11 @@
         "tags": [
           "agile"
         ],
-        "x-dayflow-feature": "agile"
+        "x-dayflow-feature": "agile",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       },
       "post": {
         "operationId": "AgileController_createSprint",
@@ -5334,7 +5461,11 @@
         "tags": [
           "agile"
         ],
-        "x-dayflow-feature": "agile"
+        "x-dayflow-feature": "agile",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/sprints/{id}": {
@@ -5364,7 +5495,11 @@
         "tags": [
           "agile"
         ],
-        "x-dayflow-feature": "agile"
+        "x-dayflow-feature": "agile",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       },
       "patch": {
         "operationId": "AgileController_updateSprint",
@@ -5402,7 +5537,11 @@
         "tags": [
           "agile"
         ],
-        "x-dayflow-feature": "agile"
+        "x-dayflow-feature": "agile",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       },
       "delete": {
         "operationId": "AgileController_deleteSprint",
@@ -5430,7 +5569,11 @@
         "tags": [
           "agile"
         ],
-        "x-dayflow-feature": "agile"
+        "x-dayflow-feature": "agile",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/sprints/{id}/start": {
@@ -5470,7 +5613,11 @@
         "tags": [
           "agile"
         ],
-        "x-dayflow-feature": "agile"
+        "x-dayflow-feature": "agile",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/sprints/{id}/complete": {
@@ -5510,7 +5657,11 @@
         "tags": [
           "agile"
         ],
-        "x-dayflow-feature": "agile"
+        "x-dayflow-feature": "agile",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/sprints/{id}/items": {
@@ -5550,7 +5701,11 @@
         "tags": [
           "agile"
         ],
-        "x-dayflow-feature": "agile"
+        "x-dayflow-feature": "agile",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/sprints/{id}/items/remove": {
@@ -5590,7 +5745,11 @@
         "tags": [
           "agile"
         ],
-        "x-dayflow-feature": "agile"
+        "x-dayflow-feature": "agile",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/sprints/{id}/burndown": {
@@ -5632,7 +5791,11 @@
         "tags": [
           "agile"
         ],
-        "x-dayflow-feature": "agile"
+        "x-dayflow-feature": "agile",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/boards/{id}/releases": {
@@ -5662,7 +5825,11 @@
         "tags": [
           "agile"
         ],
-        "x-dayflow-feature": "agile"
+        "x-dayflow-feature": "agile",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       },
       "post": {
         "operationId": "AgileController_createRelease",
@@ -5700,7 +5867,11 @@
         "tags": [
           "agile"
         ],
-        "x-dayflow-feature": "agile"
+        "x-dayflow-feature": "agile",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/releases/{id}": {
@@ -5740,7 +5911,11 @@
         "tags": [
           "agile"
         ],
-        "x-dayflow-feature": "agile"
+        "x-dayflow-feature": "agile",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       },
       "delete": {
         "operationId": "AgileController_deleteRelease",
@@ -5768,7 +5943,11 @@
         "tags": [
           "agile"
         ],
-        "x-dayflow-feature": "agile"
+        "x-dayflow-feature": "agile",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/releases/{id}/items": {
@@ -5808,7 +5987,11 @@
         "tags": [
           "agile"
         ],
-        "x-dayflow-feature": "agile"
+        "x-dayflow-feature": "agile",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/releases/{id}/items/remove": {
@@ -5848,7 +6031,11 @@
         "tags": [
           "agile"
         ],
-        "x-dayflow-feature": "agile"
+        "x-dayflow-feature": "agile",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/releases/{id}/notes": {
@@ -5878,7 +6065,11 @@
         "tags": [
           "agile"
         ],
-        "x-dayflow-feature": "agile"
+        "x-dayflow-feature": "agile",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/releases/{id}/release": {
@@ -5918,7 +6109,11 @@
         "tags": [
           "agile"
         ],
-        "x-dayflow-feature": "agile"
+        "x-dayflow-feature": "agile",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/releases/{id}/unrelease": {
@@ -5948,7 +6143,11 @@
         "tags": [
           "agile"
         ],
-        "x-dayflow-feature": "agile"
+        "x-dayflow-feature": "agile",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/items/{id}/fix-versions": {
@@ -5988,7 +6187,11 @@
         "tags": [
           "agile"
         ],
-        "x-dayflow-feature": "agile"
+        "x-dayflow-feature": "agile",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/boards/{id}/reports/velocity": {
@@ -6038,7 +6241,11 @@
         "tags": [
           "agile"
         ],
-        "x-dayflow-feature": "agile"
+        "x-dayflow-feature": "agile",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/boards/{id}/reports/cumulative-flow": {
@@ -6109,7 +6316,11 @@
         "tags": [
           "agile"
         ],
-        "x-dayflow-feature": "agile"
+        "x-dayflow-feature": "agile",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/boards/{id}/reports/cycle-time": {
@@ -6180,7 +6391,11 @@
         "tags": [
           "agile"
         ],
-        "x-dayflow-feature": "agile"
+        "x-dayflow-feature": "agile",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/boards/{id}/reports/created-vs-resolved": {
@@ -6251,7 +6466,11 @@
         "tags": [
           "agile"
         ],
-        "x-dayflow-feature": "agile"
+        "x-dayflow-feature": "agile",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
       }
     },
     "/v1/items/{itemId}/approvals/{columnId}": {
@@ -7621,6 +7840,55 @@
         ]
       }
     },
+    "/v1/admin/sessions": {
+      "get": {
+        "operationId": "SecurityController_adminSessions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Active sessions of this account's members, newest activity first (admins only)",
+        "tags": [
+          "security"
+        ]
+      }
+    },
+    "/v1/admin/sessions/{id}": {
+      "delete": {
+        "operationId": "SecurityController_adminRevokeOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sign out one session of this account (admins only)",
+        "tags": [
+          "security"
+        ]
+      }
+    },
     "/v1/admin/members/{userId}/sessions/revoke": {
       "post": {
         "operationId": "SecurityController_adminRevoke",
@@ -8260,7 +8528,11 @@
         "tags": [
           "automations"
         ],
-        "x-dayflow-feature": "automations"
+        "x-dayflow-feature": "automations",
+        "x-dayflow-token-scope": {
+          "read": "automations:read",
+          "write": "automations:write"
+        }
       }
     },
     "/v1/boards/{boardId}/automations": {
@@ -8290,7 +8562,11 @@
         "tags": [
           "automations"
         ],
-        "x-dayflow-feature": "automations"
+        "x-dayflow-feature": "automations",
+        "x-dayflow-token-scope": {
+          "read": "automations:read",
+          "write": "automations:write"
+        }
       },
       "post": {
         "operationId": "AutomationsController_create",
@@ -8340,7 +8616,11 @@
         "tags": [
           "automations"
         ],
-        "x-dayflow-feature": "automations"
+        "x-dayflow-feature": "automations",
+        "x-dayflow-token-scope": {
+          "read": "automations:read",
+          "write": "automations:write"
+        }
       }
     },
     "/v1/boards/{boardId}/automations/test": {
@@ -8370,7 +8650,11 @@
         "tags": [
           "automations"
         ],
-        "x-dayflow-feature": "automations"
+        "x-dayflow-feature": "automations",
+        "x-dayflow-token-scope": {
+          "read": "automations:read",
+          "write": "automations:write"
+        }
       }
     },
     "/v1/boards/{boardId}/automation-runs": {
@@ -8413,7 +8697,11 @@
         "tags": [
           "automations"
         ],
-        "x-dayflow-feature": "automations"
+        "x-dayflow-feature": "automations",
+        "x-dayflow-token-scope": {
+          "read": "automations:read",
+          "write": "automations:write"
+        }
       }
     },
     "/v1/automations/{id}": {
@@ -8442,7 +8730,11 @@
         "tags": [
           "automations"
         ],
-        "x-dayflow-feature": "automations"
+        "x-dayflow-feature": "automations",
+        "x-dayflow-token-scope": {
+          "read": "automations:read",
+          "write": "automations:write"
+        }
       },
       "patch": {
         "operationId": "AutomationsController_update",
@@ -8470,7 +8762,11 @@
         "tags": [
           "automations"
         ],
-        "x-dayflow-feature": "automations"
+        "x-dayflow-feature": "automations",
+        "x-dayflow-token-scope": {
+          "read": "automations:read",
+          "write": "automations:write"
+        }
       },
       "delete": {
         "operationId": "AutomationsController_remove",
@@ -8497,7 +8793,11 @@
         "tags": [
           "automations"
         ],
-        "x-dayflow-feature": "automations"
+        "x-dayflow-feature": "automations",
+        "x-dayflow-token-scope": {
+          "read": "automations:read",
+          "write": "automations:write"
+        }
       }
     },
     "/v1/automations/{id}/enable": {
@@ -8526,7 +8826,11 @@
         "tags": [
           "automations"
         ],
-        "x-dayflow-feature": "automations"
+        "x-dayflow-feature": "automations",
+        "x-dayflow-token-scope": {
+          "read": "automations:read",
+          "write": "automations:write"
+        }
       }
     },
     "/v1/automations/{id}/disable": {
@@ -8555,7 +8859,11 @@
         "tags": [
           "automations"
         ],
-        "x-dayflow-feature": "automations"
+        "x-dayflow-feature": "automations",
+        "x-dayflow-token-scope": {
+          "read": "automations:read",
+          "write": "automations:write"
+        }
       }
     },
     "/v1/automations/{id}/runs": {
@@ -8597,7 +8905,11 @@
         "tags": [
           "automations"
         ],
-        "x-dayflow-feature": "automations"
+        "x-dayflow-feature": "automations",
+        "x-dayflow-token-scope": {
+          "read": "automations:read",
+          "write": "automations:write"
+        }
       }
     },
     "/v1/automations/{id}/test": {
@@ -8627,7 +8939,11 @@
         "tags": [
           "automations"
         ],
-        "x-dayflow-feature": "automations"
+        "x-dayflow-feature": "automations",
+        "x-dayflow-token-scope": {
+          "read": "automations:read",
+          "write": "automations:write"
+        }
       }
     },
     "/v1/api-tokens/scopes": {
@@ -11724,6 +12040,9 @@
                 "updates:write",
                 "webhooks:write",
                 "account:read",
+                "automations:read",
+                "automations:write",
+                "teams:write",
                 "admin"
               ]
             }
@@ -11847,7 +12166,7 @@
             ]
           },
           "columns": {
-            "description": "[{ index, action: create|map|skip, type?, title?, columnId?, mergeIndexes? }]",
+            "description": "[{ index, action: create|map|skip, type?, title?, columnId?, mergeIndexes?, valueMap? }]",
             "type": "array",
             "items": {
               "type": "string"

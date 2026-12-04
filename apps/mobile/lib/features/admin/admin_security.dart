@@ -117,7 +117,7 @@ class IpAllowlistEditor extends ConsumerStatefulWidget {
 }
 
 class _IpAllowlistEditorState extends ConsumerState<IpAllowlistEditor> {
-  late List<String> _entries = [...widget.policy.ipAllowlist];
+  late final List<String> _entries = [...widget.policy.ipAllowlist];
   final _input = TextEditingController();
   String? _inputError;
   String? _saveError;
