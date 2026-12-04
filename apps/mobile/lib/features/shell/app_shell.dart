@@ -14,6 +14,8 @@ import '../../ui/widgets/df_avatar.dart';
 import '../../ui/widgets/df_logo.dart';
 import '../home/home_providers.dart';
 import '../offline/sync_status.dart';
+import '../workspaces/workspace_api.dart' show WorkspaceTree;
+import '../workspaces/workspace_sheets.dart';
 import 'app_shortcuts.dart';
 import 'home_shell.dart';
 
@@ -402,7 +404,13 @@ class DfSidebar extends ConsumerWidget {
         _SectionLabel(l10n.navFavorites),
         for (final board in favorites) _BoardTile(board: board, location: location, keyPrefix: 'fav'),
       ],
-      _SectionLabel(l10n.navWorkspaces(context.term.workspace.manyCap)),
+      Row(children: [
+        Expanded(child: _SectionLabel(l10n.navWorkspaces(context.term.workspace.manyCap))),
+        const Padding(
+          padding: EdgeInsets.only(top: DfSpacing.sm),
+          child: CreateWorkspaceButton(key: ValueKey('sidebar-ws-create'), iconSize: 16),
+        ),
+      ]),
       for (final workspace in workspaces) _WorkspaceSection(workspace: workspace, location: location),
     ];
   }
@@ -442,14 +450,20 @@ class _WorkspaceSectionState extends State<_WorkspaceSection> {
   Widget build(BuildContext context) {
     final workspace = widget.workspace;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _SidebarTile(
-        key: ValueKey('sidebar-workspace-${workspace.id}'),
-        icon: _open ? Icons.expand_more_rounded : Icons.chevron_right_rounded,
-        label: workspace.name,
-        collapsed: false,
-        expanded: _open,
-        onTap: () => setState(() => _open = !_open),
-      ),
+      Row(children: [
+        Expanded(
+          child: _SidebarTile(
+            key: ValueKey('sidebar-workspace-${workspace.id}'),
+            icon: _open ? Icons.expand_more_rounded : Icons.chevron_right_rounded,
+            label: workspace.name,
+            collapsed: false,
+            expanded: _open,
+            onTap: () => setState(() => _open = !_open),
+          ),
+        ),
+        ClosedWorkspaceBadge(workspace: workspace),
+        WorkspaceMenuButton(workspace: workspace, iconSize: 16),
+      ]),
       AnimatedSize(
         duration: DfMotion.expressiveShort,
         curve: DfMotion.enter,
@@ -459,16 +473,71 @@ class _WorkspaceSectionState extends State<_WorkspaceSection> {
             : Padding(
                 padding: const EdgeInsets.only(left: DfSpacing.sm),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  if (workspace.boards.isEmpty)
+                  if (workspace.boards.isEmpty && workspace.folders.isEmpty)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(DfSpacing.sm + 4, DfSpacing.xxs, DfSpacing.sm, DfSpacing.xs),
                       child: Text(context.l10n.shellNoBoards(context.term.board.many), style: Theme.of(context).textTheme.bodySmall),
                     ),
-                  for (final board in workspace.boards)
+                  for (final folder in workspace.topFolders)
+                    _FolderSection(workspace: workspace, folder: folder, location: widget.location),
+                  for (final board in workspace.boardsIn(null))
                     _BoardTile(board: board, location: widget.location, keyPrefix: 'ws'),
                 ]),
               ),
       ),
+    ]);
+  }
+}
+
+/// A folder in the sidebar: its sub-folders (one level) and boards.
+class _FolderSection extends StatefulWidget {
+  const _FolderSection({required this.workspace, required this.folder, required this.location});
+
+  final WorkspaceSummary workspace;
+  final WorkspaceFolder folder;
+  final String location;
+
+  @override
+  State<_FolderSection> createState() => _FolderSectionState();
+}
+
+class _FolderSectionState extends State<_FolderSection> {
+  bool _open = true;
+
+  @override
+  Widget build(BuildContext context) {
+    final workspace = widget.workspace;
+    final folder = widget.folder;
+    final subfolders = workspace.subfolders(folder.id);
+    final boards = workspace.boardsIn(folder.id);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(children: [
+        Expanded(
+          child: _SidebarTile(
+            key: ValueKey('sidebar-folder-${folder.id}'),
+            icon: _open ? Icons.folder_open_outlined : Icons.folder_outlined,
+            label: folder.name,
+            collapsed: false,
+            dense: true,
+            expanded: _open,
+            onTap: () => setState(() => _open = !_open),
+          ),
+        ),
+        FolderMenuButton(workspace: workspace, folder: folder),
+      ]),
+      if (_open)
+        Padding(
+          padding: const EdgeInsets.only(left: DfSpacing.sm),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            for (final sub in subfolders) _FolderSection(workspace: workspace, folder: sub, location: widget.location),
+            for (final board in boards) _BoardTile(board: board, location: widget.location, keyPrefix: 'ws'),
+            if (subfolders.isEmpty && boards.isEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(DfSpacing.sm + 4, DfSpacing.xxs, DfSpacing.sm, DfSpacing.xs),
+                child: Text(context.l10n.wsFolderEmpty, style: Theme.of(context).textTheme.bodySmall),
+              ),
+          ]),
+        ),
     ]);
   }
 }
@@ -484,19 +553,24 @@ class _BoardTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final path = '/boards/${board.id}';
     final selected = location == path || location.startsWith('$path/');
-    return _SidebarTile(
-      key: ValueKey('sidebar-$keyPrefix-board-${board.id}'),
-      icon: switch (board.type) {
-        'private' => Icons.lock_outline_rounded,
-        'shareable' => Icons.link_rounded,
-        _ => Icons.grid_view_rounded,
-      },
-      label: board.name,
-      collapsed: false,
-      selected: selected,
-      dense: true,
-      onTap: () => context.go(path),
-    );
+    return Row(children: [
+      Expanded(
+        child: _SidebarTile(
+          key: ValueKey('sidebar-$keyPrefix-board-${board.id}'),
+          icon: switch (board.type) {
+            'private' => Icons.lock_outline_rounded,
+            'shareable' => Icons.link_rounded,
+            _ => Icons.grid_view_rounded,
+          },
+          label: board.name,
+          collapsed: false,
+          selected: selected,
+          dense: true,
+          onTap: () => context.go(path),
+        ),
+      ),
+      BoardRowMenuButton(board: board, keyPrefix: keyPrefix),
+    ]);
   }
 }
 

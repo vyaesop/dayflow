@@ -614,7 +614,11 @@ export class BoardWritesService {
           title: c.title,
           settings: (c.settings ?? {}) as Record<string, unknown>,
           scope: c.scope,
+          // Formula/mirror/progress/dependency settings reference column ids;
+          // the key lets a board created from the template remap them.
+          key: c.id,
         })),
+      boardKey: boardId,
       groups: groupRows.map((g) => ({ title: g.title, color: g.color })),
       items: blueprintItems,
       agile: await exportAgileBlueprint(this.db, boardId),
@@ -961,6 +965,8 @@ export class BoardWritesService {
   ): Promise<void> {
     const columnByTitle = new Map<string, { id: string; type: string; settings: ColumnSettings }>();
     const positions: Record<string, number> = { items: 0, subitems: 0 };
+    const created: Array<{ id: string; type: string; settings: unknown }> = [];
+    const columnIdMap = new Map<string, string>();
     for (const spec of template.columns) {
       const scope: ColumnScope = spec.scope === 'subitems' ? 'subitems' : 'items';
       positions[scope] += 1;
@@ -976,8 +982,25 @@ export class BoardWritesService {
           position: positions[scope],
         })
         .returning({ id: columns.id, settings: columns.settings });
+      created.push({ id: column.id, type: spec.type, settings: column.settings });
+      if (spec.key) columnIdMap.set(spec.key, column.id);
       if (scope === 'items') {
         columnByTitle.set(spec.title, { id: column.id, type: spec.type, settings: (column.settings ?? {}) as ColumnSettings });
+      }
+    }
+
+    // Relation/computed settings reference the template's column keys (and
+    // board key): point them at the new columns, as duplicating a board does.
+    // References to columns the template does not carry stay as they are
+    // (a formula then shows #REF!); mirror targets on other boards are kept.
+    if (columnIdMap.size) {
+      const boardIdMap = new Map(template.boardKey ? [[template.boardKey, boardId]] : []);
+      for (const column of created) {
+        const remapped = remapRelationSettings(column.type, column.settings, columnIdMap, boardIdMap);
+        if (JSON.stringify(remapped) !== JSON.stringify(column.settings)) {
+          await tx.update(columns).set({ settings: remapped as ColumnSettings }).where(eq(columns.id, column.id));
+          for (const entry of columnByTitle.values()) if (entry.id === column.id) entry.settings = remapped as ColumnSettings;
+        }
       }
     }
 

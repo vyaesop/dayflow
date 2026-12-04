@@ -94,6 +94,10 @@ String localizeApiError(AppLocalizations l10n, Object error, {ApiErrorNames name
     'admin_required' || 'admin_only' => l10n.errAdminRequired,
     'automation_creator_lost_access' => l10n.errAutomationCreatorLostAccess,
     'rate_limited' => l10n.errRateLimited,
+    'link_cycle' => l10n.errLinkCycle,
+    'link_max_depth' => l10n.errLinkMaxDepth((data['maxDepth'] as num?)?.toInt() ?? 5),
+    'link_has_parent' => l10n.errLinkHasParent,
+    'link_duplicate' => l10n.errLinkDuplicate,
     _ => e.message,
   };
 }

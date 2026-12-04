@@ -12677,6 +12677,1248 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not saved — open Pending changes'**
   String get pendingSyncMarkFailed;
+
+  /// No description provided for @wsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New {noun}'**
+  String wsNew(Object noun);
+
+  /// No description provided for @wsCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create {noun}'**
+  String wsCreateTitle(Object noun);
+
+  /// No description provided for @wsNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get wsNameLabel;
+
+  /// No description provided for @wsDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get wsDescriptionLabel;
+
+  /// No description provided for @wsKindOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get wsKindOpen;
+
+  /// No description provided for @wsKindOpenBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone in the account can find it and its {boards}.'**
+  String wsKindOpenBlurb(Object boards);
+
+  /// No description provided for @wsKindClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get wsKindClosed;
+
+  /// No description provided for @wsKindClosedBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Only its members see it and its main {boards}. Private and shareable {boards} keep their own members.'**
+  String wsKindClosedBlurb(Object boards);
+
+  /// No description provided for @wsClosedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed {noun}'**
+  String wsClosedBadge(Object noun);
+
+  /// No description provided for @wsNotMemberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You see this {noun} through {boards} you were added to.'**
+  String wsNotMemberHint(Object boards, Object noun);
+
+  /// No description provided for @wsMenuOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'{noun} options'**
+  String wsMenuOptions(Object noun);
+
+  /// No description provided for @wsMenuNewFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'New folder'**
+  String get wsMenuNewFolder;
+
+  /// No description provided for @wsMenuSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename & settings'**
+  String get wsMenuSettings;
+
+  /// No description provided for @wsMenuMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get wsMenuMembers;
+
+  /// No description provided for @wsMenuDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {noun}'**
+  String wsMenuDelete(Object noun);
+
+  /// No description provided for @wsSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{noun} settings'**
+  String wsSettingsTitle(Object noun);
+
+  /// No description provided for @wsDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String wsDeleteTitle(Object name);
+
+  /// No description provided for @wsDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The {noun} and its folders are deleted. This can\'t be undone.'**
+  String wsDeleteBody(Object noun);
+
+  /// No description provided for @wsDeleteHasBoards.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{It still holds 1 {one}. Choose where to move it:} other{It still holds {count} {many}. Choose where to move them:}}'**
+  String wsDeleteHasBoards(int count, Object many, Object one);
+
+  /// No description provided for @wsDeleteMoveTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Move {boards} to'**
+  String wsDeleteMoveTo(Object boards);
+
+  /// No description provided for @wsDeleteNoTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Create another {noun} first so its {boards} have somewhere to go.'**
+  String wsDeleteNoTarget(Object boards, Object noun);
+
+  /// No description provided for @wsDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} deleted'**
+  String wsDeleted(Object name);
+
+  /// No description provided for @wsMembersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Members of {name}'**
+  String wsMembersTitle(Object name);
+
+  /// No description provided for @wsMembersAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add members'**
+  String get wsMembersAdd;
+
+  /// No description provided for @wsMembersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No members yet'**
+  String get wsMembersEmpty;
+
+  /// No description provided for @wsEveryoneAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone is already a member'**
+  String get wsEveryoneAdded;
+
+  /// No description provided for @wsAddAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Add as'**
+  String get wsAddAs;
+
+  /// No description provided for @wsRoleOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get wsRoleOwner;
+
+  /// No description provided for @wsRoleMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Member'**
+  String get wsRoleMember;
+
+  /// No description provided for @wsMakeOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Make owner'**
+  String get wsMakeOwner;
+
+  /// No description provided for @wsMakeMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Make member'**
+  String get wsMakeMember;
+
+  /// No description provided for @wsRemoveMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from {noun}'**
+  String wsRemoveMember(Object noun);
+
+  /// No description provided for @wsLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave {noun}'**
+  String wsLeave(Object noun);
+
+  /// No description provided for @wsYouSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (you)'**
+  String wsYouSuffix(Object name);
+
+  /// No description provided for @wsFolderNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New folder'**
+  String get wsFolderNew;
+
+  /// No description provided for @wsFolderNewSub.
+  ///
+  /// In en, this message translates to:
+  /// **'New sub-folder'**
+  String get wsFolderNewSub;
+
+  /// No description provided for @wsFolderRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename folder'**
+  String get wsFolderRename;
+
+  /// No description provided for @wsFolderDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete folder'**
+  String get wsFolderDelete;
+
+  /// No description provided for @wsFolderDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String wsFolderDeleteTitle(Object name);
+
+  /// No description provided for @wsFolderDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Its {boards} and sub-folders move up one level.'**
+  String wsFolderDeleteBody(Object boards);
+
+  /// No description provided for @wsFolderName.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder name'**
+  String get wsFolderName;
+
+  /// No description provided for @wsFolderOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder options'**
+  String get wsFolderOptions;
+
+  /// No description provided for @wsFolderEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty folder'**
+  String get wsFolderEmpty;
+
+  /// No description provided for @wsTopLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Top level'**
+  String get wsTopLevel;
+
+  /// No description provided for @wsBoardOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'{noun} options'**
+  String wsBoardOptions(Object noun);
+
+  /// No description provided for @wsMoveBoardMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to…'**
+  String get wsMoveBoardMenu;
+
+  /// No description provided for @wsMoveBoardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move {name}'**
+  String wsMoveBoardTitle(Object name);
+
+  /// No description provided for @wsMoveBoardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a {noun} and, optionally, a folder.'**
+  String wsMoveBoardHint(Object noun);
+
+  /// No description provided for @wsMoveBoardSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get wsMoveBoardSubmit;
+
+  /// No description provided for @wsMoveBoardCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current location'**
+  String get wsMoveBoardCurrent;
+
+  /// No description provided for @wsMovedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} moved'**
+  String wsMovedToast(Object name);
+
+  /// No description provided for @colTypeDependency.
+  ///
+  /// In en, this message translates to:
+  /// **'Dependency'**
+  String get colTypeDependency;
+
+  /// No description provided for @boardColumnTypeDependency.
+  ///
+  /// In en, this message translates to:
+  /// **'dependency'**
+  String get boardColumnTypeDependency;
+
+  /// No description provided for @colTypeConnectBoards.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect boards'**
+  String get colTypeConnectBoards;
+
+  /// No description provided for @boardColumnTypeConnectBoards.
+  ///
+  /// In en, this message translates to:
+  /// **'connect boards'**
+  String get boardColumnTypeConnectBoards;
+
+  /// No description provided for @colTypeMirror.
+  ///
+  /// In en, this message translates to:
+  /// **'Mirror'**
+  String get colTypeMirror;
+
+  /// No description provided for @boardColumnTypeMirror.
+  ///
+  /// In en, this message translates to:
+  /// **'mirror'**
+  String get boardColumnTypeMirror;
+
+  /// No description provided for @colTypeFormula.
+  ///
+  /// In en, this message translates to:
+  /// **'Formula'**
+  String get colTypeFormula;
+
+  /// No description provided for @boardColumnTypeFormula.
+  ///
+  /// In en, this message translates to:
+  /// **'formula'**
+  String get boardColumnTypeFormula;
+
+  /// No description provided for @colTypeTimeTracking.
+  ///
+  /// In en, this message translates to:
+  /// **'Time tracking'**
+  String get colTypeTimeTracking;
+
+  /// No description provided for @boardColumnTypeTimeTracking.
+  ///
+  /// In en, this message translates to:
+  /// **'time tracking'**
+  String get boardColumnTypeTimeTracking;
+
+  /// No description provided for @colTypeProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get colTypeProgress;
+
+  /// No description provided for @boardColumnTypeProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'progress'**
+  String get boardColumnTypeProgress;
+
+  /// No description provided for @colSettingsFooterHintTimeTracking.
+  ///
+  /// In en, this message translates to:
+  /// **'Total time under each group'**
+  String get colSettingsFooterHintTimeTracking;
+
+  /// No description provided for @colSettingsFooterHintProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Average progress under each group'**
+  String get colSettingsFooterHintProgress;
+
+  /// No description provided for @colSettingsFooterHintFormula.
+  ///
+  /// In en, this message translates to:
+  /// **'Sum of numeric results under each group'**
+  String get colSettingsFooterHintFormula;
+
+  /// No description provided for @colSettingsFooterHintMirror.
+  ///
+  /// In en, this message translates to:
+  /// **'Sum of mirrored numbers under each group'**
+  String get colSettingsFooterHintMirror;
+
+  /// No description provided for @dependencyColBlockedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked by'**
+  String get dependencyColBlockedBy;
+
+  /// No description provided for @dependencyColConflicts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 blocker ends after this item starts} other{{count} blockers end after this item starts}}'**
+  String dependencyColConflicts(int count);
+
+  /// No description provided for @dependencyColMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Mode'**
+  String get dependencyColMode;
+
+  /// No description provided for @dependencyColModeNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No constraints'**
+  String get dependencyColModeNone;
+
+  /// No description provided for @dependencyColModeNoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Links only; dates are never checked.'**
+  String get dependencyColModeNoneHint;
+
+  /// No description provided for @dependencyColModeFlexible.
+  ///
+  /// In en, this message translates to:
+  /// **'Flexible'**
+  String get dependencyColModeFlexible;
+
+  /// No description provided for @dependencyColModeFlexibleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Conflicts are flagged, nothing is refused.'**
+  String get dependencyColModeFlexibleHint;
+
+  /// No description provided for @dependencyColModeStrict.
+  ///
+  /// In en, this message translates to:
+  /// **'Strict'**
+  String get dependencyColModeStrict;
+
+  /// No description provided for @dependencyColModeStrictHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Items can\'t start before their blockers end, and shift when a blocker moves.'**
+  String get dependencyColModeStrictHint;
+
+  /// No description provided for @dependencyColDateColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Date column'**
+  String get dependencyColDateColumn;
+
+  /// No description provided for @dependencyColDateAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'First timeline or date column'**
+  String get dependencyColDateAuto;
+
+  /// No description provided for @dependencyColPickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Blockers of {item}'**
+  String dependencyColPickTitle(String item);
+
+  /// No description provided for @connectColBoards.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected boards'**
+  String get connectColBoards;
+
+  /// No description provided for @connectColBoardsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up to 10 boards whose items can be linked.'**
+  String get connectColBoardsHint;
+
+  /// No description provided for @connectColTwoWay.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-way connection'**
+  String get connectColTwoWay;
+
+  /// No description provided for @connectColTwoWayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds a matching column on the connected board so links show on both sides.'**
+  String get connectColTwoWayHint;
+
+  /// No description provided for @connectColPaired.
+  ///
+  /// In en, this message translates to:
+  /// **'Paired with a column on the connected board'**
+  String get connectColPaired;
+
+  /// No description provided for @connectColAllowMultiple.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow linking several items'**
+  String get connectColAllowMultiple;
+
+  /// No description provided for @connectColRestricted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} restricted'**
+  String connectColRestricted(int count);
+
+  /// No description provided for @connectColNoBoards.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the connected boards in the column settings first.'**
+  String get connectColNoBoards;
+
+  /// No description provided for @connectColSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search items'**
+  String get connectColSearchHint;
+
+  /// No description provided for @connectColNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching items'**
+  String get connectColNoResults;
+
+  /// No description provided for @connectColItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}}'**
+  String connectColItems(int count);
+
+  /// No description provided for @mirrorColConnectColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect column'**
+  String get mirrorColConnectColumn;
+
+  /// No description provided for @mirrorColNoConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a Connect boards column to this board first.'**
+  String get mirrorColNoConnect;
+
+  /// No description provided for @mirrorColTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Column on {board}'**
+  String mirrorColTarget(String board);
+
+  /// No description provided for @mirrorColAggregation.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as'**
+  String get mirrorColAggregation;
+
+  /// No description provided for @mirrorColAggSum.
+  ///
+  /// In en, this message translates to:
+  /// **'Sum'**
+  String get mirrorColAggSum;
+
+  /// No description provided for @mirrorColAggAvg.
+  ///
+  /// In en, this message translates to:
+  /// **'Average'**
+  String get mirrorColAggAvg;
+
+  /// No description provided for @mirrorColAggMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum'**
+  String get mirrorColAggMin;
+
+  /// No description provided for @mirrorColAggMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum'**
+  String get mirrorColAggMax;
+
+  /// No description provided for @mirrorColAggCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Count'**
+  String get mirrorColAggCount;
+
+  /// No description provided for @mirrorColAggList.
+  ///
+  /// In en, this message translates to:
+  /// **'Labels'**
+  String get mirrorColAggList;
+
+  /// No description provided for @mirrorColAggBattery.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery'**
+  String get mirrorColAggBattery;
+
+  /// No description provided for @mirrorColAggEarliest.
+  ///
+  /// In en, this message translates to:
+  /// **'Earliest'**
+  String get mirrorColAggEarliest;
+
+  /// No description provided for @mirrorColAggLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest'**
+  String get mirrorColAggLatest;
+
+  /// No description provided for @mirrorColAggRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Range'**
+  String get mirrorColAggRange;
+
+  /// No description provided for @mirrorColAggUnion.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get mirrorColAggUnion;
+
+  /// No description provided for @mirrorColAggJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined text'**
+  String get mirrorColAggJoin;
+
+  /// No description provided for @mirrorColDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done}/{total} done'**
+  String mirrorColDone(int done, int total);
+
+  /// No description provided for @formulaColEditorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Formula'**
+  String get formulaColEditorTitle;
+
+  /// No description provided for @formulaColHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. {example}'**
+  String formulaColHint(String example);
+
+  /// No description provided for @formulaColValid.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid · result: {type}'**
+  String formulaColValid(String type);
+
+  /// No description provided for @formulaColChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get formulaColChecking;
+
+  /// No description provided for @formulaColFunctions.
+  ///
+  /// In en, this message translates to:
+  /// **'Functions'**
+  String get formulaColFunctions;
+
+  /// No description provided for @formulaColColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'Columns'**
+  String get formulaColColumns;
+
+  /// No description provided for @formulaColColumnsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type {brace} to reference a column.'**
+  String formulaColColumnsHint(String brace);
+
+  /// No description provided for @formulaColEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty formula: the column stays blank.'**
+  String get formulaColEmpty;
+
+  /// No description provided for @formulaColResultNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'number'**
+  String get formulaColResultNumber;
+
+  /// No description provided for @formulaColResultText.
+  ///
+  /// In en, this message translates to:
+  /// **'text'**
+  String get formulaColResultText;
+
+  /// No description provided for @formulaColResultBoolean.
+  ///
+  /// In en, this message translates to:
+  /// **'true/false'**
+  String get formulaColResultBoolean;
+
+  /// No description provided for @formulaColResultDate.
+  ///
+  /// In en, this message translates to:
+  /// **'date'**
+  String get formulaColResultDate;
+
+  /// No description provided for @formulaColResultAny.
+  ///
+  /// In en, this message translates to:
+  /// **'mixed'**
+  String get formulaColResultAny;
+
+  /// No description provided for @timeTrackStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start timer'**
+  String get timeTrackStart;
+
+  /// No description provided for @timeTrackStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop timer'**
+  String get timeTrackStop;
+
+  /// No description provided for @timeTrackAddManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Add time'**
+  String get timeTrackAddManual;
+
+  /// No description provided for @timeTrackManualTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add time manually'**
+  String get timeTrackManualTitle;
+
+  /// No description provided for @timeTrackEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit time entry'**
+  String get timeTrackEditTitle;
+
+  /// No description provided for @timeTrackHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours'**
+  String get timeTrackHours;
+
+  /// No description provided for @timeTrackMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes'**
+  String get timeTrackMinutes;
+
+  /// No description provided for @timeTrackNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get timeTrackNote;
+
+  /// No description provided for @timeTrackDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get timeTrackDate;
+
+  /// No description provided for @timeTrackEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries'**
+  String get timeTrackEntries;
+
+  /// No description provided for @timeTrackNoEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'No time logged yet'**
+  String get timeTrackNoEntries;
+
+  /// No description provided for @timeTrackRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get timeTrackRunning;
+
+  /// No description provided for @timeTrackTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get timeTrackTotal;
+
+  /// No description provided for @timeTrackManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get timeTrackManual;
+
+  /// No description provided for @timeTrackDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this time entry?'**
+  String get timeTrackDeleteConfirm;
+
+  /// No description provided for @timeTrackInvalidDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a duration above zero'**
+  String get timeTrackInvalidDuration;
+
+  /// No description provided for @timeTrackOthersRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 timer running} other{{count} timers running}}'**
+  String timeTrackOthersRunning(int count);
+
+  /// No description provided for @progressColColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'Status columns'**
+  String get progressColColumns;
+
+  /// No description provided for @progressColColumnsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A column counts as complete when its label is marked done. Weights set how much each one counts.'**
+  String get progressColColumnsHint;
+
+  /// No description provided for @progressColWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get progressColWeight;
+
+  /// No description provided for @progressColNoStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a Status column first.'**
+  String get progressColNoStatus;
+
+  /// No description provided for @linksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Links'**
+  String get linksTitle;
+
+  /// No description provided for @linksAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add link'**
+  String get linksAdd;
+
+  /// No description provided for @linksEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No links yet. Link blockers, related work, duplicates or a parent.'**
+  String get linksEmpty;
+
+  /// No description provided for @linksTypeBlocks.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocks'**
+  String get linksTypeBlocks;
+
+  /// No description provided for @linksTypeBlockedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked by'**
+  String get linksTypeBlockedBy;
+
+  /// No description provided for @linksTypeRelates.
+  ///
+  /// In en, this message translates to:
+  /// **'Relates to'**
+  String get linksTypeRelates;
+
+  /// No description provided for @linksTypeDuplicates.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicates'**
+  String get linksTypeDuplicates;
+
+  /// No description provided for @linksTypeDuplicatedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicated by'**
+  String get linksTypeDuplicatedBy;
+
+  /// No description provided for @linksTypeClones.
+  ///
+  /// In en, this message translates to:
+  /// **'Clones'**
+  String get linksTypeClones;
+
+  /// No description provided for @linksTypeClonedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloned by'**
+  String get linksTypeClonedBy;
+
+  /// No description provided for @linksTypeParent.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent'**
+  String get linksTypeParent;
+
+  /// No description provided for @linksTypeChild.
+  ///
+  /// In en, this message translates to:
+  /// **'Child'**
+  String get linksTypeChild;
+
+  /// No description provided for @linksTypeChildren.
+  ///
+  /// In en, this message translates to:
+  /// **'Children'**
+  String get linksTypeChildren;
+
+  /// No description provided for @linksRestricted.
+  ///
+  /// In en, this message translates to:
+  /// **'Restricted item'**
+  String get linksRestricted;
+
+  /// No description provided for @linksRestrictedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On a board you can\'t see'**
+  String get linksRestrictedHint;
+
+  /// No description provided for @linksChildProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} children done'**
+  String linksChildProgress(int done, int total);
+
+  /// No description provided for @linksRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove link'**
+  String get linksRemove;
+
+  /// No description provided for @linksRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Link removed'**
+  String get linksRemoved;
+
+  /// No description provided for @linksAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Link added'**
+  String get linksAdded;
+
+  /// No description provided for @linksType.
+  ///
+  /// In en, this message translates to:
+  /// **'Link type'**
+  String get linksType;
+
+  /// No description provided for @linksSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search boards you can see'**
+  String get linksSearchHint;
+
+  /// No description provided for @linksNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching items'**
+  String get linksNoResults;
+
+  /// No description provided for @linksLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load links'**
+  String get linksLoadFailed;
+
+  /// No description provided for @errLinkCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'That link would create a cycle'**
+  String get errLinkCycle;
+
+  /// No description provided for @errLinkMaxDepth.
+  ///
+  /// In en, this message translates to:
+  /// **'A hierarchy can be at most {max} levels deep'**
+  String errLinkMaxDepth(int max);
+
+  /// No description provided for @errLinkHasParent.
+  ///
+  /// In en, this message translates to:
+  /// **'That item already has a parent. Remove it first.'**
+  String get errLinkHasParent;
+
+  /// No description provided for @errLinkDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'These items are already linked that way'**
+  String get errLinkDuplicate;
+
+  /// No description provided for @permMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions'**
+  String get permMenu;
+
+  /// No description provided for @permTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Board permissions'**
+  String get permTitle;
+
+  /// No description provided for @permIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what members can change. Owners and admins can always edit everything.'**
+  String get permIntro;
+
+  /// No description provided for @permModeEditEverything.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit everything'**
+  String get permModeEditEverything;
+
+  /// No description provided for @permModeEditEverythingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Members edit items, columns, groups, views and board settings.'**
+  String get permModeEditEverythingBody;
+
+  /// No description provided for @permModeEditContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit content'**
+  String get permModeEditContent;
+
+  /// No description provided for @permModeEditContentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Members add and edit items. Only owners change columns, groups, views and board settings.'**
+  String get permModeEditContentBody;
+
+  /// No description provided for @permModeAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit assigned rows'**
+  String get permModeAssigned;
+
+  /// No description provided for @permModeAssignedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Members edit only rows assigned to them or their team. Only owners add rows or change the structure.'**
+  String get permModeAssignedBody;
+
+  /// No description provided for @permModeViewOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'View only'**
+  String get permModeViewOnly;
+
+  /// No description provided for @permModeViewOnlyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only owners edit. Members can still read and post updates.'**
+  String get permModeViewOnlyBody;
+
+  /// No description provided for @permAssignedColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned through'**
+  String get permAssignedColumn;
+
+  /// No description provided for @permAssignedAnyPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Any People column'**
+  String get permAssignedAnyPeople;
+
+  /// No description provided for @permAssignedNoPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a People column so rows can be assigned.'**
+  String get permAssignedNoPeople;
+
+  /// No description provided for @permSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions updated'**
+  String get permSaved;
+
+  /// No description provided for @permBannerViewOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This board is view-only. Only owners can make changes.'**
+  String get permBannerViewOnly;
+
+  /// No description provided for @permBannerContent.
+  ///
+  /// In en, this message translates to:
+  /// **'You can edit items. Only owners change columns, groups and views.'**
+  String get permBannerContent;
+
+  /// No description provided for @permBannerAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'You can edit rows assigned to you or your team.'**
+  String get permBannerAssigned;
+
+  /// No description provided for @permColumnMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Column permissions'**
+  String get permColumnMenu;
+
+  /// No description provided for @permColumnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions for {column}'**
+  String permColumnTitle(String column);
+
+  /// No description provided for @permColumnEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can edit'**
+  String get permColumnEdit;
+
+  /// No description provided for @permColumnView.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can see'**
+  String get permColumnView;
+
+  /// No description provided for @permEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone on the board'**
+  String get permEveryone;
+
+  /// No description provided for @permOnlySelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Only selected people and teams'**
+  String get permOnlySelected;
+
+  /// No description provided for @permColumnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Board owners and admins are never restricted.'**
+  String get permColumnHint;
+
+  /// No description provided for @permColumnViewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'People who can\'t see this column don\'t get its values anywhere: board, search, exports or notifications.'**
+  String get permColumnViewHint;
+
+  /// No description provided for @permTeams.
+  ///
+  /// In en, this message translates to:
+  /// **'Teams'**
+  String get permTeams;
+
+  /// No description provided for @permPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get permPeople;
+
+  /// No description provided for @permNoTeams.
+  ///
+  /// In en, this message translates to:
+  /// **'No teams yet'**
+  String get permNoTeams;
+
+  /// No description provided for @permRestricted.
+  ///
+  /// In en, this message translates to:
+  /// **'Restricted'**
+  String get permRestricted;
+
+  /// No description provided for @permColumnSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Column permissions updated'**
+  String get permColumnSaved;
+
+  /// No description provided for @permPickSomeone.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick at least one person or team'**
+  String get permPickSomeone;
+
+  /// No description provided for @boardTeamsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Teams'**
+  String get boardTeamsTitle;
+
+  /// No description provided for @boardTeamsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add team'**
+  String get boardTeamsAdd;
+
+  /// No description provided for @boardTeamsAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a team to this board'**
+  String get boardTeamsAddTitle;
+
+  /// No description provided for @boardTeamsRoleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone in the team gets this role, or their own if it is higher.'**
+  String get boardTeamsRoleHint;
+
+  /// No description provided for @boardTeamsYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your team'**
+  String get boardTeamsYours;
+
+  /// No description provided for @boardTeamsRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove team'**
+  String get boardTeamsRemove;
+
+  /// No description provided for @boardTeamsAllAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Every team is already on this board'**
+  String get boardTeamsAllAdded;
 }
 
 class _AppLocalizationsDelegate

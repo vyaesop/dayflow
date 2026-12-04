@@ -128,7 +128,7 @@ class _BoardGridState extends ConsumerState<_BoardGrid> {
 
   List<_GridRow> _buildRows() {
     final rows = <_GridRow>[];
-    final canAdd = board.canEdit && widget.selectedIds == null;
+    final canAdd = board.canCreateItems && widget.selectedIds == null;
     for (final (:original, :visible) in widget.groups) {
       rows.add(_GroupGridRow(original, visible));
       if (!original.collapsed) {
@@ -197,7 +197,7 @@ class _BoardGridState extends ConsumerState<_BoardGrid> {
         }
         final row = items[index];
         if (isPrimaryModifierPressed) {
-          if (board.canEdit) _addBelow(row);
+          if (board.canCreateItems) _addBelow(row);
         } else if (HardwareKeyboard.instance.isShiftPressed) {
           _openItem(context, row.item, widget.onOpenItem);
         } else {
@@ -249,13 +249,13 @@ class _BoardGridState extends ConsumerState<_BoardGrid> {
   }
 
   Future<void> _editAt(_ItemGridRow row, int col) async {
-    if (!board.canEdit || widget.selectedIds != null) return;
+    if (!board.canEditItem(row.item) || widget.selectedIds != null) return;
     if (col == 0) {
       await _promptRenameItem(context, widget.actions, row.item);
       return;
     }
     final column = widget.columns[col - 1];
-    if (column.isReadOnly) return;
+    if (column.isReadOnly || !column.canEdit) return;
     await _editBoardCell(
       context,
       ref,
@@ -340,7 +340,7 @@ class _BoardGridState extends ConsumerState<_BoardGrid> {
       height: rowHeight,
       horizontal: _h,
       cellsWidth: cellsWidth,
-      canResize: board.canEdit,
+      canResize: board.canEditStructure,
       onResizeName: (w) => setState(() => _nameWidth = w.clamp(160.0, 640.0)),
       onResize: (column, w) => setState(() => _widths[column.id] = w.clamp(_minColumnWidth, _maxColumnWidth)),
       onResizeEnd: (column) => _guard(context, () => widget.actions.resizeColumn(column.id, _widthOf(column))),
@@ -464,7 +464,7 @@ class _BoardGridState extends ConsumerState<_BoardGrid> {
           border: border,
           horizontal: _h,
           cellsWidth: cellsWidth,
-          onSecondaryTap: board.canEdit
+          onSecondaryTap: board.canEditItem(sub)
               ? (position) => _showActionContextMenu(
                     context,
                     position,
@@ -495,7 +495,7 @@ class _BoardGridState extends ConsumerState<_BoardGrid> {
               _GridCell(
                 width: _defaultColumnWidth(column.type),
                 border: border,
-                onTap: board.canEdit && widget.selectedIds == null && !column.isReadOnly
+                onTap: board.canEditCell(sub, column) && widget.selectedIds == null
                     ? () => _editBoardCell(
                           context,
                           ref,
@@ -549,7 +549,7 @@ class _BoardGridState extends ConsumerState<_BoardGrid> {
     final isPending = item.id == pendingItemId;
     final selecting = widget.selectedIds != null;
     final selected = widget.selectedIds?.contains(item.id) ?? false;
-    final canEdit = board.canEdit && !isPending && !selecting;
+    final canEdit = board.canEditItem(item) && !isPending && !selecting;
     final accent = DfColors.token(group.color);
     final rowTint = rowColorFor(item, widget.config, board.columns, widget.ctx);
     final isCursorRow = _cursorItemId == item.id && _focus.hasFocus;
@@ -640,7 +640,7 @@ class _BoardGridState extends ConsumerState<_BoardGrid> {
           border: border,
           active: isCursorRow && _cursorCol == c + 1,
           onPointerDown: isPending ? null : () => _setCursor(item.id, c + 1),
-          onTap: canEdit && !widget.columns[c].isReadOnly ? () => _editAt(row, c + 1) : null,
+          onTap: canEdit && widget.columns[c].canEdit && !widget.columns[c].isReadOnly ? () => _editAt(row, c + 1) : null,
           child: _chip(widget.columns[c], item, autoNumber: widget.autoNumbers[item.id]),
         ),
     ]);
@@ -655,7 +655,7 @@ class _BoardGridState extends ConsumerState<_BoardGrid> {
         hoverable: !isPending,
         horizontal: _h,
         cellsWidth: cellsWidth,
-        onSecondaryTap: isPending || selecting || !board.canEdit
+        onSecondaryTap: isPending || selecting || !board.canEditItem(item)
             ? null
             : (position) => _showActionContextMenu(context, position, menu()),
         name: name,

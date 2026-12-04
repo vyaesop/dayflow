@@ -10,7 +10,9 @@ import '../../core/theme/tokens.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_misc.dart';
+import '../../core/api/api_errors.dart';
 import 'board_controller.dart';
+import 'board_permissions.dart';
 import 'cell_editors.dart';
 import 'column_settings_sheet.dart';
 import 'column_types/column_type_registry.dart';
@@ -45,8 +47,14 @@ String columnTypeLabel(String type, {AppLocalizations? l10n}) {
   return ColumnTypes.of(type).label(l10nOrEnglish(l10n));
 }
 
-/// Type picker followed by a name prompt. Returns null when dismissed.
-Future<({String type, String title})?> showAddColumnSheet(BuildContext context, {String scope = 'items'}) async {
+/// Type picker followed by a name prompt — and, for types with their own
+/// settings sheet (formula, mirror, …) and a known [board], that sheet.
+/// Returns null when dismissed.
+Future<({String type, String title, Map<String, dynamic>? settings})?> showAddColumnSheet(
+  BuildContext context, {
+  String scope = 'items',
+  BoardDetail? board,
+}) async {
   final l10n = context.l10n;
   final picked = await showModalBottomSheet<ColumnTypeEntry>(
     context: context,
@@ -66,7 +74,8 @@ Future<({String type, String title})?> showAddColumnSheet(BuildContext context, 
               style: Theme.of(sheetContext).textTheme.titleMedium,
             ),
           ),
-          for (final (index, entry) in columnTypeCatalog.indexed) ...[
+          for (final (index, entry) in columnTypeCatalog.indexed)
+            if (scope != 'subitems' || ColumnTypes.of(entry.type).allowedOnSubitems) ...[
             if (entry.boardInfo && (index == 0 || !columnTypeCatalog[index - 1].boardInfo))
               Padding(
                 padding: const EdgeInsets.fromLTRB(DfSpacing.md, DfSpacing.sm, DfSpacing.md, DfSpacing.xxs),
@@ -90,7 +99,17 @@ Future<({String type, String title})?> showAddColumnSheet(BuildContext context, 
 
   final title = await promptForText(context, title: l10n.colTypeColumnName, initial: picked.label(l10n));
   if (title == null || title.isEmpty) return null;
-  return (type: picked.type, title: title);
+  final definition = ColumnTypes.of(picked.type);
+  if (!definition.hasSettingsSheet || board == null || !context.mounted) {
+    return (type: picked.type, title: title, settings: null);
+  }
+  final draft = BoardColumn(id: '', type: picked.type, title: title, settings: const {}, position: 0, scope: scope);
+  final changes = await definition.editSettings(context, draft, board);
+  if (changes == null) return null;
+  return (type: picked.type, title: title, settings: {
+    for (final e in changes.entries)
+      if (e.value != null) e.key: e.value,
+  });
 }
 
 /// Columns sheet: reorder (board-level, via `moveColumn`), show/hide (view
@@ -147,7 +166,7 @@ class _ColumnsSheetState extends ConsumerState<_ColumnsSheet> {
     try {
       await action();
     } on ApiException catch (e) {
-      if (mounted) showDfToast(context, e.message, icon: Icons.error_outline_rounded);
+      if (mounted) showDfToast(context, context.apiErrorText(e), icon: Icons.error_outline_rounded);
     }
   }
 
@@ -201,9 +220,9 @@ class _ColumnsSheetState extends ConsumerState<_ColumnsSheet> {
   }
 
   Future<void> _add() async {
-    final picked = await showAddColumnSheet(context, scope: _scope);
+    final picked = await showAddColumnSheet(context, scope: _scope, board: ref.read(boardControllerProvider(widget.boardId)).value);
     if (picked == null) return;
-    await _guard(() => _controller.addColumn(type: picked.type, title: picked.title, scope: _scope));
+    await _guard(() => _controller.addColumn(type: picked.type, title: picked.title, scope: _scope, settings: picked.settings));
   }
 
   @override
@@ -215,7 +234,8 @@ class _ColumnsSheetState extends ConsumerState<_ColumnsSheet> {
 
     final columns = _scope == 'subitems' ? board.subitemColumns : board.itemColumns;
     final hidden = _config.hiddenColumnIds.toSet();
-    final canEdit = board.canEdit;
+    final canEdit = board.canEditStructure;
+    final canManage = board.canManage;
 
     return Column(children: [
       Padding(
@@ -281,7 +301,9 @@ class _ColumnsSheetState extends ConsumerState<_ColumnsSheet> {
                       column.title,
                       style: isHidden ? text.bodyMedium?.copyWith(color: DfColors.textTertiary) : null,
                     ),
-                    subtitle: Text(columnTypeLabel(column.type, l10n: l10n)),
+                    subtitle: Text(column.hasEditRestriction || column.hasViewRestriction
+                        ? '${columnTypeLabel(column.type, l10n: l10n)} · ${l10n.permRestricted}'
+                        : columnTypeLabel(column.type, l10n: l10n)),
                     trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                       IconButton(
                         icon: Icon(
@@ -292,7 +314,7 @@ class _ColumnsSheetState extends ConsumerState<_ColumnsSheet> {
                         tooltip: isHidden ? l10n.columnsSheetShowInView : l10n.columnsSheetHideInView,
                         onPressed: () => _setHidden(column.id, !isHidden),
                       ),
-                      if (canEdit)
+                      if (canEdit || canManage)
                         PopupMenuButton<String>(
                           icon: const Icon(Icons.more_vert_rounded, size: 20),
                           onSelected: (action) => switch (action) {
@@ -300,17 +322,23 @@ class _ColumnsSheetState extends ConsumerState<_ColumnsSheet> {
                             'settings' => _settings(column),
                             'workflow' => openWorkflowEditor(context, board: board, column: column),
                             'delete' => _delete(column),
+                            'permissions' => showColumnPermissionsSheet(context, board: board, column: column),
                             _ => null,
                           },
                           itemBuilder: (context) => [
-                            PopupMenuItem(value: 'rename', child: Text(l10n.commonRename)),
-                            PopupMenuItem(value: 'settings', child: Text(l10n.columnsSheetSettings)),
-                            if (column.type == 'status' && context.featureOn(OrgFeature.agile))
-                              PopupMenuItem(value: 'workflow', child: Text(l10n.wfMenu)),
-                            PopupMenuItem(
-                              value: 'delete',
-                              child: Text(l10n.commonDelete, style: const TextStyle(color: DfColors.danger)),
-                            ),
+                            if (canEdit) ...[
+                              PopupMenuItem(value: 'rename', child: Text(l10n.commonRename)),
+                              PopupMenuItem(value: 'settings', child: Text(l10n.columnsSheetSettings)),
+                              if (column.type == 'status' && context.featureOn(OrgFeature.agile))
+                                PopupMenuItem(value: 'workflow', child: Text(l10n.wfMenu)),
+                            ],
+                            if (canManage)
+                              PopupMenuItem(value: 'permissions', child: Text(l10n.permColumnMenu)),
+                            if (canEdit)
+                              PopupMenuItem(
+                                value: 'delete',
+                                child: Text(l10n.commonDelete, style: const TextStyle(color: DfColors.danger)),
+                              ),
                           ],
                         ),
                     ]),

@@ -127,7 +127,7 @@ apps/mobile/lib/features/board/column_types/
   column_type_definition.dart   abstract ColumnTypeDefinition (+ FallbackColumnType, shared helpers)
   column_type_registry.dart     ColumnTypes.all (picker order), ColumnTypes.of(type), pickable
   choice_types.dart, people_types.dart, date_types.dart, text_types.dart,
-  number_types.dart, simple_types.dart, board_info_types.dart
+  number_types.dart, simple_types.dart, board_info_types.dart, relation_types.dart
 ```
 
 A definition overrides only what it needs. Every hook defaults to the
@@ -151,8 +151,11 @@ points at them.
 
 Types that exist only on the API are registered as `FallbackColumnType('…')`
 and behave exactly as an unknown type: no filter kind, default width, not
-editable, not in the picker. Today these are the relation types and the
-computed types. Read-only types are also listed in
+editable, not in the picker. No type uses it today: the relation and computed
+types (`dependency`, `connect_boards`, `mirror`, `formula`, `time_tracking`,
+`progress`) live in `column_types/relation_types.dart`, with their editors and
+settings sheets in `lib/features/board/relations/`. Read-only types
+(`formula`, `mirror`, `progress` among them) are also listed in
 `readOnlyColumnTypes` (`lib/core/models/models.dart`).
 
 `sprint` and `item_type` (`column_types/agile_types.dart`) render and edit

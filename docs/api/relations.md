@@ -20,6 +20,8 @@ links are stored once and read from both ends:
 Rules: same account, no self links, duplicates answer 409. `blocks` links may not form a cycle
 (across boards, 400). Hierarchy: one parent per item (409), no cycles (400), at most **5 levels**
 (root to deepest leaf, 400).
+These refusals carry a `code`: `link_cycle` (400, blocks or hierarchy), `link_max_depth` (400, with
+`maxDepth`), `link_has_parent` (409) and `link_duplicate` (409).
 
 ### Endpoints
 
@@ -67,8 +69,10 @@ is not done.
 are evaluated when items are read (`RelationsService.computeForItems`, a constant number of batched
 queries per board load) and merged into `item.values[columnId]` in `GET /boards/:id`, `GET /items/:id`,
 `GET /boards/:id/items` (paged) and the CSV export. The response of `PUT /items/:id/columns/:columnId`
-adds `computed: {columnId: value}` for the item. Cross-board `POST /query` results do not include
-computed values yet. Column view permissions apply: hidden columns are not passed to the computation
+adds `computed: {columnId: value}` for the item. Cross-board `POST /items/query` results carry the
+same values as `computed: {columnId: value}` (link-backed and computed columns only; stored cells are not
+included) and `childProgress` for items with children; one batch per page across all its boards.
+Column view permissions apply: hidden columns are not passed to the computation
 (a formula referencing one shows `#REF!`, progress ignores it), and a mirror never reads a target column
 the reader may not view on its own board.
 
@@ -163,4 +167,11 @@ Each change bumps the item version and records `cell.changed` with the new value
 - **Duplicate board** (with items): column settings are remapped to the copy's ids (formula, mirror,
   progress, dependency; a self-connected board connects to the copy); pairings are not copied; links
   between copied items are copied, connect links to other boards one-way; time entries are not copied.
-- Templates keep formula settings verbatim (ids of the template's source board → `#REF!`); not remapped.
+- **Save as template / create from template**: each template column keeps a template-local key (the
+  source column id; pack templates use the pack key), and creating a board remaps formula references,
+  mirror `connectColumnId` (and targets on the source board itself), progress `columns[].columnId` and
+  dependency `dateColumnId` to the new column ids; a self-connected board connects to the new board,
+  pairings are dropped. Mirror targets on other boards are kept as they are. References to columns the
+  template does not carry (hidden from the author) stay unresolved and show `#REF!`. Templates saved
+  before this change carry no keys and keep their settings verbatim. Solution-pack export/install
+  remaps the same settings through pack keys (solution-packs.md).

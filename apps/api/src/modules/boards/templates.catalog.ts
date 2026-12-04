@@ -15,6 +15,13 @@ export interface TemplateColumn {
   settings?: Record<string, unknown>;
   /** `items` (default) or `subitems`. */
   scope?: 'items' | 'subitems';
+  /**
+   * Template-local id of the column: what other columns' settings (formula
+   * refs, mirror, progress, dependency) use to reference it. Saved templates
+   * use the source column id, pack templates the pack key. Remapped to the
+   * new column ids when a board is created (no key = settings kept verbatim).
+   */
+  key?: string;
 }
 
 export interface TemplateItem {
@@ -40,6 +47,8 @@ export interface BoardTemplate {
   items: TemplateItem[];
   /** Agile setup (workflows, item types, sprints, estimate field) by column title. */
   agile?: AgileBlueprint;
+  /** Template-local id of the source board (a self-connected board connects to the new board). */
+  boardKey?: string;
 }
 
 /** The built-in templates, in gallery order. */

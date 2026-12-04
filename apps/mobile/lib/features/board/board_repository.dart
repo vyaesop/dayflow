@@ -174,6 +174,44 @@ class BoardRepository {
     return BoardMemberList.fromJson(json);
   }
 
+  // ------------------------------------------------- teams and permissions
+
+  /// Adds a team (or changes its role); returns the refreshed member list.
+  Future<BoardMemberList> addBoardTeam({required String boardId, required String teamId, String role = 'member'}) async {
+    await _api.post('/boards/$boardId/teams', body: {'teamId': teamId, 'role': role});
+    return boardMembers(boardId);
+  }
+
+  Future<BoardMemberList> changeBoardTeamRole({required String boardId, required String teamId, required String role}) async {
+    await _api.patch('/boards/$boardId/teams/$teamId', body: {'role': role});
+    return boardMembers(boardId);
+  }
+
+  Future<BoardMemberList> removeBoardTeam({required String boardId, required String teamId}) async {
+    await _api.delete('/boards/$boardId/teams/$teamId');
+    return boardMembers(boardId);
+  }
+
+  /// Every team of the account (`GET /teams`; guests see only theirs).
+  Future<List<({String id, String name, String? color, int memberCount})>> accountTeams() async => [
+        for (final t in await _api.getList('/teams'))
+          if (t is Map<String, dynamic> && t['id'] is String)
+            (
+              id: t['id'] as String,
+              name: t['name'] as String? ?? '',
+              color: t['color'] as String?,
+              memberCount: (t['memberCount'] as num?)?.toInt() ?? 0,
+            ),
+      ];
+
+  /// Board permission mode (owners/admins); [assignedColumnId] only matters for `edit_assigned_rows`.
+  Future<void> setPermissionMode(String boardId, String mode, {String? assignedColumnId}) =>
+      _api.patch('/boards/$boardId', body: {'permissionMode': mode, 'assignedColumnId': assignedColumnId});
+
+  /// Column permissions: `{edit?: {userIds, teamIds} | null, view?: … | null}`, or null to lift every restriction.
+  Future<void> setColumnPermissions(String columnId, Map<String, dynamic>? permissions) =>
+      _api.put('/columns/$columnId/permissions', body: {'permissions': permissions});
+
   Future<WorkspaceSummary> createWorkspace(String name) async {
     final json = await _api.post('/workspaces', body: {'name': name});
     return WorkspaceSummary.fromJson(json);

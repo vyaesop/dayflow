@@ -8039,4 +8039,753 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pendingSyncMarkFailed => 'No guardado: abre Cambios pendientes';
+
+  @override
+  String wsNew(Object noun) {
+    return 'Nuevo $noun';
+  }
+
+  @override
+  String wsCreateTitle(Object noun) {
+    return 'Crear $noun';
+  }
+
+  @override
+  String get wsNameLabel => 'Nombre';
+
+  @override
+  String get wsDescriptionLabel => 'Descripción (opcional)';
+
+  @override
+  String get wsKindOpen => 'Abierto';
+
+  @override
+  String wsKindOpenBlurb(Object boards) {
+    return 'Todos en la cuenta pueden encontrarlo, junto con sus $boards.';
+  }
+
+  @override
+  String get wsKindClosed => 'Cerrado';
+
+  @override
+  String wsKindClosedBlurb(Object boards) {
+    return 'Solo sus miembros lo ven, junto con sus $boards principales. Los $boards privados y compartibles conservan sus propios miembros.';
+  }
+
+  @override
+  String wsClosedBadge(Object noun) {
+    return '$noun cerrado';
+  }
+
+  @override
+  String wsNotMemberHint(Object boards, Object noun) {
+    return 'Ves este $noun porque te añadieron a algunos de sus $boards.';
+  }
+
+  @override
+  String wsMenuOptions(Object noun) {
+    return 'Opciones de $noun';
+  }
+
+  @override
+  String get wsMenuNewFolder => 'Nueva carpeta';
+
+  @override
+  String get wsMenuSettings => 'Renombrar y ajustes';
+
+  @override
+  String get wsMenuMembers => 'Miembros';
+
+  @override
+  String wsMenuDelete(Object noun) {
+    return 'Eliminar $noun';
+  }
+
+  @override
+  String wsSettingsTitle(Object noun) {
+    return 'Ajustes de $noun';
+  }
+
+  @override
+  String wsDeleteTitle(Object name) {
+    return '¿Eliminar $name?';
+  }
+
+  @override
+  String wsDeleteBody(Object noun) {
+    return 'Se eliminarán el $noun y sus carpetas. No se puede deshacer.';
+  }
+
+  @override
+  String wsDeleteHasBoards(int count, Object many, Object one) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Aún contiene $count $many. Elige adónde moverlos:',
+      one: 'Aún contiene 1 $one. Elige adónde moverlo:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wsDeleteMoveTo(Object boards) {
+    return 'Mover $boards a';
+  }
+
+  @override
+  String wsDeleteNoTarget(Object boards, Object noun) {
+    return 'Crea antes otro $noun para que sus $boards tengan adónde ir.';
+  }
+
+  @override
+  String wsDeleted(Object name) {
+    return '$name eliminado';
+  }
+
+  @override
+  String wsMembersTitle(Object name) {
+    return 'Miembros de $name';
+  }
+
+  @override
+  String get wsMembersAdd => 'Añadir miembros';
+
+  @override
+  String get wsMembersEmpty => 'Aún no hay miembros';
+
+  @override
+  String get wsEveryoneAdded => 'Todos ya son miembros';
+
+  @override
+  String get wsAddAs => 'Añadir como';
+
+  @override
+  String get wsRoleOwner => 'Propietario';
+
+  @override
+  String get wsRoleMember => 'Miembro';
+
+  @override
+  String get wsMakeOwner => 'Hacer propietario';
+
+  @override
+  String get wsMakeMember => 'Hacer miembro';
+
+  @override
+  String wsRemoveMember(Object noun) {
+    return 'Quitar del $noun';
+  }
+
+  @override
+  String wsLeave(Object noun) {
+    return 'Salir del $noun';
+  }
+
+  @override
+  String wsYouSuffix(Object name) {
+    return '$name (tú)';
+  }
+
+  @override
+  String get wsFolderNew => 'Nueva carpeta';
+
+  @override
+  String get wsFolderNewSub => 'Nueva subcarpeta';
+
+  @override
+  String get wsFolderRename => 'Renombrar carpeta';
+
+  @override
+  String get wsFolderDelete => 'Eliminar carpeta';
+
+  @override
+  String wsFolderDeleteTitle(Object name) {
+    return '¿Eliminar $name?';
+  }
+
+  @override
+  String wsFolderDeleteBody(Object boards) {
+    return 'Sus $boards y subcarpetas subirán un nivel.';
+  }
+
+  @override
+  String get wsFolderName => 'Nombre de la carpeta';
+
+  @override
+  String get wsFolderOptions => 'Opciones de carpeta';
+
+  @override
+  String get wsFolderEmpty => 'Carpeta vacía';
+
+  @override
+  String get wsTopLevel => 'Nivel superior';
+
+  @override
+  String wsBoardOptions(Object noun) {
+    return 'Opciones de $noun';
+  }
+
+  @override
+  String get wsMoveBoardMenu => 'Mover a…';
+
+  @override
+  String wsMoveBoardTitle(Object name) {
+    return 'Mover $name';
+  }
+
+  @override
+  String wsMoveBoardHint(Object noun) {
+    return 'Elige un $noun y, si quieres, una carpeta.';
+  }
+
+  @override
+  String get wsMoveBoardSubmit => 'Mover';
+
+  @override
+  String get wsMoveBoardCurrent => 'Ubicación actual';
+
+  @override
+  String wsMovedToast(Object name) {
+    return '$name movido';
+  }
+
+  @override
+  String get colTypeDependency => 'Dependencia';
+
+  @override
+  String get boardColumnTypeDependency => 'dependencia';
+
+  @override
+  String get colTypeConnectBoards => 'Conectar tableros';
+
+  @override
+  String get boardColumnTypeConnectBoards => 'conectar tableros';
+
+  @override
+  String get colTypeMirror => 'Espejo';
+
+  @override
+  String get boardColumnTypeMirror => 'espejo';
+
+  @override
+  String get colTypeFormula => 'Fórmula';
+
+  @override
+  String get boardColumnTypeFormula => 'fórmula';
+
+  @override
+  String get colTypeTimeTracking => 'Control de tiempo';
+
+  @override
+  String get boardColumnTypeTimeTracking => 'control de tiempo';
+
+  @override
+  String get colTypeProgress => 'Progreso';
+
+  @override
+  String get boardColumnTypeProgress => 'progreso';
+
+  @override
+  String get colSettingsFooterHintTimeTracking =>
+      'Tiempo total bajo cada grupo';
+
+  @override
+  String get colSettingsFooterHintProgress => 'Progreso medio bajo cada grupo';
+
+  @override
+  String get colSettingsFooterHintFormula =>
+      'Suma de los resultados numéricos bajo cada grupo';
+
+  @override
+  String get colSettingsFooterHintMirror =>
+      'Suma de los números reflejados bajo cada grupo';
+
+  @override
+  String get dependencyColBlockedBy => 'Bloqueado por';
+
+  @override
+  String dependencyColConflicts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count bloqueadores terminan después de que empiece este elemento',
+      one: '1 bloqueador termina después de que empiece este elemento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dependencyColMode => 'Modo';
+
+  @override
+  String get dependencyColModeNone => 'Sin restricciones';
+
+  @override
+  String get dependencyColModeNoneHint =>
+      'Solo vínculos; las fechas nunca se comprueban.';
+
+  @override
+  String get dependencyColModeFlexible => 'Flexible';
+
+  @override
+  String get dependencyColModeFlexibleHint =>
+      'Los conflictos se señalan, no se rechaza nada.';
+
+  @override
+  String get dependencyColModeStrict => 'Estricto';
+
+  @override
+  String get dependencyColModeStrictHint =>
+      'Los elementos no pueden empezar antes de que terminen sus bloqueadores y se desplazan cuando un bloqueador se mueve.';
+
+  @override
+  String get dependencyColDateColumn => 'Columna de fecha';
+
+  @override
+  String get dependencyColDateAuto => 'Primera columna de cronograma o fecha';
+
+  @override
+  String dependencyColPickTitle(String item) {
+    return 'Bloqueadores de $item';
+  }
+
+  @override
+  String get connectColBoards => 'Tableros conectados';
+
+  @override
+  String get connectColBoardsHint =>
+      'Elige hasta 10 tableros cuyos elementos se puedan vincular.';
+
+  @override
+  String get connectColTwoWay => 'Conexión bidireccional';
+
+  @override
+  String get connectColTwoWayHint =>
+      'Añade una columna equivalente en el tablero conectado para que los vínculos se vean en ambos lados.';
+
+  @override
+  String get connectColPaired =>
+      'Emparejada con una columna del tablero conectado';
+
+  @override
+  String get connectColAllowMultiple => 'Permitir vincular varios elementos';
+
+  @override
+  String connectColRestricted(int count) {
+    return '$count restringidos';
+  }
+
+  @override
+  String get connectColNoBoards =>
+      'Primero elige los tableros conectados en la configuración de la columna.';
+
+  @override
+  String get connectColSearchHint => 'Buscar elementos';
+
+  @override
+  String get connectColNoResults => 'No hay elementos que coincidan';
+
+  @override
+  String connectColItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos',
+      one: '1 elemento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mirrorColConnectColumn => 'Columna de conexión';
+
+  @override
+  String get mirrorColNoConnect =>
+      'Primero añade una columna Conectar tableros a este tablero.';
+
+  @override
+  String mirrorColTarget(String board) {
+    return 'Columna en $board';
+  }
+
+  @override
+  String get mirrorColAggregation => 'Mostrar como';
+
+  @override
+  String get mirrorColAggSum => 'Suma';
+
+  @override
+  String get mirrorColAggAvg => 'Promedio';
+
+  @override
+  String get mirrorColAggMin => 'Mínimo';
+
+  @override
+  String get mirrorColAggMax => 'Máximo';
+
+  @override
+  String get mirrorColAggCount => 'Recuento';
+
+  @override
+  String get mirrorColAggList => 'Etiquetas';
+
+  @override
+  String get mirrorColAggBattery => 'Batería';
+
+  @override
+  String get mirrorColAggEarliest => 'Más temprana';
+
+  @override
+  String get mirrorColAggLatest => 'Más tardía';
+
+  @override
+  String get mirrorColAggRange => 'Rango';
+
+  @override
+  String get mirrorColAggUnion => 'Todos';
+
+  @override
+  String get mirrorColAggJoin => 'Texto unido';
+
+  @override
+  String mirrorColDone(int done, int total) {
+    return '$done/$total hechos';
+  }
+
+  @override
+  String get formulaColEditorTitle => 'Fórmula';
+
+  @override
+  String formulaColHint(String example) {
+    return 'p. ej. $example';
+  }
+
+  @override
+  String formulaColValid(String type) {
+    return 'Válida · resultado: $type';
+  }
+
+  @override
+  String get formulaColChecking => 'Comprobando…';
+
+  @override
+  String get formulaColFunctions => 'Funciones';
+
+  @override
+  String get formulaColColumns => 'Columnas';
+
+  @override
+  String formulaColColumnsHint(String brace) {
+    return 'Escribe $brace para hacer referencia a una columna.';
+  }
+
+  @override
+  String get formulaColEmpty => 'Fórmula vacía: la columna queda en blanco.';
+
+  @override
+  String get formulaColResultNumber => 'número';
+
+  @override
+  String get formulaColResultText => 'texto';
+
+  @override
+  String get formulaColResultBoolean => 'verdadero/falso';
+
+  @override
+  String get formulaColResultDate => 'fecha';
+
+  @override
+  String get formulaColResultAny => 'mixto';
+
+  @override
+  String get timeTrackStart => 'Iniciar temporizador';
+
+  @override
+  String get timeTrackStop => 'Detener temporizador';
+
+  @override
+  String get timeTrackAddManual => 'Añadir tiempo';
+
+  @override
+  String get timeTrackManualTitle => 'Añadir tiempo manualmente';
+
+  @override
+  String get timeTrackEditTitle => 'Editar registro de tiempo';
+
+  @override
+  String get timeTrackHours => 'Horas';
+
+  @override
+  String get timeTrackMinutes => 'Minutos';
+
+  @override
+  String get timeTrackNote => 'Nota';
+
+  @override
+  String get timeTrackDate => 'Fecha';
+
+  @override
+  String get timeTrackEntries => 'Registros';
+
+  @override
+  String get timeTrackNoEntries => 'Aún no se ha registrado tiempo';
+
+  @override
+  String get timeTrackRunning => 'En curso';
+
+  @override
+  String get timeTrackTotal => 'Total';
+
+  @override
+  String get timeTrackManual => 'Manual';
+
+  @override
+  String get timeTrackDeleteConfirm => '¿Eliminar este registro de tiempo?';
+
+  @override
+  String get timeTrackInvalidDuration =>
+      'Introduce una duración mayor que cero';
+
+  @override
+  String timeTrackOthersRunning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count temporizadores en curso',
+      one: '1 temporizador en curso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get progressColColumns => 'Columnas de estado';
+
+  @override
+  String get progressColColumnsHint =>
+      'Una columna cuenta como completada cuando su etiqueta está marcada como hecha. Los pesos fijan cuánto cuenta cada una.';
+
+  @override
+  String get progressColWeight => 'Peso';
+
+  @override
+  String get progressColNoStatus => 'Primero añade una columna de estado.';
+
+  @override
+  String get linksTitle => 'Vínculos';
+
+  @override
+  String get linksAdd => 'Añadir vínculo';
+
+  @override
+  String get linksEmpty =>
+      'Aún no hay vínculos. Vincula bloqueos, trabajo relacionado, duplicados o un elemento padre.';
+
+  @override
+  String get linksTypeBlocks => 'Bloquea a';
+
+  @override
+  String get linksTypeBlockedBy => 'Bloqueado por';
+
+  @override
+  String get linksTypeRelates => 'Relacionado con';
+
+  @override
+  String get linksTypeDuplicates => 'Duplica a';
+
+  @override
+  String get linksTypeDuplicatedBy => 'Duplicado por';
+
+  @override
+  String get linksTypeClones => 'Clona a';
+
+  @override
+  String get linksTypeClonedBy => 'Clonado por';
+
+  @override
+  String get linksTypeParent => 'Padre';
+
+  @override
+  String get linksTypeChild => 'Hijo';
+
+  @override
+  String get linksTypeChildren => 'Hijos';
+
+  @override
+  String get linksRestricted => 'Elemento restringido';
+
+  @override
+  String get linksRestrictedHint => 'En un tablero que no puedes ver';
+
+  @override
+  String linksChildProgress(int done, int total) {
+    return '$done de $total hijos terminados';
+  }
+
+  @override
+  String get linksRemove => 'Quitar vínculo';
+
+  @override
+  String get linksRemoved => 'Vínculo quitado';
+
+  @override
+  String get linksAdded => 'Vínculo añadido';
+
+  @override
+  String get linksType => 'Tipo de vínculo';
+
+  @override
+  String get linksSearchHint => 'Buscar en los tableros que puedes ver';
+
+  @override
+  String get linksNoResults => 'No hay elementos que coincidan';
+
+  @override
+  String get linksLoadFailed => 'No se pudieron cargar los vínculos';
+
+  @override
+  String get errLinkCycle => 'Ese vínculo crearía un ciclo';
+
+  @override
+  String errLinkMaxDepth(int max) {
+    return 'Una jerarquía puede tener como máximo $max niveles';
+  }
+
+  @override
+  String get errLinkHasParent =>
+      'Ese elemento ya tiene un padre. Quítalo primero.';
+
+  @override
+  String get errLinkDuplicate => 'Estos elementos ya están vinculados así';
+
+  @override
+  String get permMenu => 'Permisos';
+
+  @override
+  String get permTitle => 'Permisos del tablero';
+
+  @override
+  String get permIntro =>
+      'Elige qué pueden cambiar los miembros. Los propietarios y administradores siempre pueden editarlo todo.';
+
+  @override
+  String get permModeEditEverything => 'Editar todo';
+
+  @override
+  String get permModeEditEverythingBody =>
+      'Los miembros editan elementos, columnas, grupos, vistas y la configuración del tablero.';
+
+  @override
+  String get permModeEditContent => 'Editar contenido';
+
+  @override
+  String get permModeEditContentBody =>
+      'Los miembros añaden y editan elementos. Solo los propietarios cambian columnas, grupos, vistas y la configuración.';
+
+  @override
+  String get permModeAssigned => 'Editar filas asignadas';
+
+  @override
+  String get permModeAssignedBody =>
+      'Los miembros solo editan las filas asignadas a ellos o a su equipo. Solo los propietarios añaden filas o cambian la estructura.';
+
+  @override
+  String get permModeViewOnly => 'Solo lectura';
+
+  @override
+  String get permModeViewOnlyBody =>
+      'Solo editan los propietarios. Los miembros pueden leer y publicar actualizaciones.';
+
+  @override
+  String get permAssignedColumn => 'Asignado mediante';
+
+  @override
+  String get permAssignedAnyPeople => 'Cualquier columna de Personas';
+
+  @override
+  String get permAssignedNoPeople =>
+      'Añade una columna de Personas para poder asignar filas.';
+
+  @override
+  String get permSaved => 'Permisos actualizados';
+
+  @override
+  String get permBannerViewOnly =>
+      'Este tablero es de solo lectura. Solo los propietarios pueden hacer cambios.';
+
+  @override
+  String get permBannerContent =>
+      'Puedes editar elementos. Solo los propietarios cambian columnas, grupos y vistas.';
+
+  @override
+  String get permBannerAssigned =>
+      'Puedes editar las filas asignadas a ti o a tu equipo.';
+
+  @override
+  String get permColumnMenu => 'Permisos de columna';
+
+  @override
+  String permColumnTitle(String column) {
+    return 'Permisos de $column';
+  }
+
+  @override
+  String get permColumnEdit => 'Quién puede editar';
+
+  @override
+  String get permColumnView => 'Quién puede ver';
+
+  @override
+  String get permEveryone => 'Todos en el tablero';
+
+  @override
+  String get permOnlySelected => 'Solo personas y equipos seleccionados';
+
+  @override
+  String get permColumnHint =>
+      'Los propietarios del tablero y los administradores nunca tienen restricciones.';
+
+  @override
+  String get permColumnViewHint =>
+      'Quien no puede ver esta columna no recibe sus valores en ningún sitio: tablero, búsqueda, exportaciones ni notificaciones.';
+
+  @override
+  String get permTeams => 'Equipos';
+
+  @override
+  String get permPeople => 'Personas';
+
+  @override
+  String get permNoTeams => 'Aún no hay equipos';
+
+  @override
+  String get permRestricted => 'Restringida';
+
+  @override
+  String get permColumnSaved => 'Permisos de columna actualizados';
+
+  @override
+  String get permPickSomeone => 'Elige al menos una persona o un equipo';
+
+  @override
+  String get boardTeamsTitle => 'Equipos';
+
+  @override
+  String get boardTeamsAdd => 'Añadir equipo';
+
+  @override
+  String get boardTeamsAddTitle => 'Añadir un equipo a este tablero';
+
+  @override
+  String get boardTeamsRoleHint =>
+      'Todos los miembros del equipo reciben este rol, o el suyo si es superior.';
+
+  @override
+  String get boardTeamsYours => 'Tu equipo';
+
+  @override
+  String get boardTeamsRemove => 'Quitar equipo';
+
+  @override
+  String get boardTeamsAllAdded => 'Todos los equipos ya están en este tablero';
 }

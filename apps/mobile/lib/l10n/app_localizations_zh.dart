@@ -7673,4 +7673,722 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pendingSyncMarkFailed => '未保存 — 打开待同步的更改';
+
+  @override
+  String wsNew(Object noun) {
+    return '新建$noun';
+  }
+
+  @override
+  String wsCreateTitle(Object noun) {
+    return '创建$noun';
+  }
+
+  @override
+  String get wsNameLabel => '名称';
+
+  @override
+  String get wsDescriptionLabel => '描述（可选）';
+
+  @override
+  String get wsKindOpen => '开放';
+
+  @override
+  String wsKindOpenBlurb(Object boards) {
+    return '账户中的所有人都能找到它及其中的$boards。';
+  }
+
+  @override
+  String get wsKindClosed => '封闭';
+
+  @override
+  String wsKindClosedBlurb(Object boards) {
+    return '只有成员能看到它及其中的主$boards。私有和可共享的$boards保留各自的成员。';
+  }
+
+  @override
+  String wsClosedBadge(Object noun) {
+    return '封闭$noun';
+  }
+
+  @override
+  String wsNotMemberHint(Object boards, Object noun) {
+    return '你因被添加到其中的$boards而能看到此$noun。';
+  }
+
+  @override
+  String wsMenuOptions(Object noun) {
+    return '$noun选项';
+  }
+
+  @override
+  String get wsMenuNewFolder => '新建文件夹';
+
+  @override
+  String get wsMenuSettings => '重命名和设置';
+
+  @override
+  String get wsMenuMembers => '成员';
+
+  @override
+  String wsMenuDelete(Object noun) {
+    return '删除$noun';
+  }
+
+  @override
+  String wsSettingsTitle(Object noun) {
+    return '$noun设置';
+  }
+
+  @override
+  String wsDeleteTitle(Object name) {
+    return '删除“$name”？';
+  }
+
+  @override
+  String wsDeleteBody(Object noun) {
+    return '该$noun及其文件夹将被删除，此操作无法撤销。';
+  }
+
+  @override
+  String wsDeleteHasBoards(int count, Object many, Object one) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '其中仍有 $count 个$many。请选择移动到哪里：',
+      one: '其中仍有 1 个$one。请选择移动到哪里：',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wsDeleteMoveTo(Object boards) {
+    return '将$boards移动到';
+  }
+
+  @override
+  String wsDeleteNoTarget(Object boards, Object noun) {
+    return '请先创建另一个$noun，以便安置其中的$boards。';
+  }
+
+  @override
+  String wsDeleted(Object name) {
+    return '已删除“$name”';
+  }
+
+  @override
+  String wsMembersTitle(Object name) {
+    return '“$name”的成员';
+  }
+
+  @override
+  String get wsMembersAdd => '添加成员';
+
+  @override
+  String get wsMembersEmpty => '暂无成员';
+
+  @override
+  String get wsEveryoneAdded => '所有人都已是成员';
+
+  @override
+  String get wsAddAs => '添加为';
+
+  @override
+  String get wsRoleOwner => '所有者';
+
+  @override
+  String get wsRoleMember => '成员';
+
+  @override
+  String get wsMakeOwner => '设为所有者';
+
+  @override
+  String get wsMakeMember => '设为成员';
+
+  @override
+  String wsRemoveMember(Object noun) {
+    return '从$noun中移除';
+  }
+
+  @override
+  String wsLeave(Object noun) {
+    return '退出$noun';
+  }
+
+  @override
+  String wsYouSuffix(Object name) {
+    return '$name（你）';
+  }
+
+  @override
+  String get wsFolderNew => '新建文件夹';
+
+  @override
+  String get wsFolderNewSub => '新建子文件夹';
+
+  @override
+  String get wsFolderRename => '重命名文件夹';
+
+  @override
+  String get wsFolderDelete => '删除文件夹';
+
+  @override
+  String wsFolderDeleteTitle(Object name) {
+    return '删除“$name”？';
+  }
+
+  @override
+  String wsFolderDeleteBody(Object boards) {
+    return '其中的$boards和子文件夹将上移一级。';
+  }
+
+  @override
+  String get wsFolderName => '文件夹名称';
+
+  @override
+  String get wsFolderOptions => '文件夹选项';
+
+  @override
+  String get wsFolderEmpty => '空文件夹';
+
+  @override
+  String get wsTopLevel => '顶层';
+
+  @override
+  String wsBoardOptions(Object noun) {
+    return '$noun选项';
+  }
+
+  @override
+  String get wsMoveBoardMenu => '移动到…';
+
+  @override
+  String wsMoveBoardTitle(Object name) {
+    return '移动“$name”';
+  }
+
+  @override
+  String wsMoveBoardHint(Object noun) {
+    return '选择一个$noun，也可以选择文件夹。';
+  }
+
+  @override
+  String get wsMoveBoardSubmit => '移动';
+
+  @override
+  String get wsMoveBoardCurrent => '当前位置';
+
+  @override
+  String wsMovedToast(Object name) {
+    return '已移动“$name”';
+  }
+
+  @override
+  String get colTypeDependency => '依赖';
+
+  @override
+  String get boardColumnTypeDependency => '依赖';
+
+  @override
+  String get colTypeConnectBoards => '关联看板';
+
+  @override
+  String get boardColumnTypeConnectBoards => '关联看板';
+
+  @override
+  String get colTypeMirror => '镜像';
+
+  @override
+  String get boardColumnTypeMirror => '镜像';
+
+  @override
+  String get colTypeFormula => '公式';
+
+  @override
+  String get boardColumnTypeFormula => '公式';
+
+  @override
+  String get colTypeTimeTracking => '时间跟踪';
+
+  @override
+  String get boardColumnTypeTimeTracking => '时间跟踪';
+
+  @override
+  String get colTypeProgress => '进度';
+
+  @override
+  String get boardColumnTypeProgress => '进度';
+
+  @override
+  String get colSettingsFooterHintTimeTracking => '每个分组下的总时间';
+
+  @override
+  String get colSettingsFooterHintProgress => '每个分组下的平均进度';
+
+  @override
+  String get colSettingsFooterHintFormula => '每个分组下数字结果的总和';
+
+  @override
+  String get colSettingsFooterHintMirror => '每个分组下镜像数字的总和';
+
+  @override
+  String get dependencyColBlockedBy => '被阻塞于';
+
+  @override
+  String dependencyColConflicts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $count 个阻塞项在此项开始后才结束',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dependencyColMode => '模式';
+
+  @override
+  String get dependencyColModeNone => '无约束';
+
+  @override
+  String get dependencyColModeNoneHint => '仅建立关联，不检查日期。';
+
+  @override
+  String get dependencyColModeFlexible => '灵活';
+
+  @override
+  String get dependencyColModeFlexibleHint => '标记冲突，但不会拒绝任何更改。';
+
+  @override
+  String get dependencyColModeStrict => '严格';
+
+  @override
+  String get dependencyColModeStrictHint => '事项不能在其阻塞项结束前开始，阻塞项移动时会随之顺延。';
+
+  @override
+  String get dependencyColDateColumn => '日期列';
+
+  @override
+  String get dependencyColDateAuto => '第一个时间线或日期列';
+
+  @override
+  String dependencyColPickTitle(String item) {
+    return '$item 的阻塞项';
+  }
+
+  @override
+  String get connectColBoards => '关联的看板';
+
+  @override
+  String get connectColBoardsHint => '最多选择 10 个看板，可关联其中的事项。';
+
+  @override
+  String get connectColTwoWay => '双向关联';
+
+  @override
+  String get connectColTwoWayHint => '在关联看板上添加对应的列，使关联在两边都可见。';
+
+  @override
+  String get connectColPaired => '已与关联看板上的列配对';
+
+  @override
+  String get connectColAllowMultiple => '允许关联多个事项';
+
+  @override
+  String connectColRestricted(int count) {
+    return '$count 个受限';
+  }
+
+  @override
+  String get connectColNoBoards => '请先在列设置中选择关联的看板。';
+
+  @override
+  String get connectColSearchHint => '搜索事项';
+
+  @override
+  String get connectColNoResults => '没有匹配的事项';
+
+  @override
+  String connectColItems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个事项',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mirrorColConnectColumn => '关联列';
+
+  @override
+  String get mirrorColNoConnect => '请先在此看板上添加“关联看板”列。';
+
+  @override
+  String mirrorColTarget(String board) {
+    return '$board 上的列';
+  }
+
+  @override
+  String get mirrorColAggregation => '显示方式';
+
+  @override
+  String get mirrorColAggSum => '求和';
+
+  @override
+  String get mirrorColAggAvg => '平均值';
+
+  @override
+  String get mirrorColAggMin => '最小值';
+
+  @override
+  String get mirrorColAggMax => '最大值';
+
+  @override
+  String get mirrorColAggCount => '计数';
+
+  @override
+  String get mirrorColAggList => '标签';
+
+  @override
+  String get mirrorColAggBattery => '进度条';
+
+  @override
+  String get mirrorColAggEarliest => '最早';
+
+  @override
+  String get mirrorColAggLatest => '最晚';
+
+  @override
+  String get mirrorColAggRange => '范围';
+
+  @override
+  String get mirrorColAggUnion => '所有人';
+
+  @override
+  String get mirrorColAggJoin => '合并文本';
+
+  @override
+  String mirrorColDone(int done, int total) {
+    return '已完成 $done/$total';
+  }
+
+  @override
+  String get formulaColEditorTitle => '公式';
+
+  @override
+  String formulaColHint(String example) {
+    return '例如 $example';
+  }
+
+  @override
+  String formulaColValid(String type) {
+    return '有效 · 结果：$type';
+  }
+
+  @override
+  String get formulaColChecking => '正在检查…';
+
+  @override
+  String get formulaColFunctions => '函数';
+
+  @override
+  String get formulaColColumns => '列';
+
+  @override
+  String formulaColColumnsHint(String brace) {
+    return '输入 $brace 以引用列。';
+  }
+
+  @override
+  String get formulaColEmpty => '公式为空：该列保持空白。';
+
+  @override
+  String get formulaColResultNumber => '数字';
+
+  @override
+  String get formulaColResultText => '文本';
+
+  @override
+  String get formulaColResultBoolean => '真/假';
+
+  @override
+  String get formulaColResultDate => '日期';
+
+  @override
+  String get formulaColResultAny => '混合';
+
+  @override
+  String get timeTrackStart => '开始计时';
+
+  @override
+  String get timeTrackStop => '停止计时';
+
+  @override
+  String get timeTrackAddManual => '添加时间';
+
+  @override
+  String get timeTrackManualTitle => '手动添加时间';
+
+  @override
+  String get timeTrackEditTitle => '编辑时间记录';
+
+  @override
+  String get timeTrackHours => '小时';
+
+  @override
+  String get timeTrackMinutes => '分钟';
+
+  @override
+  String get timeTrackNote => '备注';
+
+  @override
+  String get timeTrackDate => '日期';
+
+  @override
+  String get timeTrackEntries => '记录';
+
+  @override
+  String get timeTrackNoEntries => '尚未记录时间';
+
+  @override
+  String get timeTrackRunning => '计时中';
+
+  @override
+  String get timeTrackTotal => '合计';
+
+  @override
+  String get timeTrackManual => '手动';
+
+  @override
+  String get timeTrackDeleteConfirm => '删除此时间记录？';
+
+  @override
+  String get timeTrackInvalidDuration => '请输入大于零的时长';
+
+  @override
+  String timeTrackOthersRunning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个计时器正在运行',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get progressColColumns => '状态列';
+
+  @override
+  String get progressColColumnsHint => '当某列的标签标记为完成时即计为完成。权重决定每列所占的比重。';
+
+  @override
+  String get progressColWeight => '权重';
+
+  @override
+  String get progressColNoStatus => '请先添加一个状态列。';
+
+  @override
+  String get linksTitle => '关联';
+
+  @override
+  String get linksAdd => '添加关联';
+
+  @override
+  String get linksEmpty => '暂无关联。可关联阻塞项、相关工作、重复项或父项。';
+
+  @override
+  String get linksTypeBlocks => '阻塞';
+
+  @override
+  String get linksTypeBlockedBy => '被阻塞于';
+
+  @override
+  String get linksTypeRelates => '相关';
+
+  @override
+  String get linksTypeDuplicates => '重复了';
+
+  @override
+  String get linksTypeDuplicatedBy => '被重复于';
+
+  @override
+  String get linksTypeClones => '克隆了';
+
+  @override
+  String get linksTypeClonedBy => '被克隆于';
+
+  @override
+  String get linksTypeParent => '父项';
+
+  @override
+  String get linksTypeChild => '子项';
+
+  @override
+  String get linksTypeChildren => '子项';
+
+  @override
+  String get linksRestricted => '受限项目';
+
+  @override
+  String get linksRestrictedHint => '位于你无法查看的看板上';
+
+  @override
+  String linksChildProgress(int done, int total) {
+    return '$total 个子项中已完成 $done 个';
+  }
+
+  @override
+  String get linksRemove => '移除关联';
+
+  @override
+  String get linksRemoved => '已移除关联';
+
+  @override
+  String get linksAdded => '已添加关联';
+
+  @override
+  String get linksType => '关联类型';
+
+  @override
+  String get linksSearchHint => '搜索你可查看的看板';
+
+  @override
+  String get linksNoResults => '没有匹配的项目';
+
+  @override
+  String get linksLoadFailed => '无法加载关联';
+
+  @override
+  String get errLinkCycle => '该关联会形成循环';
+
+  @override
+  String errLinkMaxDepth(int max) {
+    return '层级最多只能有 $max 层';
+  }
+
+  @override
+  String get errLinkHasParent => '该项目已有父项，请先移除。';
+
+  @override
+  String get errLinkDuplicate => '这些项目已按此方式关联';
+
+  @override
+  String get permMenu => '权限';
+
+  @override
+  String get permTitle => '看板权限';
+
+  @override
+  String get permIntro => '选择成员可以更改的内容。所有者和管理员始终可以编辑所有内容。';
+
+  @override
+  String get permModeEditEverything => '编辑全部';
+
+  @override
+  String get permModeEditEverythingBody => '成员可以编辑项目、列、分组、视图和看板设置。';
+
+  @override
+  String get permModeEditContent => '编辑内容';
+
+  @override
+  String get permModeEditContentBody => '成员可以添加和编辑项目。只有所有者可以更改列、分组、视图和看板设置。';
+
+  @override
+  String get permModeAssigned => '编辑分配的行';
+
+  @override
+  String get permModeAssignedBody => '成员只能编辑分配给自己或所在团队的行。只有所有者可以添加行或更改结构。';
+
+  @override
+  String get permModeViewOnly => '仅查看';
+
+  @override
+  String get permModeViewOnlyBody => '只有所有者可以编辑。成员仍可查看并发布更新。';
+
+  @override
+  String get permAssignedColumn => '分配依据';
+
+  @override
+  String get permAssignedAnyPeople => '任意人员列';
+
+  @override
+  String get permAssignedNoPeople => '请添加人员列以便分配行。';
+
+  @override
+  String get permSaved => '权限已更新';
+
+  @override
+  String get permBannerViewOnly => '此看板为只读，只有所有者可以更改。';
+
+  @override
+  String get permBannerContent => '你可以编辑项目，只有所有者可以更改列、分组和视图。';
+
+  @override
+  String get permBannerAssigned => '你可以编辑分配给你或你所在团队的行。';
+
+  @override
+  String get permColumnMenu => '列权限';
+
+  @override
+  String permColumnTitle(String column) {
+    return '“$column”的权限';
+  }
+
+  @override
+  String get permColumnEdit => '谁可以编辑';
+
+  @override
+  String get permColumnView => '谁可以查看';
+
+  @override
+  String get permEveryone => '看板上的所有人';
+
+  @override
+  String get permOnlySelected => '仅限选定的人员和团队';
+
+  @override
+  String get permColumnHint => '看板所有者和管理员永远不受限制。';
+
+  @override
+  String get permColumnViewHint => '无法查看此列的人在任何地方都看不到其值：看板、搜索、导出或通知。';
+
+  @override
+  String get permTeams => '团队';
+
+  @override
+  String get permPeople => '人员';
+
+  @override
+  String get permNoTeams => '暂无团队';
+
+  @override
+  String get permRestricted => '受限';
+
+  @override
+  String get permColumnSaved => '列权限已更新';
+
+  @override
+  String get permPickSomeone => '请至少选择一个人或一个团队';
+
+  @override
+  String get boardTeamsTitle => '团队';
+
+  @override
+  String get boardTeamsAdd => '添加团队';
+
+  @override
+  String get boardTeamsAddTitle => '将团队添加到此看板';
+
+  @override
+  String get boardTeamsRoleHint => '团队中的每个人都会获得此角色；若本人角色更高则保留本人角色。';
+
+  @override
+  String get boardTeamsYours => '你的团队';
+
+  @override
+  String get boardTeamsRemove => '移除团队';
+
+  @override
+  String get boardTeamsAllAdded => '所有团队都已在此看板上';
 }

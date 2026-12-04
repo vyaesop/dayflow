@@ -211,7 +211,7 @@ export class LinksService {
           ),
         )
         .limit(1);
-      if (existing.length) throw new ConflictException('These items are already linked that way');
+      if (existing.length) throw linkError(ConflictException, 'link_duplicate', 'These items are already linked that way');
 
       if (link.kind === 'blocks') await this.assertNoBlockCycle(tx, link.sourceItemId, link.targetItemId);
       if (link.kind === 'parent') await this.assertHierarchy(tx, link.sourceItemId, link.targetItemId);
@@ -486,7 +486,7 @@ export class LinksService {
       )
       select 1 as hit from downstream where id = ${blockerId} limit 1`);
     if (rowsOf(rows).length) {
-      throw new BadRequestException('That dependency would create a cycle: the item already (indirectly) blocks its blocker');
+      throw linkError(BadRequestException, 'link_cycle', 'That dependency would create a cycle: the item already (indirectly) blocks its blocker');
     }
   }
 
@@ -497,7 +497,7 @@ export class LinksService {
       .from(itemLinks)
       .where(and(eq(itemLinks.kind, 'parent'), eq(itemLinks.targetItemId, childId)))
       .limit(1);
-    if (hasParent) throw new ConflictException('That item already has a parent; remove it first');
+    if (hasParent) throw linkError(ConflictException, 'link_has_parent', 'That item already has a parent; remove it first');
 
     const up = rowsOf<{ id: string }>(
       await exec.execute(sql`
@@ -510,7 +510,7 @@ export class LinksService {
         select id from ancestors`),
     );
     if (up.some((r) => r.id === childId)) {
-      throw new BadRequestException('That would create a cycle: the item is already an ancestor of its new parent');
+      throw linkError(BadRequestException, 'link_cycle', 'That would create a cycle: the item is already an ancestor of its new parent');
     }
     const [down] = rowsOf<{ height: number }>(
       await exec.execute(sql`
@@ -523,7 +523,7 @@ export class LinksService {
         select max(depth)::int as height from descendants`),
     );
     if (up.length + Number(down?.height ?? 1) > MAX_HIERARCHY_DEPTH) {
-      throw new BadRequestException(`A hierarchy may be at most ${MAX_HIERARCHY_DEPTH} levels deep`);
+      throw linkError(BadRequestException, 'link_max_depth', `A hierarchy may be at most ${MAX_HIERARCHY_DEPTH} levels deep`, { maxDepth: MAX_HIERARCHY_DEPTH });
     }
   }
 
@@ -626,4 +626,15 @@ export class LinksService {
 /** Postgres booleans from `sql<boolean>` may arrive as strings through some drivers. */
 export function isTrue(v: unknown): boolean {
   return v === true || v === 'true' || v === 't';
+}
+
+/** A refused link with a machine-readable `code` (clients localize it; see docs/api/relations.md). */
+function linkError(
+  Kind: typeof BadRequestException | typeof ConflictException,
+  code: 'link_cycle' | 'link_max_depth' | 'link_has_parent' | 'link_duplicate',
+  message: string,
+  extra: Record<string, unknown> = {},
+): BadRequestException | ConflictException {
+  const status = Kind === ConflictException ? 409 : 400;
+  return new Kind({ statusCode: status, error: status === 409 ? 'Conflict' : 'Bad Request', code, message, ...extra });
 }

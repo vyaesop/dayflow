@@ -6290,5 +6290,490 @@
   "outboxKindOther": "Change",
   "offlineSavedToast": "Saved on this device — it will sync when you're back online",
   "pendingSyncMarkPending": "Waiting to sync",
-  "pendingSyncMarkFailed": "Not saved — open Pending changes"
+  "pendingSyncMarkFailed": "Not saved — open Pending changes",
+  "wsNew": "New {noun}",
+  "@wsNew": {
+    "placeholders": {
+      "noun": {
+        "type": "Object"
+      }
+    }
+  },
+  "wsCreateTitle": "Create {noun}",
+  "@wsCreateTitle": {
+    "placeholders": {
+      "noun": {
+        "type": "Object"
+      }
+    }
+  },
+  "wsNameLabel": "Name",
+  "wsDescriptionLabel": "Description (optional)",
+  "wsKindOpen": "Open",
+  "wsKindOpenBlurb": "Everyone in the account can find it and its {boards}.",
+  "@wsKindOpenBlurb": {
+    "placeholders": {
+      "boards": {
+        "type": "Object"
+      }
+    }
+  },
+  "wsKindClosed": "Closed",
+  "wsKindClosedBlurb": "Only its members see it and its main {boards}. Private and shareable {boards} keep their own members.",
+  "@wsKindClosedBlurb": {
+    "placeholders": {
+      "boards": {
+        "type": "Object"
+      }
+    }
+  },
+  "wsClosedBadge": "Closed {noun}",
+  "@wsClosedBadge": {
+    "placeholders": {
+      "noun": {
+        "type": "Object"
+      }
+    }
+  },
+  "wsNotMemberHint": "You see this {noun} through {boards} you were added to.",
+  "@wsNotMemberHint": {
+    "placeholders": {
+      "boards": {
+        "type": "Object"
+      },
+      "noun": {
+        "type": "Object"
+      }
+    }
+  },
+  "wsMenuOptions": "{noun} options",
+  "@wsMenuOptions": {
+    "placeholders": {
+      "noun": {
+        "type": "Object"
+      }
+    }
+  },
+  "wsMenuNewFolder": "New folder",
+  "wsMenuSettings": "Rename & settings",
+  "wsMenuMembers": "Members",
+  "wsMenuDelete": "Delete {noun}",
+  "@wsMenuDelete": {
+    "placeholders": {
+      "noun": {
+        "type": "Object"
+      }
+    }
+  },
+  "wsSettingsTitle": "{noun} settings",
+  "@wsSettingsTitle": {
+    "placeholders": {
+      "noun": {
+        "type": "Object"
+      }
+    }
+  },
+  "wsDeleteTitle": "Delete {name}?",
+  "@wsDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "wsDeleteBody": "The {noun} and its folders are deleted. This can't be undone.",
+  "@wsDeleteBody": {
+    "placeholders": {
+      "noun": {
+        "type": "Object"
+      }
+    }
+  },
+  "wsDeleteHasBoards": "{count, plural, =1{It still holds 1 {one}. Choose where to move it:} other{It still holds {count} {many}. Choose where to move them:}}",
+  "@wsDeleteHasBoards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wsDeleteMoveTo": "Move {boards} to",
+  "@wsDeleteMoveTo": {
+    "placeholders": {
+      "boards": {
+        "type": "Object"
+      }
+    }
+  },
+  "wsDeleteNoTarget": "Create another {noun} first so its {boards} have somewhere to go.",
+  "@wsDeleteNoTarget": {
+    "placeholders": {
+      "boards": {
+        "type": "Object"
+      },
+      "noun": {
+        "type": "Object"
+      }
+    }
+  },
+  "wsDeleted": "{name} deleted",
+  "@wsDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "wsMembersTitle": "Members of {name}",
+  "@wsMembersTitle": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "wsMembersAdd": "Add members",
+  "wsMembersEmpty": "No members yet",
+  "wsEveryoneAdded": "Everyone is already a member",
+  "wsAddAs": "Add as",
+  "wsRoleOwner": "Owner",
+  "wsRoleMember": "Member",
+  "wsMakeOwner": "Make owner",
+  "wsMakeMember": "Make member",
+  "wsRemoveMember": "Remove from {noun}",
+  "@wsRemoveMember": {
+    "placeholders": {
+      "noun": {
+        "type": "Object"
+      }
+    }
+  },
+  "wsLeave": "Leave {noun}",
+  "@wsLeave": {
+    "placeholders": {
+      "noun": {
+        "type": "Object"
+      }
+    }
+  },
+  "wsYouSuffix": "{name} (you)",
+  "@wsYouSuffix": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "wsFolderNew": "New folder",
+  "wsFolderNewSub": "New sub-folder",
+  "wsFolderRename": "Rename folder",
+  "wsFolderDelete": "Delete folder",
+  "wsFolderDeleteTitle": "Delete {name}?",
+  "@wsFolderDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "wsFolderDeleteBody": "Its {boards} and sub-folders move up one level.",
+  "@wsFolderDeleteBody": {
+    "placeholders": {
+      "boards": {
+        "type": "Object"
+      }
+    }
+  },
+  "wsFolderName": "Folder name",
+  "wsFolderOptions": "Folder options",
+  "wsFolderEmpty": "Empty folder",
+  "wsTopLevel": "Top level",
+  "wsBoardOptions": "{noun} options",
+  "@wsBoardOptions": {
+    "placeholders": {
+      "noun": {
+        "type": "Object"
+      }
+    }
+  },
+  "wsMoveBoardMenu": "Move to…",
+  "wsMoveBoardTitle": "Move {name}",
+  "@wsMoveBoardTitle": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "wsMoveBoardHint": "Pick a {noun} and, optionally, a folder.",
+  "@wsMoveBoardHint": {
+    "placeholders": {
+      "noun": {
+        "type": "Object"
+      }
+    }
+  },
+  "wsMoveBoardSubmit": "Move",
+  "wsMoveBoardCurrent": "Current location",
+  "wsMovedToast": "{name} moved",
+  "@wsMovedToast": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "colTypeDependency": "Dependency",
+  "boardColumnTypeDependency": "dependency",
+  "colTypeConnectBoards": "Connect boards",
+  "boardColumnTypeConnectBoards": "connect boards",
+  "colTypeMirror": "Mirror",
+  "boardColumnTypeMirror": "mirror",
+  "colTypeFormula": "Formula",
+  "boardColumnTypeFormula": "formula",
+  "colTypeTimeTracking": "Time tracking",
+  "boardColumnTypeTimeTracking": "time tracking",
+  "colTypeProgress": "Progress",
+  "boardColumnTypeProgress": "progress",
+  "colSettingsFooterHintTimeTracking": "Total time under each group",
+  "colSettingsFooterHintProgress": "Average progress under each group",
+  "colSettingsFooterHintFormula": "Sum of numeric results under each group",
+  "colSettingsFooterHintMirror": "Sum of mirrored numbers under each group",
+  "dependencyColBlockedBy": "Blocked by",
+  "dependencyColConflicts": "{count, plural, =1{1 blocker ends after this item starts} other{{count} blockers end after this item starts}}",
+  "@dependencyColConflicts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dependencyColMode": "Mode",
+  "dependencyColModeNone": "No constraints",
+  "dependencyColModeNoneHint": "Links only; dates are never checked.",
+  "dependencyColModeFlexible": "Flexible",
+  "dependencyColModeFlexibleHint": "Conflicts are flagged, nothing is refused.",
+  "dependencyColModeStrict": "Strict",
+  "dependencyColModeStrictHint": "Items can't start before their blockers end, and shift when a blocker moves.",
+  "dependencyColDateColumn": "Date column",
+  "dependencyColDateAuto": "First timeline or date column",
+  "dependencyColPickTitle": "Blockers of {item}",
+  "@dependencyColPickTitle": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "connectColBoards": "Connected boards",
+  "connectColBoardsHint": "Pick up to 10 boards whose items can be linked.",
+  "connectColTwoWay": "Two-way connection",
+  "connectColTwoWayHint": "Adds a matching column on the connected board so links show on both sides.",
+  "connectColPaired": "Paired with a column on the connected board",
+  "connectColAllowMultiple": "Allow linking several items",
+  "connectColRestricted": "{count} restricted",
+  "@connectColRestricted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "connectColNoBoards": "Pick the connected boards in the column settings first.",
+  "connectColSearchHint": "Search items",
+  "connectColNoResults": "No matching items",
+  "connectColItems": "{count, plural, =1{1 item} other{{count} items}}",
+  "@connectColItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mirrorColConnectColumn": "Connect column",
+  "mirrorColNoConnect": "Add a Connect boards column to this board first.",
+  "mirrorColTarget": "Column on {board}",
+  "@mirrorColTarget": {
+    "placeholders": {
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "mirrorColAggregation": "Show as",
+  "mirrorColAggSum": "Sum",
+  "mirrorColAggAvg": "Average",
+  "mirrorColAggMin": "Minimum",
+  "mirrorColAggMax": "Maximum",
+  "mirrorColAggCount": "Count",
+  "mirrorColAggList": "Labels",
+  "mirrorColAggBattery": "Battery",
+  "mirrorColAggEarliest": "Earliest",
+  "mirrorColAggLatest": "Latest",
+  "mirrorColAggRange": "Range",
+  "mirrorColAggUnion": "Everyone",
+  "mirrorColAggJoin": "Joined text",
+  "mirrorColDone": "{done}/{total} done",
+  "@mirrorColDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "formulaColEditorTitle": "Formula",
+  "formulaColHint": "e.g. {example}",
+  "@formulaColHint": {
+    "placeholders": {
+      "example": {
+        "type": "String"
+      }
+    }
+  },
+  "formulaColValid": "Valid · result: {type}",
+  "@formulaColValid": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "formulaColChecking": "Checking…",
+  "formulaColFunctions": "Functions",
+  "formulaColColumns": "Columns",
+  "formulaColColumnsHint": "Type {brace} to reference a column.",
+  "@formulaColColumnsHint": {
+    "placeholders": {
+      "brace": {
+        "type": "String"
+      }
+    }
+  },
+  "formulaColEmpty": "Empty formula: the column stays blank.",
+  "formulaColResultNumber": "number",
+  "formulaColResultText": "text",
+  "formulaColResultBoolean": "true/false",
+  "formulaColResultDate": "date",
+  "formulaColResultAny": "mixed",
+  "timeTrackStart": "Start timer",
+  "timeTrackStop": "Stop timer",
+  "timeTrackAddManual": "Add time",
+  "timeTrackManualTitle": "Add time manually",
+  "timeTrackEditTitle": "Edit time entry",
+  "timeTrackHours": "Hours",
+  "timeTrackMinutes": "Minutes",
+  "timeTrackNote": "Note",
+  "timeTrackDate": "Date",
+  "timeTrackEntries": "Entries",
+  "timeTrackNoEntries": "No time logged yet",
+  "timeTrackRunning": "Running",
+  "timeTrackTotal": "Total",
+  "timeTrackManual": "Manual",
+  "timeTrackDeleteConfirm": "Delete this time entry?",
+  "timeTrackInvalidDuration": "Enter a duration above zero",
+  "timeTrackOthersRunning": "{count, plural, =1{1 timer running} other{{count} timers running}}",
+  "@timeTrackOthersRunning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "progressColColumns": "Status columns",
+  "progressColColumnsHint": "A column counts as complete when its label is marked done. Weights set how much each one counts.",
+  "progressColWeight": "Weight",
+  "progressColNoStatus": "Add a Status column first.",
+  "linksTitle": "Links",
+  "linksAdd": "Add link",
+  "linksEmpty": "No links yet. Link blockers, related work, duplicates or a parent.",
+  "linksTypeBlocks": "Blocks",
+  "linksTypeBlockedBy": "Blocked by",
+  "linksTypeRelates": "Relates to",
+  "linksTypeDuplicates": "Duplicates",
+  "linksTypeDuplicatedBy": "Duplicated by",
+  "linksTypeClones": "Clones",
+  "linksTypeClonedBy": "Cloned by",
+  "linksTypeParent": "Parent",
+  "linksTypeChild": "Child",
+  "linksTypeChildren": "Children",
+  "linksRestricted": "Restricted item",
+  "linksRestrictedHint": "On a board you can't see",
+  "linksChildProgress": "{done} of {total} children done",
+  "@linksChildProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "linksRemove": "Remove link",
+  "linksRemoved": "Link removed",
+  "linksAdded": "Link added",
+  "linksType": "Link type",
+  "linksSearchHint": "Search boards you can see",
+  "linksNoResults": "No matching items",
+  "linksLoadFailed": "Couldn't load links",
+  "errLinkCycle": "That link would create a cycle",
+  "errLinkMaxDepth": "A hierarchy can be at most {max} levels deep",
+  "@errLinkMaxDepth": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "errLinkHasParent": "That item already has a parent. Remove it first.",
+  "errLinkDuplicate": "These items are already linked that way",
+  "permMenu": "Permissions",
+  "permTitle": "Board permissions",
+  "permIntro": "Choose what members can change. Owners and admins can always edit everything.",
+  "permModeEditEverything": "Edit everything",
+  "permModeEditEverythingBody": "Members edit items, columns, groups, views and board settings.",
+  "permModeEditContent": "Edit content",
+  "permModeEditContentBody": "Members add and edit items. Only owners change columns, groups, views and board settings.",
+  "permModeAssigned": "Edit assigned rows",
+  "permModeAssignedBody": "Members edit only rows assigned to them or their team. Only owners add rows or change the structure.",
+  "permModeViewOnly": "View only",
+  "permModeViewOnlyBody": "Only owners edit. Members can still read and post updates.",
+  "permAssignedColumn": "Assigned through",
+  "permAssignedAnyPeople": "Any People column",
+  "permAssignedNoPeople": "Add a People column so rows can be assigned.",
+  "permSaved": "Permissions updated",
+  "permBannerViewOnly": "This board is view-only. Only owners can make changes.",
+  "permBannerContent": "You can edit items. Only owners change columns, groups and views.",
+  "permBannerAssigned": "You can edit rows assigned to you or your team.",
+  "permColumnMenu": "Column permissions",
+  "permColumnTitle": "Permissions for {column}",
+  "@permColumnTitle": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "permColumnEdit": "Who can edit",
+  "permColumnView": "Who can see",
+  "permEveryone": "Everyone on the board",
+  "permOnlySelected": "Only selected people and teams",
+  "permColumnHint": "Board owners and admins are never restricted.",
+  "permColumnViewHint": "People who can't see this column don't get its values anywhere: board, search, exports or notifications.",
+  "permTeams": "Teams",
+  "permPeople": "People",
+  "permNoTeams": "No teams yet",
+  "permRestricted": "Restricted",
+  "permColumnSaved": "Column permissions updated",
+  "permPickSomeone": "Pick at least one person or team",
+  "boardTeamsTitle": "Teams",
+  "boardTeamsAdd": "Add team",
+  "boardTeamsAddTitle": "Add a team to this board",
+  "boardTeamsRoleHint": "Everyone in the team gets this role, or their own if it is higher.",
+  "boardTeamsYours": "Your team",
+  "boardTeamsRemove": "Remove team",
+  "boardTeamsAllAdded": "Every team is already on this board"
 }

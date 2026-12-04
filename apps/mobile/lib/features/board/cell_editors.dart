@@ -146,15 +146,38 @@ Future<CellEditResult> editStatusCell(CellEditRequest r) async {
   return _set(picked.value == null ? null : {'labelId': picked.value});
 }
 
+/// A team a People cell can be assigned to.
+typedef PeopleTeam = ({String id, String name, String? color});
+
+/// Loads the account's teams for the People editor (`GET /teams`); set in
+/// `main.dart`, replaced in tests. Null offers people only.
+Future<List<PeopleTeam>> Function()? peopleTeamsLoader;
+
+/// Teams seen by the People editor, by id — lets chips name and colour them.
+final Map<String, PeopleTeam> knownPeopleTeams = {};
+
 Future<CellEditResult> editPeopleCell(CellEditRequest r) async {
-  final currentIds = ((r.current?['userIds'] as List<dynamic>?) ?? const []).cast<String>();
-  final picked = await _showSheet<_Choice<List<String>>>(
+  final currentIds = asStringList(r.current?['userIds']);
+  final currentTeams = asStringList(r.current?['teamIds']);
+  final loader = peopleTeamsLoader;
+  final teams = loader == null
+      ? Future.value(const <PeopleTeam>[])
+      : loader().then((list) {
+          for (final t in list) {
+            knownPeopleTeams[t.id] = t;
+          }
+          return list;
+        }, onError: (Object _) => const <PeopleTeam>[]);
+  final picked = await _showSheet<_Choice<({List<String> userIds, List<String> teamIds})>>(
     r.context,
     title: r.column.title,
-    builder: (context) => _PeoplePicker(members: r.members, selected: currentIds),
+    builder: (context) => _PeoplePicker(members: r.members, selected: currentIds, teams: teams, selectedTeams: currentTeams),
   );
   if (picked == null) return _dismissed;
-  return _set(picked.value.isEmpty ? null : {'userIds': picked.value});
+  final value = picked.value;
+  // Always send the full value: writing only `userIds` would drop the teams.
+  if (value.userIds.isEmpty && value.teamIds.isEmpty) return _set(null);
+  return _set({'userIds': value.userIds, if (value.teamIds.isNotEmpty) 'teamIds': value.teamIds});
 }
 
 Future<CellEditResult> editDateCell(CellEditRequest r) async {
@@ -615,10 +638,17 @@ class _StatusPicker extends StatelessWidget {
 }
 
 class _PeoplePicker extends StatefulWidget {
-  const _PeoplePicker({required this.members, required this.selected});
+  const _PeoplePicker({
+    required this.members,
+    required this.selected,
+    required this.teams,
+    this.selectedTeams = const [],
+  });
 
   final List<BoardMember> members;
   final List<String> selected;
+  final Future<List<PeopleTeam>> teams;
+  final List<String> selectedTeams;
 
   @override
   State<_PeoplePicker> createState() => _PeoplePickerState();
@@ -626,14 +656,53 @@ class _PeoplePicker extends StatefulWidget {
 
 class _PeoplePickerState extends State<_PeoplePicker> {
   late final Set<String> _selected = {...widget.selected};
+  late final Set<String> _selectedTeams = {...widget.selectedTeams};
+  List<PeopleTeam> _teams = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    widget.teams.then((teams) {
+      if (mounted) setState(() => _teams = teams);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final labelStyle = Theme.of(context).textTheme.labelMedium;
+    // Teams already in the cell stay visible even when the list cannot load.
+    final teams = [
+      ..._teams,
+      for (final id in widget.selectedTeams)
+        if (!_teams.any((t) => t.id == id)) knownPeopleTeams[id] ?? (id: id, name: l10n.permTeams, color: null),
+    ];
     return Column(mainAxisSize: MainAxisSize.min, children: [
       Flexible(
         child: ListView(
           shrinkWrap: true,
           children: [
+            if (teams.isNotEmpty) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(DfSpacing.md, DfSpacing.xs, DfSpacing.md, 0),
+                child: Text(l10n.permTeams, style: labelStyle),
+              ),
+              for (final team in teams)
+                CheckboxListTile(
+                  key: ValueKey('people-team-${team.id}'),
+                  value: _selectedTeams.contains(team.id),
+                  onChanged: (checked) => setState(() {
+                    checked == true ? _selectedTeams.add(team.id) : _selectedTeams.remove(team.id);
+                  }),
+                  title: Text(team.name),
+                  secondary: _TeamGlyph(color: team.color),
+                  controlAffinity: ListTileControlAffinity.trailing,
+                ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(DfSpacing.md, DfSpacing.xs, DfSpacing.md, 0),
+                child: Text(l10n.permPeople, style: labelStyle),
+              ),
+            ],
             if (widget.members.isEmpty)
               Padding(
                 padding: const EdgeInsets.all(DfSpacing.md),
@@ -660,10 +729,34 @@ class _PeoplePickerState extends State<_PeoplePicker> {
         padding: const EdgeInsets.symmetric(horizontal: DfSpacing.md, vertical: DfSpacing.xs),
         child: DfButton(
           label: context.l10n.commonDone,
-          onPressed: () => Navigator.pop(context, _Choice<List<String>>(_selected.toList())),
+          onPressed: () => Navigator.pop(
+            context,
+            _Choice<({List<String> userIds, List<String> teamIds})>(
+              (userIds: _selected.toList(), teamIds: _selectedTeams.toList()),
+            ),
+          ),
         ),
       ),
     ]);
+  }
+}
+
+/// A team's glyph in its colour (People editor and chips).
+class _TeamGlyph extends StatelessWidget {
+  const _TeamGlyph({super.key, this.color, this.size = 32});
+
+  final String? color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final tone = DfColors.token(color ?? 'indigo');
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(color: tone.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(size * 0.32)),
+      child: Icon(Icons.groups_2_rounded, size: size * 0.6, color: tone),
+    );
   }
 }
 
@@ -1273,9 +1366,18 @@ Widget? statusCellChip(CellChipRequest r) {
 
 Widget? peopleCellChip(CellChipRequest r) {
   final members = r.members;
-  final ids = ((r.value?['userIds'] as List<dynamic>?) ?? const []).cast<String>();
-  if (ids.isEmpty) return null;
+  final ids = asStringList(r.value?['userIds']);
+  final teamIds = asStringList(r.value?['teamIds']);
+  if (ids.isEmpty && teamIds.isEmpty) return null;
   return Row(mainAxisSize: MainAxisSize.min, children: [
+    for (final id in teamIds.take(2))
+      Padding(
+        padding: const EdgeInsets.only(right: 2),
+        child: Tooltip(
+          message: knownPeopleTeams[id]?.name ?? '',
+          child: _TeamGlyph(key: ValueKey('people-chip-team-$id'), color: knownPeopleTeams[id]?.color, size: 22),
+        ),
+      ),
     for (final id in ids.take(3))
       Padding(
         padding: const EdgeInsets.only(right: 2),
