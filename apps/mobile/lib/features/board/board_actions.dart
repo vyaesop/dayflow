@@ -58,12 +58,20 @@ List<({String key, String label, String blurb})> duplicateModes(AppLocalizations
 Future<void> showDuplicateBoardSheet(BuildContext context, WidgetRef ref, BoardDetail board) async {
   final result = await _showSheet<Object>(context, _DuplicateBoardSheet(board: board));
   if (result == null || !context.mounted || _toastIfFailed(context, result)) return;
+  if (result == _copyingInBackground) {
+    // The job carries on; an in-app notification says when the copy is ready.
+    showDfToast(context, context.l10n.boardDuplicateInBackground);
+    return;
+  }
   final copy = result as ({String id, String name});
   ref.invalidate(workspacesProvider);
   ref.invalidate(homeOverviewProvider);
   showDfToast(context, context.l10n.boardDuplicatedAs(copy.name));
   context.push('/boards/${copy.id}');
 }
+
+/// Popped by the duplicate sheet when the person leaves a background copy running.
+const _copyingInBackground = 'background';
 
 class _DuplicateBoardSheet extends ConsumerStatefulWidget {
   const _DuplicateBoardSheet({required this.board});
@@ -79,6 +87,11 @@ class _DuplicateBoardSheetState extends ConsumerState<_DuplicateBoardSheet> {
   String _mode = 'items';
   bool _busy = false;
 
+  /// Set while a big board is copied by a background job (202 from the API).
+  String? _jobId;
+  int _copied = 0;
+  int _total = 0;
+
   @override
   void dispose() {
     _name.dispose();
@@ -89,18 +102,69 @@ class _DuplicateBoardSheetState extends ConsumerState<_DuplicateBoardSheet> {
     final name = _name.text.trim();
     if (name.isEmpty) return;
     setState(() => _busy = true);
+    final repo = ref.read(boardRepositoryProvider);
     try {
-      final id = await ref.read(boardRepositoryProvider).duplicateBoard(widget.board.id, name: name, mode: _mode);
-      if (mounted) Navigator.pop(context, (id: id, name: name));
+      final started = await repo.duplicateBoard(widget.board.id, name: name, mode: _mode);
+      final jobId = started.jobId;
+      if (jobId == null) {
+        if (mounted) Navigator.pop(context, (id: started.id!, name: name));
+        return;
+      }
+      setState(() => _jobId = jobId);
+      // Follow the job while the sheet is open; closing it leaves the job running.
+      while (mounted) {
+        await Future<void>.delayed(const Duration(milliseconds: 1500));
+        if (!mounted) return;
+        final status = await repo.duplicateStatus(jobId);
+        if (!mounted) return;
+        switch (status['status']) {
+          case 'completed':
+            Navigator.pop(context, (id: status['boardId'] as String, name: name));
+            return;
+          case 'failed':
+            final reason = status['failureReason'] as String? ?? '';
+            Navigator.pop(context, ApiException(context.l10n.boardDuplicateFailed(reason)));
+            return;
+          default:
+            setState(() {
+              _copied = (status['copiedItems'] as num?)?.toInt() ?? 0;
+              _total = (status['totalItems'] as num?)?.toInt() ?? 0;
+            });
+        }
+      }
     } on ApiException catch (e) {
       if (mounted) Navigator.pop(context, e);
     }
+  }
+
+  /// Shown instead of the form while a background copy runs.
+  Widget _progress(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+      Text(l10n.boardDuplicateInBackground, style: text.bodyMedium),
+      const SizedBox(height: DfSpacing.md),
+      LinearProgressIndicator(value: _total > 0 ? (_copied / _total).clamp(0.0, 1.0) : null),
+      if (_total > 0) ...[
+        const SizedBox(height: DfSpacing.xs),
+        Text(l10n.boardDuplicateProgress(_copied, _total), style: text.bodySmall),
+      ],
+      const SizedBox(height: DfSpacing.md),
+      DfButton(
+        label: l10n.boardDuplicateKeepWorking,
+        variant: DfButtonVariant.tonal,
+        onPressed: () => Navigator.pop(context, _copyingInBackground),
+      ),
+    ]);
   }
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final l10n = context.l10n;
+    if (_jobId != null) {
+      return _SheetFrame(title: l10n.boardDuplicateTitle, subtitle: widget.board.name, children: [_progress(context)]);
+    }
     return _SheetFrame(
       title: l10n.boardDuplicateTitle,
       subtitle: widget.board.name,

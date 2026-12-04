@@ -111,7 +111,8 @@ String triggerSentence(AppLocalizations l10n, Terms terms, AutomationNames names
       final at = time() ?? '09:00';
       return switch (c['frequency']) {
         'weekly' => l10n.autoTrigEveryWeek(weekdaysText(l10n, c['weekdays']), at),
-        'monthly' => l10n.autoTrigEveryMonth('${c['dayOfMonth'] ?? 1}', at),
+        'monthly' => _monthlyText(l10n, c, at),
+        'quarterly' => _quarterlyText(l10n, c, at),
         _ => l10n.autoTrigEveryDay(at),
       };
     case 'item_archived':
@@ -308,13 +309,19 @@ Map<String, String> validateRuleDraft(AppLocalizations l10n, Terms terms, RuleDr
       if (offset != null && (offset is! int || offset < -365 || offset > 365)) err('trigger.offsetDays', l10n.autoErrOffset);
       if (c['time'] != null && !isHhMm(c['time'])) err('trigger.time', l10n.autoErrTime);
     case 'recurring':
-      if (!const ['daily', 'weekly', 'monthly'].contains(c['frequency'])) err('trigger.frequency', l10n.autoErrValue);
+      if (!const ['daily', 'weekly', 'monthly', 'quarterly'].contains(c['frequency'])) err('trigger.frequency', l10n.autoErrValue);
       if (!isHhMm(c['time'])) err('trigger.time', l10n.autoErrTime);
       if (c['frequency'] == 'weekly' && (c['weekdays'] is! List || (c['weekdays'] as List).isEmpty)) {
         err('trigger.weekdays', l10n.autoErrWeekdays);
       }
       final day = c['dayOfMonth'];
-      if (c['frequency'] == 'monthly' && (day is! int || day < 1 || day > 31)) err('trigger.dayOfMonth', l10n.autoErrDayOfMonth);
+      final lastDay = c['lastDay'] == true;
+      final maxDay = c['calendar'] == 'ethiopian' ? 30 : 31;
+      if (c['frequency'] == 'monthly' && !lastDay && (day is! int || day < 1 || day > maxDay)) err('trigger.dayOfMonth', l10n.autoErrDayOfMonth);
+      final dayOfQuarter = c['dayOfQuarter'];
+      if (c['frequency'] == 'quarterly' && !lastDay && (dayOfQuarter is! int || dayOfQuarter < 1 || dayOfQuarter > 92)) {
+        err('trigger.dayOfQuarter', l10n.autoErrValue);
+      }
     case 'file_version_added':
       column('trigger.columnId', c['columnId'], types: ['files'], required: false);
     case 'approval_approved' || 'approval_rejected':
@@ -451,3 +458,23 @@ String builderFieldFor(String? serverPath) {
 /// Column types a `set_column` action can write.
 bool columnSettableByAutomation(BoardColumn column) =>
     !readOnlyColumnTypes.contains(column.type) && column.type != 'files' && column.type != 'approval';
+
+/// A monthly schedule: Gregorian or Ethiopian months (Pagume counts as a
+/// month), a day of the month or the last day.
+String _monthlyText(AppLocalizations l10n, Map<String, dynamic> c, String at) {
+  final ethiopian = c['calendar'] == 'ethiopian';
+  if (c['lastDay'] == true) return ethiopian ? l10n.autoTrigLastDayOfEcMonth(at) : l10n.autoTrigLastDayOfMonth(at);
+  final day = '${c['dayOfMonth'] ?? 1}';
+  return ethiopian ? l10n.autoTrigEveryEcMonth(day, at) : l10n.autoTrigEveryMonth(day, at);
+}
+
+/// A quarterly schedule: Gregorian, Ethiopian calendar or EFY quarters.
+String _quarterlyText(AppLocalizations l10n, Map<String, dynamic> c, String at) {
+  final period = switch (c['calendar']) {
+    'efy' => l10n.autoPeriodEfyQuarter,
+    'ethiopian' => l10n.autoPeriodEcQuarter,
+    _ => l10n.autoPeriodQuarter,
+  };
+  if (c['lastDay'] == true) return l10n.autoTrigQuarterLastDay(period, at);
+  return l10n.autoTrigQuarterDay('${c['dayOfQuarter'] ?? 1}', period, at);
+}

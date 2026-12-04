@@ -22,6 +22,7 @@ import { ApiTokenScope } from '../../common/api-scopes';
 import { JwtAuthGuard } from '../../common/jwt-auth.guard';
 import type { AuthContext } from '../../common/auth-context';
 import { AuditService } from '../security/audit.service';
+import { BoardDuplicateService } from './board-duplicate.service';
 import { BoardExportService } from './board-export.service';
 import { BoardMembersService } from './board-members.service';
 import { BoardsService, type GetBoardOptions } from './boards.service';
@@ -60,6 +61,7 @@ export class BoardsController {
   constructor(
     private readonly boards: BoardsService,
     private readonly writes: BoardWritesService,
+    private readonly duplicates: BoardDuplicateService,
     private readonly itemWrites: ItemWritesService,
     private readonly exporter: BoardExportService,
     private readonly members: BoardMembersService,
@@ -172,9 +174,29 @@ export class BoardsController {
   }
 
   @Post('boards/:id/duplicate')
-  @ApiOperation({ summary: 'Duplicate a board: structure, items and subitems, or everything incl. updates' })
-  duplicateBoard(@CurrentAuth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Body() dto: DuplicateBoardDto) {
-    return this.writes.duplicateBoard(auth, id, dto);
+  @ApiOperation({
+    summary: 'Duplicate a board: structure, items and subitems, or everything incl. updates',
+    description:
+      'Boards with up to BOARD_DUPLICATE_SYNC_MAX_ITEMS live items (default 2,000) are copied in the request: 201 {id, name, workspaceId}. ' +
+      'Bigger boards are copied by a background job: 202 {jobId, boardId, status, totalItems, copiedItems, …}; follow GET /boards/duplications/:jobId. ' +
+      'The new board does not exist until the copy completes; the requester gets a board_duplicated notification either way.',
+  })
+  async duplicateBoard(
+    @CurrentAuth() auth: AuthContext,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: DuplicateBoardDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const result = await this.duplicates.duplicate(auth, id, dto);
+    const { async: queued, ...body } = result;
+    if (queued) res.status(202);
+    return body;
+  }
+
+  @Get('boards/duplications/:jobId')
+  @ApiOperation({ summary: 'Status of a background board duplication: queued | running | completed | failed, with progress' })
+  duplicationStatus(@CurrentAuth() auth: AuthContext, @Param('jobId', ParseUUIDPipe) jobId: string) {
+    return this.duplicates.status(auth, jobId);
   }
 
   @Post('boards/:id/save-as-template')

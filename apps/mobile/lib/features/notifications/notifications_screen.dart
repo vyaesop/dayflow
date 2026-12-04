@@ -50,6 +50,9 @@ String notificationText(AppLocalizations l10n, AppNotification n) {
         'rejected' => l10n.notificationsApprovalRejected(actor, n.itemName),
         _ => l10n.notificationsApprovalRequested(actor, n.itemName),
       },
+    'board_duplicated' => n.payload['kind'] == 'failed'
+        ? l10n.notificationsBoardCopyFailed(n.boardName)
+        : l10n.notificationsBoardCopied(n.boardName),
     _ => n.type.replaceAll('_', ' '),
   };
 }

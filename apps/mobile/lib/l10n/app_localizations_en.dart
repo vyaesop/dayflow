@@ -9035,4 +9035,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orgMapsWmsLayersHint => 'Comma-separated layer names';
+
+  @override
+  String get boardDuplicateInBackground =>
+      'This is a big board, so it\'s being copied in the background. You\'ll get a notification when the copy is ready.';
+
+  @override
+  String boardDuplicateProgress(int done, int total) {
+    return 'Copying items… $done of $total';
+  }
+
+  @override
+  String boardDuplicateFailed(String reason) {
+    return 'Couldn\'t copy the board: $reason';
+  }
+
+  @override
+  String get boardDuplicateKeepWorking => 'Keep working';
+
+  @override
+  String notificationsBoardCopied(String board) {
+    return 'Your copy \"$board\" is ready';
+  }
+
+  @override
+  String notificationsBoardCopyFailed(String board) {
+    return 'Copying \"$board\" failed';
+  }
+
+  @override
+  String autoTrigEveryEcMonth(String day, String time) {
+    return 'Every Ethiopian month on day $day at $time';
+  }
+
+  @override
+  String autoTrigLastDayOfMonth(String time) {
+    return 'On the last day of every month at $time';
+  }
+
+  @override
+  String autoTrigLastDayOfEcMonth(String time) {
+    return 'On the last day of every Ethiopian month at $time';
+  }
+
+  @override
+  String autoTrigQuarterDay(String day, String period, String time) {
+    return 'On day $day of every $period at $time';
+  }
+
+  @override
+  String autoTrigQuarterLastDay(String period, String time) {
+    return 'On the last day of every $period at $time';
+  }
+
+  @override
+  String get autoPeriodQuarter => 'quarter';
+
+  @override
+  String get autoPeriodEcQuarter => 'Ethiopian quarter';
+
+  @override
+  String get autoPeriodEfyQuarter => 'EFY quarter';
 }

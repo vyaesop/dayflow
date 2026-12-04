@@ -5,7 +5,7 @@ import { Database, DRIZZLE, type Executor } from '../../db/db.module';
 import { itemIsLive } from '../../db/live';
 import { automationRules, automationRuns, boards, columnValues, domainEvents, items } from '../../db/schema';
 import type { AuthContext } from '../../common/auth-context';
-import { matchesFilters } from '../boards/view-query';
+import { matchesFilters, type PresetOptions } from '../boards/view-query';
 import { ItemWritesService } from '../boards/item-writes.service';
 import { EventsService } from '../events/events.service';
 import { isEventOf, type AutomationVia, type DomainEvent, type EventActor } from '../events/event-types';
@@ -195,6 +195,17 @@ export class AutomationEngine implements OnModuleInit {
       },
       job,
     );
+  }
+
+  /**
+   * How date presets in a rule's conditions resolve ("Due is this month",
+   * "… this EFY quarter"): the organisation's calendar (`both` counts as
+   * Ethiopian) and week start, with "today" taken in the rule's own time
+   * zone — the same `resolveDateRange` saved views use.
+   */
+  async presetOptionsFor(rule: { accountId: string; timezone: string | null }): Promise<PresetOptions> {
+    const org = this.settings ? await this.settings.presetOptionsFor(rule.accountId, null) : {};
+    return { ...org, ...(rule.timezone ? { timeZone: rule.timezone } : {}) };
   }
 
   // --------------------------------------------------------------- date arrives
@@ -414,7 +425,11 @@ export class AutomationEngine implements OnModuleInit {
     }
 
     if (item && config.conditions && !resumed) {
-      const ok = matchesFilters(toQueryItem(item), config.conditions, shape.columns, { userId: rule.createdByUserId, now: new Date() });
+      const ok = matchesFilters(toQueryItem(item), config.conditions, shape.columns, {
+        userId: rule.createdByUserId,
+        now: new Date(),
+        ...(await this.presetOptionsFor(rule)),
+      });
       if (!ok) return { halt: { status: 'skipped', reason: 'condition' } };
     }
 

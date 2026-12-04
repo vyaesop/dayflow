@@ -131,6 +131,13 @@ person looking at it). `both` counts as Ethiopian because the EC date is the
 primary one in that mode. "Today" is taken in the user's time zone, else the
 organisation's when one is configured, else the API process's local day.
 
+Automation conditions use the same presets with the organisation's calendar
+and week start in the rule's time zone, and monthly/quarterly automation
+schedules can follow EC months, EC quarters or EFY quarters
+([automations.md](automations.md)). My Work (`GET /v1/my-work`) buckets by
+the requester's today (their time zone) and week (`locale.weekStart`; EC
+weeks are the same weeks) and echoes the bounds in `range`.
+
 ## Reports
 
 `fiscalPeriodOf(date, calendar)` (`apps/api/src/common/ethiopian-calendar.ts`)

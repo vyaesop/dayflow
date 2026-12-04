@@ -14393,6 +14393,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Comma-separated layer names'**
   String get orgMapsWmsLayersHint;
+
+  /// No description provided for @boardDuplicateInBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a big board, so it\'s being copied in the background. You\'ll get a notification when the copy is ready.'**
+  String get boardDuplicateInBackground;
+
+  /// No description provided for @boardDuplicateProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Copying items… {done} of {total}'**
+  String boardDuplicateProgress(int done, int total);
+
+  /// No description provided for @boardDuplicateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t copy the board: {reason}'**
+  String boardDuplicateFailed(String reason);
+
+  /// No description provided for @boardDuplicateKeepWorking.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep working'**
+  String get boardDuplicateKeepWorking;
+
+  /// No description provided for @notificationsBoardCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Your copy \"{board}\" is ready'**
+  String notificationsBoardCopied(String board);
+
+  /// No description provided for @notificationsBoardCopyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Copying \"{board}\" failed'**
+  String notificationsBoardCopyFailed(String board);
+
+  /// No description provided for @autoTrigEveryEcMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Every Ethiopian month on day {day} at {time}'**
+  String autoTrigEveryEcMonth(String day, String time);
+
+  /// No description provided for @autoTrigLastDayOfMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'On the last day of every month at {time}'**
+  String autoTrigLastDayOfMonth(String time);
+
+  /// No description provided for @autoTrigLastDayOfEcMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'On the last day of every Ethiopian month at {time}'**
+  String autoTrigLastDayOfEcMonth(String time);
+
+  /// No description provided for @autoTrigQuarterDay.
+  ///
+  /// In en, this message translates to:
+  /// **'On day {day} of every {period} at {time}'**
+  String autoTrigQuarterDay(String day, String period, String time);
+
+  /// No description provided for @autoTrigQuarterLastDay.
+  ///
+  /// In en, this message translates to:
+  /// **'On the last day of every {period} at {time}'**
+  String autoTrigQuarterLastDay(String period, String time);
+
+  /// No description provided for @autoPeriodQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'quarter'**
+  String get autoPeriodQuarter;
+
+  /// No description provided for @autoPeriodEcQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'Ethiopian quarter'**
+  String get autoPeriodEcQuarter;
+
+  /// No description provided for @autoPeriodEfyQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'EFY quarter'**
+  String get autoPeriodEfyQuarter;
 }
 
 class _AppLocalizationsDelegate

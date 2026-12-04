@@ -11,11 +11,23 @@
  *   occurrence.
  */
 
+import { ecMonthRange, ecQuarterRange, efyQuarterRangeOf, gcToJdn, isoToJdn, jdnToGc, type JdnRange } from '../../common/ethiopian-calendar';
+
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const HH_MM = /^([01]\d|2[0-3]):([0-5]\d)$/;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export type Frequency = 'daily' | 'weekly' | 'monthly';
+export type Frequency = 'daily' | 'weekly' | 'monthly' | 'quarterly';
+
+/**
+ * Which months/quarters a monthly or quarterly schedule follows:
+ * - `gregorian` (default): Gregorian months; quarters Jan/Apr/Jul/Oct.
+ * - `ethiopian`: Ethiopian months (Pagume, the 5/6-day 13th month, is a
+ *   month of its own); EC calendar quarters (Q4 = Sene–Pagume).
+ * - `efy` (quarterly only): Ethiopian fiscal-year quarters (Q1 =
+ *   Hamle–Meskerem incl. Pagume … Q4 = Miyazia–Sene).
+ */
+export type ScheduleCalendar = 'gregorian' | 'ethiopian' | 'efy';
 
 export interface RecurrenceConfig {
   frequency: Frequency;
@@ -23,8 +35,14 @@ export interface RecurrenceConfig {
   time: string;
   /** Weekly: days to run on, 0 = Sunday … 6 = Saturday. */
   weekdays?: number[];
-  /** Monthly: day of month 1..31; months without that day run on their last day. */
+  /** Monthly: day of month 1..31 (EC: 1..30); months without that day (Pagume, short GC months) run on their last day. */
   dayOfMonth?: number;
+  /** Quarterly: day of the quarter 1..92; a shorter quarter runs on its last day. */
+  dayOfQuarter?: number;
+  /** Monthly/quarterly: the last day of each month/quarter (instead of a day number). */
+  lastDay?: boolean;
+  /** Monthly/quarterly: whose months/quarters; default `gregorian`. */
+  calendar?: ScheduleCalendar;
 }
 
 export interface DateArrivesConfig {
@@ -161,6 +179,22 @@ export function dateArrivesAt(cell: { date: string; time?: string | null }, conf
   return zonedTimeToUtc(day, time, timeZone);
 }
 
+/** The Gregorian quarter containing `jdn`. */
+function gcQuarterRange(jdn: number): JdnRange {
+  const gc = jdnToGc(jdn);
+  const first = Math.floor((gc.month - 1) / 3) * 3 + 1;
+  const from = gcToJdn({ year: gc.year, month: first, day: 1 });
+  const next = first + 3 > 12 ? { year: gc.year + 1, month: 1, day: 1 } : { year: gc.year, month: first + 3, day: 1 };
+  return { from, to: gcToJdn(next) - 1 };
+}
+
+/** Whether `jdn` is the wanted day (`n`th, or the last) of `range`; days past the end mean the last day. */
+function isNthDay(jdn: number, range: JdnRange, n: number | undefined, lastDay: boolean | undefined): boolean {
+  const length = range.to - range.from + 1;
+  const want = lastDay ? length : Math.min(n ?? 1, length);
+  return jdn - range.from + 1 === want;
+}
+
 function occursOn(date: string, config: RecurrenceConfig): boolean {
   switch (config.frequency) {
     case 'daily':
@@ -168,9 +202,16 @@ function occursOn(date: string, config: RecurrenceConfig): boolean {
     case 'weekly':
       return (config.weekdays ?? []).includes(weekdayOf(date));
     case 'monthly': {
+      const jdn = isoToJdn(date)!;
+      if (config.calendar === 'ethiopian') return isNthDay(jdn, ecMonthRange(jdn), config.dayOfMonth, config.lastDay);
       const [y, m, d] = date.split('-').map(Number);
-      const want = Math.min(config.dayOfMonth ?? 1, daysInMonth(y, m));
+      const want = config.lastDay ? daysInMonth(y, m) : Math.min(config.dayOfMonth ?? 1, daysInMonth(y, m));
       return d === want;
+    }
+    case 'quarterly': {
+      const jdn = isoToJdn(date)!;
+      const range = config.calendar === 'efy' ? efyQuarterRangeOf(jdn) : config.calendar === 'ethiopian' ? ecQuarterRange(jdn) : gcQuarterRange(jdn);
+      return isNthDay(jdn, range, config.dayOfQuarter, config.lastDay);
     }
   }
 }

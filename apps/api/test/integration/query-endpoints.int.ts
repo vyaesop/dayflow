@@ -349,8 +349,69 @@ describe('parameter limits', () => {
     ).body;
     expect(page.totals.total).toBe(66);
 
-    const copy = expectStatus(await owner.call('POST', `/v1/boards/${big.boardId}/duplicate`, { mode: 'items' }), 201).body;
-    const copied = expectStatus(await owner.call('GET', `/v1/boards/${copy.id}?items=none`), 200).body;
+    // Too big to copy inside the request: 202 and a background job.
+    const started = Date.now();
+    const queued = expectStatus(await owner.call('POST', `/v1/boards/${big.boardId}/duplicate`, { mode: 'items' }), 202).body;
+    expect(queued).toMatchObject({ jobId: expect.any(String), boardId: expect.any(String), status: 'queued', totalItems: n });
+    let status = queued;
+    while (status.status === 'queued' || status.status === 'running') {
+      if (status.status === 'running') {
+        // The copy is one transaction: the board does not exist until it completes.
+        expect((await owner.call('GET', `/v1/boards/${queued.boardId}?items=none`)).status).toBe(404);
+      }
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      status = expectStatus(await owner.call('GET', `/v1/boards/duplications/${queued.jobId}`), 200).body;
+    }
+    // Was ~61 s (row-by-row inserts, per-row trigger lookups) before the set-based copy.
+    console.log(`Duplicate of ${n} items completed in ${Date.now() - started} ms (job)`);
+    expect(status).toMatchObject({ status: 'completed', copiedItems: n, boardId: queued.boardId });
+    const copied = expectStatus(await owner.call('GET', `/v1/boards/${queued.boardId}?items=none`), 200).body;
     expect(copied.itemCount).toBe(n);
+    const copiedCells = expectStatus(
+      await owner.call('POST', `/v1/boards/${queued.boardId}/items/query`, {
+        filters: { conjunction: 'and', rules: [{ id: 'r', field: copied.columns.find((c: { type: string; scope: string }) => c.type === 'text' && c.scope === 'items').id, operator: 'is_not_empty' }] },
+        limit: 500,
+      }),
+      200,
+    ).body;
+    expect(copiedCells.totals.total).toBe(66);
+    const feed = expectStatus(await owner.call('GET', '/v1/notifications'), 200).body;
+    expect(feed.notifications.find((x: { type: string }) => x.type === 'board_duplicated')).toMatchObject({
+      payload: { kind: 'completed', boardId: queued.boardId },
+    });
+    // Someone else cannot follow the job.
+    const stranger = await signup({ fullName: 'Not The Copier' });
+    expect((await stranger.call('GET', `/v1/boards/duplications/${queued.jobId}`)).status).toBe(404);
+  });
+});
+
+describe('board duplication (in the request)', () => {
+  it('copies a small board set-based: cells, subitems and updates, with a fresh owner', async () => {
+    const owner = await signup({ fullName: 'Dup Owner' });
+    const b = await smallBoard(owner, 'Small dup', ['one', 'two', 'three']);
+    const text = b.columns.find((c) => c.type === 'text' && c.scope === 'items')!;
+    await setCell(owner, b.itemIds[0], text.id, { text: 'hello copy' });
+    expectStatus(await owner.call('POST', `/v1/items/${b.itemIds[1]}/subitems`, { name: 'child' }), 201);
+    expectStatus(await owner.call('POST', `/v1/items/${b.itemIds[2]}/updates`, { body: 'An update to copy' }), 201);
+
+    const copy = expectStatus(await owner.call('POST', `/v1/boards/${b.boardId}/duplicate`, { mode: 'items_and_updates', name: 'Copied' }), 201).body;
+    expect(copy).toMatchObject({ id: expect.any(String), name: 'Copied' });
+    expect(copy.jobId).toBeUndefined();
+
+    const full = expectStatus(await owner.call('GET', `/v1/boards/${copy.id}`), 200).body;
+    type Item = { id: string; name: string; values: Record<string, unknown>; subitems: Item[] };
+    const all: Item[] = full.groups.flatMap((g: { items: Item[] }) => g.items);
+    expect(all.map((i) => i.name).sort()).toEqual(['one', 'three', 'two']);
+    expect(all.every((i) => !b.itemIds.includes(i.id))).toBe(true);
+    const copiedText = full.columns.find((c: { type: string; scope: string }) => c.type === 'text' && c.scope === 'items');
+    expect(copiedText.id).not.toBe(text.id);
+    expect(all.find((i) => i.name === 'one')!.values[copiedText.id]).toEqual({ text: 'hello copy' });
+    expect(all.find((i) => i.name === 'two')!.subitems.map((s) => s.name)).toEqual(['child']);
+    const three = expectStatus(await owner.call('GET', `/v1/items/${all.find((i) => i.name === 'three')!.id}`), 200).body;
+    expect(three.updates.map((u: { body: string }) => u.body)).toEqual(['An update to copy']);
+
+    // The source is untouched, and the copy rows belong to the owner's account (RLS triggers trusted the bulk insert).
+    const rows = await db().query(`select count(*)::int as n from items where board_id = $1 and account_id = (select account_id from boards where id = $2)`, [copy.id, b.boardId]);
+    expect(rows.rows[0].n).toBe(4);
   });
 });

@@ -90,6 +90,15 @@ production — see [DEPLOY.md](../../DEPLOY.md#database-roles-and-row-level-secu
   `webhook_deliveries` (webhook). The trigger's parent lookup is itself under
   RLS, so a row can only be attached to a parent in the caller's account.
   The column is deliberately not in the Drizzle schema: the database owns it.
+  **Bulk exception (migration 0020):** board duplication copies items, cells
+  and updates with `INSERT … SELECT` and supplies `account_id` itself after
+  `set_config('dayflow.bulk_account_id', <account>, true)`; the board/item
+  triggers skip the parent lookup for an INSERT whose `account_id` equals
+  that transaction-local setting. `WITH CHECK` still pins the value to the
+  current account, and the bulk path only references parents it created in
+  the same transaction (`modules/boards/board-duplicate.service.ts`).
+- `board_duplications` (migration 0020) has its own `account_id` and the
+  standard policies; the `boards.duplicate` job runs in `runAsAccount`.
 - Not tenant-scoped (no RLS): global identity and auth infrastructure —
   `users`, `user_profiles`, `otp_codes`, `otp_throttle`, `refresh_tokens`,
   `user_sessions`, `user_mfa`, `mfa_recovery_codes`, `password_history`,

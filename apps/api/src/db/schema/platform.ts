@@ -213,3 +213,43 @@ export const boardExports = pgTable(
   },
   (t) => [index('board_exports_account_idx').on(t.accountId, t.createdAt)],
 );
+
+/**
+ * A board duplication too big to run inside the request (more than
+ * BOARD_DUPLICATE_SYNC_MAX_ITEMS items): copied by the `boards.duplicate`
+ * job. `boardId` is the copy's id, reserved up front: the board row is
+ * written in the job's single transaction, so it does not exist (is hidden)
+ * until the copy committed, and a failed run leaves nothing behind.
+ */
+export const boardDuplications = pgTable(
+  'board_duplications',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    accountId: uuid('account_id')
+      .notNull()
+      .references(() => accounts.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    sourceBoardId: uuid('source_board_id')
+      .notNull()
+      .references(() => boards.id, { onDelete: 'cascade' }),
+    boardId: uuid('board_id').notNull(),
+    workspaceId: uuid('workspace_id').notNull(),
+    name: text('name').notNull(),
+    /** structure | items | items_and_updates */
+    mode: text('mode').notNull(),
+    /** queued | running | completed | failed */
+    status: text('status').notNull().default('queued'),
+    /** What the running copy is doing: structure | items | values | updates | finishing. */
+    phase: text('phase'),
+    totalItems: integer('total_items').notNull().default(0),
+    copiedItems: integer('copied_items').notNull().default(0),
+    attempts: integer('attempts').notNull().default(0),
+    failureReason: text('failure_reason'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    startedAt: timestamp('started_at', { withTimezone: true }),
+    completedAt: timestamp('completed_at', { withTimezone: true }),
+  },
+  (t) => [index('board_duplications_account_idx').on(t.accountId, t.createdAt)],
+);

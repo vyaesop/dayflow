@@ -15,7 +15,6 @@ import {
   items,
   teams,
   templates,
-  updates,
   workspaces,
 } from '../../db/schema';
 import type { AuthContext } from '../../common/auth-context';
@@ -24,7 +23,7 @@ import { BoardContextService } from '../access/board-context.service';
 import { normalizeColumnPermissions, type ColumnPermissions } from '../access/column-permissions';
 import type { PermissionMode } from '../access/permissions';
 import { EventsService } from '../events/events.service';
-import { applyAgileBlueprint, copyAgileConfig, exportAgileBlueprint } from '../agile/agile-blueprint';
+import { applyAgileBlueprint, exportAgileBlueprint } from '../agile/agile-blueprint';
 import {
   ALL_COLUMN_TYPES,
   defaultSettingsFor,
@@ -39,7 +38,7 @@ import { RelationSettingsService } from '../relations/relation-settings.service'
 import { columnTypes } from '../columns/registry';
 import type { ColumnSettingsEnv } from '../columns/column-type';
 import { SettingsService } from '../settings/settings.service';
-import { copyBoardLinks, remapRelationSettings } from '../relations/relations-transfer';
+import { remapRelationSettings } from '../relations/relations-transfer';
 
 const GROUP_COLORS = ['blue', 'purple', 'green', 'pink', 'amber', 'red', 'teal', 'indigo'];
 const TEMPLATE_ICONS = ['grid', 'check', 'calendar', 'briefcase', 'event', 'inbox', 'star', 'flag'];
@@ -307,216 +306,7 @@ export class BoardWritesService {
     return { ok: true as const };
   }
 
-  /**
-   * Copies a board's structure — and, by mode, its items, subitems and
-   * updates — into a new board owned by the caller.
-   */
-  async duplicateBoard(
-    auth: AuthContext,
-    boardId: string,
-    dto: { name?: string; mode: DuplicateMode; workspaceId?: string },
-  ) {
-    const source = await this.ctx.visibleBoard(auth, boardId);
-    this.ctx.assertEditorRole(auth);
-    const workspaceId = dto.workspaceId ?? source.workspaceId;
-    await this.boardAccess.assertCanAddBoards(auth, workspaceId);
-    const hidden = await this.boardAccess.hiddenColumnIds(auth, boardId);
-
-    const [sourceBoard] = await this.db.select().from(boards).where(eq(boards.id, boardId)).limit(1);
-    const [cols, groupRows, viewRows] = await Promise.all([
-      this.db.select().from(columns).where(eq(columns.boardId, boardId)).orderBy(asc(columns.position)),
-      this.db.select().from(groups).where(eq(groups.boardId, boardId)).orderBy(asc(groups.position)),
-      this.db.select().from(boardViews).where(eq(boardViews.boardId, boardId)).orderBy(asc(boardViews.position)),
-    ]);
-
-    return this.events.transaction(async (tx) => {
-      const [copy] = await tx
-        .insert(boards)
-        .values({
-          accountId: auth.accountId,
-          workspaceId,
-          name: (dto.name?.trim() || `${sourceBoard.name} (copy)`).slice(0, 200),
-          description: sourceBoard.description,
-          type: sourceBoard.type,
-          permissionMode: sourceBoard.permissionMode,
-          folderId: workspaceId === sourceBoard.workspaceId ? sourceBoard.folderId : null,
-          createdByUserId: auth.userId,
-        })
-        .returning();
-      await tx.insert(boardMembers).values({ boardId: copy.id, userId: auth.userId, role: 'owner' });
-
-      const columnIdMap = new Map<string, string>();
-      for (const column of cols) {
-        const [created] = await tx
-          .insert(columns)
-          .values({
-            boardId: copy.id,
-            type: column.type,
-            scope: column.scope,
-            title: column.title,
-            settings: column.settings,
-            position: column.position,
-            width: column.width,
-            permissions: column.permissions,
-          })
-          .returning({ id: columns.id });
-        columnIdMap.set(column.id, created.id);
-      }
-      // Relation/computed settings reference column (and board) ids.
-      const boardIdMap = new Map([[boardId, copy.id]]);
-      for (const column of cols) {
-        const remapped = remapRelationSettings(column.type, column.settings, columnIdMap, boardIdMap);
-        if (remapped !== column.settings) {
-          await tx.update(columns).set({ settings: remapped }).where(eq(columns.id, columnIdMap.get(column.id)!));
-        }
-      }
-
-      const groupIdMap = new Map<string, string>();
-      for (const group of groupRows) {
-        const [created] = await tx
-          .insert(groups)
-          .values({ boardId: copy.id, title: group.title, color: group.color, position: group.position })
-          .returning({ id: groups.id });
-        groupIdMap.set(group.id, created.id);
-      }
-
-      for (const view of viewRows) {
-        await tx.insert(boardViews).values({
-          boardId: copy.id,
-          type: view.type,
-          name: view.name,
-          config: remapViewConfig(view.config, columnIdMap, groupIdMap),
-          isDefault: view.isDefault,
-          position: view.position,
-          createdByUserId: auth.userId,
-        });
-      }
-      if (sourceBoard.assignedColumnId && columnIdMap.has(sourceBoard.assignedColumnId)) {
-        await tx
-          .update(boards)
-          .set({ assignedColumnId: columnIdMap.get(sourceBoard.assignedColumnId)! })
-          .where(eq(boards.id, copy.id));
-      }
-      if (viewRows.length === 0) {
-        await tx.insert(boardViews).values({
-          boardId: copy.id,
-          type: 'table',
-          name: 'Main Table',
-          isDefault: true,
-          position: 1,
-          createdByUserId: auth.userId,
-        });
-      }
-
-      if (dto.mode !== 'structure') {
-        const itemRows = await tx
-          .select()
-          .from(items)
-          .where(and(eq(items.boardId, boardId), itemIsLive()))
-          .orderBy(asc(items.position));
-        // A subquery, not `inArray(itemIds)`: one bind parameter per item
-        // fails past 65,535 items.
-        const valueRows = itemRows.length
-          ? await tx
-              .select()
-              .from(columnValues)
-              .where(
-                inArray(
-                  columnValues.itemId,
-                  tx.select({ id: items.id }).from(items).where(and(eq(items.boardId, boardId), itemIsLive())),
-                ),
-              )
-          : [];
-
-        const itemIdMap = new Map<string, string>();
-        // Parents first so subitems can reference their new parent.
-        const ordered = [...itemRows.filter((i) => !i.parentItemId), ...itemRows.filter((i) => i.parentItemId)];
-        for (const item of ordered) {
-          const parentId = item.parentItemId ? itemIdMap.get(item.parentItemId) : null;
-          if (item.parentItemId && !parentId) continue; // orphaned subitem — skip
-          const [created] = await tx
-            .insert(items)
-            .values({
-              boardId: copy.id,
-              groupId: groupIdMap.get(item.groupId)!,
-              parentItemId: parentId ?? null,
-              name: item.name,
-              position: item.position,
-              serial: item.serial,
-              createdByUserId: auth.userId,
-              updatedByUserId: auth.userId,
-            })
-            .returning({ id: items.id });
-          itemIdMap.set(item.id, created.id);
-        }
-
-        const copiedValues = valueRows
-          .filter((v) => itemIdMap.has(v.itemId) && columnIdMap.has(v.columnId) && !hidden.has(v.columnId))
-          .map((v) => ({
-            itemId: itemIdMap.get(v.itemId)!,
-            columnId: columnIdMap.get(v.columnId)!,
-            // Files columns reference file rows that stay with the source item.
-            value: v.value,
-            updatedByUserId: auth.userId,
-          }));
-        // Approval state belongs to the source items' requests; copies start not started.
-        const filesColumnIds = new Set(cols.filter((c) => c.type === 'files' || c.type === 'approval').map((c) => columnIdMap.get(c.id)!));
-        const insertable = copiedValues.filter((v) => !filesColumnIds.has(v.columnId));
-        // Chunked: a multi-row insert binds a parameter per field, and the
-        // protocol caps a statement at 65,535 of them.
-        for (let i = 0; i < insertable.length; i += 1000) {
-          await tx.insert(columnValues).values(insertable.slice(i, i + 1000));
-        }
-        await copyBoardLinks(tx, auth.accountId, auth.userId, itemIdMap, columnIdMap);
-
-        if (dto.mode === 'items_and_updates' && itemRows.length) {
-          const updateRows = await tx
-            .select()
-            .from(updates)
-            .where(eq(updates.boardId, boardId))
-            .orderBy(asc(updates.createdAt));
-          const updateIdMap = new Map<string, string>();
-          for (const update of [...updateRows.filter((u) => !u.parentId), ...updateRows.filter((u) => u.parentId)]) {
-            const itemId = update.itemId ? itemIdMap.get(update.itemId) : null;
-            if (update.itemId && !itemId) continue;
-            const parentId = update.parentId ? updateIdMap.get(update.parentId) : null;
-            if (update.parentId && !parentId) continue;
-            const [created] = await tx
-              .insert(updates)
-              .values({
-                boardId: copy.id,
-                itemId: itemId ?? null,
-                authorUserId: update.authorUserId,
-                parentId: parentId ?? null,
-                body: update.body,
-                bodyText: update.bodyText,
-                mentionedUserIds: update.mentionedUserIds,
-                createdAt: update.createdAt,
-                editedAt: update.editedAt,
-              })
-              .returning({ id: updates.id });
-            updateIdMap.set(update.id, created.id);
-          }
-        }
-      }
-
-      // Workflows, item types and agile settings follow the columns.
-      await copyAgileConfig(tx, boardId, copy.id, columnIdMap);
-
-      await tx.insert(activityLog).values({
-        boardId: copy.id,
-        actorUserId: auth.userId,
-        event: 'board_created',
-        payload: { name: copy.name, duplicatedFrom: boardId, mode: dto.mode },
-      });
-      await this.events.record(tx, auth, {
-        type: 'board.created',
-        boardId: copy.id,
-        payload: { name: copy.name, workspaceId, duplicatedFrom: boardId },
-      });
-      return { id: copy.id, name: copy.name, workspaceId };
-    });
-  }
+  // Duplication lives in BoardDuplicateService (set-based copy, background job for big boards).
 
   // ----------------------------------------------------------------- templates
 
@@ -590,14 +380,18 @@ export class BoardWritesService {
             )
         : [];
       const groupIndex = new Map(groupRows.map((g, index) => [g.id, index]));
+      // Cells grouped by item once (scanning every value per item was quadratic).
+      const cellsByItem = new Map<string, Record<string, unknown>>();
+      for (const v of valueRows) {
+        if (filesColumnIds.has(v.columnId) || hidden.has(v.columnId) || v.value === null) continue;
+        const title = titleById.get(v.columnId);
+        if (!title) continue;
+        let cells = cellsByItem.get(v.itemId);
+        if (!cells) cellsByItem.set(v.itemId, (cells = {}));
+        cells[title] = v.value;
+      }
       for (const item of itemRows) {
-        const cells: Record<string, unknown> = {};
-        for (const v of valueRows) {
-          if (v.itemId !== item.id || filesColumnIds.has(v.columnId) || hidden.has(v.columnId)) continue;
-          const title = titleById.get(v.columnId);
-          if (title && v.value !== null) cells[title] = v.value;
-        }
-        blueprintItems.push({ name: item.name, group: groupIndex.get(item.groupId) ?? 0, cells });
+        blueprintItems.push({ name: item.name, group: groupIndex.get(item.groupId) ?? 0, cells: cellsByItem.get(item.id) ?? {} });
       }
     }
 

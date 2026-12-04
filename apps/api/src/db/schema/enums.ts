@@ -75,6 +75,8 @@ export const notificationType = pgEnum('notification_type', [
   'webhook_disabled',
   // Approval columns: a request to approve, a reminder, or the outcome (`payload.kind`).
   'approval',
+  // A background board duplication finished (`payload.kind`: completed | failed).
+  'board_duplicated',
 ]);
 export const activityEvent = pgEnum('activity_event', [
   'item_created',

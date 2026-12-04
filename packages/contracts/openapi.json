@@ -1277,6 +1277,7 @@
     },
     "/v1/boards/{id}/duplicate": {
       "post": {
+        "description": "Boards with up to BOARD_DUPLICATE_SYNC_MAX_ITEMS live items (default 2,000) are copied in the request: 201 {id, name, workspaceId}. Bigger boards are copied by a background job: 202 {jobId, boardId, status, totalItems, copiedItems, …}; follow GET /boards/duplications/:jobId. The new board does not exist until the copy completes; the requester gets a board_duplicated notification either way.",
         "operationId": "BoardsController_duplicateBoard",
         "parameters": [
           {
@@ -1309,6 +1310,39 @@
           }
         ],
         "summary": "Duplicate a board: structure, items and subitems, or everything incl. updates",
+        "tags": [
+          "boards"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/boards/duplications/{jobId}": {
+      "get": {
+        "operationId": "BoardsController_duplicationStatus",
+        "parameters": [
+          {
+            "name": "jobId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Status of a background board duplication: queued | running | completed | failed, with progress",
         "tags": [
           "boards"
         ],

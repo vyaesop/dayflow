@@ -98,6 +98,20 @@ String localizeApiError(AppLocalizations l10n, Object error, {ApiErrorNames name
     'link_max_depth' => l10n.errLinkMaxDepth((data['maxDepth'] as num?)?.toInt() ?? 5),
     'link_has_parent' => l10n.errLinkHasParent,
     'link_duplicate' => l10n.errLinkDuplicate,
+    // Identity, security and platform settings (admin console, account security).
+    'invalid_cidr' => l10n.admErrInvalidCidr(((data['invalid'] as List<dynamic>?) ?? const []).join(', ')),
+    'ip_allowlist_excludes_you' => l10n.admErrExcludesYou('${data['yourIp'] ?? '?'}'),
+    'oidc_discovery_failed' => l10n.admErrOidcDiscovery,
+    'metadata_invalid' => l10n.admErrSamlMetadata,
+    'no_verified_domain' => l10n.admErrNoVerifiedDomain,
+    'txt_record_not_found' => l10n.admErrTxtNotFound,
+    'domain_claimed' => l10n.admErrDomainClaimed,
+    'last_verified_domain' => l10n.admErrLastVerifiedDomain,
+    'challenge_failed' => l10n.admErrWebhookChallenge,
+    'invalid_url' => l10n.admErrInvalidUrl,
+    'invalid_code' => l10n.acctErrInvalidCode,
+    '2fa_locked' => l10n.acctErr2faLocked,
+    'invalid_password' => l10n.acctErrInvalidPassword,
     _ => e.message,
   };
 }

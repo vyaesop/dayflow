@@ -79,6 +79,10 @@ export function describeNotification(
           return null;
       }
     }
+    case 'board_duplicated':
+      return payload.kind === 'failed'
+        ? { subject: `Copying ${payload.boardName ?? 'a board'} failed`, line: `The copy “${payload.boardName ?? 'a board'}” could not be made. Try again, or contact support if it keeps failing.` }
+        : { subject: `Your copy ${payload.boardName ?? 'of a board'} is ready`, line: `The board copy “${payload.boardName ?? ''}” is ready.` };
     case 'webhook_disabled':
       return {
         subject: 'A Dayflow webhook was turned off',

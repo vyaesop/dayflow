@@ -2367,5 +2367,19 @@
   "orgMapsAttribution": "Atribución",
   "orgMapsWmsUrl": "URL de la capa WMS",
   "orgMapsWmsLayers": "Capas WMS",
-  "orgMapsWmsLayersHint": "Nombres de capas separados por comas"
+  "orgMapsWmsLayersHint": "Nombres de capas separados por comas",
+  "boardDuplicateInBackground": "Es un tablero grande, así que se copia en segundo plano. Recibirás una notificación cuando la copia esté lista.",
+  "boardDuplicateProgress": "Copiando elementos… {done} de {total}",
+  "boardDuplicateFailed": "No se pudo copiar el tablero: {reason}",
+  "boardDuplicateKeepWorking": "Seguir trabajando",
+  "notificationsBoardCopied": "Tu copia «{board}» está lista",
+  "notificationsBoardCopyFailed": "No se pudo copiar «{board}»",
+  "autoTrigEveryEcMonth": "Cada mes etíope el día {day} a las {time}",
+  "autoTrigLastDayOfMonth": "El último día de cada mes a las {time}",
+  "autoTrigLastDayOfEcMonth": "El último día de cada mes etíope a las {time}",
+  "autoTrigQuarterDay": "El día {day} de cada {period} a las {time}",
+  "autoTrigQuarterLastDay": "El último día de cada {period} a las {time}",
+  "autoPeriodQuarter": "trimestre",
+  "autoPeriodEcQuarter": "trimestre etíope",
+  "autoPeriodEfyQuarter": "trimestre del año fiscal etíope (EFY)"
 }

@@ -131,7 +131,8 @@ export async function copyItemConnections(
       createdByUserId: userId,
     };
   });
-  if (rows.length) await exec.insert(itemLinks).values(rows).onConflictDoNothing();
+  // Chunked: a multi-row insert binds one parameter per field (65,535 max per statement).
+  for (let i = 0; i < rows.length; i += 2000) await exec.insert(itemLinks).values(rows.slice(i, i + 2000)).onConflictDoNothing();
 }
 
 /** Duplicate board: copies links held by copied items, remapping both ends and connect columns. */
@@ -175,5 +176,6 @@ export async function copyBoardLinks(
       createdByUserId: userId,
     })),
   ];
-  if (rows.length) await exec.insert(itemLinks).values(rows).onConflictDoNothing();
+  // Chunked: a multi-row insert binds one parameter per field (65,535 max per statement).
+  for (let i = 0; i < rows.length; i += 2000) await exec.insert(itemLinks).values(rows.slice(i, i + 2000)).onConflictDoNothing();
 }

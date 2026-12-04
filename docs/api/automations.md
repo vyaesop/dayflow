@@ -89,18 +89,40 @@ Unknown keys are rejected. `timezone` is an IANA zone (default `UTC`; accounts h
 | `person_assigned` | `{ columnId, userId? }` | Someone (or that user) is newly added to a people column |
 | `update_posted` | `{}` | An update/comment (or reply) is posted on an item |
 | `date_arrives` | `{ columnId, offsetDays, time? }` | A date column's date + `offsetDays` (−365…365; −1 = "1 day before") at `time` (`HH:MM`, default: the cell's time, else 09:00) in the rule's time zone |
-| `recurring` | `{ frequency: "daily"\|"weekly"\|"monthly", time, weekdays?, dayOfMonth? }` | On a schedule. `weekdays` 0 = Sunday…6, required for weekly; `dayOfMonth` 1–31 (short months use their last day), required for monthly. No item: the first item action must follow a `create_item`, which becomes "the item" |
+| `recurring` | `{ frequency: "daily"\|"weekly"\|"monthly"\|"quarterly", time, weekdays?, dayOfMonth?, dayOfQuarter?, lastDay?, calendar? }` | On a schedule. `weekdays` 0 = Sunday…6, required for weekly; `dayOfMonth` 1–31 (short months use their last day) or `lastDay: true`, required for monthly; `dayOfQuarter` 1–92 or `lastDay: true` for quarterly. `calendar` (monthly/quarterly, see below) picks whose months/quarters. No item: the first item action must follow a `create_item`, which becomes "the item" |
 | `file_version_added` | `{ columnId? }` | A new version of a file on the item is uploaded or restored (optionally only in one Files column) — see file-versions.md |
 | `item_archived` | `{}` | An item is archived. Only `notify`, `create_item` and `delete_item` may follow |
 | `approval_approved` | `{ columnId }` (approval) | The approval's last step was approved ([approvals.md](approvals.md)) |
 | `approval_rejected` | `{ columnId }` (approval) | A round was rejected (also with "back to step 1", which immediately starts the next round) |
 | `approval_step_reached` | `{ columnId, step? }` (approval) | A step started (`step` is 0-based; omitted = any step, including step 1 on submit) |
 
+**Ethiopian calendar schedules.** `calendar` is `gregorian` (default),
+`ethiopian` or `efy`:
+
+| Config | Runs |
+| --- | --- |
+| `{frequency:"monthly", calendar:"ethiopian", dayOfMonth:1}` | On day 1 of every Ethiopian month — Pagume (the 5/6-day 13th month) is a month too |
+| `{frequency:"monthly", calendar:"ethiopian", dayOfMonth:30}` | Day 30 of Meskerem…Nehase; Pagume 5 (6 in a leap year) |
+| `{frequency:"monthly", calendar:"ethiopian", lastDay:true}` | Last day of every EC month (Pagume 5/6 included) |
+| `{frequency:"quarterly", calendar:"efy", lastDay:true}` | Last day of every EFY quarter: Meskerem 30, Tahsas 30, Megabit 30, Sene 30 (fiscal year end, 7 July) |
+| `{frequency:"quarterly", calendar:"efy", dayOfQuarter:1}` | Hamle 1 (fiscal new year, 8 July), Tikimt 1, Tir 1, Miyazia 1 |
+| `{frequency:"quarterly", calendar:"ethiopian", …}` | EC calendar quarters (Q4 = Sene–Pagume) |
+| `{frequency:"quarterly", …}` | Gregorian quarters (Jan/Apr/Jul/Oct) |
+
+Validation: EC months have 30 days, so `dayOfMonth` 31 with `ethiopian` is
+rejected (use `lastDay`); `efy` is for quarterly schedules only (EFY months
+are EC months); `calendar`/`lastDay` on daily/weekly schedules are
+rejected. Gregorian stays implicit in the stored config. The day is the
+rule's local day in its `timezone`. Rule names default to the sentence
+("On day 1 of every Ethiopian month at 09:00, create an item in To do"),
+and `GET` rule payloads carry `schedule` — the schedule in words — for
+recurring rules.
+
 DST: a time that does not exist (spring-forward gap) runs right after the jump (02:30 → 03:30); a repeated time (fall-back) runs at its first occurrence. A missed recurring slot (worker down) runs once late, never as a backlog.
 
 ### Conditions
 
-Exactly the saved-view filter shape from `boards/view-query.ts` — `{ conjunction, rules: [{ id, field, operator, value? }] }` where `field` is a column id, `name` or `group` — so a condition means what the same filter means in a view. Conditions are evaluated against the item when the rule runs (`me` in people values = the rule's creator). Item-less (recurring) rules cannot have conditions.
+Exactly the saved-view filter shape from `boards/view-query.ts` — `{ conjunction, rules: [{ id, field, operator, value? }] }` where `field` is a column id, `name` or `group` — so a condition means what the same filter means in a view. Conditions are evaluated against the item when the rule runs (`me` in people values = the rule's creator). Date presets (`today`, `this_month`, `this_efy_quarter`, …) resolve with `resolveDateRange` exactly as in saved views, using the organisation's calendar (`ethiopian`/`both` → EC months, quarters and years; Pagume is its own month) and week start, with "today" taken in the rule's `timezone`. Dry runs use the same options. Item-less (recurring) rules cannot have conditions.
 
 ### Actions
 
@@ -142,9 +164,9 @@ Exactly the saved-view filter shape from `boards/view-query.ts` — `{ conjuncti
 ]
 ```
 
-Render `sentence`, replacing each `{field}` with a picker for that field (fields not in the sentence — e.g. `message` — are optional extras). Field types: `column` (filtered by `columnTypes`), `status_label` (labels of the column picked for `dependsOn`), `group`, `board_group` (`{boardId, groupId}` on another board), `users` (array of user ids), `text`, `days` (integer), `time` (`HH:MM`), `frequency` (`daily|weekly|monthly`), `weekdays` (array of 0–6), `day_of_month`. Submit `{ recipe: { key, params: { <field key>: value } } }` to `POST /boards/:id/automations`.
+Render `sentence`, replacing each `{field}` with a picker for that field (fields not in the sentence — e.g. `message` — are optional extras). Field types: `column` (filtered by `columnTypes`), `status_label` (labels of the column picked for `dependsOn`), `group`, `board_group` (`{boardId, groupId}` on another board), `users` (array of user ids), `text`, `days` (integer), `time` (`HH:MM`), `frequency` (`daily|weekly|monthly|quarterly`), `weekdays` (array of 0–6), `day_of_month`. Submit `{ recipe: { key, params: { <field key>: value } } }` to `POST /boards/:id/automations`.
 
-Current keys (25): `status_change_notify`, `status_change_move_group`, `status_change_notify_and_move`, `status_change_archive`, `status_change_move_board`, `status_from_to_notify`, `status_change_create_item`, `status_change_duplicate`, `item_created_assign_creator`, `item_created_notify`, `item_created_set_status`, `item_created_set_date`, `person_assigned_notify`, `date_arrives_notify`, `date_before_notify`, `date_passed_not_done_notify`, `date_arrives_set_status`, `recurring_create_item`, `moved_to_group_set_status`, `moved_to_group_notify`, `subitem_created_notify`, `update_posted_notify`, `column_change_notify`, `checkbox_checked_set_status`, `item_archived_notify`.
+Current keys (27): `status_change_notify`, `status_change_move_group`, `status_change_notify_and_move`, `status_change_archive`, `status_change_move_board`, `status_from_to_notify`, `status_change_create_item`, `status_change_duplicate`, `item_created_assign_creator`, `item_created_notify`, `item_created_set_status`, `item_created_set_date`, `person_assigned_notify`, `date_arrives_notify`, `date_before_notify`, `date_passed_not_done_notify`, `date_arrives_set_status`, `recurring_create_item` (also takes `calendar`, `lastDay`, `dayOfQuarter` params), `recurring_ec_month_create_item` ("On day {dayOfMonth} of every Ethiopian month at {time}, create an item in {group} named {name}"), `efy_quarter_end_notify` ("On the last day of every EFY quarter at {time}, notify {people}"), `moved_to_group_set_status`, `moved_to_group_notify`, `subitem_created_notify`, `update_posted_notify`, `column_change_notify`, `checkbox_checked_set_status`, `item_archived_notify`.
 
 ## Run log
 

@@ -10,6 +10,7 @@ import {
   AutomationConfigError,
   parseRuleInput,
   type ActionSpec,
+  type BoardShape,
   type RuleConfig,
   type RuleInput,
   type TriggerOf,
@@ -17,10 +18,13 @@ import {
 } from './automation-config';
 import { SettingsService } from '../settings/settings.service';
 import { AutomationContextService, toQueryItem, type RuleRow } from './automation-context.service';
-import { describeAction, describeRule } from './automation-describe';
+import { describeAction, describeRule, describeTrigger } from './automation-describe';
 import { AutomationEngine, fireTimeOf } from './automation-engine.service';
 import { nextRecurrence, type RecurrenceConfig } from './automation-time';
 import { buildFromRecipe, RECIPES } from './recipes';
+
+/** Recurring triggers name no column, group or board: their description needs no board shape. */
+const EMPTY_SHAPE: BoardShape = { boardId: '', columns: [], groups: [], memberIds: new Set(), boards: new Map() };
 
 export interface AutomationPayload {
   id: string;
@@ -44,6 +48,8 @@ export interface AutomationPayload {
   failureCount: number;
   /** Recurring rules: the next scheduled occurrence. */
   nextRunAt: string | null;
+  /** Recurring rules: the schedule in words, e.g. "On the last day of every EFY quarter at 17:00". */
+  schedule: string | null;
 }
 
 export interface RunPayload {
@@ -255,11 +261,12 @@ export class AutomationsService {
 
     const queryItem = toQueryItem(item);
     const now = new Date();
+    const presets = await this.engine.presetOptionsFor({ accountId: auth.accountId, timezone: config.timezone });
     const conditionResults = (config.conditions?.rules ?? []).map((r) => ({
       id: r.id,
       field: r.field,
       operator: r.operator,
-      matched: matchesRule(queryItem, r, shape.columns, { userId: ruleRow?.createdByUserId ?? auth.userId, now }),
+      matched: matchesRule(queryItem, r, shape.columns, { userId: ruleRow?.createdByUserId ?? auth.userId, now, ...presets }),
     }));
     const conditionsMet =
       !config.conditions || !conditionResults.length
@@ -387,6 +394,7 @@ export class AutomationsService {
     const now = new Date();
     return rows.map((r) => {
       let nextRunAt: string | null = null;
+      const schedule = r.triggerType === 'recurring' ? describeTrigger(r.trigger as TriggerSpec, EMPTY_SHAPE) : null;
       if (r.enabled && r.triggerType === 'recurring') {
         try {
           nextRunAt = nextRecurrence((r.trigger as TriggerOf<'recurring'>).config as RecurrenceConfig, r.timezone, now)?.toISOString() ?? null;
@@ -415,6 +423,7 @@ export class AutomationsService {
         successCount: r.successCount,
         failureCount: r.failureCount,
         nextRunAt,
+        schedule,
       };
     });
   }

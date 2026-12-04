@@ -32,6 +32,8 @@ import { NotifierService } from '../notifications/notifier.service';
 import { ItemQueryService } from '../query/item-query.service';
 import { RelationsService } from '../relations/relations.service';
 import { ApprovalsService, type AwaitingApproval } from '../approvals/approvals.service';
+import { SettingsService } from '../settings/settings.service';
+import { resolveDateRange, type PresetOptions } from '../boards/view-query';
 import { docToPlainText, mentionsIn, normalizeStoredDoc, parseMarkdownLite, serializeDoc, type Doc } from './rich-text';
 
 /** Emoji the API accepts as reactions, in picker order. */
@@ -121,6 +123,7 @@ export class ItemsService {
     private readonly events: EventsService,
     private readonly relations: RelationsService,
     private readonly approvals: ApprovalsService,
+    private readonly settings: SettingsService,
   ) {}
 
   async getItem(auth: AuthContext, itemId: string): Promise<ItemDetailPayload> {
@@ -712,7 +715,11 @@ export class ItemsService {
 
   /**
    * My Work: items (and subitems) assigned to the caller through any `people`
-   * column, grouped by due date relative to today.
+   * column, grouped by due date relative to the caller's today: overdue,
+   * today, the rest of this week (the org's week start), later, no date.
+   * "Today" is the caller's day in their time zone (else the org's), and the
+   * week comes from `resolveDateRange` like the `this_week` preset — the
+   * same weeks in the Ethiopian calendar. `range` echoes the bounds used.
    *
    * Built on the cross-board query (`ItemQueryService`), so assignment is
    * found through the column_values GIN index instead of loading every people
@@ -731,16 +738,16 @@ export class ItemsService {
     doneCount: number;
     /** Pending approvals whose current step awaits the caller (directly or through a team). */
     awaitingApproval: AwaitingApproval[];
+    range: MyWorkRange;
   }> {
-    const [rows, awaitingApproval] = await Promise.all([
+    const [rows, awaitingApproval, presets] = await Promise.all([
       this.itemQuery.all(auth, { assigneeIds: [auth.userId], sort: 'date' }),
       this.approvals.awaitingMe(auth),
+      this.settings.presetOptionsFor(auth.accountId, auth.userId),
     ]);
 
     const buckets = this.emptyMyWork();
-    const today = startOfDay(new Date());
-    const weekEnd = new Date(today);
-    weekEnd.setDate(weekEnd.getDate() + 7);
+    const range = myWorkRange(new Date(), presets);
 
     for (const row of rows) {
       const rawDate = row.date ?? undefined;
@@ -768,13 +775,9 @@ export class ItemsService {
         buckets.noDate.push(entry);
         continue;
       }
-      const due = startOfDay(new Date(`${rawDate}T00:00:00Z`));
-      if (due < today) buckets.overdue.push(entry);
-      else if (due.getTime() === today.getTime()) buckets.today.push(entry);
-      else if (due < weekEnd) buckets.thisWeek.push(entry);
-      else buckets.later.push(entry);
+      buckets[myWorkBucket(rawDate, range)].push(entry);
     }
-    return { ...buckets, awaitingApproval };
+    return { ...buckets, awaitingApproval, range };
   }
 
   private emptyMyWork() {
@@ -802,7 +805,33 @@ export interface MyWorkItem {
   status: { label: string; color: string; isDone: boolean } | null;
 }
 
-/** Midnight UTC, so date-only comparisons ignore the server's timezone. */
-function startOfDay(date: Date): Date {
-  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+/** The bounds My Work buckets by, all Gregorian `YYYY-MM-DD` (storage stays Gregorian). */
+export interface MyWorkRange {
+  /** The caller's today. */
+  today: string;
+  /** First and last day of the caller's current week (org week start). */
+  weekStart: string;
+  weekEnd: string;
+  calendar: 'gregorian' | 'ethiopian';
+  timeZone: string | null;
+}
+
+export function myWorkRange(now: Date, presets: PresetOptions): MyWorkRange {
+  const week = resolveDateRange('this_week', now, presets);
+  return {
+    today: resolveDateRange('today', now, presets).from,
+    weekStart: week.from,
+    weekEnd: week.to,
+    calendar: presets.calendar ?? 'gregorian',
+    timeZone: presets.timeZone ?? null,
+  };
+}
+
+/** Which dated bucket a due date falls in (dates compare as ISO strings). */
+export function myWorkBucket(date: string, range: MyWorkRange): 'overdue' | 'today' | 'thisWeek' | 'later' {
+  const day = date.slice(0, 10);
+  if (day < range.today) return 'overdue';
+  if (day === range.today) return 'today';
+  if (day <= range.weekEnd) return 'thisWeek';
+  return 'later';
 }

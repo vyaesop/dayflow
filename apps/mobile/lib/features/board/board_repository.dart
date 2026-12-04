@@ -88,15 +88,22 @@ class BoardRepository {
 
   Future<void> deleteBoardPermanently(String boardId) => _api.delete('/boards/$boardId/permanent');
 
-  /// Returns the new board's id.
-  Future<String> duplicateBoard(String boardId, {String? name, required String mode, String? workspaceId}) async {
+  /// Duplicates a board. Small boards are copied in the request (201, `id`
+  /// set); big ones are copied by a background job (202, `jobId` set, and
+  /// the future board's `id`) — follow it with [duplicateStatus].
+  Future<({String? id, String? jobId})> duplicateBoard(String boardId, {String? name, required String mode, String? workspaceId}) async {
     final json = await _api.post('/boards/$boardId/duplicate', body: {
       'name': ?name,
       'mode': mode,
       'workspaceId': ?workspaceId,
     });
-    return json['id'] as String;
+    final jobId = json['jobId'] as String?;
+    return (id: (jobId == null ? json['id'] : json['boardId']) as String?, jobId: jobId);
   }
+
+  /// A background duplication: `{status: queued|running|completed|failed,
+  /// boardId, totalItems, copiedItems, failureReason}`.
+  Future<Map<String, dynamic>> duplicateStatus(String jobId) => _api.get('/boards/duplications/$jobId');
 
   Future<BoardTemplate> saveAsTemplate(
     String boardId, {

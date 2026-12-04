@@ -9100,4 +9100,65 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get orgMapsWmsLayersHint => 'Nombres de capas separados por comas';
+
+  @override
+  String get boardDuplicateInBackground =>
+      'Es un tablero grande, así que se copia en segundo plano. Recibirás una notificación cuando la copia esté lista.';
+
+  @override
+  String boardDuplicateProgress(int done, int total) {
+    return 'Copiando elementos… $done de $total';
+  }
+
+  @override
+  String boardDuplicateFailed(String reason) {
+    return 'No se pudo copiar el tablero: $reason';
+  }
+
+  @override
+  String get boardDuplicateKeepWorking => 'Seguir trabajando';
+
+  @override
+  String notificationsBoardCopied(String board) {
+    return 'Tu copia «$board» está lista';
+  }
+
+  @override
+  String notificationsBoardCopyFailed(String board) {
+    return 'No se pudo copiar «$board»';
+  }
+
+  @override
+  String autoTrigEveryEcMonth(String day, String time) {
+    return 'Cada mes etíope el día $day a las $time';
+  }
+
+  @override
+  String autoTrigLastDayOfMonth(String time) {
+    return 'El último día de cada mes a las $time';
+  }
+
+  @override
+  String autoTrigLastDayOfEcMonth(String time) {
+    return 'El último día de cada mes etíope a las $time';
+  }
+
+  @override
+  String autoTrigQuarterDay(String day, String period, String time) {
+    return 'El día $day de cada $period a las $time';
+  }
+
+  @override
+  String autoTrigQuarterLastDay(String period, String time) {
+    return 'El último día de cada $period a las $time';
+  }
+
+  @override
+  String get autoPeriodQuarter => 'trimestre';
+
+  @override
+  String get autoPeriodEcQuarter => 'trimestre etíope';
+
+  @override
+  String get autoPeriodEfyQuarter => 'trimestre del año fiscal etíope (EFY)';
 }

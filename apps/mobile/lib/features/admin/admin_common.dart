@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/api/api_errors.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
@@ -14,32 +15,12 @@ import '../../ui/widgets/df_misc.dart';
 /// Shared pieces of the admin console and the account security screens.
 
 /// The stable `code` of an API error body, if any.
-String? apiErrorCode(Object error) => error is ApiException ? (error.data?['code'] as String?) : null;
+String? apiErrorCode(Object error) => error is ApiException ? error.code : null;
 
-/// A localized message for the identity/platform error codes an admin can
-/// fix; anything else shows the server's message. Kept small and local until
-/// the shared error-code helper lands.
-String adminErrorText(BuildContext context, Object error) {
-  final l10n = context.l10n;
-  final data = error is ApiException ? error.data : null;
-  return switch (apiErrorCode(error)) {
-    'invalid_cidr' => l10n.admErrInvalidCidr(((data?['invalid'] as List<dynamic>?) ?? const []).join(', ')),
-    'ip_allowlist_excludes_you' => l10n.admErrExcludesYou('${data?['yourIp'] ?? '?'}'),
-    'oidc_discovery_failed' => l10n.admErrOidcDiscovery,
-    'metadata_invalid' => l10n.admErrSamlMetadata,
-    'no_verified_domain' => l10n.admErrNoVerifiedDomain,
-    'txt_record_not_found' => l10n.admErrTxtNotFound,
-    'domain_claimed' => l10n.admErrDomainClaimed,
-    'last_verified_domain' => l10n.admErrLastVerifiedDomain,
-    'challenge_failed' => l10n.admErrWebhookChallenge,
-    'invalid_url' => l10n.admErrInvalidUrl,
-    'feature_disabled' => l10n.admErrFeatureDisabled,
-    'invalid_code' => l10n.acctErrInvalidCode,
-    '2fa_locked' => l10n.acctErr2faLocked,
-    'invalid_password' => l10n.acctErrInvalidPassword,
-    _ => error is ApiException ? error.message : '$error',
-  };
-}
+/// A localized message for an API failure on an admin or account-security
+/// screen: the shared error-code mapping (`core/api/api_errors.dart`), which
+/// covers the identity/platform codes an admin can fix.
+String adminErrorText(BuildContext context, Object error) => context.apiErrorText(error);
 
 void showAdminError(BuildContext context, Object error) =>
     showDfToast(context, adminErrorText(context, error), icon: Icons.error_outline_rounded);

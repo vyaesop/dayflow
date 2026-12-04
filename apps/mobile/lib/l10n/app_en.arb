@@ -6962,5 +6962,97 @@
   "orgMapsAttribution": "Attribution",
   "orgMapsWmsUrl": "WMS overlay URL",
   "orgMapsWmsLayers": "WMS layers",
-  "orgMapsWmsLayersHint": "Comma-separated layer names"
+  "orgMapsWmsLayersHint": "Comma-separated layer names",
+  "boardDuplicateInBackground": "This is a big board, so it's being copied in the background. You'll get a notification when the copy is ready.",
+  "boardDuplicateProgress": "Copying items… {done} of {total}",
+  "@boardDuplicateProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "boardDuplicateFailed": "Couldn't copy the board: {reason}",
+  "@boardDuplicateFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "boardDuplicateKeepWorking": "Keep working",
+  "notificationsBoardCopied": "Your copy \"{board}\" is ready",
+  "@notificationsBoardCopied": {
+    "placeholders": {
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsBoardCopyFailed": "Copying \"{board}\" failed",
+  "@notificationsBoardCopyFailed": {
+    "placeholders": {
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "autoTrigEveryEcMonth": "Every Ethiopian month on day {day} at {time}",
+  "@autoTrigEveryEcMonth": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "autoTrigLastDayOfMonth": "On the last day of every month at {time}",
+  "@autoTrigLastDayOfMonth": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "autoTrigLastDayOfEcMonth": "On the last day of every Ethiopian month at {time}",
+  "@autoTrigLastDayOfEcMonth": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "autoTrigQuarterDay": "On day {day} of every {period} at {time}",
+  "@autoTrigQuarterDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "period": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "autoTrigQuarterLastDay": "On the last day of every {period} at {time}",
+  "@autoTrigQuarterLastDay": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "autoPeriodQuarter": "quarter",
+  "autoPeriodEcQuarter": "Ethiopian quarter",
+  "autoPeriodEfyQuarter": "EFY quarter"
 }

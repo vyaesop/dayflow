@@ -106,10 +106,16 @@ const triggerSchema = z.discriminatedUnion('type', [
     type: z.literal('recurring'),
     config: z
       .object({
-        frequency: z.enum(['daily', 'weekly', 'monthly']),
+        frequency: z.enum(['daily', 'weekly', 'monthly', 'quarterly']),
         time: hhmm,
         weekdays: z.array(z.number().int().min(0).max(6)).min(1).max(7).optional(),
         dayOfMonth: z.number().int().min(1).max(31).optional(),
+        /** Quarterly: day of the quarter (1 = its first day). */
+        dayOfQuarter: z.number().int().min(1).max(92).optional(),
+        /** Monthly/quarterly: run on the last day of each month/quarter. */
+        lastDay: z.boolean().optional(),
+        /** Monthly/quarterly: Gregorian (default), Ethiopian months/quarters, or EFY quarters. */
+        calendar: z.enum(['gregorian', 'ethiopian', 'efy']).optional(),
       })
       .strict(),
   }),
@@ -385,10 +391,27 @@ function validateTrigger(trigger: TriggerSpec, shape: BoardShape): TriggerSpec {
     case 'recurring': {
       const c = trigger.config;
       if (c.frequency === 'weekly' && !c.weekdays?.length) fail('a weekly schedule needs at least one weekday', `${path}.weekdays`);
-      if (c.frequency === 'monthly' && !c.dayOfMonth) fail('a monthly schedule needs dayOfMonth', `${path}.dayOfMonth`);
+      const calendar = c.calendar ?? 'gregorian';
+      if (c.frequency === 'monthly') {
+        if (!c.lastDay && !c.dayOfMonth) fail('a monthly schedule needs dayOfMonth (or lastDay)', `${path}.dayOfMonth`);
+        if (calendar === 'efy') fail('EFY months are Ethiopian months: use calendar "ethiopian" for a monthly schedule', `${path}.calendar`);
+        if (calendar === 'ethiopian' && !c.lastDay && c.dayOfMonth! > 30) {
+          fail('Ethiopian months have 30 days (Pagume 5 or 6): dayOfMonth must be 1–30, or use lastDay', `${path}.dayOfMonth`);
+        }
+      }
+      if (c.frequency === 'quarterly' && !c.lastDay && !c.dayOfQuarter) fail('a quarterly schedule needs dayOfQuarter (or lastDay)', `${path}.dayOfQuarter`);
+      if ((c.frequency === 'daily' || c.frequency === 'weekly') && (c.calendar || c.lastDay)) {
+        fail('calendar and lastDay apply to monthly and quarterly schedules only', `${path}.calendar`);
+      }
       const config: RecurrenceConfig = { frequency: c.frequency, time: c.time };
       if (c.frequency === 'weekly') config.weekdays = [...new Set(c.weekdays)].sort();
-      if (c.frequency === 'monthly') config.dayOfMonth = c.dayOfMonth;
+      if (c.frequency === 'monthly' || c.frequency === 'quarterly') {
+        if (c.lastDay) config.lastDay = true;
+        else if (c.frequency === 'monthly') config.dayOfMonth = c.dayOfMonth;
+        else config.dayOfQuarter = c.dayOfQuarter;
+        // Gregorian stays implicit so existing rules keep their stored shape.
+        if (calendar !== 'gregorian') config.calendar = calendar;
+      }
       return { type: 'recurring', config };
     }
     default:

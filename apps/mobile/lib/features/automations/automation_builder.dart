@@ -409,6 +409,7 @@ class AutomationBuilderState extends ConsumerState<AutomationBuilder> {
             c['frequency'] = picked;
             if (picked != 'weekly') c.remove('weekdays');
             if (picked != 'monthly') c.remove('dayOfMonth');
+            if (picked != freq) c..remove('calendar')..remove('lastDay')..remove('dayOfQuarter');
             if (picked == 'weekly') c['weekdays'] ??= [1];
             if (picked == 'monthly') c['dayOfMonth'] ??= 1;
             _changed();
@@ -987,7 +988,7 @@ String offsetLabel(AppLocalizations l10n, int offset) =>
     offset == 0 ? l10n.autoOnTheDay : (offset < 0 ? l10n.autoDaysBefore(-offset) : l10n.autoDaysAfter(offset));
 
 String frequencyLabel(AppLocalizations l10n, String f) =>
-    switch (f) { 'weekly' => l10n.autoEveryWeek, 'monthly' => l10n.autoEveryMonth, _ => l10n.autoEveryDay };
+    switch (f) { 'weekly' => l10n.autoEveryWeek, 'monthly' => l10n.autoEveryMonth, 'quarterly' => l10n.autoPeriodQuarter, _ => l10n.autoEveryDay };
 
 // ------------------------------------------------------------- pieces
 

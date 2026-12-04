@@ -8692,4 +8692,64 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get orgMapsWmsLayersHint => '以逗号分隔的图层名称';
+
+  @override
+  String get boardDuplicateInBackground => '这是一个大型看板，正在后台复制。副本就绪后会通知你。';
+
+  @override
+  String boardDuplicateProgress(int done, int total) {
+    return '正在复制条目… $done/$total';
+  }
+
+  @override
+  String boardDuplicateFailed(String reason) {
+    return '无法复制看板：$reason';
+  }
+
+  @override
+  String get boardDuplicateKeepWorking => '继续工作';
+
+  @override
+  String notificationsBoardCopied(String board) {
+    return '副本“$board”已就绪';
+  }
+
+  @override
+  String notificationsBoardCopyFailed(String board) {
+    return '复制“$board”失败';
+  }
+
+  @override
+  String autoTrigEveryEcMonth(String day, String time) {
+    return '每个埃塞俄比亚月的第 $day 天 $time';
+  }
+
+  @override
+  String autoTrigLastDayOfMonth(String time) {
+    return '每月最后一天 $time';
+  }
+
+  @override
+  String autoTrigLastDayOfEcMonth(String time) {
+    return '每个埃塞俄比亚月的最后一天 $time';
+  }
+
+  @override
+  String autoTrigQuarterDay(String day, String period, String time) {
+    return '每个$period的第 $day 天 $time';
+  }
+
+  @override
+  String autoTrigQuarterLastDay(String period, String time) {
+    return '每个$period的最后一天 $time';
+  }
+
+  @override
+  String get autoPeriodQuarter => '季度';
+
+  @override
+  String get autoPeriodEcQuarter => '埃塞俄比亚季度';
+
+  @override
+  String get autoPeriodEfyQuarter => '埃塞俄比亚财年（EFY）季度';
 }

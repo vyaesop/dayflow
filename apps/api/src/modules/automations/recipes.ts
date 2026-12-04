@@ -26,11 +26,11 @@ export type RecipeFieldType =
   | 'days'
   /** `HH:MM`. */
   | 'time'
-  /** `daily` | `weekly` | `monthly`. */
+  /** `daily` | `weekly` | `monthly` | `quarterly`. */
   | 'frequency'
   /** Weekday numbers, 0 = Sunday. */
   | 'weekdays'
-  /** 1..31. */
+  /** 1..31 (1..30 for Ethiopian months). */
   | 'day_of_month';
 
 export interface RecipeField {
@@ -82,6 +82,19 @@ const int = (p: Params, key: string, fallback?: number): number => {
   const v = p[key] ?? fallback;
   if (typeof v !== 'number' || !Number.isInteger(v)) throw new AutomationConfigError(`recipe parameter "${key}" must be a whole number`, `recipe.params.${key}`);
   return v;
+};
+
+/**
+ * Monthly/quarterly options of a recurring recipe: `dayOfMonth` /
+ * `dayOfQuarter`, or `lastDay: true`, and `calendar`
+ * (`gregorian` | `ethiopian` | `efy`).
+ */
+const scheduleParams = (p: Params, frequency: string): Record<string, unknown> => {
+  if (frequency === 'weekly') return { weekdays: (p.weekdays as number[]) ?? [1] };
+  if (frequency !== 'monthly' && frequency !== 'quarterly') return {};
+  const calendar = typeof p.calendar === 'string' && p.calendar !== 'gregorian' ? { calendar: p.calendar } : {};
+  if (p.lastDay === true) return { lastDay: true, ...calendar };
+  return frequency === 'monthly' ? { dayOfMonth: int(p, 'dayOfMonth', 1), ...calendar } : { dayOfQuarter: int(p, 'dayOfQuarter', 1), ...calendar };
 };
 
 const notify = (userIds: string[], message: string) => ({ type: 'notify' as const, recipients: { userIds }, message });
@@ -273,20 +286,37 @@ const DEFS: RecipeDef[] = [
       { key: 'name', type: 'text', placeholder: 'name' },
     ],
     build: (p) => {
-      const frequency = strOr(p, 'frequency', 'daily') as 'daily' | 'weekly' | 'monthly';
+      const frequency = strOr(p, 'frequency', 'daily') as 'daily' | 'weekly' | 'monthly' | 'quarterly';
       return {
-        trigger: {
-          type: 'recurring',
-          config: {
-            frequency,
-            time: strOr(p, 'time', '09:00'),
-            ...(frequency === 'weekly' ? { weekdays: (p.weekdays as number[]) ?? [1] } : {}),
-            ...(frequency === 'monthly' ? { dayOfMonth: int(p, 'dayOfMonth', 1) } : {}),
-          },
-        },
+        trigger: { type: 'recurring', config: { frequency, time: strOr(p, 'time', '09:00'), ...scheduleParams(p, frequency) } },
         actions: [{ type: 'create_item', groupId: str(p, 'group'), name: str(p, 'name') }],
       };
     },
+  },
+  {
+    key: 'recurring_ec_month_create_item',
+    category: 'recurring',
+    sentence: 'On day {dayOfMonth} of every Ethiopian month at {time}, create an item in {group} named {name}',
+    fields: [
+      { key: 'dayOfMonth', type: 'day_of_month', placeholder: '1', default: 1 },
+      { key: 'time', type: 'time', placeholder: '09:00', default: '09:00' },
+      groupField,
+      { key: 'name', type: 'text', placeholder: 'name' },
+    ],
+    build: (p) => ({
+      trigger: { type: 'recurring', config: { frequency: 'monthly', calendar: 'ethiopian', time: strOr(p, 'time', '09:00'), dayOfMonth: int(p, 'dayOfMonth', 1) } },
+      actions: [{ type: 'create_item', groupId: str(p, 'group'), name: str(p, 'name') }],
+    }),
+  },
+  {
+    key: 'efy_quarter_end_notify',
+    category: 'recurring',
+    sentence: 'On the last day of every EFY quarter at {time}, notify {people}',
+    fields: [{ key: 'time', type: 'time', placeholder: '09:00', default: '09:00' }, peopleField, messageField('The EFY quarter ends today: quarterly reports are due')],
+    build: (p) => ({
+      trigger: { type: 'recurring', config: { frequency: 'quarterly', calendar: 'efy', lastDay: true, time: strOr(p, 'time', '09:00') } },
+      actions: [notify(users(p, 'people'), strOr(p, 'message', 'The EFY quarter ends today: quarterly reports are due'))],
+    }),
   },
   {
     key: 'moved_to_group_set_status',

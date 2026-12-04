@@ -121,7 +121,10 @@ flutter run --dart-define=API_BASE_URL=https://api.example.com
   with an Archive & trash screen to restore or delete permanently
 - Move an item to another board with a column-mapping preview (same-named
   columns keep their values, the rest is listed as lost); duplicate a board
-  (structure / items / items + updates); save a board as an account template
+  (structure / items / items + updates; set-based, and boards over 2,000 items
+  are copied by a background job — `202 {jobId, boardId}`, progress at
+  `GET /v1/boards/duplications/:jobId`, a notification when done); save a
+  board as an account template
 - Drag items to reorder within a group, or move them between groups; fractional
   positions so a reorder writes one row instead of renumbering the list
 - Kanban view with drag-and-drop between status lanes

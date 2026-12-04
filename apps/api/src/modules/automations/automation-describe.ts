@@ -25,6 +25,22 @@ function plural(n: number, one: string): string {
   return `${n} ${one}${n === 1 ? '' : 's'}`;
 }
 
+/**
+ * Monthly and quarterly schedules: "Every month on day 5 at 09:00", "On day 1
+ * of every Ethiopian month at 09:00", "On the last day of every EFY quarter at
+ * 17:00".
+ */
+export function describeSchedule(c: { frequency: string; time: string; dayOfMonth?: number; dayOfQuarter?: number; lastDay?: boolean; calendar?: string }): string {
+  if (c.frequency === 'quarterly') {
+    const period = c.calendar === 'efy' ? 'EFY quarter' : c.calendar === 'ethiopian' ? 'Ethiopian quarter' : 'quarter';
+    return c.lastDay ? `On the last day of every ${period} at ${c.time}` : `On day ${c.dayOfQuarter ?? 1} of every ${period} at ${c.time}`;
+  }
+  if (c.calendar === 'ethiopian') {
+    return c.lastDay ? `On the last day of every Ethiopian month at ${c.time}` : `On day ${c.dayOfMonth ?? 1} of every Ethiopian month at ${c.time}`;
+  }
+  return c.lastDay ? `On the last day of every month at ${c.time}` : `Every month on day ${c.dayOfMonth ?? 1} at ${c.time}`;
+}
+
 export function describeTrigger(trigger: TriggerSpec, shape: BoardShape): string {
   switch (trigger.type) {
     case 'item_created':
@@ -69,7 +85,7 @@ export function describeTrigger(trigger: TriggerSpec, shape: BoardShape): string
       const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
       if (c.frequency === 'daily') return `Every day at ${c.time}`;
       if (c.frequency === 'weekly') return `Every ${(c.weekdays ?? []).map((d) => days[d]).join(', ')} at ${c.time}`;
-      return `Every month on day ${c.dayOfMonth} at ${c.time}`;
+      return describeSchedule(c);
     }
     case 'item_archived':
       return 'When an item is archived';

@@ -1202,7 +1202,7 @@ void main() {
     test('duplicates a board and saves it as a reusable template', () async {
       if (skipIfDown() || boardId == null) return;
       await reload();
-      final copyId = await boards.duplicateBoard(boardId!, mode: 'items');
+      final copyId = (await boards.duplicateBoard(boardId!, mode: 'items')).id!;
       final copy = await boards.fetch(copyId);
       expect(copy.name, contains('(copy)'));
       expect(copy.itemCount, board!.itemCount);
