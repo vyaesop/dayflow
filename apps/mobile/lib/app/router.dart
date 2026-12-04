@@ -23,10 +23,12 @@ import '../features/board/create_board_screen.dart';
 import '../features/board/dashboard_screen.dart';
 import '../features/board/kanban_screen.dart';
 import '../features/feed/update_feed_screen.dart';
+import '../features/forms/form_builder_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/invite/invite_accept_screen.dart';
 import '../features/invite/invite_providers.dart';
 import '../features/item/item_detail_screen.dart';
+import '../features/maps/map_screen.dart';
 import '../features/members/members_screen.dart';
 import '../features/more/more_screen.dart';
 import '../features/mywork/my_work_screen.dart';
@@ -147,6 +149,20 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => CalendarScreen(
               boardId: state.pathParameters['id']!,
               viewId: state.uri.queryParameters['viewId'],
+            ),
+          ),
+          GoRoute(
+            path: '/boards/:id/map',
+            builder: (context, state) => MapScreen(
+              boardId: state.pathParameters['id']!,
+              viewId: state.uri.queryParameters['viewId'],
+            ),
+          ),
+          GoRoute(
+            path: '/boards/:id/form',
+            builder: (context, state) => FormBuilderScreen(
+              boardId: state.pathParameters['id']!,
+              viewId: state.uri.queryParameters['viewId'] ?? '',
             ),
           ),
           GoRoute(

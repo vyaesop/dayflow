@@ -7924,4 +7924,316 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get admTypeRating => 'Valoración';
+
+  @override
+  String get colTypeGeo => 'Geografía';
+
+  @override
+  String get boardColumnTypeGeo => 'geografía';
+
+  @override
+  String geoSummaryPoint(String lat, String lng) {
+    return 'Punto $lat, $lng';
+  }
+
+  @override
+  String geoSummaryLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Línea · $count puntos',
+      one: 'Línea · 1 punto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String geoSummaryPolygon(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Polígono · $count puntos',
+      one: 'Polígono · 1 punto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String geoSummaryShapes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count formas',
+      one: '1 forma',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get geoModePoint => 'Punto';
+
+  @override
+  String get geoModeLine => 'Línea';
+
+  @override
+  String get geoModePolygon => 'Polígono';
+
+  @override
+  String get geoHintPoint => 'Toca el mapa para colocar el punto';
+
+  @override
+  String get geoHintPointMove => 'Toca en otro lugar para mover el punto';
+
+  @override
+  String geoHintLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count puntos',
+      one: '1 punto · añade al menos uno más',
+      zero: 'Toca el mapa para añadir puntos (al menos 2)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String geoHintPolygon(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vértices · la forma se cierra al guardar',
+      two: '2 vértices · añade al menos uno más',
+      one: '1 vértice · añade al menos 2 más',
+      zero: 'Toca el mapa para añadir vértices (al menos 3)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get geoUndo => 'Deshacer el último punto';
+
+  @override
+  String get geoLabel => 'Etiqueta';
+
+  @override
+  String get geoLabelHint => 'Opcional, p. ej. Sitio A';
+
+  @override
+  String get boardViewTypeMap => 'Mapa';
+
+  @override
+  String get boardViewTypeForm => 'Formulario';
+
+  @override
+  String get mapNoGeoColumns =>
+      'Añade una columna de Geografía (o una Ubicación con coordenadas) para ver este tablero en un mapa.';
+
+  @override
+  String get mapAddGeoColumn => 'Añadir columna de Geografía';
+
+  @override
+  String get mapColorBy => 'Colorear por';
+
+  @override
+  String mapColorByColumn(String column) {
+    return 'Color: $column';
+  }
+
+  @override
+  String mapFitToItems(String items) {
+    return 'Encuadrar $items';
+  }
+
+  @override
+  String get mapWmsOverlay => 'Capa WMS';
+
+  @override
+  String get mapDrawOnItem => 'Dibujar una ubicación';
+
+  @override
+  String get mapDrawPickColumn => '¿Qué columna?';
+
+  @override
+  String mapDrawPickItem(String item) {
+    return '¿Qué $item?';
+  }
+
+  @override
+  String get mapDrawWithoutGeometry => 'Aún no están en el mapa';
+
+  @override
+  String get mapDrawWithGeometry => 'Ya están en el mapa';
+
+  @override
+  String mapNothingPlaced(String items) {
+    return 'Todavía no hay $items con ubicación en esta vista';
+  }
+
+  @override
+  String get formSaved => 'Formulario guardado';
+
+  @override
+  String get formAccepting => 'Acepta respuestas';
+
+  @override
+  String get formClosed => 'Cerrado';
+
+  @override
+  String formResponses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count respuestas',
+      one: '1 respuesta',
+      zero: 'Aún no hay respuestas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String formLastResponse(String date) {
+    return 'Última respuesta: $date';
+  }
+
+  @override
+  String get formShare => 'Compartir';
+
+  @override
+  String get formPreview => 'Vista previa';
+
+  @override
+  String get formSectionForm => 'Formulario';
+
+  @override
+  String get formTitle => 'Título';
+
+  @override
+  String get formDescription => 'Descripción';
+
+  @override
+  String get formThankYou => 'Mensaje de agradecimiento';
+
+  @override
+  String get formThankYouHint => 'Se muestra después del envío';
+
+  @override
+  String get formTargetGroup => 'Añadir las respuestas a';
+
+  @override
+  String formFirstGroup(String group) {
+    return 'Predeterminado: $group inicial';
+  }
+
+  @override
+  String get formQuestions => 'Preguntas';
+
+  @override
+  String get formNoQuestions =>
+      'Aún no hay preguntas. Añade los campos que se deben rellenar.';
+
+  @override
+  String get formAddQuestion => 'Añadir pregunta';
+
+  @override
+  String get formNoMoreFields =>
+      'Todos los campos disponibles ya son preguntas';
+
+  @override
+  String get formQuestionLabel => 'Pregunta';
+
+  @override
+  String get formQuestionHelp => 'Texto de ayuda';
+
+  @override
+  String get formRequired => 'Obligatoria';
+
+  @override
+  String get formSectionSettings => 'Ajustes';
+
+  @override
+  String get formAcceptResponses => 'Aceptar respuestas';
+
+  @override
+  String get formCloseDate => 'Cerrar el';
+
+  @override
+  String get formNoCloseDate => 'Sin fecha de cierre';
+
+  @override
+  String get formRequireSignIn => 'Requerir inicio de sesión';
+
+  @override
+  String get formRequireSignInHint =>
+      'Solo los miembros de la organización pueden responder';
+
+  @override
+  String get formAllowFiles => 'Permitir subir archivos';
+
+  @override
+  String formAllowFilesHint(int mb) {
+    return 'Hasta $mb MB por archivo';
+  }
+
+  @override
+  String get formShareTitle => 'Compartir el formulario';
+
+  @override
+  String get formShareHint =>
+      'Cualquiera con el enlace puede responder desde un navegador, sin la app.';
+
+  @override
+  String get formLinkCopied => 'Enlace del formulario copiado';
+
+  @override
+  String get formOpenInBrowser => 'Abrir en el navegador';
+
+  @override
+  String get formRotate => 'Restablecer enlace';
+
+  @override
+  String get formRotateTitle => '¿Restablecer el enlace del formulario?';
+
+  @override
+  String get formRotateBody =>
+      'El enlace y el código QR actuales dejarán de funcionar. Comparte el nuevo enlace con quienes deban responder.';
+
+  @override
+  String get formPreviewChoose => 'Elegir…';
+
+  @override
+  String get formPreviewMap => 'Elegir en un mapa';
+
+  @override
+  String get formPreviewFiles => 'Adjuntar archivos';
+
+  @override
+  String get formSubmit => 'Enviar';
+
+  @override
+  String get orgFeatureMaps => 'Mapas';
+
+  @override
+  String get orgFeatureForms => 'Formularios';
+
+  @override
+  String get orgMaps => 'Mapas';
+
+  @override
+  String get orgMapsHint =>
+      'Los mosaicos del mapa se cargan desde este servidor. En producción, aloja los mosaicos en tu propio servidor para que ninguna solicitud salga de tu organización.';
+
+  @override
+  String get orgMapsTileUrl => 'Plantilla de URL de mosaicos';
+
+  @override
+  String get orgMapsAttribution => 'Atribución';
+
+  @override
+  String get orgMapsWmsUrl => 'URL de la capa WMS';
+
+  @override
+  String get orgMapsWmsLayers => 'Capas WMS';
+
+  @override
+  String get orgMapsWmsLayersHint => 'Nombres de capas separados por comas';
 }

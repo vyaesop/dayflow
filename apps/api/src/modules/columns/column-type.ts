@@ -15,7 +15,7 @@ import type { MirrorKind } from '../relations/mirror';
  */
 
 /** Filter/sort kind of a field; picks the operator set and the comparison semantics. */
-export type FieldKind = 'text' | 'choice' | 'people' | 'date' | 'number' | 'checkbox' | 'group' | 'files' | 'relation';
+export type FieldKind = 'text' | 'choice' | 'people' | 'date' | 'number' | 'checkbox' | 'group' | 'files' | 'relation' | 'geo';
 
 /** A column as the read paths see it. */
 export interface QueryColumn {
@@ -149,6 +149,8 @@ export interface ColumnSqlDefinition {
   /** Containment probes matching one wanted id; OR-ed together. */
   idProbes?(r: SqlReadContext, id: string): SQL[];
   checked?(r: SqlReadContext): SQL;
+  /** Geo kind: the cell's `[minLng, minLat, maxLng, maxLat]` as four float8 expressions (only read when `hasIds` holds). */
+  bbox?(r: SqlReadContext): SQL[];
   /** Overrides the kind-default sort key (mirrors `filter.sortKey`). */
   sortKey?(r: SqlReadContext): { expr: SQL; type: SortKeyType };
 }

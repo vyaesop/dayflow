@@ -4,6 +4,7 @@ import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_button.dart';
+import 'column_types/column_type_registry.dart';
 import 'columns_sheet.dart' show columnTypeIcon;
 import 'view_engine.dart';
 
@@ -26,7 +27,7 @@ List<SortField> sortableFields(BoardDetail board, {AppLocalizations? l10n}) {
     SortField(id: 'updated_at', label: t.sortSheetFieldUpdated, icon: Icons.update_rounded),
     SortField(id: 'serial', label: t.colTypeItemId, icon: Icons.tag_rounded),
     for (final column in board.itemColumns)
-      SortField(id: column.id, label: column.title, icon: columnTypeIcon(column.type)),
+      if (ColumnTypes.of(column.type).sortable) SortField(id: column.id, label: column.title, icon: columnTypeIcon(column.type)),
   ];
 }
 

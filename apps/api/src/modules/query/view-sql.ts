@@ -1,6 +1,7 @@
 import { sql, type SQL } from 'drizzle-orm';
 import { items } from '../../db/schema';
 import type { ColumnSqlDefinition, SortKeyType, SqlReadContext } from '../columns/column-type';
+import { parseBBox } from '../columns/geo';
 import { bool, lowerIcu } from '../columns/helpers';
 import { columnTypes } from '../columns/registry';
 import {
@@ -226,6 +227,8 @@ class Compiler {
         return isEmptyText(this.dateOf(column!));
       case 'number':
         return sql`(${this.numberOf(column!)} is null)`;
+      case 'geo':
+        return sql`not ${bool(this.hasIds(column!))}`;
       default:
         // checkbox (false is a value) and group (always set) are never empty.
         return FALSE;
@@ -339,6 +342,18 @@ class Compiler {
         if (op === 'is_checked') return positive(checked);
         if (op === 'is_not_checked') return sql`not ${bool(checked)}`;
         return FALSE;
+      }
+
+      case 'geo': {
+        // within_bbox: the stored bbox lies inside the filter box (mirrors view-query).
+        const box = parseBBox(rule.value);
+        if (!box || op !== 'within_bbox') return FALSE;
+        const [minLng, minLat, maxLng, maxLat] = this.fragment(column!, 'bbox')(this.reader(column!));
+        const [a, b, c, d] = box.map((n) => sql`${n}::float8`);
+        // CASE: the casts only run on a well-formed bbox.
+        return positive(
+          sql`case when ${this.hasIds(column!)} then ${minLng} >= ${a} and ${minLat} >= ${b} and ${maxLng} <= ${c} and ${maxLat} <= ${d} end`,
+        );
       }
 
       default:

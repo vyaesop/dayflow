@@ -31,7 +31,7 @@ function columnsOf(def: ColumnTypeDefinition): QueryColumn[] {
   return variants.map((settings, i) => ({ id: `${def.id}-${i}`, type: def.id, title: def.id, settings, position: i }));
 }
 
-const NEEDS: Record<FieldKind, Array<'text' | 'date' | 'number' | 'hasIds' | 'idProbes' | 'checked'>> = {
+const NEEDS: Record<FieldKind, Array<'text' | 'date' | 'number' | 'hasIds' | 'idProbes' | 'checked' | 'bbox'>> = {
   text: ['text'],
   date: ['date'],
   number: ['number'],
@@ -41,6 +41,7 @@ const NEEDS: Record<FieldKind, Array<'text' | 'date' | 'number' | 'hasIds' | 'id
   checkbox: ['checked'],
   group: [],
   relation: [],
+  geo: ['hasIds', 'bbox'],
 };
 
 /** A value valid for `op` on a `kind` field (no data needed: the compiler only checks shapes). */
@@ -50,6 +51,7 @@ function sampleValue(kind: FieldKind, op: string): unknown {
   if (kind === 'date') return 'this_month';
   if (kind === 'number') return 3;
   if (op === 'is_any_of' || op === 'is_none_of') return ['a', 'me'];
+  if (op === 'within_bbox') return [-10, -10, 10, 10];
   return 'abc';
 }
 
@@ -71,7 +73,9 @@ describe('column type registry', () => {
     describe(def.id, () => {
       it('declares capabilities consistent with what it implements', () => {
         expect(def.capabilities.filterable).toBe(def.filter !== null);
-        expect(def.capabilities.sortable).toBe(def.filter !== null);
+        // Sortable types filter; a filterable type that is not sortable (geo) yields no sort keys.
+        if (def.capabilities.sortable) expect(def.filter).not.toBeNull();
+        else if (def.filter) expect(def.filter.sortKey?.(['1', '2', '3', '4'], columnsOf(def)[0], { userId: null, now: new Date() })).toBeNull();
         if (def.storage === 'item') {
           expect(def.capabilities.editable).toBe(false);
           expect(def.transfer.mapped).toBe(false);

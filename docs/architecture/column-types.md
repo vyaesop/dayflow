@@ -34,7 +34,7 @@ apps/api/src/modules/columns/
 | Member | Used by |
 |---|---|
 | `id`, `storage` (`cell` / `item` / `computed` / `links`) | `COMPUTED_COLUMN_TYPES`, `LINK_COLUMN_TYPES`, the SQL fallback reason |
-| `capabilities` — `editable`, `filterable`, `sortable`, `groupable` (kanban lanes), `schedulable` (calendar `dateColumnId`, formula `#start`/`#end`) | `isReadOnlyColumnType`, `validateViewConfig` |
+| `capabilities` — `editable`, `filterable`, `sortable` (false only for a filterable type whose `sortKey` is always null, e.g. `geo`), `groupable` (kanban lanes), `schedulable` (calendar `dateColumnId`, formula `#start`/`#end`) | `isReadOnlyColumnType`, `validateViewConfig` |
 | `defaultSettings()`, `normalizeSettings(input)` | `defaultSettingsFor`, `normalizeColumnSettings` (which adds the common `summary`/`description` keys) |
 | `prepareSettings(settings, env)` (optional, async) | column create/update (`BoardWritesService`): database checks and org defaults — referenced users, teams and columns exist, the org currency. `env` is a `ColumnSettingsEnv` |
 | `normalizeValue(raw, settings)` | `normalizeColumnValue` (cell writes, automations, bulk writes). `null`/`undefined` never reach it; they clear the cell. Read-only types throw. |
@@ -63,6 +63,7 @@ compiler asks for exactly the fragments the kind needs:
 | number | `number` (float8, NULL when empty) | eq, neq, gt, gte, lt, lte, is_empty, is_not_empty |
 | checkbox | `checked` | is_checked, is_not_checked |
 | relation | — (link-backed, always in memory) | contains, not_contains, is_empty, is_not_empty |
+| geo | `hasIds`, `bbox` (four float8: min/max lng/lat) | is_empty, is_not_empty, within_bbox |
 
 A definition's SQL and in-memory paths **must agree** on every value. The
 differential tests enforce this against Postgres:

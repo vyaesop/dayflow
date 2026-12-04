@@ -160,6 +160,12 @@ abstract class ColumnTypeDefinition {
   /// Numeric value of a number-kind cell, or null.
   num? numberValue(BoardItem item, Map<String, dynamic>? cell, ViewContext ctx) => asNum(cell?['number']);
 
+  /// Whether a files-kind cell (emptiness filters only) holds a value.
+  bool hasValue(BoardItem item, BoardColumn column) => cellFileIds(item, column).isNotEmpty;
+
+  /// Offered by the sort sheet.
+  bool get sortable => true;
+
   /// Sort key, or null when the item has no value (sorts last).
   Comparable<Object>? sortKey(BoardItem item, BoardColumn column, ViewContext ctx) =>
       textOf(item, column)?.toLowerCase();

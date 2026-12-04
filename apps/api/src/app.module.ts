@@ -34,6 +34,8 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 import { QueryModule } from './modules/query/query.module';
 import { PlatformModule } from './modules/platform/platform.module';
 import { PacksModule } from './modules/packs/packs.module';
+import { FormsModule } from './modules/forms/forms.module';
+import { MapsModule } from './modules/maps/maps.module';
 import { ObservabilityModule } from './modules/observability/observability.module';
 import { RealtimeModule } from './modules/realtime/realtime.module';
 import { RelationsModule } from './modules/relations/relations.module';
@@ -96,6 +98,8 @@ import { WorkspacesModule } from './modules/workspaces/workspaces.module';
     AutomationsModule,
     PlatformModule,
     PacksModule,
+    MapsModule,
+    FormsModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

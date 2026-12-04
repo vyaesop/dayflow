@@ -10,6 +10,7 @@ import { dropdownType } from './dropdown';
 import { emailType } from './email';
 import { filesType } from './files';
 import { formulaType } from './formula';
+import { geoType } from './geo';
 import { autoNumberType, creationLogType, itemIdType, lastUpdatedType } from './item-meta';
 import { linkType } from './link';
 import { locationType } from './location';
@@ -64,4 +65,5 @@ export const COLUMN_TYPE_DEFINITIONS: readonly ColumnTypeDefinition[] = [
   progressType,
   approvalType,
   currencyType,
+  geoType,
 ];

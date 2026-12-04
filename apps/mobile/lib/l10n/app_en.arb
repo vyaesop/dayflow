@@ -6225,5 +6225,192 @@
   "admTypePhone": "Phone",
   "admTypeLink": "Link",
   "admTypeLocation": "Location",
-  "admTypeRating": "Rating"
+  "admTypeRating": "Rating",
+  "colTypeGeo": "Geography",
+  "boardColumnTypeGeo": "geography",
+  "geoSummaryPoint": "Point {lat}, {lng}",
+  "@geoSummaryPoint": {
+    "description": "Chip text of a point geometry: latitude and longitude.",
+    "placeholders": {
+      "lat": {
+        "type": "String"
+      },
+      "lng": {
+        "type": "String"
+      }
+    }
+  },
+  "geoSummaryLine": "{count, plural, =1{Line · 1 point} other{Line · {count} points}}",
+  "@geoSummaryLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "geoSummaryPolygon": "{count, plural, =1{Polygon · 1 point} other{Polygon · {count} points}}",
+  "@geoSummaryPolygon": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "geoSummaryShapes": "{count, plural, =1{1 shape} other{{count} shapes}}",
+  "@geoSummaryShapes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "geoModePoint": "Point",
+  "geoModeLine": "Line",
+  "geoModePolygon": "Polygon",
+  "geoHintPoint": "Tap the map to place the point",
+  "geoHintPointMove": "Tap elsewhere to move the point",
+  "geoHintLine": "{count, plural, =0{Tap the map to add points (at least 2)} =1{1 point · add at least one more} other{{count} points}}",
+  "@geoHintLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "geoHintPolygon": "{count, plural, =0{Tap the map to add corners (at least 3)} =1{1 corner · add at least 2 more} =2{2 corners · add at least one more} other{{count} corners · the shape closes when you save}}",
+  "@geoHintPolygon": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "geoUndo": "Undo last point",
+  "geoLabel": "Label",
+  "geoLabelHint": "Optional, e.g. Site A",
+  "boardViewTypeMap": "Map",
+  "boardViewTypeForm": "Form",
+  "mapNoGeoColumns": "Add a Geography column (or a Location with coordinates) to show this board on a map.",
+  "mapAddGeoColumn": "Add Geography column",
+  "mapColorBy": "Color by",
+  "mapColorByColumn": "Color: {column}",
+  "@mapColorByColumn": {
+    "description": "Chip naming the column whose label colours the map shapes.",
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "mapFitToItems": "Fit to {items}",
+  "@mapFitToItems": {
+    "description": "{items} is the organisation's plural noun for items.",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "mapWmsOverlay": "WMS overlay",
+  "mapDrawOnItem": "Draw a location",
+  "mapDrawPickColumn": "Which column?",
+  "mapDrawPickItem": "Which {item}?",
+  "@mapDrawPickItem": {
+    "description": "{item} is the organisation's singular noun for an item.",
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "mapDrawWithoutGeometry": "Not on the map yet",
+  "mapDrawWithGeometry": "Already on the map",
+  "mapNothingPlaced": "No {items} with a location in this view yet",
+  "@mapNothingPlaced": {
+    "description": "{items} is the organisation's plural noun for items.",
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "formSaved": "Form saved",
+  "formAccepting": "Accepting responses",
+  "formClosed": "Closed",
+  "formResponses": "{count, plural, =0{No responses yet} =1{1 response} other{{count} responses}}",
+  "@formResponses": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "formLastResponse": "Last response {date}",
+  "@formLastResponse": {
+    "description": "{date} is a formatted date.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "formShare": "Share",
+  "formPreview": "Preview",
+  "formSectionForm": "Form",
+  "formTitle": "Title",
+  "formDescription": "Description",
+  "formThankYou": "Thank-you message",
+  "formThankYouHint": "Shown after someone submits",
+  "formTargetGroup": "Add responses to",
+  "formFirstGroup": "Default: first {group}",
+  "@formFirstGroup": {
+    "description": "{group} is the organisation's singular noun for a group.",
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "formQuestions": "Questions",
+  "formNoQuestions": "No questions yet. Add the fields people should fill in.",
+  "formAddQuestion": "Add question",
+  "formNoMoreFields": "Every available field is already a question",
+  "formQuestionLabel": "Question",
+  "formQuestionHelp": "Help text",
+  "formRequired": "Required",
+  "formSectionSettings": "Settings",
+  "formAcceptResponses": "Accept responses",
+  "formCloseDate": "Close on",
+  "formNoCloseDate": "No close date",
+  "formRequireSignIn": "Require sign-in",
+  "formRequireSignInHint": "Only members of the organisation can respond",
+  "formAllowFiles": "Allow file uploads",
+  "formAllowFilesHint": "Up to {mb} MB per file",
+  "@formAllowFilesHint": {
+    "placeholders": {
+      "mb": {
+        "type": "int"
+      }
+    }
+  },
+  "formShareTitle": "Share the form",
+  "formShareHint": "Anyone with the link can respond in a browser, no app needed.",
+  "formLinkCopied": "Form link copied",
+  "formOpenInBrowser": "Open in browser",
+  "formRotate": "Reset link",
+  "formRotateTitle": "Reset the form link?",
+  "formRotateBody": "The current link and QR code stop working. Share the new link with your respondents.",
+  "formPreviewChoose": "Choose…",
+  "formPreviewMap": "Pick on a map",
+  "formPreviewFiles": "Attach files",
+  "formSubmit": "Submit",
+  "orgFeatureMaps": "Maps",
+  "orgFeatureForms": "Forms",
+  "orgMaps": "Maps",
+  "orgMapsHint": "Map tiles are loaded from this server. For production, self-host the tiles so no requests leave your organisation.",
+  "orgMapsTileUrl": "Tile URL template",
+  "orgMapsAttribution": "Attribution",
+  "orgMapsWmsUrl": "WMS overlay URL",
+  "orgMapsWmsLayers": "WMS layers",
+  "orgMapsWmsLayersHint": "Comma-separated layer names"
 }

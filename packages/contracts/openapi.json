@@ -10054,6 +10054,268 @@
           "any": "admin"
         }
       }
+    },
+    "/v1/boards/{id}/geojson": {
+      "get": {
+        "operationId": "MapsController_export",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "viewId",
+            "required": false,
+            "in": "query",
+            "description": "Apply this view's filters and hidden columns",
+            "schema": {}
+          },
+          {
+            "name": "columnId",
+            "required": false,
+            "in": "query",
+            "description": "Geography column (default: the first one)",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Items with a geography value as a GeoJSON FeatureCollection (properties = columns)",
+        "tags": [
+          "maps"
+        ],
+        "x-dayflow-feature": "maps",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      },
+      "post": {
+        "operationId": "MapsController_import",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create one item per GeoJSON Feature; properties map to columns by title",
+        "tags": [
+          "maps"
+        ],
+        "x-dayflow-feature": "maps",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/views/{id}/form": {
+      "get": {
+        "operationId": "FormsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The form of a form view: questions, settings, share link, submission count",
+        "tags": [
+          "forms"
+        ],
+        "x-dayflow-feature": "forms",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      },
+      "patch": {
+        "operationId": "FormsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change questions, texts, target group, open/closed, close date, sign-in, uploads",
+        "tags": [
+          "forms"
+        ],
+        "x-dayflow-feature": "forms",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/views/{id}/form/rotate-token": {
+      "post": {
+        "operationId": "FormsController_rotate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Replace the share link (the old /f/<token> stops working)",
+        "tags": [
+          "forms"
+        ],
+        "x-dayflow-feature": "forms",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/forms/{token}/submissions": {
+      "post": {
+        "operationId": "FormsController_submitSignedIn",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Submit a form as the signed-in member (JSON: answers by field, plus _t from the definition)",
+        "tags": [
+          "forms"
+        ],
+        "x-dayflow-feature": "forms",
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/public/forms/{token}": {
+      "get": {
+        "operationId": "PublicFormsController_definition",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Public form definition (questions, options, timing token) — no authentication",
+        "tags": [
+          "forms"
+        ]
+      }
+    },
+    "/v1/public/forms/{token}/submissions": {
+      "post": {
+        "operationId": "PublicFormsController_submitJson",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Submit a public form as JSON: { answers: { <field>: value }, _t, website? }",
+        "tags": [
+          "forms"
+        ]
+      }
     }
   },
   "info": {
@@ -10781,7 +11043,8 @@
               "time_tracking",
               "progress",
               "approval",
-              "currency"
+              "currency",
+              "geo"
             ]
           },
           "title": {
@@ -10860,7 +11123,9 @@
               "list",
               "kanban",
               "calendar",
-              "dashboard"
+              "dashboard",
+              "map",
+              "form"
             ]
           },
           "name": {

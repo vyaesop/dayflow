@@ -1,4 +1,5 @@
 import { db, expectStatus, type Session } from './client';
+import { normalizeGeoValue } from '../../src/modules/columns/geo';
 import { Rng } from './random';
 
 /**
@@ -33,6 +34,7 @@ export const ALL_TYPES = [
   'auto_number',
   'approval',
   'currency',
+  'geo',
 ] as const;
 
 export interface FixtureColumn {
@@ -275,6 +277,15 @@ function randomCell(
       return { phone: `+1 555 ${rng.int(100, 999)}` };
     case 'link':
       return { url: `https://${rng.pick(['a', 'B', 'c'])}.example.test/${rng.int(1, 50)}`, label: 'x' };
+    case 'geo': {
+      // Points and small squares around a few spots, so bbox filters both hit and miss.
+      const [lng, lat] = rng.pick([[38.74, 9.03], [-3.7, 40.4], [116.4, 39.9], [0, 0], [5, 5]]);
+      const d = rng.int(0, 3) / 10;
+      const geometry = rng.chance(0.5)
+        ? { type: 'Point', coordinates: [lng + d, lat - d] }
+        : { type: 'Polygon', coordinates: [[[lng, lat], [lng + d + 0.1, lat], [lng + d + 0.1, lat + 0.1], [lng, lat + 0.1], [lng, lat]]] };
+      return normalizeGeoValue(rng.chance(0.3) ? { geometry, label: 'Parcel' } : { geometry });
+    }
     case 'location':
       return { address: `${rng.int(1, 99)} ${rng.pick(['Main St', 'main st', 'Élan Ave', 'Zoo Rd'])}` };
     case 'number': {

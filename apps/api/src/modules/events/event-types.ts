@@ -178,7 +178,12 @@ export interface EventActor {
    * activity rows the same transaction wrote — so clients can label the change
    * and automations can carry the causation depth for loop protection.
    */
-  via?: AutomationVia;
+  via?: AutomationVia | FormVia;
+}
+
+/** Attribution of a write made by a public form submission (system actor, no user). */
+export interface FormVia {
+  formId: string;
 }
 
 /** Attribution of a write made by an automation rule. */

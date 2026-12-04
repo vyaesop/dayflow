@@ -21,6 +21,8 @@ export const accountSettings = pgTable('account_settings', {
   locale: jsonb('locale').notNull().default({}),
   /** { <feature>: boolean } — a missing key means enabled. */
   features: jsonb('features').notNull().default({}),
+  /** { tileUrl, tileAttribution, maxZoom, wmsUrl, wmsLayers } — only the set keys (docs/api/maps.md). */
+  maps: jsonb('maps').notNull().default({}),
   updatedByUserId: uuid('updated_by_user_id').references(() => users.id, { onDelete: 'set null' }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),

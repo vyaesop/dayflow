@@ -1,6 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import { z } from 'zod';
 import type { FieldKind, FilterCell, QueryColumn, QueryContext, QueryItem } from '../columns/column-type';
+import { bboxWithin, parseBBox, type BBox } from '../columns/geo';
 import { num, rec as record, strArray } from '../columns/helpers';
 import { columnTypes } from '../columns/registry';
 import {
@@ -92,6 +93,10 @@ export interface ViewConfig {
   conditionalColors?: ConditionalColor[];
   laneColumnId?: string;
   dateColumnId?: string;
+  /** Map views: geo/location columns shown as layers (absent = all). */
+  geoColumnIds?: string[];
+  /** Map views: status/dropdown column whose label colours the shapes. */
+  colorColumnId?: string;
 }
 
 export interface QueryGroup {
@@ -146,6 +151,7 @@ const OPERATORS: Record<FieldKind, string[]> = {
   group: ['is_any_of', 'is_none_of'],
   files: ['is_empty', 'is_not_empty'],
   relation: ['contains', 'not_contains', 'is_empty', 'is_not_empty'],
+  geo: ['is_empty', 'is_not_empty', 'within_bbox'],
 };
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -427,6 +433,13 @@ export function matchesRule(
       // Only the emptiness operators exist for files; handled above.
       return false;
 
+    case 'geo': {
+      // within_bbox: the geometry's bbox lies inside [minLng, minLat, maxLng, maxLat].
+      const box = parseBBox(rule.value);
+      if (!box || op !== 'within_bbox' || !Array.isArray(value) || value.length !== 4) return false;
+      return bboxWithin(value.map(Number) as BBox, box);
+    }
+
     case 'relation': {
       const needle = typeof rule.value === 'string' ? rule.value.toLowerCase() : null;
       if (needle === null) return false;
@@ -625,6 +638,9 @@ const viewConfigSchema = z.object({
   conditionalColors: z.array(conditionalColorSchema).optional(),
   laneColumnId: z.string().min(1).optional(),
   dateColumnId: z.string().min(1).optional(),
+  // Map views: the geo/location columns drawn as layers, and the status/dropdown column that colours them.
+  geoColumnIds: z.array(z.string().min(1)).max(20).optional(),
+  colorColumnId: z.string().min(1).nullable().optional(),
 });
 
 function isDateValue(v: unknown): boolean {
@@ -683,6 +699,9 @@ function normalizeRuleValue(kind: FieldKind, rule: FilterRule, groupIds: string[
       }
       return ids;
     }
+    case 'within_bbox':
+      if (!parseBBox(v)) fail('[minLng, minLat, maxLng, maxLat] with min <= max');
+      return parseBBox(v);
     case 'eq':
     case 'neq':
     case 'gt':
@@ -772,6 +791,24 @@ export function validateViewConfig(config: unknown, columns: QueryColumn[], grou
       throw new BadRequestException('dateColumnId must be a date or timeline column of this board');
     }
     out.dateColumnId = raw.dateColumnId;
+  }
+
+  if (raw.geoColumnIds !== undefined) {
+    for (const id of raw.geoColumnIds) {
+      const type = columnById(id, columns)?.type;
+      if (type !== 'geo' && type !== 'location') {
+        throw new BadRequestException('geoColumnIds must be geography or location columns of this board');
+      }
+    }
+    out.geoColumnIds = [...new Set(raw.geoColumnIds)];
+  }
+
+  if (raw.colorColumnId !== undefined && raw.colorColumnId !== null) {
+    const color = columnById(raw.colorColumnId, columns);
+    if (!color || !columnTypes.find(color.type)?.capabilities.groupable) {
+      throw new BadRequestException('colorColumnId must be a status or dropdown column of this board');
+    }
+    out.colorColumnId = raw.colorColumnId;
   }
 
   return out;

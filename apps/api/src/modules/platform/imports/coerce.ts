@@ -1,3 +1,4 @@
+import { parseGeoText } from '../../columns/geo';
 /**
  * Text → Dayflow cell value conversion for imports, plus the detectors the
  * preview uses to suggest column types. Everything here is pure.
@@ -260,6 +261,13 @@ export function coerceCell(type: string, raw: string, ctx: CoerceContext): Coerc
     }
     case 'location':
       return { value: { address: s.slice(0, 500) } };
+    case 'geo':
+      // GeoJSON text, WKT (what the CSV/Excel export writes) or "lat, lng".
+      try {
+        return { value: parseGeoText(s) as Record<string, unknown> | null };
+      } catch (err) {
+        return { value: null, error: `"${s.slice(0, 60)}" is not a geometry: ${(err as Error).message}` };
+      }
     case 'rating': {
       const n = parseNumber(s);
       const max = ctx.ratingMax ?? 5;
@@ -288,6 +296,7 @@ export const IMPORTABLE_TYPES = [
   'link',
   'location',
   'rating',
+  'geo',
 ] as const;
 export type ImportableType = (typeof IMPORTABLE_TYPES)[number];
 
@@ -302,6 +311,7 @@ const HEADER_HINTS: Array<[RegExp, ImportableType]> = [
   [/^(link|url|website|web site)$/i, 'link'],
   [/^(tags|labels|components)$/i, 'tags'],
   [/^(location|address|city)$/i, 'location'],
+  [/^(geometry|geom|wkt|geojson|shape|footprint)$/i, 'geo'],
   [/^(description|notes?|details|comments?|summary text)$/i, 'long_text'],
 ];
 

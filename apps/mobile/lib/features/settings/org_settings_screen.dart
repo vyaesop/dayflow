@@ -35,6 +35,8 @@ String _featureLabel(AppLocalizations l10n, OrgFeature f) => switch (f) {
       OrgFeature.webhooks => l10n.orgFeatureWebhooks,
       OrgFeature.importExport => l10n.orgFeatureImportExport,
       OrgFeature.sso => l10n.orgFeatureSso,
+      OrgFeature.maps => l10n.orgFeatureMaps,
+      OrgFeature.forms => l10n.orgFeatureForms,
     };
 
 /// Admin screen for the organisation's branding, terminology, locale
@@ -80,6 +82,10 @@ class _OrgSettingsFormState extends ConsumerState<_OrgSettingsForm> {
   late final _loginMessage = TextEditingController(text: _base.branding.loginMessage ?? '');
   late final _timezone = TextEditingController(text: _base.locale.timezone);
   late final _currency = TextEditingController(text: _base.locale.currency);
+  late final _tileUrl = TextEditingController(text: _base.maps.tileUrl);
+  late final _tileAttribution = TextEditingController(text: _base.maps.tileAttribution);
+  late final _wmsUrl = TextEditingController(text: _base.maps.wmsUrl ?? '');
+  late final _wmsLayers = TextEditingController(text: _base.maps.wmsLayers ?? '');
   late String _language = _base.locale.defaultLanguage;
   late String _calendar = _base.locale.calendar;
   late String _weekStart = _base.locale.weekStart;
@@ -112,7 +118,10 @@ class _OrgSettingsFormState extends ConsumerState<_OrgSettingsForm> {
 
   @override
   void dispose() {
-    for (final c in [_displayName, _primary, _accent, _loginMessage, _timezone, _currency, ..._terms.values]) {
+    for (final c in [
+      _displayName, _primary, _accent, _loginMessage, _timezone, _currency, //
+      _tileUrl, _tileAttribution, _wmsUrl, _wmsLayers, ..._terms.values,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -164,6 +173,13 @@ class _OrgSettingsFormState extends ConsumerState<_OrgSettingsForm> {
         'currency': _currency.text.trim().toUpperCase(),
       },
       'features': _features,
+      // Null resets a key to the server default.
+      'maps': {
+        'tileUrl': _orNull(_tileUrl),
+        'tileAttribution': _orNull(_tileAttribution),
+        'wmsUrl': _orNull(_wmsUrl),
+        'wmsLayers': _orNull(_wmsLayers),
+      },
     };
   }
 
@@ -324,6 +340,12 @@ class _OrgSettingsFormState extends ConsumerState<_OrgSettingsForm> {
             dropdown('org-number-format', l10n.orgNumberFormat, _numberFormat, _numberFormats,
                 (c) => c == 'locale' ? l10n.orgFormatLocale : c, (v) => _numberFormat = v),
             field('org-currency', _currency, l10n.orgCurrency, hint: l10n.orgCurrencyHint),
+          ]),
+          section(l10n.orgMaps, hint: l10n.orgMapsHint, [
+            field('org-maps-tileUrl', _tileUrl, l10n.orgMapsTileUrl, hint: MapSettings.defaultTileUrl),
+            field('org-maps-attribution', _tileAttribution, l10n.orgMapsAttribution, hint: MapSettings.defaultAttribution),
+            field('org-maps-wmsUrl', _wmsUrl, l10n.orgMapsWmsUrl, hint: 'https://example.org/geoserver/wms'),
+            field('org-maps-wmsLayers', _wmsLayers, l10n.orgMapsWmsLayers, hint: l10n.orgMapsWmsLayersHint),
           ]),
           section(l10n.orgFeatures, hint: l10n.orgFeaturesHint, [
             for (final f in OrgFeature.values)

@@ -57,6 +57,10 @@ defaults filled in, plus the caller's own overrides. API tokens need
 | | `numberFormat` | `locale "1,234.56" "1.234,56" "1 234,56" 1234.56` | `locale` |
 | | `currency` | ISO 4217 (`ETB`) | `USD` |
 | features | each flag | boolean | `true` |
+| maps | `tileUrl` | `https://…` or `/path` template with `{z}` `{x}` `{y}` | OpenStreetMap standard tiles (evaluation only — self-host in production, see [maps.md](maps.md)) |
+| | `tileAttribution` | 1–300 chars, no `< >` | `© OpenStreetMap contributors` |
+| | `maxZoom` | 1–22 | `19` |
+| | `wmsUrl` / `wmsLayers` | optional WMS overlay URL / comma-separated layers | none |
 
 `calendar` drives Ethiopian-calendar display, pickers, date presets, report
 roll-ups and the `ET*` formula functions; dates are always stored Gregorian.
@@ -64,8 +68,8 @@ See [ethiopian-calendar.md](ethiopian-calendar.md).
 
 ## `PATCH /account/settings` (admin)
 
-The body is a partial document with any of `branding`, `terminology`, `locale`
-and `features`. Within each section:
+The body is a partial document with any of `branding`, `terminology`, `locale`,
+`features` and `maps`. Within each section:
 
 * any key you send replaces the stored value, and `null` resets that key to
   its default;
@@ -124,6 +128,8 @@ When a flag is off, the server refuses that module with
 | `public_api` | `/api-tokens/**`. Every request made with an API token (`dfp_`/`dfa_`) is refused. |
 | `webhooks` | `/webhooks/**` |
 | `import_export` | `/imports/**`, board exports (`export.xlsx`, `/exports/**`) |
+| `maps` | `/boards/:id/geojson`, creating `map` views ([maps.md](maps.md)) |
+| `forms` | `/views/:id/form/**`, creating `form` views, public `/f/<token>` pages and submissions ([forms.md](forms.md)) |
 | `sso` | `/admin/sso/**`. `POST /auth/sso/start` answers `{ sso:false }`, and SSO enforcement is lifted, so nobody is locked out. |
 
 On the server, add `@RequiresFeature('<flag>')` from
