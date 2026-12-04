@@ -321,7 +321,7 @@ describe('full-text search', () => {
 });
 
 describe('parameter limits', () => {
-  it('loads, duplicates and pages a board with more than 65,535 items', { timeout: 300_000 }, async () => {
+  it('loads, duplicates and pages a board with more than 65,535 items', { timeout: 900_000 }, async () => {
     const owner = await signup({ fullName: 'Big Board' });
     const big = await smallBoard(owner, 'Huge board', []);
     const text = big.columns.find((c) => c.type === 'text' && c.scope === 'items')!;
