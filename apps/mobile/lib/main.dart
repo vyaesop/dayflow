@@ -10,7 +10,6 @@ import 'core/offline/outbox.dart';
 import 'core/errors/error_reporting.dart';
 import 'core/realtime/realtime_client.dart';
 import 'core/settings/org_settings.dart';
-import 'core/api/api_client.dart';
 import 'core/theme/theme.dart';
 import 'features/workflows/workflow_models.dart';
 import 'l10n/l10n.dart';
