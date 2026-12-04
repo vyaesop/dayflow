@@ -10,8 +10,9 @@ import { presentView, type ViewPayload } from '../boards/boards.service';
 import { validateViewConfig, type ViewConfig } from '../boards/view-query';
 import { EventsService } from '../events/events.service';
 import type { DomainEventPayloads } from '../events/event-types';
+import { SettingsService } from '../settings/settings.service';
 
-export type ViewType = 'table' | 'list' | 'kanban' | 'calendar' | 'dashboard';
+export type ViewType = 'table' | 'list' | 'kanban' | 'calendar' | 'dashboard' | 'map' | 'form';
 
 /**
  * Saved views: named, per-board, shared by everyone on the board. Each view
@@ -24,6 +25,7 @@ export class ViewsService {
     @Inject(DRIZZLE) private readonly db: Database,
     private readonly ctx: BoardContextService,
     private readonly events: EventsService,
+    private readonly settings: SettingsService,
   ) {}
 
   async list(auth: AuthContext, boardId: string): Promise<ViewPayload[]> {
@@ -42,6 +44,9 @@ export class ViewsService {
     dto: { type: ViewType; name: string; config?: unknown; isDefault?: boolean },
   ): Promise<ViewPayload> {
     await this.ctx.writableBoard(auth, boardId);
+    // Map and form views belong to feature-flagged modules.
+    if (dto.type === 'map') await this.settings.assertEnabled(auth.accountId, 'maps');
+    if (dto.type === 'form') await this.settings.assertEnabled(auth.accountId, 'forms');
     const config = await this.validated(boardId, dto.config ?? {});
     const existing = await this.db
       .select({ position: boardViews.position })

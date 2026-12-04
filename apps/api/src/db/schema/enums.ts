@@ -19,7 +19,7 @@ export const teamRole = pgEnum('team_role', ['owner', 'member']);
 /** Open workspaces are visible to every account member; closed ones only to their members. */
 export const workspaceKind = pgEnum('workspace_kind', ['open', 'closed']);
 export const workspaceRole = pgEnum('workspace_role', ['owner', 'member']);
-export const viewType = pgEnum('view_type', ['table', 'list', 'kanban', 'calendar', 'dashboard']);
+export const viewType = pgEnum('view_type', ['table', 'list', 'kanban', 'calendar', 'dashboard', 'map', 'form']);
 export const columnType = pgEnum('column_type', [
   'status',
   'people',
@@ -56,6 +56,8 @@ export const columnType = pgEnum('column_type', [
   // Approval chains (modules/approvals) and money (docs/api/currency.md).
   'approval',
   'currency',
+  // Geography: a GeoJSON geometry + label (docs/api/maps.md).
+  'geo',
 ]);
 /** Which item level a column belongs to: the board's items or their subitems. */
 export const columnScope = pgEnum('column_scope', ['items', 'subitems']);

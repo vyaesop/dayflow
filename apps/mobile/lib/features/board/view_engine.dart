@@ -541,7 +541,8 @@ num? _numberOf(BoardItem item, BoardColumn column, ViewContext ctx) =>
 
 bool _isChecked(BoardItem item, BoardColumn column) => cellChecked(item, column);
 
-List<String> _fileIdsOf(BoardItem item, BoardColumn column) => cellFileIds(item, column);
+/// Whether an emptiness-only (files-kind) cell holds a value.
+bool _hasValue(BoardItem item, BoardColumn column) => ColumnTypes.of(column.type).hasValue(item, column);
 
 // ---------- Filtering ----------
 
@@ -640,8 +641,8 @@ bool matchesRule(BoardItem item, FilterRule rule, List<BoardColumn> columns, Vie
       return op == 'is_checked' ? checked : !checked;
 
     case FieldKind.files:
-      final files = _fileIdsOf(item, column!);
-      return op == 'is_empty' ? files.isEmpty : files.isNotEmpty;
+      final filled = _hasValue(item, column!);
+      return op == 'is_empty' ? !filled : filled;
   }
 }
 

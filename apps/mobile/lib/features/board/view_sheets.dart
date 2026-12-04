@@ -26,7 +26,22 @@ const viewTypes = <({String type, IconData icon})>[
   (type: 'kanban', icon: Icons.view_kanban_outlined),
   (type: 'calendar', icon: Icons.calendar_month_outlined),
   (type: 'dashboard', icon: Icons.insert_chart_outlined_rounded),
+  (type: 'map', icon: Icons.map_outlined),
+  (type: 'form', icon: Icons.dynamic_form_outlined),
 ];
+
+/// The organisation feature a view type needs, if any.
+OrgFeature? viewTypeFeature(String type) => switch (type) {
+      'map' => OrgFeature.maps,
+      'form' => OrgFeature.forms,
+      _ => null,
+    };
+
+/// Whether [type] is available under the organisation's feature flags.
+bool viewTypeEnabled(BuildContext context, String type) {
+  final feature = viewTypeFeature(type);
+  return feature == null || context.featureOn(feature);
+}
 
 IconData viewTypeIcon(String type) =>
     viewTypes.where((t) => t.type == type).firstOrNull?.icon ?? Icons.table_rows_outlined;
@@ -38,6 +53,8 @@ String viewTypeLabel(AppLocalizations l10n, String type) => switch (type) {
       'kanban' => l10n.boardViewTypeKanban,
       'calendar' => l10n.boardViewTypeCalendar,
       'dashboard' => l10n.boardViewTypeDashboard,
+      'map' => l10n.boardViewTypeMap,
+      'form' => l10n.boardViewTypeForm,
       _ => type,
     };
 
@@ -79,6 +96,8 @@ String routeForView(String boardId, BoardView view) => switch (view.type) {
       'kanban' => '/boards/$boardId/kanban?viewId=${view.id}',
       'calendar' => '/boards/$boardId/calendar?viewId=${view.id}',
       'dashboard' => '/boards/$boardId/dashboard?viewId=${view.id}',
+      'map' => '/boards/$boardId/map?viewId=${view.id}',
+      'form' => '/boards/$boardId/form?viewId=${view.id}',
       _ => '/boards/$boardId',
     };
 
@@ -144,7 +163,7 @@ class _ViewSwitcherSheet extends ConsumerWidget {
               child: Text(l10n.boardNoSavedViews, style: text.bodySmall),
             ),
           for (final view in board.views)
-            ListTile(
+            if (viewTypeEnabled(context, view.type)) ListTile(
               leading: Icon(
                 viewTypeIcon(view.type),
                 color: view.id == active?.id ? DfColors.primary : DfColors.textSecondary,
@@ -355,7 +374,7 @@ class _NewViewSheetState extends State<_NewViewSheet> {
           const SizedBox(height: DfSpacing.sm),
           Wrap(spacing: DfSpacing.xs, runSpacing: DfSpacing.xs, children: [
             for (final option in viewTypes)
-              ChoiceChip(
+              if (viewTypeEnabled(context, option.type)) ChoiceChip(
                 avatar: Icon(option.icon, size: 16, color: _type == option.type ? DfColors.primary : null),
                 label: Text(viewTypeLabel(l10n, option.type)),
                 selected: _type == option.type,

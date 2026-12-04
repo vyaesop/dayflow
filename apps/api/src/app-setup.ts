@@ -24,7 +24,7 @@ export function configureApp(app: INestApplication): OpenAPIObject | null {
   app.use(tenantScopeMiddleware);
   app.use(app.get(MetricsService).middleware());
   app.use(helmet());
-  app.setGlobalPrefix('v1', { exclude: ['healthz', 'readyz', 'metrics', 'invite/:token'] });
+  app.setGlobalPrefix('v1', { exclude: ['healthz', 'readyz', 'metrics', 'invite/:token', 'f/:token'] });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
 
   const corsOrigins = (process.env.CORS_ORIGINS ?? '')

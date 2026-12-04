@@ -22,8 +22,9 @@ checks up at the database level.
 
 Deliberate exceptions (unauthenticated by design, keyed by unguessable
 secrets): `GET /v1/files/:id/content` (122-bit random file id, so image
-widgets can load without a bearer token), `GET /invite/:token` and the job
-drain endpoint (`CRON_SECRET`).
+widgets can load without a bearer token), `GET /invite/:token`, public form
+pages `/f/:token` and `/v1/public/forms/:token` (256-bit rotatable token,
+[forms.md](../api/forms.md)) and the job drain endpoint (`CRON_SECRET`).
 
 ## The automated sweep (`test/integration/tenant-isolation.int.ts`)
 
@@ -73,7 +74,7 @@ production — see [DEPLOY.md](../../DEPLOY.md#database-roles-and-row-level-secu
   `board_imports`, `board_exports`, `item_links`, `audit_log`,
   `account_security_policies`, `account_settings`, `sso_connections`, `sso_domains`,
   `sso_login_states`, `scim_tokens`, `scim_external_ids`, `installed_packs`
-  (migration 0015), `idempotency_keys` (migration 0018) (+ `accounts`,
+  (migration 0015), `idempotency_keys` (migration 0018), `board_forms` (migration 0019) (+ `accounts`,
   `templates`).
 - Tables that got a denormalised `account_id` (backfilled, `NOT NULL`, set by
   a `BEFORE INSERT OR UPDATE OF <parent key>` trigger from the parent, so
@@ -93,7 +94,8 @@ production — see [DEPLOY.md](../../DEPLOY.md#database-roles-and-row-level-secu
   `users`, `user_profiles`, `otp_codes`, `otp_throttle`, `refresh_tokens`,
   `user_sessions`, `user_mfa`, `mfa_recovery_codes`, `password_history`,
   `sso_handoff_codes`, `notification_prefs`, `device_tokens` — plus the
-  `jobs` queue and ephemeral `board_presence`.
+  `jobs` queue, ephemeral `board_presence` and `rate_limit_buckets`
+  (opaque keys with hashed IPs for unauthenticated rate limits; no tenant data).
 - The migration role (table owner) has an explicit `owner_maintenance`
   allow-all policy so migrations and `DB_RLS=off` deployments keep working;
   the API in `enforce` mode connects as `dayflow_app` (no ownership, no
@@ -149,6 +151,7 @@ Call-site `withRlsBypass(reason, …)`:
 |---|---|---|
 | `api-token.lookup` | `ApiTokensService.authenticate` | the token names its account |
 | `scim.token-lookup` | `ScimAuthGuard` | the SCIM token names its account |
+| `forms.public-token` | `FormsService.loadPublic` (`/f/<token>`, `/v1/public/forms/:token/**`, `/v1/forms/:token/submissions`) | the share token names its form and account; the rest of the request runs under `runAsAccount(form.accountId)` |
 | `settings.public-branding` | `SettingsService.publicBranding` (`GET /v1/public/accounts/:slug/branding`) | slug → account lookup only; the settings read runs under `runAsAccount` |
 | `jobs.worker` | `JobsService.drain` (inline worker, `worker.ts`, cron drain endpoint) | the queue spans accounts; event subscribers are narrowed back with `runAsAccount(event.accountId)` |
 | `idempotency.purge-scan` | `IdempotencyService.purgeExpired` (hourly `idempotency.purge` job) | lists accounts with expired idempotency keys; the deletes run per account under `runAsAccount` |

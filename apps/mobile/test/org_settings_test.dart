@@ -109,6 +109,8 @@ void main() {
       await tester.scrollUntilVisible(find.byKey(const ValueKey('org-term-en-board-singular')), 300, scrollable: find.byType(Scrollable).first);
       await tester.enterText(find.byKey(const ValueKey('org-term-en-board-singular')), 'Project');
 
+      await tester.scrollUntilVisible(find.byKey(const ValueKey('org-maps-wmsUrl')), 300, scrollable: find.byType(Scrollable).first);
+      await tester.enterText(find.byKey(const ValueKey('org-maps-wmsUrl')), 'https://gis.example/wms');
       await tester.scrollUntilVisible(find.byKey(const ValueKey('org-feature-automations')), 300, scrollable: find.byType(Scrollable).first);
       await tester.tap(find.byKey(const ValueKey('org-feature-automations')));
       await tester.pump();
@@ -124,6 +126,8 @@ void main() {
       expect(patch['terminology']['es'], isNull);
       expect(patch['features']['automations'], isFalse);
       expect(patch['features']['agile'], isTrue);
+      expect(patch['features']['maps'], isTrue);
+      expect(patch['maps'], {'tileUrl': MapSettings.defaultTileUrl, 'tileAttribution': MapSettings.defaultAttribution, 'wmsUrl': 'https://gis.example/wms', 'wmsLayers': null});
       expect(patch['locale'], containsPair('timezone', 'Africa/Addis_Ababa'));
       expect(patch['locale'], containsPair('currency', 'ETB'));
       expect(find.text('Organisation settings saved'), findsOneWidget);

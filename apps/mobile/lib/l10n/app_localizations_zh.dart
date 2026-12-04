@@ -8391,4 +8391,305 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get boardTeamsAllAdded => '所有团队都已在此看板上';
+
+  @override
+  String get colTypeGeo => '地理';
+
+  @override
+  String get boardColumnTypeGeo => '地理';
+
+  @override
+  String geoSummaryPoint(String lat, String lng) {
+    return '点 $lat, $lng';
+  }
+
+  @override
+  String geoSummaryLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '线 · $count 个点',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String geoSummaryPolygon(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '多边形 · $count 个点',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String geoSummaryShapes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个图形',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get geoModePoint => '点';
+
+  @override
+  String get geoModeLine => '线';
+
+  @override
+  String get geoModePolygon => '多边形';
+
+  @override
+  String get geoHintPoint => '点击地图放置点';
+
+  @override
+  String get geoHintPointMove => '点击其他位置可移动该点';
+
+  @override
+  String geoHintLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个点',
+      one: '1 个点 · 至少再添加 1 个',
+      zero: '点击地图添加点（至少 2 个）',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String geoHintPolygon(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个顶点 · 保存时自动闭合',
+      two: '2 个顶点 · 至少再添加 1 个',
+      one: '1 个顶点 · 至少再添加 2 个',
+      zero: '点击地图添加顶点（至少 3 个）',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get geoUndo => '撤销上一个点';
+
+  @override
+  String get geoLabel => '标签';
+
+  @override
+  String get geoLabelHint => '可选，例如 A 场地';
+
+  @override
+  String get boardViewTypeMap => '地图';
+
+  @override
+  String get boardViewTypeForm => '表单';
+
+  @override
+  String get mapNoGeoColumns => '添加一个“地理”列（或带坐标的“位置”列），即可在地图上查看此看板。';
+
+  @override
+  String get mapAddGeoColumn => '添加地理列';
+
+  @override
+  String get mapColorBy => '着色依据';
+
+  @override
+  String mapColorByColumn(String column) {
+    return '颜色：$column';
+  }
+
+  @override
+  String mapFitToItems(String items) {
+    return '缩放至全部$items';
+  }
+
+  @override
+  String get mapWmsOverlay => 'WMS 叠加图层';
+
+  @override
+  String get mapDrawOnItem => '绘制位置';
+
+  @override
+  String get mapDrawPickColumn => '哪一列？';
+
+  @override
+  String mapDrawPickItem(String item) {
+    return '哪个$item？';
+  }
+
+  @override
+  String get mapDrawWithoutGeometry => '尚未在地图上';
+
+  @override
+  String get mapDrawWithGeometry => '已在地图上';
+
+  @override
+  String mapNothingPlaced(String items) {
+    return '此视图中还没有带位置的$items';
+  }
+
+  @override
+  String get formSaved => '表单已保存';
+
+  @override
+  String get formAccepting => '正在接收回复';
+
+  @override
+  String get formClosed => '已关闭';
+
+  @override
+  String formResponses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条回复',
+      zero: '暂无回复',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String formLastResponse(String date) {
+    return '最近回复：$date';
+  }
+
+  @override
+  String get formShare => '分享';
+
+  @override
+  String get formPreview => '预览';
+
+  @override
+  String get formSectionForm => '表单';
+
+  @override
+  String get formTitle => '标题';
+
+  @override
+  String get formDescription => '说明';
+
+  @override
+  String get formThankYou => '感谢语';
+
+  @override
+  String get formThankYouHint => '提交后显示';
+
+  @override
+  String get formTargetGroup => '将回复添加到';
+
+  @override
+  String formFirstGroup(String group) {
+    return '默认：第一个$group';
+  }
+
+  @override
+  String get formQuestions => '问题';
+
+  @override
+  String get formNoQuestions => '还没有问题。请添加需要填写的字段。';
+
+  @override
+  String get formAddQuestion => '添加问题';
+
+  @override
+  String get formNoMoreFields => '所有可用字段都已添加为问题';
+
+  @override
+  String get formQuestionLabel => '问题';
+
+  @override
+  String get formQuestionHelp => '帮助文字';
+
+  @override
+  String get formRequired => '必填';
+
+  @override
+  String get formSectionSettings => '设置';
+
+  @override
+  String get formAcceptResponses => '接收回复';
+
+  @override
+  String get formCloseDate => '截止日期';
+
+  @override
+  String get formNoCloseDate => '无截止日期';
+
+  @override
+  String get formRequireSignIn => '需要登录';
+
+  @override
+  String get formRequireSignInHint => '仅组织成员可以回复';
+
+  @override
+  String get formAllowFiles => '允许上传文件';
+
+  @override
+  String formAllowFilesHint(int mb) {
+    return '每个文件最大 $mb MB';
+  }
+
+  @override
+  String get formShareTitle => '分享表单';
+
+  @override
+  String get formShareHint => '任何拥有链接的人都可以在浏览器中填写，无需安装应用。';
+
+  @override
+  String get formLinkCopied => '表单链接已复制';
+
+  @override
+  String get formOpenInBrowser => '在浏览器中打开';
+
+  @override
+  String get formRotate => '重置链接';
+
+  @override
+  String get formRotateTitle => '重置表单链接？';
+
+  @override
+  String get formRotateBody => '当前链接和二维码将失效。请将新链接分享给填写者。';
+
+  @override
+  String get formPreviewChoose => '请选择…';
+
+  @override
+  String get formPreviewMap => '在地图上选择';
+
+  @override
+  String get formPreviewFiles => '添加附件';
+
+  @override
+  String get formSubmit => '提交';
+
+  @override
+  String get orgFeatureMaps => '地图';
+
+  @override
+  String get orgFeatureForms => '表单';
+
+  @override
+  String get orgMaps => '地图';
+
+  @override
+  String get orgMapsHint => '地图瓦片从此服务器加载。在生产环境中，请自行托管瓦片，确保请求不会离开您的组织。';
+
+  @override
+  String get orgMapsTileUrl => '瓦片 URL 模板';
+
+  @override
+  String get orgMapsAttribution => '版权署名';
+
+  @override
+  String get orgMapsWmsUrl => 'WMS 叠加图层 URL';
+
+  @override
+  String get orgMapsWmsLayers => 'WMS 图层';
+
+  @override
+  String get orgMapsWmsLayersHint => '以逗号分隔的图层名称';
 }

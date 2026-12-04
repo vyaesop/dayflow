@@ -69,6 +69,10 @@ export const AUDIT_ACTIONS = [
   'approval.rejected',
   'approval.withdrawn',
   'approval.reassigned',
+  // Public forms (docs/api/forms.md): target = the form (or the created item for submissions).
+  'form.updated',
+  'form.token_rotated',
+  'form.submitted',
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

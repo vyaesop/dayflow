@@ -106,6 +106,9 @@ function randomRule(rng: Rng, fx: Fixture, columns: QueryColumn[], id: number): 
       rule.value = n;
       return rule;
     }
+    case 'within_bbox':
+      rule.value = rng.pick([[-10, -10, 10, 10], [38, 8, 39.5, 10], [-180, -90, 180, 90]]);
+      return rule;
     default:
       return null;
   }

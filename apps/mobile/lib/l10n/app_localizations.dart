@@ -13919,6 +13919,480 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Every team is already on this board'**
   String get boardTeamsAllAdded;
+
+  /// No description provided for @colTypeGeo.
+  ///
+  /// In en, this message translates to:
+  /// **'Geography'**
+  String get colTypeGeo;
+
+  /// No description provided for @boardColumnTypeGeo.
+  ///
+  /// In en, this message translates to:
+  /// **'geography'**
+  String get boardColumnTypeGeo;
+
+  /// Chip text of a point geometry: latitude and longitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Point {lat}, {lng}'**
+  String geoSummaryPoint(String lat, String lng);
+
+  /// No description provided for @geoSummaryLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Line · 1 point} other{Line · {count} points}}'**
+  String geoSummaryLine(int count);
+
+  /// No description provided for @geoSummaryPolygon.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Polygon · 1 point} other{Polygon · {count} points}}'**
+  String geoSummaryPolygon(int count);
+
+  /// No description provided for @geoSummaryShapes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 shape} other{{count} shapes}}'**
+  String geoSummaryShapes(int count);
+
+  /// No description provided for @geoModePoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Point'**
+  String get geoModePoint;
+
+  /// No description provided for @geoModeLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Line'**
+  String get geoModeLine;
+
+  /// No description provided for @geoModePolygon.
+  ///
+  /// In en, this message translates to:
+  /// **'Polygon'**
+  String get geoModePolygon;
+
+  /// No description provided for @geoHintPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the map to place the point'**
+  String get geoHintPoint;
+
+  /// No description provided for @geoHintPointMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap elsewhere to move the point'**
+  String get geoHintPointMove;
+
+  /// No description provided for @geoHintLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Tap the map to add points (at least 2)} =1{1 point · add at least one more} other{{count} points}}'**
+  String geoHintLine(int count);
+
+  /// No description provided for @geoHintPolygon.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Tap the map to add corners (at least 3)} =1{1 corner · add at least 2 more} =2{2 corners · add at least one more} other{{count} corners · the shape closes when you save}}'**
+  String geoHintPolygon(int count);
+
+  /// No description provided for @geoUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo last point'**
+  String get geoUndo;
+
+  /// No description provided for @geoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Label'**
+  String get geoLabel;
+
+  /// No description provided for @geoLabelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional, e.g. Site A'**
+  String get geoLabelHint;
+
+  /// No description provided for @boardViewTypeMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get boardViewTypeMap;
+
+  /// No description provided for @boardViewTypeForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Form'**
+  String get boardViewTypeForm;
+
+  /// No description provided for @mapNoGeoColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a Geography column (or a Location with coordinates) to show this board on a map.'**
+  String get mapNoGeoColumns;
+
+  /// No description provided for @mapAddGeoColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Geography column'**
+  String get mapAddGeoColumn;
+
+  /// No description provided for @mapColorBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Color by'**
+  String get mapColorBy;
+
+  /// Chip naming the column whose label colours the map shapes.
+  ///
+  /// In en, this message translates to:
+  /// **'Color: {column}'**
+  String mapColorByColumn(String column);
+
+  /// {items} is the organisation's plural noun for items.
+  ///
+  /// In en, this message translates to:
+  /// **'Fit to {items}'**
+  String mapFitToItems(String items);
+
+  /// No description provided for @mapWmsOverlay.
+  ///
+  /// In en, this message translates to:
+  /// **'WMS overlay'**
+  String get mapWmsOverlay;
+
+  /// No description provided for @mapDrawOnItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw a location'**
+  String get mapDrawOnItem;
+
+  /// No description provided for @mapDrawPickColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Which column?'**
+  String get mapDrawPickColumn;
+
+  /// {item} is the organisation's singular noun for an item.
+  ///
+  /// In en, this message translates to:
+  /// **'Which {item}?'**
+  String mapDrawPickItem(String item);
+
+  /// No description provided for @mapDrawWithoutGeometry.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on the map yet'**
+  String get mapDrawWithoutGeometry;
+
+  /// No description provided for @mapDrawWithGeometry.
+  ///
+  /// In en, this message translates to:
+  /// **'Already on the map'**
+  String get mapDrawWithGeometry;
+
+  /// {items} is the organisation's plural noun for items.
+  ///
+  /// In en, this message translates to:
+  /// **'No {items} with a location in this view yet'**
+  String mapNothingPlaced(String items);
+
+  /// No description provided for @formSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Form saved'**
+  String get formSaved;
+
+  /// No description provided for @formAccepting.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepting responses'**
+  String get formAccepting;
+
+  /// No description provided for @formClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get formClosed;
+
+  /// No description provided for @formResponses.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No responses yet} =1{1 response} other{{count} responses}}'**
+  String formResponses(int count);
+
+  /// {date} is a formatted date.
+  ///
+  /// In en, this message translates to:
+  /// **'Last response {date}'**
+  String formLastResponse(String date);
+
+  /// No description provided for @formShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get formShare;
+
+  /// No description provided for @formPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get formPreview;
+
+  /// No description provided for @formSectionForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Form'**
+  String get formSectionForm;
+
+  /// No description provided for @formTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get formTitle;
+
+  /// No description provided for @formDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get formDescription;
+
+  /// No description provided for @formThankYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank-you message'**
+  String get formThankYou;
+
+  /// No description provided for @formThankYouHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown after someone submits'**
+  String get formThankYouHint;
+
+  /// No description provided for @formTargetGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Add responses to'**
+  String get formTargetGroup;
+
+  /// {group} is the organisation's singular noun for a group.
+  ///
+  /// In en, this message translates to:
+  /// **'Default: first {group}'**
+  String formFirstGroup(String group);
+
+  /// No description provided for @formQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions'**
+  String get formQuestions;
+
+  /// No description provided for @formNoQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'No questions yet. Add the fields people should fill in.'**
+  String get formNoQuestions;
+
+  /// No description provided for @formAddQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Add question'**
+  String get formAddQuestion;
+
+  /// No description provided for @formNoMoreFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Every available field is already a question'**
+  String get formNoMoreFields;
+
+  /// No description provided for @formQuestionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get formQuestionLabel;
+
+  /// No description provided for @formQuestionHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help text'**
+  String get formQuestionHelp;
+
+  /// No description provided for @formRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get formRequired;
+
+  /// No description provided for @formSectionSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get formSectionSettings;
+
+  /// No description provided for @formAcceptResponses.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept responses'**
+  String get formAcceptResponses;
+
+  /// No description provided for @formCloseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Close on'**
+  String get formCloseDate;
+
+  /// No description provided for @formNoCloseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No close date'**
+  String get formNoCloseDate;
+
+  /// No description provided for @formRequireSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Require sign-in'**
+  String get formRequireSignIn;
+
+  /// No description provided for @formRequireSignInHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only members of the organisation can respond'**
+  String get formRequireSignInHint;
+
+  /// No description provided for @formAllowFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow file uploads'**
+  String get formAllowFiles;
+
+  /// No description provided for @formAllowFilesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {mb} MB per file'**
+  String formAllowFilesHint(int mb);
+
+  /// No description provided for @formShareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share the form'**
+  String get formShareTitle;
+
+  /// No description provided for @formShareHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone with the link can respond in a browser, no app needed.'**
+  String get formShareHint;
+
+  /// No description provided for @formLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Form link copied'**
+  String get formLinkCopied;
+
+  /// No description provided for @formOpenInBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in browser'**
+  String get formOpenInBrowser;
+
+  /// No description provided for @formRotate.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset link'**
+  String get formRotate;
+
+  /// No description provided for @formRotateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset the form link?'**
+  String get formRotateTitle;
+
+  /// No description provided for @formRotateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The current link and QR code stop working. Share the new link with your respondents.'**
+  String get formRotateBody;
+
+  /// No description provided for @formPreviewChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose…'**
+  String get formPreviewChoose;
+
+  /// No description provided for @formPreviewMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick on a map'**
+  String get formPreviewMap;
+
+  /// No description provided for @formPreviewFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach files'**
+  String get formPreviewFiles;
+
+  /// No description provided for @formSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get formSubmit;
+
+  /// No description provided for @orgFeatureMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Maps'**
+  String get orgFeatureMaps;
+
+  /// No description provided for @orgFeatureForms.
+  ///
+  /// In en, this message translates to:
+  /// **'Forms'**
+  String get orgFeatureForms;
+
+  /// No description provided for @orgMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Maps'**
+  String get orgMaps;
+
+  /// No description provided for @orgMapsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Map tiles are loaded from this server. For production, self-host the tiles so no requests leave your organisation.'**
+  String get orgMapsHint;
+
+  /// No description provided for @orgMapsTileUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Tile URL template'**
+  String get orgMapsTileUrl;
+
+  /// No description provided for @orgMapsAttribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Attribution'**
+  String get orgMapsAttribution;
+
+  /// No description provided for @orgMapsWmsUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'WMS overlay URL'**
+  String get orgMapsWmsUrl;
+
+  /// No description provided for @orgMapsWmsLayers.
+  ///
+  /// In en, this message translates to:
+  /// **'WMS layers'**
+  String get orgMapsWmsLayers;
+
+  /// No description provided for @orgMapsWmsLayersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Comma-separated layer names'**
+  String get orgMapsWmsLayersHint;
 }
 
 class _AppLocalizationsDelegate

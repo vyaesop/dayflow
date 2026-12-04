@@ -91,6 +91,7 @@ describe('column type registry: SQL ≡ in-memory per type and operator', () => 
           const days = scalars.filter((v): v is string => typeof v === 'string').sort();
           return days.length ? [[days[0], rng.pick(days)]] : [['2026-01-01', '2026-12-31']];
         }
+        if (op === 'within_bbox') return [[-10, -10, 10, 10], [38, 8, 39.5, 10], [-180, -90, 180, 90]];
         if (kind === 'date') return [rng.pick(DATE_PRESETS), ...(scalars.length ? [rng.pick(scalars)] : [])];
         if (kind === 'number') return scalars.length ? [rng.pick(scalars), 0] : [0];
         if (op === 'is_any_of' || op === 'is_none_of') {

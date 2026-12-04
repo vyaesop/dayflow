@@ -265,8 +265,11 @@ describe('approval columns', () => {
       const { rows } = await db().query('select value from column_values where item_id = $1 and column_id = $2', [auto, notes]);
       return rows[0]?.value?.text === 'Approved — release funds';
     });
-    const runs = expectStatus(await alice.call('GET', `/v1/automations/${approvedRule.id}/runs`), 200).body;
-    expect(runs.some((r: any) => r.status === 'succeeded')).toBe(true);
+    // The run is marked succeeded after its writes commit, so it can trail the cell by a moment.
+    await eventually(async () => {
+      const runs = expectStatus(await alice.call('GET', `/v1/automations/${approvedRule.id}/runs`), 200).body;
+      return runs.some((r: any) => r.status === 'succeeded');
+    });
     expect(submitRule.id).toBeTruthy();
   });
 });

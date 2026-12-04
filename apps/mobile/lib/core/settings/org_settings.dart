@@ -19,7 +19,9 @@ enum OrgFeature {
   publicApi('public_api'),
   webhooks('webhooks'),
   importExport('import_export'),
-  sso('sso');
+  sso('sso'),
+  maps('maps'),
+  forms('forms');
 
   const OrgFeature(this.key);
   final String key;
@@ -157,6 +159,56 @@ Map<String, dynamic> terminologyToJson(TermOverrides terms) => {
         },
     };
 
+/// Map tiles of the organisation (`maps` in `GET /v1/account/settings`).
+/// Production deployments should point [tileUrl] at a self-hosted tile
+/// server so no request leaves the organisation.
+class MapSettings {
+  const MapSettings({
+    this.tileUrl = defaultTileUrl,
+    this.tileAttribution = defaultAttribution,
+    this.maxZoom = 19,
+    this.wmsUrl,
+    this.wmsLayers,
+  });
+
+  static const defaultTileUrl = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  static const defaultAttribution = '© OpenStreetMap contributors';
+
+  /// XYZ template with `{z}`, `{x}`, `{y}`.
+  final String tileUrl;
+  final String tileAttribution;
+  final int maxZoom;
+
+  /// Optional WMS overlay (base URL and comma-separated layer names).
+  final String? wmsUrl;
+  final String? wmsLayers;
+
+  bool get hasWms => (wmsUrl ?? '').trim().isNotEmpty && (wmsLayers ?? '').trim().isNotEmpty;
+
+  List<String> get wmsLayerList => [
+        for (final l in (wmsLayers ?? '').split(',')) if (l.trim().isNotEmpty) l.trim(),
+      ];
+
+  factory MapSettings.fromJson(Object? json) {
+    if (json is! Map) return const MapSettings();
+    final tileUrl = json['tileUrl'];
+    final attribution = json['tileAttribution'];
+    final maxZoom = json['maxZoom'];
+    return MapSettings(
+      tileUrl: tileUrl is String && tileUrl.trim().isNotEmpty ? tileUrl : defaultTileUrl,
+      tileAttribution: attribution is String ? attribution : defaultAttribution,
+      maxZoom: maxZoom is num ? maxZoom.toInt().clamp(1, 22) : 19,
+      wmsUrl: json['wmsUrl'] as String?,
+      // A comma-separated string; a list is tolerated too.
+      wmsLayers: switch (json['wmsLayers']) {
+        final String s => s,
+        final List<dynamic> l => l.join(','),
+        _ => null,
+      },
+    );
+  }
+}
+
 /// `GET /v1/account/settings`, resolved for the signed-in user.
 class OrgSettings {
   const OrgSettings({
@@ -169,6 +221,7 @@ class OrgSettings {
     this.userTimezone,
     this.userCalendar,
     this.canEdit = false,
+    this.maps = const MapSettings(),
   });
 
   final String accountId;
@@ -180,6 +233,7 @@ class OrgSettings {
   final String? userTimezone;
   final String? userCalendar;
   final bool canEdit;
+  final MapSettings maps;
 
   /// Defaults everywhere — what the app uses before (or without) settings.
   static const defaults = OrgSettings();
@@ -199,6 +253,7 @@ class OrgSettings {
       userTimezone: user?['timezone'] as String?,
       userCalendar: user?['calendarDisplay'] as String?,
       canEdit: json['canEdit'] == true,
+      maps: MapSettings.fromJson(json['maps']),
     );
   }
 }

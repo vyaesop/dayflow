@@ -7,7 +7,7 @@ import { JwtAuthGuard } from '../../common/jwt-auth.guard';
 import type { AuthContext } from '../../common/auth-context';
 import { ViewsService, type ViewType } from './views.service';
 
-const VIEW_TYPES = ['table', 'list', 'kanban', 'calendar', 'dashboard'] as const;
+const VIEW_TYPES = ['table', 'list', 'kanban', 'calendar', 'dashboard', 'map', 'form'] as const;
 
 export class CreateViewDto {
   @ApiProperty({ enum: VIEW_TYPES })

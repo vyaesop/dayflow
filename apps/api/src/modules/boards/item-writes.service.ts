@@ -21,7 +21,7 @@ import { BoardContextService, type ItemRow } from '../access/board-context.servi
 import { AgileHooksService } from '../agile/agile-hooks.service';
 import type { TransitionMode } from '../agile/workflow.service';
 import { EventsService } from '../events/events.service';
-import type { EventInput } from '../events/event-types';
+import type { EventInput, FormVia } from '../events/event-types';
 import { NotifierService } from '../notifications/notifier.service';
 import { planColumnMapping, remapCellValue } from './board-transfer';
 import { assignedTeamIds, assignedUserIds, defaultSettingsFor, normalizeColumnValue, type ColumnSettings } from './column-values';
@@ -83,6 +83,38 @@ export class ItemWritesService {
     dto: { groupId: string; name: string; afterItemId?: string | null; values?: Record<string, unknown> },
   ): Promise<ItemPayload> {
     await this.ctx.writableBoard(auth, boardId, { action: 'create_item' });
+    return this.insertItem(auth, boardId, dto);
+  }
+
+  /**
+   * Creates an item for a system writer that already did its own checks
+   * (public form submissions): no board-access check, no human actor. The
+   * actor's `via` (e.g. `{formId}`) is stamped on the activity rows and the
+   * events, so automations and webhooks fire as for any created item. Cell
+   * writes use the automation transition mode (no assignee/owner conditions).
+   */
+  async createItemAsSystem(
+    actor: { accountId: string; via: FormVia; clientId?: string; userId?: string | null },
+    boardId: string,
+    dto: { groupId: string; name: string; values?: Record<string, unknown> },
+  ): Promise<ItemPayload> {
+    const auth = {
+      userId: (actor.userId ?? null) as unknown as string,
+      accountId: actor.accountId,
+      role: 'member',
+      actorType: 'system',
+      clientId: actor.clientId,
+      via: actor.via,
+    } as AuthContext & { via: FormVia };
+    return this.insertItem(auth, boardId, dto, 'automation');
+  }
+
+  private async insertItem(
+    auth: AuthContext,
+    boardId: string,
+    dto: { groupId: string; name: string; afterItemId?: string | null; values?: Record<string, unknown> },
+    mode?: TransitionMode,
+  ): Promise<ItemPayload> {
     const [group] = await this.db
       .select({ id: groups.id })
       .from(groups)
@@ -118,7 +150,7 @@ export class ItemWritesService {
       });
       // Initial values go through the normal cell write (validation,
       // workflow entry, item-type required columns), then the agile defaults.
-      for (const { column, raw } of initialCells) await this.writeCell(tx, auth, row, column, raw);
+      for (const { column, raw } of initialCells) await this.writeCell(tx, auth, row, column, raw, undefined, mode);
       const filled = (await this.agile.onItemCreated(tx, auth, row)) || initialCells.length > 0;
       const created = filled ? await this.loadItemPayload(row.id, tx) : presentItem(row, {}, 0);
       await this.record(tx, auth, { type: 'item.created', boardId, itemId: row.id, payload: { groupId: dto.groupId, item: created } });

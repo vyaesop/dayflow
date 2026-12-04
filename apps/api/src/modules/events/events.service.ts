@@ -88,7 +88,11 @@ export class EventsService {
    */
   async record<T extends DomainEventType>(tx: Executor, actor: EventActor, input: EventInput<T>): Promise<DomainEvent<T>> {
     const boardId = input.boardId ?? null;
-    const via = actor.via ? { automationId: actor.via.automationId, depth: actor.via.depth } : undefined;
+    const via = !actor.via
+      ? undefined
+      : 'formId' in actor.via
+        ? { formId: actor.via.formId }
+        : { automationId: actor.via.automationId, depth: actor.via.depth };
     const payload = via ? { ...(input.payload as object), via } : (input.payload ?? {});
     if (via && boardId) {
       // Activity rows written earlier in this transaction get the same

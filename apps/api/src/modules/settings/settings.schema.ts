@@ -19,6 +19,9 @@ export const FEATURES = [
   'webhooks',
   'import_export',
   'sso',
+  // Map view + geography column (docs/api/maps.md) and public forms (docs/api/forms.md).
+  'maps',
+  'forms',
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 
@@ -78,6 +81,30 @@ export const DEFAULT_LOCALE: LocaleDefaults = {
   dateFormat: 'locale',
   numberFormat: 'locale',
   currency: 'USD',
+};
+
+/**
+ * Map tiles and overlays (docs/api/maps.md). The default is OpenStreetMap's
+ * public tile server, which is fine for evaluation only: production should
+ * self-host tiles (data sovereignty, and OSM's tile usage policy).
+ */
+export interface MapSettings {
+  /** XYZ template with `{z}`, `{x}`, `{y}` (and optionally `{s}`, `{r}`). */
+  tileUrl: string;
+  tileAttribution: string;
+  maxZoom: number;
+  /** Optional WMS endpoint drawn over the tiles (e.g. the commission's GIS server). */
+  wmsUrl: string | null;
+  /** Comma-separated WMS layer names. */
+  wmsLayers: string | null;
+}
+
+export const DEFAULT_MAPS: MapSettings = {
+  tileUrl: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  tileAttribution: '© OpenStreetMap contributors',
+  maxZoom: 19,
+  wmsUrl: null,
+  wmsLayers: null,
 };
 
 export const DEFAULT_FEATURES: Features = Object.fromEntries(FEATURES.map((f) => [f, true])) as Features;
@@ -219,8 +246,37 @@ const featuresPatch = z
   .partial()
   .strict();
 
+/** http(s) URL or a same-origin path (self-hosted tiles behind the API's host). */
+const serverUrl = z
+  .string()
+  .trim()
+  .max(500)
+  .refine((v) => /^(https?:\/\/[^\s<>"]+|\/[^\s<>"]*)$/.test(v), 'must be an http(s) URL or a path starting with /');
+
+const mapsPatch = z
+  .object({
+    tileUrl: serverUrl.refine((v) => ['{z}', '{x}', '{y}'].every((p) => v.includes(p)), 'must contain {z}, {x} and {y}').nullable(),
+    tileAttribution: z
+      .string()
+      .trim()
+      .min(1)
+      .max(300)
+      .refine((s) => !/[<>\p{Cc}]/u.test(s), 'must not contain angle brackets or control characters')
+      .nullable(),
+    maxZoom: z.number().int().min(1).max(22).nullable(),
+    wmsUrl: serverUrl.nullable(),
+    wmsLayers: z
+      .string()
+      .trim()
+      .max(300)
+      .regex(/^[\w:.\-, ]*$/, 'must be comma-separated layer names')
+      .nullable(),
+  })
+  .partial()
+  .strict();
+
 export const settingsPatchSchema = z
-  .object({ branding: brandingPatch, terminology: terminologyPatch, locale: localePatch, features: featuresPatch })
+  .object({ branding: brandingPatch, terminology: terminologyPatch, locale: localePatch, features: featuresPatch, maps: mapsPatch })
   .partial()
   .strict();
 
@@ -269,9 +325,10 @@ export interface StoredSettings {
   terminology: Terminology;
   locale: Partial<LocaleDefaults>;
   features: Partial<Features>;
+  maps: Partial<MapSettings>;
 }
 
-export const EMPTY_SETTINGS: StoredSettings = { branding: {}, terminology: {}, locale: {}, features: {} };
+export const EMPTY_SETTINGS: StoredSettings = { branding: {}, terminology: {}, locale: {}, features: {}, maps: {} };
 
 /**
  * Applies a validated patch to the stored documents. Branding/locale keys
@@ -287,6 +344,7 @@ export function mergeSettings(stored: StoredSettings, patch: SettingsPatch): Sto
   // `null` resets a key to its default, as for branding.
   const locale = withoutNulls({ ...stored.locale, ...(patch.locale ?? {}) }) as StoredSettings['locale'];
   const features = withoutNulls({ ...stored.features, ...(patch.features ?? {}) }) as StoredSettings['features'];
+  const maps = withoutNulls({ ...(stored.maps ?? {}), ...(patch.maps ?? {}) }) as StoredSettings['maps'];
   const terminology: Terminology = JSON.parse(JSON.stringify(stored.terminology ?? {}));
   for (const [loc, nouns] of Object.entries(patch.terminology ?? {})) {
     const l = loc as keyof Terminology;
@@ -306,7 +364,7 @@ export function mergeSettings(stored: StoredSettings, patch: SettingsPatch): Sto
     if (Object.keys(current).length) terminology[l] = current;
     else delete terminology[l];
   }
-  return { branding, terminology, locale, features };
+  return { branding, terminology, locale, features, maps };
 }
 
 // --------------------------------------------------------------- resolution
@@ -323,6 +381,7 @@ export interface ResolvedSettings {
   terminology: Terminology;
   locale: LocaleDefaults;
   features: Features;
+  maps: MapSettings;
   user: UserPrefs;
   /** What applies to this user: their overrides on top of the organisation's defaults. */
   effective: LocaleDefaults & { language: string };
@@ -349,6 +408,7 @@ export function resolveSettings(input: {
     terminology: stored.terminology ?? {},
     locale,
     features,
+    maps: { ...DEFAULT_MAPS, ...(stored.maps ?? {}) },
     user,
     effective: {
       ...locale,
@@ -362,7 +422,9 @@ export function resolveSettings(input: {
 }
 
 /** Coerces whatever is in the JSON columns into the stored shape (drops keys a newer/older build wrote). */
-export function storedFromRow(row: { branding: unknown; terminology: unknown; locale: unknown; features: unknown } | undefined): StoredSettings {
+export function storedFromRow(
+  row: { branding: unknown; terminology: unknown; locale: unknown; features: unknown; maps?: unknown } | undefined,
+): StoredSettings {
   if (!row) return EMPTY_SETTINGS;
   const obj = (v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
   const features = Object.fromEntries(Object.entries(obj(row.features)).filter(([k, v]) => (FEATURES as readonly string[]).includes(k) && typeof v === 'boolean'));
@@ -371,6 +433,7 @@ export function storedFromRow(row: { branding: unknown; terminology: unknown; lo
     terminology: obj(row.terminology) as Terminology,
     locale: obj(row.locale) as Partial<LocaleDefaults>,
     features: features as Partial<Features>,
+    maps: Object.fromEntries(Object.entries(obj(row.maps)).filter(([k]) => k in DEFAULT_MAPS)) as Partial<MapSettings>,
   };
 }
 

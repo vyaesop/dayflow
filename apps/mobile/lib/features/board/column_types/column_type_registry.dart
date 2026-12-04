@@ -11,6 +11,7 @@ import 'column_type_definition.dart';
 import 'agile_types.dart';
 import 'approval_type.dart';
 import 'date_types.dart';
+import 'geo_type.dart';
 import 'money_types.dart';
 import 'number_types.dart';
 import 'people_types.dart';
@@ -40,6 +41,7 @@ abstract final class ColumnTypes {
     EmailColumnType(),
     PhoneColumnType(),
     LocationColumnType(),
+    GeoColumnType(),
     FilesColumnType(),
     RatingColumnType(),
     VoteColumnType(),

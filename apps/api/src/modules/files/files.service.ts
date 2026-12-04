@@ -154,6 +154,33 @@ export class FilesService {
     });
   }
 
+  /**
+   * Stores a file for a system writer that already authorised the target
+   * (public form submissions attach uploads to the item they just created).
+   * `actor.userId` is recorded as the uploader (the form's owner); its `via`
+   * attributes the `file.added` / `cell.changed` events.
+   */
+  async uploadAsSystem(
+    actor: AuthContext,
+    file: { originalname: string; mimetype: string; size: number; buffer: Buffer },
+    target: { boardId: string; itemId: string; columnId: string },
+  ): Promise<FilePayload> {
+    if (!file?.buffer?.length) throw new BadRequestException('No file received');
+    if (file.size > MAX_UPLOAD_BYTES) throw new BadRequestException('Files are limited to 15MB');
+    const id = randomUUID();
+    const storageKey = this.finalKey(actor.accountId, id, file.originalname);
+    const mimeType = file.mimetype || 'application/octet-stream';
+    await this.storage.put(storageKey, file.buffer, { contentType: mimeType });
+    return this.insertRow(actor, { ...target, updateId: null }, {
+      id,
+      storageKey,
+      fileName: file.originalname || 'file',
+      mimeType,
+      sizeBytes: file.size,
+      checksumSha256: sha256Hex(file.buffer),
+    });
+  }
+
   /** True when clients may PUT straight to the bucket (S3 driver + S3_DIRECT_UPLOADS=true). */
   get directUploadsEnabled(): boolean {
     return this.directUploads;
