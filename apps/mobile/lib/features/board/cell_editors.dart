@@ -2,7 +2,9 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/api/api_errors.dart';
 import '../../core/api/api_exception.dart';
+import '../../core/settings/org_settings.dart' show OrgFeature;
 import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
 import '../../ui/widgets/df_avatar.dart';
@@ -18,6 +20,7 @@ import 'column_types/column_type_registry.dart';
 import 'column_types/money_types.dart' show canonicalMoney, currencySettingsOf, formatMoney;
 import '../../l10n/terminology.dart';
 import 'view_engine.dart' show formatNumberCell, l10nOrEnglish;
+import '../workflows/workflow_models.dart';
 
 export 'column_types/column_type_definition.dart' show CellChipRequest, CellEditRequest;
 
@@ -90,6 +93,7 @@ Future<CellEditResult> editCell({
   required List<BoardMember> members,
   String? meUserId,
   ItemRepository? files,
+  List<BoardColumn> boardColumns = const [],
 }) async {
   final current = item.values[column.id] as Map<String, dynamic>?;
   final l10n = context.l10n;
@@ -107,6 +111,7 @@ Future<CellEditResult> editCell({
     members: members,
     meUserId: meUserId,
     files: files,
+    boardColumns: boardColumns,
   ));
 }
 
@@ -121,10 +126,21 @@ Future<CellEditResult> editUnsupportedCell(CellEditRequest r) async {
 
 Future<CellEditResult> editStatusCell(CellEditRequest r) async {
   final column = r.column;
+  // With a status workflow, offer only the labels the server allows next
+  // (placeholder ids such as `__pending__` have no server item yet).
+  final loader = itemTransitionsLoader;
+  final transitions = loader != null && !r.item.id.startsWith('__') && r.context.featureOn(OrgFeature.agile)
+      ? loader(r.item.id, column.id).then<ItemTransitions?>((t) => t, onError: (Object _) => null)
+      : null;
   final picked = await _showSheet<_Choice<String?>>(
     r.context,
     title: column.title,
-    builder: (context) => _StatusPicker(column: column, current: r.current?['labelId'] as String?),
+    builder: (context) => _StatusPicker(
+      column: column,
+      current: r.current?['labelId'] as String?,
+      transitions: transitions,
+      boardColumns: r.boardColumns,
+    ),
   );
   if (picked == null) return _dismissed;
   return _set(picked.value == null ? null : {'labelId': picked.value});
@@ -490,18 +506,86 @@ class _SheetActions extends StatelessWidget {
 }
 
 class _StatusPicker extends StatelessWidget {
-  const _StatusPicker({required this.column, required this.current});
+  const _StatusPicker({required this.column, required this.current, this.transitions, this.boardColumns = const []});
 
   final BoardColumn column;
   final String? current;
 
+  /// The allowed next labels; null = no workflow lookup (every label).
+  final Future<ItemTransitions?>? transitions;
+  final List<BoardColumn> boardColumns;
+
   @override
   Widget build(BuildContext context) {
+    final pending = transitions;
+    if (pending == null) return _list(context, null);
+    return FutureBuilder<ItemTransitions?>(
+      future: pending,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Padding(
+            padding: EdgeInsets.all(DfSpacing.xl),
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
+        final t = snapshot.data;
+        return _list(context, t != null && t.hasWorkflow ? t : null);
+      },
+    );
+  }
+
+  Widget _list(BuildContext context, ItemTransitions? workflow) {
+    final l10n = context.l10n;
+    final names = ApiErrorNames(columns: [...boardColumns, column]);
+    String columnList(Object? ids) {
+      final titles = [for (final id in (ids is List ? ids : const [])) names.column('$id') ?? l10n.errUnknownColumn];
+      return titles.isEmpty ? l10n.errUnknownColumn : titles.join(', ');
+    }
+
+    final labels = workflow == null
+        ? column.statusLabels
+        : column.statusLabels
+            .where((l) => l.id == current || workflow.allowedLabelIds.contains(l.id) || workflow.blocked.containsKey(l.id))
+            .toList();
     return ListView(
       shrinkWrap: true,
       padding: const EdgeInsets.symmetric(horizontal: DfSpacing.md),
       children: [
-        for (final label in column.statusLabels)
+        if (workflow != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: DfSpacing.xs),
+            child: Row(children: [
+              const Icon(Icons.account_tree_outlined, size: 16, color: DfColors.textSecondary),
+              const SizedBox(width: DfSpacing.xxs),
+              Expanded(child: Text(l10n.workflowPickerHint, style: Theme.of(context).textTheme.labelSmall)),
+            ]),
+          ),
+        if (workflow != null && labels.every((l) => l.id == current))
+          Padding(
+            padding: const EdgeInsets.only(bottom: DfSpacing.xs),
+            child: Text(l10n.workflowPickerNoMoves, style: Theme.of(context).textTheme.bodySmall),
+          ),
+        for (final label in labels)
+          if (workflow != null && label.id != current && !workflow.allowedLabelIds.contains(label.id))
+            Padding(
+              key: ValueKey('status-blocked-${label.id}'),
+              padding: const EdgeInsets.only(bottom: DfSpacing.xs),
+              child: Opacity(
+                opacity: 0.5,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  DfStatusPill(label: label.label, colorToken: label.color, height: 40),
+                  const SizedBox(height: 2),
+                  Text(
+                    [
+                      for (final f in workflow.blocked[label.id] ?? const <Map<String, dynamic>>[])
+                        workflowFailureText(l10n, f, columnList),
+                    ].join(' '),
+                    style: Theme.of(context).textTheme.labelSmall,
+                  ),
+                ]),
+              ),
+            )
+          else
           Padding(
             padding: const EdgeInsets.only(bottom: DfSpacing.xs),
             child: InkWell(
@@ -517,12 +601,14 @@ class _StatusPicker extends StatelessWidget {
               ]),
             ),
           ),
-        const Divider(height: DfSpacing.lg),
-        DfButton(
-          label: context.l10n.commonClear,
-          variant: DfButtonVariant.text,
-          onPressed: () => Navigator.pop(context, const _Choice<String?>(null)),
-        ),
+        if (workflow == null || workflow.canClear) ...[
+          const Divider(height: DfSpacing.lg),
+          DfButton(
+            label: context.l10n.commonClear,
+            variant: DfButtonVariant.text,
+            onPressed: () => Navigator.pop(context, const _Choice<String?>(null)),
+          ),
+        ],
       ],
     );
   }

@@ -4452,4 +4452,1386 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get budgetEmpty =>
       'Mark currency columns as Budget, Committed or Actual to see the roll-up.';
+
+  @override
+  String get errStaleVersion => 'Someone else changed this — reloaded';
+
+  @override
+  String get errFileLocked => 'This file is checked out by someone else';
+
+  @override
+  String get errFeatureDisabled =>
+      'This feature is turned off for your organization';
+
+  @override
+  String errApprovalLocked(String columns) {
+    return '$columns is locked while its approval is pending';
+  }
+
+  @override
+  String get errApprovalNotApprover => 'You are not an approver for this step';
+
+  @override
+  String get errApprovalSelfApproval => 'You can\'t approve your own request';
+
+  @override
+  String get errApprovalForbidden =>
+      'Only the requester or an owner can do that';
+
+  @override
+  String get errApprovalInvalidState =>
+      'This approval has already moved on — refresh to see where it is';
+
+  @override
+  String get errApprovalNotConfigured =>
+      'This approval column has no steps yet';
+
+  @override
+  String get errApprovalNoApprovers => 'Nobody can approve this step yet';
+
+  @override
+  String get errApprovalCommentRequired => 'Add a comment to continue';
+
+  @override
+  String errWorkflowTransition(String from, String to) {
+    return 'The workflow doesn\'t allow moving from $from to $to';
+  }
+
+  @override
+  String get errWorkflowConditionFailed =>
+      'This status change doesn\'t meet the workflow\'s conditions';
+
+  @override
+  String errRequiredColumns(String columns) {
+    return 'Fill in $columns first.';
+  }
+
+  @override
+  String get errAccountReadOnly => 'Your account role can only view';
+
+  @override
+  String get errBoardViewer => 'You can only view this board';
+
+  @override
+  String get errBoardViewOnly => 'Only owners can edit this board right now';
+
+  @override
+  String get errBoardStructureLocked =>
+      'Only owners can change columns, groups and views here';
+
+  @override
+  String get errBoardAssignedRowsOnly =>
+      'You can only edit rows assigned to you or your team';
+
+  @override
+  String get errBoardOwnerRequired => 'Only board owners can do that';
+
+  @override
+  String get errColumnEditRestricted =>
+      'You don\'t have permission to edit this column';
+
+  @override
+  String get errColumnViewRestricted =>
+      'You don\'t have permission to see this column';
+
+  @override
+  String get errWorkspaceClosed => 'This workspace is closed to non-members';
+
+  @override
+  String get errWorkspaceOwnerRequired => 'Only workspace owners can do that';
+
+  @override
+  String get errTeamManagerRequired => 'Only team owners can do that';
+
+  @override
+  String get errAdminRequired => 'Only admins can do that';
+
+  @override
+  String get errAutomationCreatorLostAccess =>
+      'The automation\'s owner can no longer edit this board';
+
+  @override
+  String get errRateLimited => 'Too many requests — try again in a moment';
+
+  @override
+  String get errWorkflowOnlyAssignees =>
+      'Only the assignees can make this change.';
+
+  @override
+  String get errWorkflowOnlyOwners => 'Only board owners can make this change.';
+
+  @override
+  String get errWorkflowBlocked => 'This is blocked by unfinished work.';
+
+  @override
+  String errWorkflowApprovalRequired(String columns) {
+    return '$columns must be approved first.';
+  }
+
+  @override
+  String get errUnknownColumn => 'a column';
+
+  @override
+  String get errNoStatus => 'no status';
+
+  @override
+  String presenceViewingNow(String names) {
+    return 'Viewing now: $names';
+  }
+
+  @override
+  String get workflowPickerHint =>
+      'Only the moves this workflow allows are shown';
+
+  @override
+  String get workflowPickerNoMoves =>
+      'The workflow allows no other status from here';
+
+  @override
+  String get autoMissingColumn => 'a deleted column';
+
+  @override
+  String get autoMissingLabel => 'a deleted label';
+
+  @override
+  String get autoMissingGroup => 'a deleted group';
+
+  @override
+  String get autoValueEmpty => 'empty';
+
+  @override
+  String get autoValueChecked => 'checked';
+
+  @override
+  String get autoValueSet => 'a value';
+
+  @override
+  String get autoAnd => 'and';
+
+  @override
+  String autoTrigItemCreated(String item) {
+    return 'When a new $item is created';
+  }
+
+  @override
+  String autoTrigColumnChanged(String column) {
+    return 'When $column changes';
+  }
+
+  @override
+  String autoTrigColumnCleared(String column) {
+    return 'When $column is cleared';
+  }
+
+  @override
+  String autoTrigColumnChangedTo(String column, String value) {
+    return 'When $column changes to $value';
+  }
+
+  @override
+  String autoTrigStatusFromTo(String column, String from, String to) {
+    return 'When $column changes from $from to $to';
+  }
+
+  @override
+  String autoTrigStatusFrom(String column, String from) {
+    return 'When $column changes from $from';
+  }
+
+  @override
+  String autoTrigMovedAnyGroup(String item, String group) {
+    return 'When the $item moves to another $group';
+  }
+
+  @override
+  String autoTrigMovedToGroup(String item, String group) {
+    return 'When the $item moves to $group';
+  }
+
+  @override
+  String autoTrigPersonAssigned(String column) {
+    return 'When someone is assigned in $column';
+  }
+
+  @override
+  String autoTrigUserAssigned(String user, String column) {
+    return 'When $user is assigned in $column';
+  }
+
+  @override
+  String autoTrigUpdatePosted(String update) {
+    return 'When a new $update is posted';
+  }
+
+  @override
+  String autoTrigDateArrives(String column) {
+    return 'When $column arrives';
+  }
+
+  @override
+  String autoTrigDaysBefore(int count, String column) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0 before $column';
+  }
+
+  @override
+  String autoTrigDaysAfter(int count, String column) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0 after $column';
+  }
+
+  @override
+  String autoAtTime(String sentence, String time) {
+    return '$sentence at $time';
+  }
+
+  @override
+  String autoTrigEveryDay(String time) {
+    return 'Every day at $time';
+  }
+
+  @override
+  String autoTrigEveryWeek(String days, String time) {
+    return 'Every week on $days at $time';
+  }
+
+  @override
+  String autoTrigEveryMonth(String day, String time) {
+    return 'Every month on day $day at $time';
+  }
+
+  @override
+  String autoTrigItemArchived(String item) {
+    return 'When the $item is archived';
+  }
+
+  @override
+  String get autoTrigFileVersion => 'When a new file version is uploaded';
+
+  @override
+  String autoTrigFileVersionIn(String column) {
+    return 'When a new file version is uploaded in $column';
+  }
+
+  @override
+  String autoTrigApproved(String column) {
+    return 'When $column is approved';
+  }
+
+  @override
+  String autoTrigRejected(String column) {
+    return 'When $column is rejected';
+  }
+
+  @override
+  String autoTrigAnyStep(String column) {
+    return 'When $column reaches any step';
+  }
+
+  @override
+  String autoTrigStep(String column, int step) {
+    return 'When $column reaches step $step';
+  }
+
+  @override
+  String autoActNotify(String recipients) {
+    return 'notify $recipients';
+  }
+
+  @override
+  String autoActSetToday(String column) {
+    return 'set $column to today';
+  }
+
+  @override
+  String autoActSetTodayPlus(String column, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return 'set $column to today + $_temp0';
+  }
+
+  @override
+  String autoActSetTodayMinus(String column, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return 'set $column to today − $_temp0';
+  }
+
+  @override
+  String autoActAssignTriggerUser(String column) {
+    return 'assign the person who triggered it in $column';
+  }
+
+  @override
+  String autoActAssignCreator(String item, String column) {
+    return 'assign the $item\'s creator in $column';
+  }
+
+  @override
+  String autoActSetColumn(String column, String value) {
+    return 'set $column to $value';
+  }
+
+  @override
+  String autoActClear(String column) {
+    return 'clear $column';
+  }
+
+  @override
+  String autoActMoveToGroup(String item, String group) {
+    return 'move the $item to $group';
+  }
+
+  @override
+  String autoActMoveToBoard(String item, String board) {
+    return 'move the $item to $board';
+  }
+
+  @override
+  String autoAnotherBoard(String board) {
+    return 'another $board';
+  }
+
+  @override
+  String autoActDuplicate(String item) {
+    return 'duplicate the $item';
+  }
+
+  @override
+  String autoActCreateItem(String item, String group) {
+    return 'create a new $item in $group';
+  }
+
+  @override
+  String autoActCreateSubitem(String subitem) {
+    return 'create a new $subitem';
+  }
+
+  @override
+  String autoActArchive(String item) {
+    return 'archive the $item';
+  }
+
+  @override
+  String autoActDelete(String item) {
+    return 'delete the $item';
+  }
+
+  @override
+  String autoActPostUpdate(String update) {
+    return 'post a new $update';
+  }
+
+  @override
+  String autoActSubmitApproval(String column) {
+    return 'submit $column for approval';
+  }
+
+  @override
+  String autoRecipientColumn(String column) {
+    return 'the people in $column';
+  }
+
+  @override
+  String autoRecipientCreator(String item) {
+    return 'the $item\'s creator';
+  }
+
+  @override
+  String get autoRecipientTriggerUser => 'the person who triggered it';
+
+  @override
+  String get autoRecipientNobody => 'nobody yet';
+
+  @override
+  String autoRuleSentence(String when, String then) {
+    return '$when, $then';
+  }
+
+  @override
+  String autoRuleSentenceIf(String when, int count, String then) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count conditions match',
+      one: '1 condition matches',
+    );
+    return '$when, if $_temp0, $then';
+  }
+
+  @override
+  String get autoErrPickColumn => 'Choose a column of the right type';
+
+  @override
+  String get autoErrColumnGone => 'This column no longer exists';
+
+  @override
+  String get autoErrLabelGone => 'This label no longer exists';
+
+  @override
+  String autoErrPickGroup(String group) {
+    return 'Choose a $group';
+  }
+
+  @override
+  String autoErrGroupGone(String group) {
+    return 'This $group no longer exists';
+  }
+
+  @override
+  String get autoErrText => 'Write something here';
+
+  @override
+  String get autoErrTooLong => 'This is too long';
+
+  @override
+  String get autoErrReadOnlyColumn => 'An automation can\'t change this column';
+
+  @override
+  String get autoErrOffset => 'Use a number of days between −365 and 365';
+
+  @override
+  String get autoErrTime => 'Use a time like 09:00';
+
+  @override
+  String get autoErrValue => 'Choose a value';
+
+  @override
+  String get autoErrWeekdays => 'Pick at least one weekday';
+
+  @override
+  String get autoErrDayOfMonth => 'Pick a day between 1 and 31';
+
+  @override
+  String get autoErrStep => 'This approval has no such step';
+
+  @override
+  String get autoErrNoConditions =>
+      'Scheduled rules without an item can\'t have conditions';
+
+  @override
+  String autoErrTooMany(int count) {
+    return 'You can add at most $count';
+  }
+
+  @override
+  String get autoErrNoActions => 'Add at least one action';
+
+  @override
+  String autoErrAfterTerminal(String item) {
+    return 'Nothing can follow the previous action — the $item has left the board';
+  }
+
+  @override
+  String autoErrNeedsItem(String item) {
+    return 'Add a “create $item” action before this one';
+  }
+
+  @override
+  String autoErrArchived(String item) {
+    return 'This can\'t act on an archived $item';
+  }
+
+  @override
+  String get autoErrNoTriggerUser =>
+      'Scheduled rules have no “person who triggered”';
+
+  @override
+  String autoErrNoItemYet(String item) {
+    return 'There\'s no $item to take recipients from yet';
+  }
+
+  @override
+  String get autoErrRecipients => 'Choose at least one recipient';
+
+  @override
+  String autoErrSubitemMove(String subitems) {
+    return '$subitems move with their parent';
+  }
+
+  @override
+  String autoErrPickBoard(String board) {
+    return 'Choose a $board';
+  }
+
+  @override
+  String autoErrSameBoard(String item, String board) {
+    return 'The $item is already on this $board';
+  }
+
+  @override
+  String autoErrNestedSubitems(String subitems) {
+    return '$subitems can\'t be nested';
+  }
+
+  @override
+  String recipeStatusChangeNotify(String status, String label, String people) {
+    return 'When $status changes to $label, notify $people';
+  }
+
+  @override
+  String recipeStatusChangeMoveGroup(
+    String status,
+    String label,
+    String item,
+    String group,
+  ) {
+    return 'When $status changes to $label, move the $item to $group';
+  }
+
+  @override
+  String recipeStatusChangeNotifyAndMove(
+    String status,
+    String label,
+    String people,
+    String item,
+    String group,
+  ) {
+    return 'When $status changes to $label, notify $people and move the $item to $group';
+  }
+
+  @override
+  String recipeStatusChangeArchive(String status, String label, String item) {
+    return 'When $status changes to $label, archive the $item';
+  }
+
+  @override
+  String recipeStatusChangeMoveBoard(
+    String status,
+    String label,
+    String item,
+    String target,
+  ) {
+    return 'When $status changes to $label, move the $item to $target';
+  }
+
+  @override
+  String recipeStatusFromToNotify(
+    String status,
+    String from,
+    String to,
+    String people,
+  ) {
+    return 'When $status changes from $from to $to, notify $people';
+  }
+
+  @override
+  String recipeStatusChangeCreateItem(
+    String status,
+    String label,
+    String item,
+    String group,
+  ) {
+    return 'When $status changes to $label, create a new $item in $group';
+  }
+
+  @override
+  String recipeStatusChangeDuplicate(String status, String label, String item) {
+    return 'When $status changes to $label, duplicate the $item';
+  }
+
+  @override
+  String recipeItemCreatedAssignCreator(String item, String peopleColumn) {
+    return 'When a new $item is created, assign its creator in $peopleColumn';
+  }
+
+  @override
+  String recipeItemCreatedNotify(String item, String people) {
+    return 'When a new $item is created, notify $people';
+  }
+
+  @override
+  String recipeItemCreatedSetStatus(String item, String status, String label) {
+    return 'When a new $item is created, set $status to $label';
+  }
+
+  @override
+  String recipeItemCreatedSetDate(String item, String date, String days) {
+    return 'When a new $item is created, set $date to today plus $days days';
+  }
+
+  @override
+  String recipePersonAssignedNotify(String peopleColumn) {
+    return 'When someone is assigned in $peopleColumn, notify them';
+  }
+
+  @override
+  String recipeDateArrivesNotify(String date, String peopleColumn) {
+    return 'When $date arrives, notify $peopleColumn';
+  }
+
+  @override
+  String recipeDateBeforeNotify(
+    String days,
+    String date,
+    String time,
+    String peopleColumn,
+  ) {
+    return '$days days before $date at $time, notify $peopleColumn';
+  }
+
+  @override
+  String recipeDatePassedNotDoneNotify(
+    String date,
+    String status,
+    String label,
+    String peopleColumn,
+  ) {
+    return 'When $date has passed and $status is not $label, notify $peopleColumn';
+  }
+
+  @override
+  String recipeDateArrivesSetStatus(String date, String status, String label) {
+    return 'When $date arrives, set $status to $label';
+  }
+
+  @override
+  String recipeRecurringCreateItem(
+    String frequency,
+    String time,
+    String item,
+    String group,
+    String name,
+  ) {
+    return 'Every $frequency at $time, create a new $item in $group named $name';
+  }
+
+  @override
+  String recipeMovedToGroupSetStatus(
+    String item,
+    String group,
+    String status,
+    String label,
+  ) {
+    return 'When the $item moves to $group, set $status to $label';
+  }
+
+  @override
+  String recipeMovedToGroupNotify(String item, String group, String people) {
+    return 'When the $item moves to $group, notify $people';
+  }
+
+  @override
+  String recipeSubitemCreatedNotify(String subitem, String people) {
+    return 'When a new $subitem is created, notify $people';
+  }
+
+  @override
+  String recipeUpdatePostedNotify(String update, String peopleColumn) {
+    return 'When a new $update is posted, notify $peopleColumn';
+  }
+
+  @override
+  String recipeColumnChangeNotify(String column, String people) {
+    return 'When $column changes, notify $people';
+  }
+
+  @override
+  String recipeCheckboxCheckedSetStatus(
+    String checkbox,
+    String status,
+    String label,
+  ) {
+    return 'When $checkbox is checked, set $status to $label';
+  }
+
+  @override
+  String recipeItemArchivedNotify(String item, String people) {
+    return 'When the $item is archived, notify $people';
+  }
+
+  @override
+  String get autoPickerEmpty => 'Nothing to choose from yet';
+
+  @override
+  String get autoPickColumn => 'Choose a column';
+
+  @override
+  String get autoPickColumnNone =>
+      'This board has no column of the right type yet';
+
+  @override
+  String get autoPickLabel => 'Choose a label';
+
+  @override
+  String get autoPickLabelFirst => 'Choose the status column first';
+
+  @override
+  String autoPickGroup(String group) {
+    return 'Choose a $group';
+  }
+
+  @override
+  String get autoPickPeople => 'Choose people';
+
+  @override
+  String get autoPickTeams => 'Teams';
+
+  @override
+  String get autoPickTeamHint => 'Adds everyone on the team';
+
+  @override
+  String get autoTeamLoadFailed => 'Couldn\'t load the team';
+
+  @override
+  String autoErrRange(int min, int max) {
+    return 'Use a whole number from $min to $max';
+  }
+
+  @override
+  String get autoPickWeekdays => 'Choose weekdays';
+
+  @override
+  String get autoPickFrequency => 'How often';
+
+  @override
+  String get autoFreqDaily => 'day';
+
+  @override
+  String get autoFreqWeekly => 'week';
+
+  @override
+  String get autoFreqMonthly => 'month';
+
+  @override
+  String autoPickBoard(String board) {
+    return 'Choose a $board';
+  }
+
+  @override
+  String get autoCatStatus => 'Status';
+
+  @override
+  String get autoCatItems => 'Items';
+
+  @override
+  String get autoCatDates => 'Dates';
+
+  @override
+  String get autoCatRecurring => 'Recurring';
+
+  @override
+  String get autoCatNotifications => 'Notifications';
+
+  @override
+  String get autoCatAssignments => 'Assignments';
+
+  @override
+  String get autoCatAll => 'All';
+
+  @override
+  String get recipeFieldMessage => 'Message';
+
+  @override
+  String get recipeFieldName => 'Name';
+
+  @override
+  String get recipeFieldTime => 'Time';
+
+  @override
+  String get recipeFieldWeekdays => 'Weekdays';
+
+  @override
+  String get recipeFieldDayOfMonth => 'Day of the month';
+
+  @override
+  String get recipeFieldDays => 'Days';
+
+  @override
+  String get recipeOptions => 'Options';
+
+  @override
+  String get recipeDefaultHint => 'Leave empty to use the default';
+
+  @override
+  String get recipeUse => 'Use this recipe';
+
+  @override
+  String get recipeCreate => 'Create automation';
+
+  @override
+  String get recipeFillBlanks => 'Tap each blank to fill it in';
+
+  @override
+  String get recipeSearch => 'Search recipes';
+
+  @override
+  String get autoBlankColumn => 'column';
+
+  @override
+  String get autoBlankLabel => 'something';
+
+  @override
+  String get autoBlankSomeone => 'someone';
+
+  @override
+  String get autoBlankStatus => 'status';
+
+  @override
+  String get autoBlankPerson => 'person';
+
+  @override
+  String get autoBlankDate => 'date';
+
+  @override
+  String get autoBlankCheckbox => 'checkbox';
+
+  @override
+  String get autoFixFields => 'Fix the highlighted fields to continue';
+
+  @override
+  String get autoWhen => 'When';
+
+  @override
+  String get autoIf => 'If';
+
+  @override
+  String get autoThen => 'Then';
+
+  @override
+  String get autoAnyColumn => 'any column';
+
+  @override
+  String get autoAnyLabel => 'anything';
+
+  @override
+  String get autoChangesTo => 'Changes to';
+
+  @override
+  String get autoAnyChange => 'any change';
+
+  @override
+  String get autoIsCleared => 'is cleared';
+
+  @override
+  String get autoSpecificValue => 'a specific value…';
+
+  @override
+  String get autoWhenExactly => 'When exactly';
+
+  @override
+  String get autoCustomDays => 'Custom…';
+
+  @override
+  String get autoCustomDaysHint => 'Days (negative = before)';
+
+  @override
+  String get autoTimeFromCell => 'the date\'s own time, else 09:00';
+
+  @override
+  String get autoTimePick => 'Choose a time…';
+
+  @override
+  String get autoPickStep => 'Step';
+
+  @override
+  String get autoAnyStep => 'any step';
+
+  @override
+  String autoStepN(int n) {
+    return 'step $n';
+  }
+
+  @override
+  String get autoFieldColumn => 'Column';
+
+  @override
+  String get autoFieldStatusColumn => 'Status column';
+
+  @override
+  String get autoFieldFrom => 'From';
+
+  @override
+  String get autoFieldTo => 'To';
+
+  @override
+  String autoAnyGroup(String group) {
+    return 'any $group';
+  }
+
+  @override
+  String get autoFieldPeopleColumn => 'People column';
+
+  @override
+  String get autoFieldPerson => 'Person';
+
+  @override
+  String get autoAnyone => 'anyone';
+
+  @override
+  String get autoFieldDateColumn => 'Date column';
+
+  @override
+  String get autoFieldFilesColumn => 'Files column';
+
+  @override
+  String get autoFieldApprovalColumn => 'Approval column';
+
+  @override
+  String autoDefaultMessage(String token) {
+    return '“$token” needs your attention';
+  }
+
+  @override
+  String autoDefaultItemName(String token) {
+    return 'Follow up: $token';
+  }
+
+  @override
+  String get autoFieldValue => 'Value';
+
+  @override
+  String get autoValueToday => 'today';
+
+  @override
+  String get autoValueTodayPlus => 'today plus some days…';
+
+  @override
+  String get autoValueFixed => 'a specific date…';
+
+  @override
+  String get autoValuePeople => 'specific people…';
+
+  @override
+  String autoValueTodayOffset(String offset) {
+    return 'today $offset days';
+  }
+
+  @override
+  String autoTemplateHint(String tokens) {
+    return 'You can use $tokens';
+  }
+
+  @override
+  String get autoFieldRecipients => 'Recipients';
+
+  @override
+  String get autoAddPeopleMode => 'Add to the people already there';
+
+  @override
+  String get autoFieldBody => 'Text';
+
+  @override
+  String get autoTimezone => 'Time zone';
+
+  @override
+  String get autoName => 'Name';
+
+  @override
+  String get autoNameHint => 'Optional — defaults to the sentence';
+
+  @override
+  String get autoNoConditions => 'No conditions — runs every time';
+
+  @override
+  String get autoAddCondition => 'Add condition';
+
+  @override
+  String get autoAddAction => 'Add action';
+
+  @override
+  String get autoEnabled => 'Turned on';
+
+  @override
+  String get autoTest => 'Test';
+
+  @override
+  String get autoPickTrigStatus => 'When a status changes';
+
+  @override
+  String get autoPickTrigColumn => 'When a column changes';
+
+  @override
+  String get autoPickTrigPerson => 'When someone is assigned';
+
+  @override
+  String get autoPickTrigDate => 'When a date arrives';
+
+  @override
+  String get autoPickTrigSchedule => 'On a schedule';
+
+  @override
+  String get autoPickTrigApproved => 'When an approval is approved';
+
+  @override
+  String get autoPickTrigRejected => 'When an approval is rejected';
+
+  @override
+  String get autoPickTrigStep => 'When an approval step starts';
+
+  @override
+  String get autoPickActNotify => 'Notify';
+
+  @override
+  String get autoPickActSet => 'Set a column';
+
+  @override
+  String get autoPickActClear => 'Clear a column';
+
+  @override
+  String get autoPickActAssignCreator => 'Assign the creator';
+
+  @override
+  String autoPickActMoveGroup(String group) {
+    return 'Move to a $group';
+  }
+
+  @override
+  String autoPickActMoveBoard(String board) {
+    return 'Move to another $board';
+  }
+
+  @override
+  String autoPickActCreate(String item) {
+    return 'Create a new $item';
+  }
+
+  @override
+  String get autoPickActSubmit => 'Submit for approval';
+
+  @override
+  String get autoOnTheDay => 'on the day';
+
+  @override
+  String autoDaysBefore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days before',
+      one: '1 day before',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String autoDaysAfter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days after',
+      one: '1 day after',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get autoEveryDay => 'every day';
+
+  @override
+  String get autoEveryWeek => 'every week';
+
+  @override
+  String get autoEveryMonth => 'every month';
+
+  @override
+  String get autoMoveUp => 'Move up';
+
+  @override
+  String get autoMoveDown => 'Move down';
+
+  @override
+  String get autoDryRunTitle => 'Test run';
+
+  @override
+  String autoDryRunPick(String item) {
+    return 'Pick an $item to see what would happen. Nothing is changed.';
+  }
+
+  @override
+  String autoDryRunFor(String name) {
+    return 'Test on “$name”';
+  }
+
+  @override
+  String get autoDryRunNothingWritten =>
+      'This is a preview — nothing was changed or sent.';
+
+  @override
+  String get autoDryRunWouldRun =>
+      'The conditions match — these actions would run';
+
+  @override
+  String get autoDryRunWouldSkip =>
+      'The conditions don\'t match — the rule would be skipped';
+
+  @override
+  String autoDryRunFireAt(String date, String time) {
+    return 'Would fire on $date at $time';
+  }
+
+  @override
+  String autoDryRunRecipients(String names) {
+    return 'To: $names';
+  }
+
+  @override
+  String get autoRunSucceeded => 'Succeeded';
+
+  @override
+  String get autoRunFailed => 'Failed';
+
+  @override
+  String get autoRunSkipped => 'Skipped';
+
+  @override
+  String get autoRunStopped => 'Stopped';
+
+  @override
+  String get autoRunRunning => 'Running';
+
+  @override
+  String get autoReasonCondition => 'conditions not met';
+
+  @override
+  String get autoReasonItemGone => 'the item was gone';
+
+  @override
+  String get autoReasonLoop => 'automation loop prevented';
+
+  @override
+  String get autoReasonRateLimited => 'too many runs this minute';
+
+  @override
+  String get autoReasonCreatorLost =>
+      'the owner lost access, so it was turned off';
+
+  @override
+  String get autoReasonInvalidConfig =>
+      'the rule no longer fits the board, so it was turned off';
+
+  @override
+  String get autoReasonBoardInactive => 'the board is archived or deleted';
+
+  @override
+  String get autoReasonActionFailed => 'an action was refused';
+
+  @override
+  String get autoRunsEmpty => 'No runs yet';
+
+  @override
+  String autoRunNoItem(String item) {
+    return 'no $item';
+  }
+
+  @override
+  String autoRunItemGone(String item) {
+    return 'a removed $item';
+  }
+
+  @override
+  String get autoRunNoActions => 'No actions ran';
+
+  @override
+  String get autoTitle => 'Automations';
+
+  @override
+  String get autoFeatureOff => 'Automations are turned off';
+
+  @override
+  String get autoLoadFailed => 'Couldn\'t load automations';
+
+  @override
+  String get autoNew => 'New automation';
+
+  @override
+  String get autoEdit => 'Edit automation';
+
+  @override
+  String get autoRunLog => 'Run log';
+
+  @override
+  String get autoSaved => 'Automation saved';
+
+  @override
+  String get autoDeleteTitle => 'Delete this automation?';
+
+  @override
+  String get autoTabRules => 'Rules';
+
+  @override
+  String get autoTabRecipes => 'Recipes';
+
+  @override
+  String get autoEmptyTitle => 'No automations yet';
+
+  @override
+  String autoEmptyBody(String board) {
+    return 'Let this $board do the busywork: start from a recipe or build your own rule.';
+  }
+
+  @override
+  String get autoBrowseRecipes => 'Browse recipes';
+
+  @override
+  String autoRunCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ran $count times',
+      one: 'Ran once',
+      zero: 'Never ran',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String autoLastRun(String when) {
+    return 'last $when';
+  }
+
+  @override
+  String autoNextRun(String when) {
+    return 'next $when';
+  }
+
+  @override
+  String get autoDisabledCreator =>
+      'Turned off: its owner can no longer edit this board. Turning it on makes you the owner.';
+
+  @override
+  String autoDisabledInvalid(String message) {
+    return 'Turned off: $message Edit it to fix.';
+  }
+
+  @override
+  String get wfMenu => 'Workflow';
+
+  @override
+  String wfTitle(String column) {
+    return 'Workflow · $column';
+  }
+
+  @override
+  String wfIntro(String items) {
+    return 'Decide which status can follow which, and who may move $items along.';
+  }
+
+  @override
+  String get wfEnforce => 'Enforce this workflow';
+
+  @override
+  String get wfStartLabels => 'Start labels';
+
+  @override
+  String wfStartHint(String items) {
+    return 'Open from no status; new $items start at the first. None selected = any label.';
+  }
+
+  @override
+  String get wfDoneLabels => 'Done labels';
+
+  @override
+  String get wfDoneHint => 'Used by reports and \"done\" checks.';
+
+  @override
+  String get wfAllowClear => 'Allow clearing the status';
+
+  @override
+  String get wfTransitions => 'Allowed moves';
+
+  @override
+  String get wfNoTransitions =>
+      'No moves allowed yet — only start labels can be set.';
+
+  @override
+  String get wfAddTransition => 'Add move';
+
+  @override
+  String get wfRemove => 'Remove workflow';
+
+  @override
+  String get wfRemoveTitle => 'Remove this workflow?';
+
+  @override
+  String get wfRemoveBody =>
+      'Anyone who can edit will be able to set any status again.';
+
+  @override
+  String get wfSaved => 'Workflow saved';
+
+  @override
+  String get wfErrEmptyTargets => 'Each move needs at least one target label';
+
+  @override
+  String get wfAny => 'Any';
+
+  @override
+  String get wfAnyIncludingEmpty => 'Any (including no status)';
+
+  @override
+  String get wfFromTo => 'From ↓ / To →';
+
+  @override
+  String get wfTransition => 'Move';
+
+  @override
+  String get wfFrom => 'From';
+
+  @override
+  String get wfTo => 'To';
+
+  @override
+  String get wfConditions => 'Only when';
+
+  @override
+  String get wfOnlyAssignees => 'Only assignees';
+
+  @override
+  String wfOnlyAssigneesIn(String columns) {
+    return 'Only people in $columns';
+  }
+
+  @override
+  String get wfOnlyOwners => 'Only board owners';
+
+  @override
+  String wfRequiredFilled(String columns) {
+    return '$columns filled in';
+  }
+
+  @override
+  String wfApprovedFirst(String columns) {
+    return '$columns approved';
+  }
+
+  @override
+  String get wfNotBlocked => 'Not blocked';
+
+  @override
+  String wfNotBlockedHint(String item) {
+    return 'Refused while an $item blocking this one is unfinished';
+  }
+
+  @override
+  String get wfNone => 'None';
+
+  @override
+  String get wfAssigneeColumn => 'Assignees column';
+
+  @override
+  String get wfAnyPeopleColumn => 'Any people column';
+
+  @override
+  String get wfRequiredColumns => 'Required columns filled';
+
+  @override
+  String get wfRequiresApproval => 'Requires approval approved';
 }

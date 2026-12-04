@@ -3451,5 +3451,1415 @@
       }
     }
   },
-  "budgetEmpty": "Mark currency columns as Budget, Committed or Actual to see the roll-up."
+  "budgetEmpty": "Mark currency columns as Budget, Committed or Actual to see the roll-up.",
+  "errStaleVersion": "Someone else changed this — reloaded",
+  "errFileLocked": "This file is checked out by someone else",
+  "errFeatureDisabled": "This feature is turned off for your organization",
+  "errApprovalLocked": "{columns} is locked while its approval is pending",
+  "@errApprovalLocked": {
+    "placeholders": {
+      "columns": {
+        "type": "String"
+      }
+    }
+  },
+  "errApprovalNotApprover": "You are not an approver for this step",
+  "errApprovalSelfApproval": "You can't approve your own request",
+  "errApprovalForbidden": "Only the requester or an owner can do that",
+  "errApprovalInvalidState": "This approval has already moved on — refresh to see where it is",
+  "errApprovalNotConfigured": "This approval column has no steps yet",
+  "errApprovalNoApprovers": "Nobody can approve this step yet",
+  "errApprovalCommentRequired": "Add a comment to continue",
+  "errWorkflowTransition": "The workflow doesn't allow moving from {from} to {to}",
+  "@errWorkflowTransition": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "errWorkflowConditionFailed": "This status change doesn't meet the workflow's conditions",
+  "errRequiredColumns": "Fill in {columns} first.",
+  "@errRequiredColumns": {
+    "placeholders": {
+      "columns": {
+        "type": "String"
+      }
+    }
+  },
+  "errAccountReadOnly": "Your account role can only view",
+  "errBoardViewer": "You can only view this board",
+  "errBoardViewOnly": "Only owners can edit this board right now",
+  "errBoardStructureLocked": "Only owners can change columns, groups and views here",
+  "errBoardAssignedRowsOnly": "You can only edit rows assigned to you or your team",
+  "errBoardOwnerRequired": "Only board owners can do that",
+  "errColumnEditRestricted": "You don't have permission to edit this column",
+  "errColumnViewRestricted": "You don't have permission to see this column",
+  "errWorkspaceClosed": "This workspace is closed to non-members",
+  "errWorkspaceOwnerRequired": "Only workspace owners can do that",
+  "errTeamManagerRequired": "Only team owners can do that",
+  "errAdminRequired": "Only admins can do that",
+  "errAutomationCreatorLostAccess": "The automation's owner can no longer edit this board",
+  "errRateLimited": "Too many requests — try again in a moment",
+  "errWorkflowOnlyAssignees": "Only the assignees can make this change.",
+  "errWorkflowOnlyOwners": "Only board owners can make this change.",
+  "errWorkflowBlocked": "This is blocked by unfinished work.",
+  "errWorkflowApprovalRequired": "{columns} must be approved first.",
+  "@errWorkflowApprovalRequired": {
+    "placeholders": {
+      "columns": {
+        "type": "String"
+      }
+    }
+  },
+  "errUnknownColumn": "a column",
+  "errNoStatus": "no status",
+  "presenceViewingNow": "Viewing now: {names}",
+  "@presenceViewingNow": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "workflowPickerHint": "Only the moves this workflow allows are shown",
+  "workflowPickerNoMoves": "The workflow allows no other status from here",
+  "autoMissingColumn": "a deleted column",
+  "autoMissingLabel": "a deleted label",
+  "autoMissingGroup": "a deleted group",
+  "autoValueEmpty": "empty",
+  "autoValueChecked": "checked",
+  "autoValueSet": "a value",
+  "autoAnd": "and",
+  "autoTrigItemCreated": "When a new {item} is created",
+  "@autoTrigItemCreated": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "autoTrigColumnChanged": "When {column} changes",
+  "@autoTrigColumnChanged": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "autoTrigColumnCleared": "When {column} is cleared",
+  "@autoTrigColumnCleared": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "autoTrigColumnChangedTo": "When {column} changes to {value}",
+  "@autoTrigColumnChangedTo": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "autoTrigStatusFromTo": "When {column} changes from {from} to {to}",
+  "@autoTrigStatusFromTo": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "autoTrigStatusFrom": "When {column} changes from {from}",
+  "@autoTrigStatusFrom": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "autoTrigMovedAnyGroup": "When the {item} moves to another {group}",
+  "@autoTrigMovedAnyGroup": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "autoTrigMovedToGroup": "When the {item} moves to {group}",
+  "@autoTrigMovedToGroup": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "autoTrigPersonAssigned": "When someone is assigned in {column}",
+  "@autoTrigPersonAssigned": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "autoTrigUserAssigned": "When {user} is assigned in {column}",
+  "@autoTrigUserAssigned": {
+    "placeholders": {
+      "user": {
+        "type": "String"
+      },
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "autoTrigUpdatePosted": "When a new {update} is posted",
+  "@autoTrigUpdatePosted": {
+    "placeholders": {
+      "update": {
+        "type": "String"
+      }
+    }
+  },
+  "autoTrigDateArrives": "When {column} arrives",
+  "@autoTrigDateArrives": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "autoTrigDaysBefore": "{count, plural, =1{1 day} other{{count} days}} before {column}",
+  "@autoTrigDaysBefore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "autoTrigDaysAfter": "{count, plural, =1{1 day} other{{count} days}} after {column}",
+  "@autoTrigDaysAfter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "autoAtTime": "{sentence} at {time}",
+  "@autoAtTime": {
+    "placeholders": {
+      "sentence": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "autoTrigEveryDay": "Every day at {time}",
+  "@autoTrigEveryDay": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "autoTrigEveryWeek": "Every week on {days} at {time}",
+  "@autoTrigEveryWeek": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "autoTrigEveryMonth": "Every month on day {day} at {time}",
+  "@autoTrigEveryMonth": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "autoTrigItemArchived": "When the {item} is archived",
+  "@autoTrigItemArchived": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "autoTrigFileVersion": "When a new file version is uploaded",
+  "autoTrigFileVersionIn": "When a new file version is uploaded in {column}",
+  "@autoTrigFileVersionIn": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "autoTrigApproved": "When {column} is approved",
+  "@autoTrigApproved": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "autoTrigRejected": "When {column} is rejected",
+  "@autoTrigRejected": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "autoTrigAnyStep": "When {column} reaches any step",
+  "@autoTrigAnyStep": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "autoTrigStep": "When {column} reaches step {step}",
+  "@autoTrigStep": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      },
+      "step": {
+        "type": "int"
+      }
+    }
+  },
+  "autoActNotify": "notify {recipients}",
+  "@autoActNotify": {
+    "placeholders": {
+      "recipients": {
+        "type": "String"
+      }
+    }
+  },
+  "autoActSetToday": "set {column} to today",
+  "@autoActSetToday": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "autoActSetTodayPlus": "set {column} to today + {count, plural, =1{1 day} other{{count} days}}",
+  "@autoActSetTodayPlus": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "autoActSetTodayMinus": "set {column} to today − {count, plural, =1{1 day} other{{count} days}}",
+  "@autoActSetTodayMinus": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "autoActAssignTriggerUser": "assign the person who triggered it in {column}",
+  "@autoActAssignTriggerUser": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "autoActAssignCreator": "assign the {item}'s creator in {column}",
+  "@autoActAssignCreator": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "autoActSetColumn": "set {column} to {value}",
+  "@autoActSetColumn": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "autoActClear": "clear {column}",
+  "@autoActClear": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "autoActMoveToGroup": "move the {item} to {group}",
+  "@autoActMoveToGroup": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "autoActMoveToBoard": "move the {item} to {board}",
+  "@autoActMoveToBoard": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "autoAnotherBoard": "another {board}",
+  "@autoAnotherBoard": {
+    "placeholders": {
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "autoActDuplicate": "duplicate the {item}",
+  "@autoActDuplicate": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "autoActCreateItem": "create a new {item} in {group}",
+  "@autoActCreateItem": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "autoActCreateSubitem": "create a new {subitem}",
+  "@autoActCreateSubitem": {
+    "placeholders": {
+      "subitem": {
+        "type": "String"
+      }
+    }
+  },
+  "autoActArchive": "archive the {item}",
+  "@autoActArchive": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "autoActDelete": "delete the {item}",
+  "@autoActDelete": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "autoActPostUpdate": "post a new {update}",
+  "@autoActPostUpdate": {
+    "placeholders": {
+      "update": {
+        "type": "String"
+      }
+    }
+  },
+  "autoActSubmitApproval": "submit {column} for approval",
+  "@autoActSubmitApproval": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "autoRecipientColumn": "the people in {column}",
+  "@autoRecipientColumn": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "autoRecipientCreator": "the {item}'s creator",
+  "@autoRecipientCreator": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "autoRecipientTriggerUser": "the person who triggered it",
+  "autoRecipientNobody": "nobody yet",
+  "autoRuleSentence": "{when}, {then}",
+  "@autoRuleSentence": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "then": {
+        "type": "String"
+      }
+    }
+  },
+  "autoRuleSentenceIf": "{when}, if {count, plural, =1{1 condition matches} other{{count} conditions match}}, {then}",
+  "@autoRuleSentenceIf": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "then": {
+        "type": "String"
+      }
+    }
+  },
+  "autoErrPickColumn": "Choose a column of the right type",
+  "autoErrColumnGone": "This column no longer exists",
+  "autoErrLabelGone": "This label no longer exists",
+  "autoErrPickGroup": "Choose a {group}",
+  "@autoErrPickGroup": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "autoErrGroupGone": "This {group} no longer exists",
+  "@autoErrGroupGone": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "autoErrText": "Write something here",
+  "autoErrTooLong": "This is too long",
+  "autoErrReadOnlyColumn": "An automation can't change this column",
+  "autoErrOffset": "Use a number of days between −365 and 365",
+  "autoErrTime": "Use a time like 09:00",
+  "autoErrValue": "Choose a value",
+  "autoErrWeekdays": "Pick at least one weekday",
+  "autoErrDayOfMonth": "Pick a day between 1 and 31",
+  "autoErrStep": "This approval has no such step",
+  "autoErrNoConditions": "Scheduled rules without an item can't have conditions",
+  "autoErrTooMany": "You can add at most {count}",
+  "@autoErrTooMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "autoErrNoActions": "Add at least one action",
+  "autoErrAfterTerminal": "Nothing can follow the previous action — the {item} has left the board",
+  "@autoErrAfterTerminal": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "autoErrNeedsItem": "Add a “create {item}” action before this one",
+  "@autoErrNeedsItem": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "autoErrArchived": "This can't act on an archived {item}",
+  "@autoErrArchived": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "autoErrNoTriggerUser": "Scheduled rules have no “person who triggered”",
+  "autoErrNoItemYet": "There's no {item} to take recipients from yet",
+  "@autoErrNoItemYet": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "autoErrRecipients": "Choose at least one recipient",
+  "autoErrSubitemMove": "{subitems} move with their parent",
+  "@autoErrSubitemMove": {
+    "placeholders": {
+      "subitems": {
+        "type": "String"
+      }
+    }
+  },
+  "autoErrPickBoard": "Choose a {board}",
+  "@autoErrPickBoard": {
+    "placeholders": {
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "autoErrSameBoard": "The {item} is already on this {board}",
+  "@autoErrSameBoard": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "autoErrNestedSubitems": "{subitems} can't be nested",
+  "@autoErrNestedSubitems": {
+    "placeholders": {
+      "subitems": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeStatusChangeNotify": "When {status} changes to {label}, notify {people}",
+  "@recipeStatusChangeNotify": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      },
+      "people": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeStatusChangeMoveGroup": "When {status} changes to {label}, move the {item} to {group}",
+  "@recipeStatusChangeMoveGroup": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeStatusChangeNotifyAndMove": "When {status} changes to {label}, notify {people} and move the {item} to {group}",
+  "@recipeStatusChangeNotifyAndMove": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      },
+      "people": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeStatusChangeArchive": "When {status} changes to {label}, archive the {item}",
+  "@recipeStatusChangeArchive": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeStatusChangeMoveBoard": "When {status} changes to {label}, move the {item} to {target}",
+  "@recipeStatusChangeMoveBoard": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeStatusFromToNotify": "When {status} changes from {from} to {to}, notify {people}",
+  "@recipeStatusFromToNotify": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "people": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeStatusChangeCreateItem": "When {status} changes to {label}, create a new {item} in {group}",
+  "@recipeStatusChangeCreateItem": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeStatusChangeDuplicate": "When {status} changes to {label}, duplicate the {item}",
+  "@recipeStatusChangeDuplicate": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeItemCreatedAssignCreator": "When a new {item} is created, assign its creator in {peopleColumn}",
+  "@recipeItemCreatedAssignCreator": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "peopleColumn": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeItemCreatedNotify": "When a new {item} is created, notify {people}",
+  "@recipeItemCreatedNotify": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "people": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeItemCreatedSetStatus": "When a new {item} is created, set {status} to {label}",
+  "@recipeItemCreatedSetStatus": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeItemCreatedSetDate": "When a new {item} is created, set {date} to today plus {days} days",
+  "@recipeItemCreatedSetDate": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "recipePersonAssignedNotify": "When someone is assigned in {peopleColumn}, notify them",
+  "@recipePersonAssignedNotify": {
+    "placeholders": {
+      "peopleColumn": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeDateArrivesNotify": "When {date} arrives, notify {peopleColumn}",
+  "@recipeDateArrivesNotify": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "peopleColumn": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeDateBeforeNotify": "{days} days before {date} at {time}, notify {peopleColumn}",
+  "@recipeDateBeforeNotify": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "peopleColumn": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeDatePassedNotDoneNotify": "When {date} has passed and {status} is not {label}, notify {peopleColumn}",
+  "@recipeDatePassedNotDoneNotify": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      },
+      "peopleColumn": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeDateArrivesSetStatus": "When {date} arrives, set {status} to {label}",
+  "@recipeDateArrivesSetStatus": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeRecurringCreateItem": "Every {frequency} at {time}, create a new {item} in {group} named {name}",
+  "@recipeRecurringCreateItem": {
+    "placeholders": {
+      "frequency": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeMovedToGroupSetStatus": "When the {item} moves to {group}, set {status} to {label}",
+  "@recipeMovedToGroupSetStatus": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeMovedToGroupNotify": "When the {item} moves to {group}, notify {people}",
+  "@recipeMovedToGroupNotify": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "group": {
+        "type": "String"
+      },
+      "people": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeSubitemCreatedNotify": "When a new {subitem} is created, notify {people}",
+  "@recipeSubitemCreatedNotify": {
+    "placeholders": {
+      "subitem": {
+        "type": "String"
+      },
+      "people": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeUpdatePostedNotify": "When a new {update} is posted, notify {peopleColumn}",
+  "@recipeUpdatePostedNotify": {
+    "placeholders": {
+      "update": {
+        "type": "String"
+      },
+      "peopleColumn": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeColumnChangeNotify": "When {column} changes, notify {people}",
+  "@recipeColumnChangeNotify": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      },
+      "people": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeCheckboxCheckedSetStatus": "When {checkbox} is checked, set {status} to {label}",
+  "@recipeCheckboxCheckedSetStatus": {
+    "placeholders": {
+      "checkbox": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeItemArchivedNotify": "When the {item} is archived, notify {people}",
+  "@recipeItemArchivedNotify": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "people": {
+        "type": "String"
+      }
+    }
+  },
+  "autoPickerEmpty": "Nothing to choose from yet",
+  "autoPickColumn": "Choose a column",
+  "autoPickColumnNone": "This board has no column of the right type yet",
+  "autoPickLabel": "Choose a label",
+  "autoPickLabelFirst": "Choose the status column first",
+  "autoPickGroup": "Choose a {group}",
+  "@autoPickGroup": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "autoPickPeople": "Choose people",
+  "autoPickTeams": "Teams",
+  "autoPickTeamHint": "Adds everyone on the team",
+  "autoTeamLoadFailed": "Couldn't load the team",
+  "autoErrRange": "Use a whole number from {min} to {max}",
+  "@autoErrRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "autoPickWeekdays": "Choose weekdays",
+  "autoPickFrequency": "How often",
+  "autoFreqDaily": "day",
+  "autoFreqWeekly": "week",
+  "autoFreqMonthly": "month",
+  "autoPickBoard": "Choose a {board}",
+  "@autoPickBoard": {
+    "placeholders": {
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "autoCatStatus": "Status",
+  "autoCatItems": "Items",
+  "autoCatDates": "Dates",
+  "autoCatRecurring": "Recurring",
+  "autoCatNotifications": "Notifications",
+  "autoCatAssignments": "Assignments",
+  "autoCatAll": "All",
+  "recipeFieldMessage": "Message",
+  "recipeFieldName": "Name",
+  "recipeFieldTime": "Time",
+  "recipeFieldWeekdays": "Weekdays",
+  "recipeFieldDayOfMonth": "Day of the month",
+  "recipeFieldDays": "Days",
+  "recipeOptions": "Options",
+  "recipeDefaultHint": "Leave empty to use the default",
+  "recipeUse": "Use this recipe",
+  "recipeCreate": "Create automation",
+  "recipeFillBlanks": "Tap each blank to fill it in",
+  "recipeSearch": "Search recipes",
+  "autoBlankColumn": "column",
+  "autoBlankLabel": "something",
+  "autoBlankSomeone": "someone",
+  "autoBlankStatus": "status",
+  "autoBlankPerson": "person",
+  "autoBlankDate": "date",
+  "autoBlankCheckbox": "checkbox",
+  "autoFixFields": "Fix the highlighted fields to continue",
+  "autoWhen": "When",
+  "autoIf": "If",
+  "autoThen": "Then",
+  "autoAnyColumn": "any column",
+  "autoAnyLabel": "anything",
+  "autoChangesTo": "Changes to",
+  "autoAnyChange": "any change",
+  "autoIsCleared": "is cleared",
+  "autoSpecificValue": "a specific value…",
+  "autoWhenExactly": "When exactly",
+  "autoCustomDays": "Custom…",
+  "autoCustomDaysHint": "Days (negative = before)",
+  "autoTimeFromCell": "the date's own time, else 09:00",
+  "autoTimePick": "Choose a time…",
+  "autoPickStep": "Step",
+  "autoAnyStep": "any step",
+  "autoStepN": "step {n}",
+  "@autoStepN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "autoFieldColumn": "Column",
+  "autoFieldStatusColumn": "Status column",
+  "autoFieldFrom": "From",
+  "autoFieldTo": "To",
+  "autoAnyGroup": "any {group}",
+  "@autoAnyGroup": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "autoFieldPeopleColumn": "People column",
+  "autoFieldPerson": "Person",
+  "autoAnyone": "anyone",
+  "autoFieldDateColumn": "Date column",
+  "autoFieldFilesColumn": "Files column",
+  "autoFieldApprovalColumn": "Approval column",
+  "autoDefaultMessage": "“{token}” needs your attention",
+  "@autoDefaultMessage": {
+    "placeholders": {
+      "token": {
+        "type": "String"
+      }
+    }
+  },
+  "autoDefaultItemName": "Follow up: {token}",
+  "@autoDefaultItemName": {
+    "placeholders": {
+      "token": {
+        "type": "String"
+      }
+    }
+  },
+  "autoFieldValue": "Value",
+  "autoValueToday": "today",
+  "autoValueTodayPlus": "today plus some days…",
+  "autoValueFixed": "a specific date…",
+  "autoValuePeople": "specific people…",
+  "autoValueTodayOffset": "today {offset} days",
+  "@autoValueTodayOffset": {
+    "placeholders": {
+      "offset": {
+        "type": "String"
+      }
+    }
+  },
+  "autoTemplateHint": "You can use {tokens}",
+  "@autoTemplateHint": {
+    "placeholders": {
+      "tokens": {
+        "type": "String"
+      }
+    }
+  },
+  "autoFieldRecipients": "Recipients",
+  "autoAddPeopleMode": "Add to the people already there",
+  "autoFieldBody": "Text",
+  "autoTimezone": "Time zone",
+  "autoName": "Name",
+  "autoNameHint": "Optional — defaults to the sentence",
+  "autoNoConditions": "No conditions — runs every time",
+  "autoAddCondition": "Add condition",
+  "autoAddAction": "Add action",
+  "autoEnabled": "Turned on",
+  "autoTest": "Test",
+  "autoPickTrigStatus": "When a status changes",
+  "autoPickTrigColumn": "When a column changes",
+  "autoPickTrigPerson": "When someone is assigned",
+  "autoPickTrigDate": "When a date arrives",
+  "autoPickTrigSchedule": "On a schedule",
+  "autoPickTrigApproved": "When an approval is approved",
+  "autoPickTrigRejected": "When an approval is rejected",
+  "autoPickTrigStep": "When an approval step starts",
+  "autoPickActNotify": "Notify",
+  "autoPickActSet": "Set a column",
+  "autoPickActClear": "Clear a column",
+  "autoPickActAssignCreator": "Assign the creator",
+  "autoPickActMoveGroup": "Move to a {group}",
+  "@autoPickActMoveGroup": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "autoPickActMoveBoard": "Move to another {board}",
+  "@autoPickActMoveBoard": {
+    "placeholders": {
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "autoPickActCreate": "Create a new {item}",
+  "@autoPickActCreate": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "autoPickActSubmit": "Submit for approval",
+  "autoOnTheDay": "on the day",
+  "autoDaysBefore": "{count, plural, =1{1 day before} other{{count} days before}}",
+  "@autoDaysBefore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "autoDaysAfter": "{count, plural, =1{1 day after} other{{count} days after}}",
+  "@autoDaysAfter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "autoEveryDay": "every day",
+  "autoEveryWeek": "every week",
+  "autoEveryMonth": "every month",
+  "autoMoveUp": "Move up",
+  "autoMoveDown": "Move down",
+  "autoDryRunTitle": "Test run",
+  "autoDryRunPick": "Pick an {item} to see what would happen. Nothing is changed.",
+  "@autoDryRunPick": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "autoDryRunFor": "Test on “{name}”",
+  "@autoDryRunFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "autoDryRunNothingWritten": "This is a preview — nothing was changed or sent.",
+  "autoDryRunWouldRun": "The conditions match — these actions would run",
+  "autoDryRunWouldSkip": "The conditions don't match — the rule would be skipped",
+  "autoDryRunFireAt": "Would fire on {date} at {time}",
+  "@autoDryRunFireAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "autoDryRunRecipients": "To: {names}",
+  "@autoDryRunRecipients": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "autoRunSucceeded": "Succeeded",
+  "autoRunFailed": "Failed",
+  "autoRunSkipped": "Skipped",
+  "autoRunStopped": "Stopped",
+  "autoRunRunning": "Running",
+  "autoReasonCondition": "conditions not met",
+  "autoReasonItemGone": "the item was gone",
+  "autoReasonLoop": "automation loop prevented",
+  "autoReasonRateLimited": "too many runs this minute",
+  "autoReasonCreatorLost": "the owner lost access, so it was turned off",
+  "autoReasonInvalidConfig": "the rule no longer fits the board, so it was turned off",
+  "autoReasonBoardInactive": "the board is archived or deleted",
+  "autoReasonActionFailed": "an action was refused",
+  "autoRunsEmpty": "No runs yet",
+  "autoRunNoItem": "no {item}",
+  "@autoRunNoItem": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "autoRunItemGone": "a removed {item}",
+  "@autoRunItemGone": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "autoRunNoActions": "No actions ran",
+  "autoTitle": "Automations",
+  "autoFeatureOff": "Automations are turned off",
+  "autoLoadFailed": "Couldn't load automations",
+  "autoNew": "New automation",
+  "autoEdit": "Edit automation",
+  "autoRunLog": "Run log",
+  "autoSaved": "Automation saved",
+  "autoDeleteTitle": "Delete this automation?",
+  "autoTabRules": "Rules",
+  "autoTabRecipes": "Recipes",
+  "autoEmptyTitle": "No automations yet",
+  "autoEmptyBody": "Let this {board} do the busywork: start from a recipe or build your own rule.",
+  "@autoEmptyBody": {
+    "placeholders": {
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "autoBrowseRecipes": "Browse recipes",
+  "autoRunCount": "{count, plural, =0{Never ran} =1{Ran once} other{Ran {count} times}}",
+  "@autoRunCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "autoLastRun": "last {when}",
+  "@autoLastRun": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "autoNextRun": "next {when}",
+  "@autoNextRun": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "autoDisabledCreator": "Turned off: its owner can no longer edit this board. Turning it on makes you the owner.",
+  "autoDisabledInvalid": "Turned off: {message} Edit it to fix.",
+  "@autoDisabledInvalid": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "wfMenu": "Workflow",
+  "wfTitle": "Workflow · {column}",
+  "@wfTitle": {
+    "placeholders": {
+      "column": {
+        "type": "String"
+      }
+    }
+  },
+  "wfIntro": "Decide which status can follow which, and who may move {items} along.",
+  "@wfIntro": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "wfEnforce": "Enforce this workflow",
+  "wfStartLabels": "Start labels",
+  "wfStartHint": "Open from no status; new {items} start at the first. None selected = any label.",
+  "@wfStartHint": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "wfDoneLabels": "Done labels",
+  "wfDoneHint": "Used by reports and \"done\" checks.",
+  "wfAllowClear": "Allow clearing the status",
+  "wfTransitions": "Allowed moves",
+  "wfNoTransitions": "No moves allowed yet — only start labels can be set.",
+  "wfAddTransition": "Add move",
+  "wfRemove": "Remove workflow",
+  "wfRemoveTitle": "Remove this workflow?",
+  "wfRemoveBody": "Anyone who can edit will be able to set any status again.",
+  "wfSaved": "Workflow saved",
+  "wfErrEmptyTargets": "Each move needs at least one target label",
+  "wfAny": "Any",
+  "wfAnyIncludingEmpty": "Any (including no status)",
+  "wfFromTo": "From ↓ / To →",
+  "wfTransition": "Move",
+  "wfFrom": "From",
+  "wfTo": "To",
+  "wfConditions": "Only when",
+  "wfOnlyAssignees": "Only assignees",
+  "wfOnlyAssigneesIn": "Only people in {columns}",
+  "@wfOnlyAssigneesIn": {
+    "placeholders": {
+      "columns": {
+        "type": "String"
+      }
+    }
+  },
+  "wfOnlyOwners": "Only board owners",
+  "wfRequiredFilled": "{columns} filled in",
+  "@wfRequiredFilled": {
+    "placeholders": {
+      "columns": {
+        "type": "String"
+      }
+    }
+  },
+  "wfApprovedFirst": "{columns} approved",
+  "@wfApprovedFirst": {
+    "placeholders": {
+      "columns": {
+        "type": "String"
+      }
+    }
+  },
+  "wfNotBlocked": "Not blocked",
+  "wfNotBlockedHint": "Refused while an {item} blocking this one is unfinished",
+  "@wfNotBlockedHint": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "wfNone": "None",
+  "wfAssigneeColumn": "Assignees column",
+  "wfAnyPeopleColumn": "Any people column",
+  "wfRequiredColumns": "Required columns filled",
+  "wfRequiresApproval": "Requires approval approved"
 }

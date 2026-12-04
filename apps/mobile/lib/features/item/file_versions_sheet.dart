@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/api/api_errors.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/models/models.dart';
@@ -147,7 +148,7 @@ class _FileVersionsPanelState extends State<FileVersionsPanel> {
       widget.onChanged?.call();
       if (mounted && success != null) showDfToast(context, success);
     } on ApiException catch (e) {
-      if (mounted) showDfToast(context, e.message, icon: Icons.error_outline_rounded);
+      if (mounted) showDfToast(context, context.apiErrorText(e), icon: Icons.error_outline_rounded);
     } finally {
       if (mounted) setState(() => _busy = false);
     }

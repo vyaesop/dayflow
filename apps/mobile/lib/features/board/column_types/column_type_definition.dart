@@ -51,6 +51,7 @@ class CellEditRequest {
     required this.members,
     this.meUserId,
     this.files,
+    this.boardColumns = const [],
   });
 
   final BuildContext context;
@@ -59,6 +60,10 @@ class CellEditRequest {
   final Map<String, dynamic>? current;
   final List<BoardMember> members;
   final String? meUserId;
+
+  /// The board's other columns, when known — lets editors name them (the
+  /// status picker explains "fill in Story points first").
+  final List<BoardColumn> boardColumns;
 
   /// Needed by the Files editor; other editors ignore it.
   final ItemRepository? files;

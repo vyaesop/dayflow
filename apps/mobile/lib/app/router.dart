@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/auth/auth_controller.dart';
 import '../features/auth/account_picker_screen.dart';
+import '../features/automations/automations_screen.dart';
 import '../features/auth/create_account_screen.dart';
 import '../features/auth/email_screen.dart';
 import '../features/auth/otp_screen.dart';
@@ -144,6 +145,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/boards/:id/activity',
             builder: (context, state) => BoardActivityScreen(boardId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: '/boards/:id/automations',
+            builder: (context, state) => AutomationsScreen(boardId: state.pathParameters['id']!),
           ),
           GoRoute(
             path: '/boards/:id/discussion',

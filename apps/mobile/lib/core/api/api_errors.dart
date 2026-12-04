@@ -1,0 +1,128 @@
+import 'package:flutter/widgets.dart';
+
+import '../../l10n/l10n.dart';
+import '../models/models.dart';
+import 'api_exception.dart';
+
+/// Machine-readable parts of an API error body (`{statusCode, code, message, path, …}`).
+extension ApiExceptionDetails on ApiException {
+  /// The error `code` (`workflow_condition_failed`, `feature_disabled`, …), when the server sent one.
+  String? get code {
+    final raw = data?['code'];
+    return raw is String && raw.isNotEmpty ? raw : null;
+  }
+
+  /// The field a validation error points at (`trigger.toLabelId`, `actions.1.groupId`).
+  String? get path {
+    final raw = data?['path'];
+    return raw is String && raw.isNotEmpty ? raw : null;
+  }
+}
+
+/// Looks up column titles and status label names for messages that carry ids.
+class ApiErrorNames {
+  const ApiErrorNames({this.columns = const []});
+
+  /// The board's columns (both scopes); empty = ids are not shown by name.
+  final List<BoardColumn> columns;
+
+  String? column(String id) => columns.where((c) => c.id == id).firstOrNull?.title;
+
+  String? label(String? columnId, String labelId) {
+    for (final column in columns) {
+      if (columnId != null && column.id != columnId) continue;
+      final hit = column.statusLabels.where((l) => l.id == labelId).firstOrNull;
+      if (hit != null) return hit.label;
+    }
+    return null;
+  }
+}
+
+/// Turns an API failure into a message in the user's language: known error
+/// `code`s get a localized sentence (with column and label names when
+/// [names] knows them); anything else falls back to the server's message.
+String localizeApiError(AppLocalizations l10n, Object error, {ApiErrorNames names = const ApiErrorNames()}) {
+  final e = ApiException.from(error);
+  final data = e.data ?? const <String, dynamic>{};
+  final code = e.code;
+  if (code == null) {
+    // A bare 409 from an older server is still a version conflict.
+    return e.isConflict && data['item'] is Map ? l10n.errStaleVersion : e.message;
+  }
+
+  String columnList(Object? ids) {
+    final titles = [
+      for (final id in (ids is List ? ids : const []))
+        if (id != null) names.column('$id') ?? l10n.errUnknownColumn,
+    ];
+    return titles.isEmpty ? l10n.errUnknownColumn : titles.join(', ');
+  }
+
+  String labelName(Object? id) {
+    if (id == null || id == '') return l10n.errNoStatus;
+    final columnId = data['columnId'] as String?;
+    return names.label(columnId, '$id') ?? '$id';
+  }
+
+  return switch (code) {
+    'stale_version' => l10n.errStaleVersion,
+    'file_locked' => l10n.errFileLocked,
+    'feature_disabled' => l10n.errFeatureDisabled,
+    'approval_locked' => l10n.errApprovalLocked(columnList([data['approvalColumnId']])),
+    'approval_not_an_approver' => l10n.errApprovalNotApprover,
+    'approval_self_approval' => l10n.errApprovalSelfApproval,
+    'approval_forbidden' => l10n.errApprovalForbidden,
+    'approval_invalid_state' => l10n.errApprovalInvalidState,
+    'approval_not_configured' => l10n.errApprovalNotConfigured,
+    'approval_no_approvers' => l10n.errApprovalNoApprovers,
+    'approval_comment_required' => l10n.errApprovalCommentRequired,
+    'workflow_transition_not_allowed' =>
+      l10n.errWorkflowTransition(labelName(data['fromLabelId']), labelName(data['toLabelId'])),
+    'workflow_condition_failed' => _conditionFailures(l10n, data['failures'], columnList),
+    'item_type_required_columns' => l10n.errRequiredColumns(columnList(data['missingColumnIds'])),
+    'account_read_only' => l10n.errAccountReadOnly,
+    'board_viewer' => l10n.errBoardViewer,
+    'board_view_only' => l10n.errBoardViewOnly,
+    'board_structure_locked' => l10n.errBoardStructureLocked,
+    'board_assigned_rows_only' => l10n.errBoardAssignedRowsOnly,
+    'board_owner_required' => l10n.errBoardOwnerRequired,
+    'column_edit_restricted' => l10n.errColumnEditRestricted,
+    'column_view_restricted' => l10n.errColumnViewRestricted,
+    'workspace_closed' => l10n.errWorkspaceClosed,
+    'workspace_owner_required' => l10n.errWorkspaceOwnerRequired,
+    'team_manager_required' => l10n.errTeamManagerRequired,
+    'admin_required' || 'admin_only' => l10n.errAdminRequired,
+    'automation_creator_lost_access' => l10n.errAutomationCreatorLostAccess,
+    'rate_limited' => l10n.errRateLimited,
+    _ => e.message,
+  };
+}
+
+/// One sentence per failed workflow condition, joined.
+String _conditionFailures(AppLocalizations l10n, Object? failures, String Function(Object? ids) columnList) {
+  final parts = <String>[];
+  for (final f in (failures is List ? failures : const [])) {
+    if (f is! Map) continue;
+    parts.add(workflowFailureText(l10n, f, columnList));
+  }
+  return parts.isEmpty ? l10n.errWorkflowConditionFailed : parts.join(' ');
+}
+
+/// A single workflow condition failure (`{kind, columnIds?}`) as a sentence.
+String workflowFailureText(AppLocalizations l10n, Map<dynamic, dynamic> failure, String Function(Object? ids) columnList) {
+  return switch (failure['kind']) {
+    'only_assignees' => l10n.errWorkflowOnlyAssignees,
+    'only_board_owners' => l10n.errWorkflowOnlyOwners,
+    'required_columns' => l10n.errRequiredColumns(columnList(failure['columnIds'])),
+    'blocked' => l10n.errWorkflowBlocked,
+    'approval_required' => l10n.errWorkflowApprovalRequired(columnList(failure['columnIds'])),
+    _ => l10n.errWorkflowConditionFailed,
+  };
+}
+
+extension ApiErrorContext on BuildContext {
+  /// [localizeApiError] in this context's language. Pass the board's
+  /// [columns] so workflow and approval messages can name them.
+  String apiErrorText(Object error, {List<BoardColumn> columns = const []}) =>
+      localizeApiError(l10n, error, names: ApiErrorNames(columns: columns));
+}

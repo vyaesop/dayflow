@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/api/api_errors.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/models/models.dart';
@@ -220,7 +221,7 @@ class _Lanes extends StatelessWidget {
     try {
       await controller.setCell(itemId: item.id, columnId: laneColumn.id, value: value);
     } on ApiException catch (e) {
-      if (context.mounted) showDfToast(context, e.message, icon: Icons.error_outline_rounded);
+      if (context.mounted) showDfToast(context, context.apiErrorText(e, columns: [laneColumn]), icon: Icons.error_outline_rounded);
     }
   }
 }

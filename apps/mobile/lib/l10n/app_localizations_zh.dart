@@ -4312,4 +4312,1319 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get budgetEmpty => '将货币列标记为预算、已承诺或实际即可查看汇总。';
+
+  @override
+  String get errStaleVersion => '其他人已更改此内容，已重新加载';
+
+  @override
+  String get errFileLocked => '此文件已被其他人签出';
+
+  @override
+  String get errFeatureDisabled => '你的组织已关闭此功能';
+
+  @override
+  String errApprovalLocked(String columns) {
+    return '$columns 在审批待处理期间被锁定';
+  }
+
+  @override
+  String get errApprovalNotApprover => '你不是此步骤的审批人';
+
+  @override
+  String get errApprovalSelfApproval => '你不能审批自己的请求';
+
+  @override
+  String get errApprovalForbidden => '只有申请人或所有者可以执行此操作';
+
+  @override
+  String get errApprovalInvalidState => '此审批状态已变化，请刷新查看';
+
+  @override
+  String get errApprovalNotConfigured => '此审批列尚未配置步骤';
+
+  @override
+  String get errApprovalNoApprovers => '此步骤暂无审批人';
+
+  @override
+  String get errApprovalCommentRequired => '请添加评论后继续';
+
+  @override
+  String errWorkflowTransition(String from, String to) {
+    return '工作流不允许从 $from 变更为 $to';
+  }
+
+  @override
+  String get errWorkflowConditionFailed => '此状态变更不满足工作流条件';
+
+  @override
+  String errRequiredColumns(String columns) {
+    return '请先填写 $columns。';
+  }
+
+  @override
+  String get errAccountReadOnly => '你的账户角色仅可查看';
+
+  @override
+  String get errBoardViewer => '你只能查看此看板';
+
+  @override
+  String get errBoardViewOnly => '目前只有所有者可以编辑此看板';
+
+  @override
+  String get errBoardStructureLocked => '只有所有者可以更改此处的列、分组和视图';
+
+  @override
+  String get errBoardAssignedRowsOnly => '你只能编辑分配给你或你团队的行';
+
+  @override
+  String get errBoardOwnerRequired => '只有看板所有者可以执行此操作';
+
+  @override
+  String get errColumnEditRestricted => '你无权编辑此列';
+
+  @override
+  String get errColumnViewRestricted => '你无权查看此列';
+
+  @override
+  String get errWorkspaceClosed => '此工作区不对非成员开放';
+
+  @override
+  String get errWorkspaceOwnerRequired => '只有工作区所有者可以执行此操作';
+
+  @override
+  String get errTeamManagerRequired => '只有团队所有者可以执行此操作';
+
+  @override
+  String get errAdminRequired => '只有管理员可以执行此操作';
+
+  @override
+  String get errAutomationCreatorLostAccess => '该自动化的所有者已无法编辑此看板';
+
+  @override
+  String get errRateLimited => '请求过多，请稍后再试';
+
+  @override
+  String get errWorkflowOnlyAssignees => '只有负责人可以进行此更改。';
+
+  @override
+  String get errWorkflowOnlyOwners => '只有看板所有者可以进行此更改。';
+
+  @override
+  String get errWorkflowBlocked => '此项被未完成的工作阻塞。';
+
+  @override
+  String errWorkflowApprovalRequired(String columns) {
+    return '$columns 需要先通过审批。';
+  }
+
+  @override
+  String get errUnknownColumn => '某列';
+
+  @override
+  String get errNoStatus => '无状态';
+
+  @override
+  String presenceViewingNow(String names) {
+    return '正在查看：$names';
+  }
+
+  @override
+  String get workflowPickerHint => '仅显示此工作流允许的变更';
+
+  @override
+  String get workflowPickerNoMoves => '工作流不允许从此处变更为其他状态';
+
+  @override
+  String get autoMissingColumn => '已删除的列';
+
+  @override
+  String get autoMissingLabel => '已删除的标签';
+
+  @override
+  String get autoMissingGroup => '已删除的分组';
+
+  @override
+  String get autoValueEmpty => '空';
+
+  @override
+  String get autoValueChecked => '已勾选';
+
+  @override
+  String get autoValueSet => '某个值';
+
+  @override
+  String get autoAnd => '和';
+
+  @override
+  String autoTrigItemCreated(String item) {
+    return '当新建$item时';
+  }
+
+  @override
+  String autoTrigColumnChanged(String column) {
+    return '当 $column 变化时';
+  }
+
+  @override
+  String autoTrigColumnCleared(String column) {
+    return '当 $column 被清空时';
+  }
+
+  @override
+  String autoTrigColumnChangedTo(String column, String value) {
+    return '当 $column 变为 $value 时';
+  }
+
+  @override
+  String autoTrigStatusFromTo(String column, String from, String to) {
+    return '当 $column 从 $from 变为 $to 时';
+  }
+
+  @override
+  String autoTrigStatusFrom(String column, String from) {
+    return '当 $column 从 $from 变更时';
+  }
+
+  @override
+  String autoTrigMovedAnyGroup(String item, String group) {
+    return '当$item移到另一个$group时';
+  }
+
+  @override
+  String autoTrigMovedToGroup(String item, String group) {
+    return '当$item移到 $group 时';
+  }
+
+  @override
+  String autoTrigPersonAssigned(String column) {
+    return '当有人被分配到 $column 时';
+  }
+
+  @override
+  String autoTrigUserAssigned(String user, String column) {
+    return '当 $user 被分配到 $column 时';
+  }
+
+  @override
+  String autoTrigUpdatePosted(String update) {
+    return '当发布新$update时';
+  }
+
+  @override
+  String autoTrigDateArrives(String column) {
+    return '当 $column 到达时';
+  }
+
+  @override
+  String autoTrigDaysBefore(int count, String column) {
+    return '$column 前 $count 天';
+  }
+
+  @override
+  String autoTrigDaysAfter(int count, String column) {
+    return '$column 后 $count 天';
+  }
+
+  @override
+  String autoAtTime(String sentence, String time) {
+    return '$sentence，$time';
+  }
+
+  @override
+  String autoTrigEveryDay(String time) {
+    return '每天 $time';
+  }
+
+  @override
+  String autoTrigEveryWeek(String days, String time) {
+    return '每周$days $time';
+  }
+
+  @override
+  String autoTrigEveryMonth(String day, String time) {
+    return '每月 $day 日 $time';
+  }
+
+  @override
+  String autoTrigItemArchived(String item) {
+    return '当$item被归档时';
+  }
+
+  @override
+  String get autoTrigFileVersion => '当上传新的文件版本时';
+
+  @override
+  String autoTrigFileVersionIn(String column) {
+    return '当在 $column 中上传新的文件版本时';
+  }
+
+  @override
+  String autoTrigApproved(String column) {
+    return '当 $column 通过审批时';
+  }
+
+  @override
+  String autoTrigRejected(String column) {
+    return '当 $column 被驳回时';
+  }
+
+  @override
+  String autoTrigAnyStep(String column) {
+    return '当 $column 进入任一步骤时';
+  }
+
+  @override
+  String autoTrigStep(String column, int step) {
+    return '当 $column 进入第 $step 步时';
+  }
+
+  @override
+  String autoActNotify(String recipients) {
+    return '通知 $recipients';
+  }
+
+  @override
+  String autoActSetToday(String column) {
+    return '将 $column 设为今天';
+  }
+
+  @override
+  String autoActSetTodayPlus(String column, int count) {
+    return '将 $column 设为今天 + $count 天';
+  }
+
+  @override
+  String autoActSetTodayMinus(String column, int count) {
+    return '将 $column 设为今天 − $count 天';
+  }
+
+  @override
+  String autoActAssignTriggerUser(String column) {
+    return '在 $column 中分配触发者';
+  }
+
+  @override
+  String autoActAssignCreator(String item, String column) {
+    return '在 $column 中分配$item的创建者';
+  }
+
+  @override
+  String autoActSetColumn(String column, String value) {
+    return '将 $column 设为 $value';
+  }
+
+  @override
+  String autoActClear(String column) {
+    return '清空 $column';
+  }
+
+  @override
+  String autoActMoveToGroup(String item, String group) {
+    return '将$item移到 $group';
+  }
+
+  @override
+  String autoActMoveToBoard(String item, String board) {
+    return '将$item移到 $board';
+  }
+
+  @override
+  String autoAnotherBoard(String board) {
+    return '另一个$board';
+  }
+
+  @override
+  String autoActDuplicate(String item) {
+    return '复制$item';
+  }
+
+  @override
+  String autoActCreateItem(String item, String group) {
+    return '在 $group 中新建$item';
+  }
+
+  @override
+  String autoActCreateSubitem(String subitem) {
+    return '新建$subitem';
+  }
+
+  @override
+  String autoActArchive(String item) {
+    return '归档$item';
+  }
+
+  @override
+  String autoActDelete(String item) {
+    return '删除$item';
+  }
+
+  @override
+  String autoActPostUpdate(String update) {
+    return '发布新$update';
+  }
+
+  @override
+  String autoActSubmitApproval(String column) {
+    return '提交 $column 审批';
+  }
+
+  @override
+  String autoRecipientColumn(String column) {
+    return '$column 中的人员';
+  }
+
+  @override
+  String autoRecipientCreator(String item) {
+    return '$item的创建者';
+  }
+
+  @override
+  String get autoRecipientTriggerUser => '触发者';
+
+  @override
+  String get autoRecipientNobody => '暂无人员';
+
+  @override
+  String autoRuleSentence(String when, String then) {
+    return '$when，$then';
+  }
+
+  @override
+  String autoRuleSentenceIf(String when, int count, String then) {
+    return '$when，若满足 $count 个条件，$then';
+  }
+
+  @override
+  String get autoErrPickColumn => '请选择类型正确的列';
+
+  @override
+  String get autoErrColumnGone => '此列已不存在';
+
+  @override
+  String get autoErrLabelGone => '此标签已不存在';
+
+  @override
+  String autoErrPickGroup(String group) {
+    return '请选择$group';
+  }
+
+  @override
+  String autoErrGroupGone(String group) {
+    return '此$group已不存在';
+  }
+
+  @override
+  String get autoErrText => '请在此填写内容';
+
+  @override
+  String get autoErrTooLong => '内容过长';
+
+  @override
+  String get autoErrReadOnlyColumn => '自动化无法更改此列';
+
+  @override
+  String get autoErrOffset => '请输入 −365 到 365 之间的天数';
+
+  @override
+  String get autoErrTime => '请使用 09:00 这样的时间';
+
+  @override
+  String get autoErrValue => '请选择一个值';
+
+  @override
+  String get autoErrWeekdays => '请至少选择一个工作日';
+
+  @override
+  String get autoErrDayOfMonth => '请选择 1 到 31 之间的日期';
+
+  @override
+  String get autoErrStep => '此审批没有该步骤';
+
+  @override
+  String get autoErrNoConditions => '没有条目的定时规则不能设置条件';
+
+  @override
+  String autoErrTooMany(int count) {
+    return '最多可添加 $count 个';
+  }
+
+  @override
+  String get autoErrNoActions => '请至少添加一个操作';
+
+  @override
+  String autoErrAfterTerminal(String item) {
+    return '上一个操作之后不能再有操作——$item已离开看板';
+  }
+
+  @override
+  String autoErrNeedsItem(String item) {
+    return '请先在此之前添加“新建$item”操作';
+  }
+
+  @override
+  String autoErrArchived(String item) {
+    return '此操作无法作用于已归档的$item';
+  }
+
+  @override
+  String get autoErrNoTriggerUser => '定时规则没有“触发者”';
+
+  @override
+  String autoErrNoItemYet(String item) {
+    return '尚无可获取收件人的$item';
+  }
+
+  @override
+  String get autoErrRecipients => '请至少选择一位收件人';
+
+  @override
+  String autoErrSubitemMove(String subitems) {
+    return '$subitems会随父项一起移动';
+  }
+
+  @override
+  String autoErrPickBoard(String board) {
+    return '请选择$board';
+  }
+
+  @override
+  String autoErrSameBoard(String item, String board) {
+    return '$item已在此$board上';
+  }
+
+  @override
+  String autoErrNestedSubitems(String subitems) {
+    return '$subitems不能嵌套';
+  }
+
+  @override
+  String recipeStatusChangeNotify(String status, String label, String people) {
+    return '当 $status 变为 $label 时，通知 $people';
+  }
+
+  @override
+  String recipeStatusChangeMoveGroup(
+    String status,
+    String label,
+    String item,
+    String group,
+  ) {
+    return '当 $status 变为 $label 时，将$item移到 $group';
+  }
+
+  @override
+  String recipeStatusChangeNotifyAndMove(
+    String status,
+    String label,
+    String people,
+    String item,
+    String group,
+  ) {
+    return '当 $status 变为 $label 时，通知 $people 并将$item移到 $group';
+  }
+
+  @override
+  String recipeStatusChangeArchive(String status, String label, String item) {
+    return '当 $status 变为 $label 时，归档$item';
+  }
+
+  @override
+  String recipeStatusChangeMoveBoard(
+    String status,
+    String label,
+    String item,
+    String target,
+  ) {
+    return '当 $status 变为 $label 时，将$item移到 $target';
+  }
+
+  @override
+  String recipeStatusFromToNotify(
+    String status,
+    String from,
+    String to,
+    String people,
+  ) {
+    return '当 $status 从 $from 变为 $to 时，通知 $people';
+  }
+
+  @override
+  String recipeStatusChangeCreateItem(
+    String status,
+    String label,
+    String item,
+    String group,
+  ) {
+    return '当 $status 变为 $label 时，在 $group 中新建$item';
+  }
+
+  @override
+  String recipeStatusChangeDuplicate(String status, String label, String item) {
+    return '当 $status 变为 $label 时，复制$item';
+  }
+
+  @override
+  String recipeItemCreatedAssignCreator(String item, String peopleColumn) {
+    return '当新建$item时，在 $peopleColumn 中分配其创建者';
+  }
+
+  @override
+  String recipeItemCreatedNotify(String item, String people) {
+    return '当新建$item时，通知 $people';
+  }
+
+  @override
+  String recipeItemCreatedSetStatus(String item, String status, String label) {
+    return '当新建$item时，将 $status 设为 $label';
+  }
+
+  @override
+  String recipeItemCreatedSetDate(String item, String date, String days) {
+    return '当新建$item时，将 $date 设为今天加 $days 天';
+  }
+
+  @override
+  String recipePersonAssignedNotify(String peopleColumn) {
+    return '当有人被分配到 $peopleColumn 时，通知该人';
+  }
+
+  @override
+  String recipeDateArrivesNotify(String date, String peopleColumn) {
+    return '当 $date 到达时，通知 $peopleColumn';
+  }
+
+  @override
+  String recipeDateBeforeNotify(
+    String days,
+    String date,
+    String time,
+    String peopleColumn,
+  ) {
+    return '在 $date 前 $days 天的 $time，通知 $peopleColumn';
+  }
+
+  @override
+  String recipeDatePassedNotDoneNotify(
+    String date,
+    String status,
+    String label,
+    String peopleColumn,
+  ) {
+    return '当 $date 已过且 $status 不是 $label 时，通知 $peopleColumn';
+  }
+
+  @override
+  String recipeDateArrivesSetStatus(String date, String status, String label) {
+    return '当 $date 到达时，将 $status 设为 $label';
+  }
+
+  @override
+  String recipeRecurringCreateItem(
+    String frequency,
+    String time,
+    String item,
+    String group,
+    String name,
+  ) {
+    return '每$frequency $time，在 $group 中新建名为 $name 的$item';
+  }
+
+  @override
+  String recipeMovedToGroupSetStatus(
+    String item,
+    String group,
+    String status,
+    String label,
+  ) {
+    return '当$item移到 $group 时，将 $status 设为 $label';
+  }
+
+  @override
+  String recipeMovedToGroupNotify(String item, String group, String people) {
+    return '当$item移到 $group 时，通知 $people';
+  }
+
+  @override
+  String recipeSubitemCreatedNotify(String subitem, String people) {
+    return '当新建$subitem时，通知 $people';
+  }
+
+  @override
+  String recipeUpdatePostedNotify(String update, String peopleColumn) {
+    return '当发布新$update时，通知 $peopleColumn';
+  }
+
+  @override
+  String recipeColumnChangeNotify(String column, String people) {
+    return '当 $column 变化时，通知 $people';
+  }
+
+  @override
+  String recipeCheckboxCheckedSetStatus(
+    String checkbox,
+    String status,
+    String label,
+  ) {
+    return '当勾选 $checkbox 时，将 $status 设为 $label';
+  }
+
+  @override
+  String recipeItemArchivedNotify(String item, String people) {
+    return '当$item被归档时，通知 $people';
+  }
+
+  @override
+  String get autoPickerEmpty => '暂无可选项';
+
+  @override
+  String get autoPickColumn => '选择列';
+
+  @override
+  String get autoPickColumnNone => '此看板尚无合适类型的列';
+
+  @override
+  String get autoPickLabel => '选择标签';
+
+  @override
+  String get autoPickLabelFirst => '请先选择状态列';
+
+  @override
+  String autoPickGroup(String group) {
+    return '选择$group';
+  }
+
+  @override
+  String get autoPickPeople => '选择人员';
+
+  @override
+  String get autoPickTeams => '团队';
+
+  @override
+  String get autoPickTeamHint => '添加团队所有成员';
+
+  @override
+  String get autoTeamLoadFailed => '无法加载团队';
+
+  @override
+  String autoErrRange(int min, int max) {
+    return '请输入 $min 到 $max 之间的整数';
+  }
+
+  @override
+  String get autoPickWeekdays => '选择星期';
+
+  @override
+  String get autoPickFrequency => '频率';
+
+  @override
+  String get autoFreqDaily => '天';
+
+  @override
+  String get autoFreqWeekly => '周';
+
+  @override
+  String get autoFreqMonthly => '月';
+
+  @override
+  String autoPickBoard(String board) {
+    return '选择$board';
+  }
+
+  @override
+  String get autoCatStatus => '状态';
+
+  @override
+  String get autoCatItems => '条目';
+
+  @override
+  String get autoCatDates => '日期';
+
+  @override
+  String get autoCatRecurring => '周期性';
+
+  @override
+  String get autoCatNotifications => '通知';
+
+  @override
+  String get autoCatAssignments => '分配';
+
+  @override
+  String get autoCatAll => '全部';
+
+  @override
+  String get recipeFieldMessage => '消息';
+
+  @override
+  String get recipeFieldName => '名称';
+
+  @override
+  String get recipeFieldTime => '时间';
+
+  @override
+  String get recipeFieldWeekdays => '星期';
+
+  @override
+  String get recipeFieldDayOfMonth => '每月日期';
+
+  @override
+  String get recipeFieldDays => '天数';
+
+  @override
+  String get recipeOptions => '选项';
+
+  @override
+  String get recipeDefaultHint => '留空则使用默认值';
+
+  @override
+  String get recipeUse => '使用此模板';
+
+  @override
+  String get recipeCreate => '创建自动化';
+
+  @override
+  String get recipeFillBlanks => '点按每个空白处进行填写';
+
+  @override
+  String get recipeSearch => '搜索模板';
+
+  @override
+  String get autoBlankColumn => '列';
+
+  @override
+  String get autoBlankLabel => '某个状态';
+
+  @override
+  String get autoBlankSomeone => '某人';
+
+  @override
+  String get autoBlankStatus => '状态';
+
+  @override
+  String get autoBlankPerson => '人员';
+
+  @override
+  String get autoBlankDate => '日期';
+
+  @override
+  String get autoBlankCheckbox => '复选框';
+
+  @override
+  String get autoFixFields => '请修正标出的字段后继续';
+
+  @override
+  String get autoWhen => '当';
+
+  @override
+  String get autoIf => '如果';
+
+  @override
+  String get autoThen => '则';
+
+  @override
+  String get autoAnyColumn => '任意列';
+
+  @override
+  String get autoAnyLabel => '任意';
+
+  @override
+  String get autoChangesTo => '变为';
+
+  @override
+  String get autoAnyChange => '任意变化';
+
+  @override
+  String get autoIsCleared => '被清空';
+
+  @override
+  String get autoSpecificValue => '特定值…';
+
+  @override
+  String get autoWhenExactly => '具体时间';
+
+  @override
+  String get autoCustomDays => '自定义…';
+
+  @override
+  String get autoCustomDaysHint => '天数（负数表示之前）';
+
+  @override
+  String get autoTimeFromCell => '日期自带的时间，否则 09:00';
+
+  @override
+  String get autoTimePick => '选择时间…';
+
+  @override
+  String get autoPickStep => '步骤';
+
+  @override
+  String get autoAnyStep => '任意步骤';
+
+  @override
+  String autoStepN(int n) {
+    return '第 $n 步';
+  }
+
+  @override
+  String get autoFieldColumn => '列';
+
+  @override
+  String get autoFieldStatusColumn => '状态列';
+
+  @override
+  String get autoFieldFrom => '从';
+
+  @override
+  String get autoFieldTo => '到';
+
+  @override
+  String autoAnyGroup(String group) {
+    return '任意$group';
+  }
+
+  @override
+  String get autoFieldPeopleColumn => '人员列';
+
+  @override
+  String get autoFieldPerson => '人员';
+
+  @override
+  String get autoAnyone => '任何人';
+
+  @override
+  String get autoFieldDateColumn => '日期列';
+
+  @override
+  String get autoFieldFilesColumn => '文件列';
+
+  @override
+  String get autoFieldApprovalColumn => '审批列';
+
+  @override
+  String autoDefaultMessage(String token) {
+    return '“$token”需要你关注';
+  }
+
+  @override
+  String autoDefaultItemName(String token) {
+    return '跟进：$token';
+  }
+
+  @override
+  String get autoFieldValue => '值';
+
+  @override
+  String get autoValueToday => '今天';
+
+  @override
+  String get autoValueTodayPlus => '今天加若干天…';
+
+  @override
+  String get autoValueFixed => '特定日期…';
+
+  @override
+  String get autoValuePeople => '特定人员…';
+
+  @override
+  String autoValueTodayOffset(String offset) {
+    return '今天 $offset 天';
+  }
+
+  @override
+  String autoTemplateHint(String tokens) {
+    return '可使用 $tokens';
+  }
+
+  @override
+  String get autoFieldRecipients => '收件人';
+
+  @override
+  String get autoAddPeopleMode => '追加到现有人员';
+
+  @override
+  String get autoFieldBody => '内容';
+
+  @override
+  String get autoTimezone => '时区';
+
+  @override
+  String get autoName => '名称';
+
+  @override
+  String get autoNameHint => '可选——默认使用规则语句';
+
+  @override
+  String get autoNoConditions => '无条件——每次都运行';
+
+  @override
+  String get autoAddCondition => '添加条件';
+
+  @override
+  String get autoAddAction => '添加操作';
+
+  @override
+  String get autoEnabled => '已启用';
+
+  @override
+  String get autoTest => '测试';
+
+  @override
+  String get autoPickTrigStatus => '当状态变化时';
+
+  @override
+  String get autoPickTrigColumn => '当某列变化时';
+
+  @override
+  String get autoPickTrigPerson => '当有人被分配时';
+
+  @override
+  String get autoPickTrigDate => '当日期到达时';
+
+  @override
+  String get autoPickTrigSchedule => '按计划';
+
+  @override
+  String get autoPickTrigApproved => '当审批通过时';
+
+  @override
+  String get autoPickTrigRejected => '当审批被驳回时';
+
+  @override
+  String get autoPickTrigStep => '当审批步骤开始时';
+
+  @override
+  String get autoPickActNotify => '通知';
+
+  @override
+  String get autoPickActSet => '设置列';
+
+  @override
+  String get autoPickActClear => '清空列';
+
+  @override
+  String get autoPickActAssignCreator => '分配创建者';
+
+  @override
+  String autoPickActMoveGroup(String group) {
+    return '移到$group';
+  }
+
+  @override
+  String autoPickActMoveBoard(String board) {
+    return '移到另一个$board';
+  }
+
+  @override
+  String autoPickActCreate(String item) {
+    return '新建$item';
+  }
+
+  @override
+  String get autoPickActSubmit => '提交审批';
+
+  @override
+  String get autoOnTheDay => '当天';
+
+  @override
+  String autoDaysBefore(int count) {
+    return '提前 $count 天';
+  }
+
+  @override
+  String autoDaysAfter(int count) {
+    return '延后 $count 天';
+  }
+
+  @override
+  String get autoEveryDay => '每天';
+
+  @override
+  String get autoEveryWeek => '每周';
+
+  @override
+  String get autoEveryMonth => '每月';
+
+  @override
+  String get autoMoveUp => '上移';
+
+  @override
+  String get autoMoveDown => '下移';
+
+  @override
+  String get autoDryRunTitle => '试运行';
+
+  @override
+  String autoDryRunPick(String item) {
+    return '选择一个$item查看会发生什么。不会做任何更改。';
+  }
+
+  @override
+  String autoDryRunFor(String name) {
+    return '对“$name”试运行';
+  }
+
+  @override
+  String get autoDryRunNothingWritten => '这只是预览——未做任何更改或发送。';
+
+  @override
+  String get autoDryRunWouldRun => '条件满足——将执行以下操作';
+
+  @override
+  String get autoDryRunWouldSkip => '条件不满足——规则将被跳过';
+
+  @override
+  String autoDryRunFireAt(String date, String time) {
+    return '将于 $date $time 触发';
+  }
+
+  @override
+  String autoDryRunRecipients(String names) {
+    return '发送给：$names';
+  }
+
+  @override
+  String get autoRunSucceeded => '成功';
+
+  @override
+  String get autoRunFailed => '失败';
+
+  @override
+  String get autoRunSkipped => '已跳过';
+
+  @override
+  String get autoRunStopped => '已停止';
+
+  @override
+  String get autoRunRunning => '运行中';
+
+  @override
+  String get autoReasonCondition => '条件不满足';
+
+  @override
+  String get autoReasonItemGone => '条目已不存在';
+
+  @override
+  String get autoReasonLoop => '已阻止自动化循环';
+
+  @override
+  String get autoReasonRateLimited => '本分钟运行次数过多';
+
+  @override
+  String get autoReasonCreatorLost => '所有者失去访问权限，已停用';
+
+  @override
+  String get autoReasonInvalidConfig => '规则已不适用于看板，已停用';
+
+  @override
+  String get autoReasonBoardInactive => '看板已归档或删除';
+
+  @override
+  String get autoReasonActionFailed => '某个操作被拒绝';
+
+  @override
+  String get autoRunsEmpty => '暂无运行记录';
+
+  @override
+  String autoRunNoItem(String item) {
+    return '无$item';
+  }
+
+  @override
+  String autoRunItemGone(String item) {
+    return '已移除的$item';
+  }
+
+  @override
+  String get autoRunNoActions => '未执行任何操作';
+
+  @override
+  String get autoTitle => '自动化';
+
+  @override
+  String get autoFeatureOff => '自动化已关闭';
+
+  @override
+  String get autoLoadFailed => '无法加载自动化';
+
+  @override
+  String get autoNew => '新建自动化';
+
+  @override
+  String get autoEdit => '编辑自动化';
+
+  @override
+  String get autoRunLog => '运行日志';
+
+  @override
+  String get autoSaved => '自动化已保存';
+
+  @override
+  String get autoDeleteTitle => '删除此自动化？';
+
+  @override
+  String get autoTabRules => '规则';
+
+  @override
+  String get autoTabRecipes => '模板';
+
+  @override
+  String get autoEmptyTitle => '暂无自动化';
+
+  @override
+  String autoEmptyBody(String board) {
+    return '让此$board处理重复工作：从模板开始或自建规则。';
+  }
+
+  @override
+  String get autoBrowseRecipes => '浏览模板';
+
+  @override
+  String autoRunCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已运行 $count 次',
+      zero: '尚未运行',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String autoLastRun(String when) {
+    return '上次 $when';
+  }
+
+  @override
+  String autoNextRun(String when) {
+    return '下次 $when';
+  }
+
+  @override
+  String get autoDisabledCreator => '已停用：其所有者已无法编辑此看板。重新启用后你将成为所有者。';
+
+  @override
+  String autoDisabledInvalid(String message) {
+    return '已停用：$message 请编辑修复。';
+  }
+
+  @override
+  String get wfMenu => '工作流';
+
+  @override
+  String wfTitle(String column) {
+    return '工作流 · $column';
+  }
+
+  @override
+  String wfIntro(String items) {
+    return '决定状态之间的流转顺序，以及谁可以推进$items。';
+  }
+
+  @override
+  String get wfEnforce => '启用此工作流';
+
+  @override
+  String get wfStartLabels => '起始标签';
+
+  @override
+  String wfStartHint(String items) {
+    return '无状态时可选；新$items从第一个开始。未选择 = 任意标签。';
+  }
+
+  @override
+  String get wfDoneLabels => '完成标签';
+
+  @override
+  String get wfDoneHint => '用于报表和“完成”判断。';
+
+  @override
+  String get wfAllowClear => '允许清空状态';
+
+  @override
+  String get wfTransitions => '允许的流转';
+
+  @override
+  String get wfNoTransitions => '尚无允许的流转——只能设置起始标签。';
+
+  @override
+  String get wfAddTransition => '添加流转';
+
+  @override
+  String get wfRemove => '移除工作流';
+
+  @override
+  String get wfRemoveTitle => '移除此工作流？';
+
+  @override
+  String get wfRemoveBody => '所有可编辑的人将能再次设置任意状态。';
+
+  @override
+  String get wfSaved => '工作流已保存';
+
+  @override
+  String get wfErrEmptyTargets => '每条流转至少需要一个目标标签';
+
+  @override
+  String get wfAny => '任意';
+
+  @override
+  String get wfAnyIncludingEmpty => '任意（包括无状态）';
+
+  @override
+  String get wfFromTo => '从 ↓ / 到 →';
+
+  @override
+  String get wfTransition => '流转';
+
+  @override
+  String get wfFrom => '从';
+
+  @override
+  String get wfTo => '到';
+
+  @override
+  String get wfConditions => '仅当';
+
+  @override
+  String get wfOnlyAssignees => '仅负责人';
+
+  @override
+  String wfOnlyAssigneesIn(String columns) {
+    return '仅 $columns 中的人员';
+  }
+
+  @override
+  String get wfOnlyOwners => '仅看板所有者';
+
+  @override
+  String wfRequiredFilled(String columns) {
+    return '已填写 $columns';
+  }
+
+  @override
+  String wfApprovedFirst(String columns) {
+    return '$columns 已审批通过';
+  }
+
+  @override
+  String get wfNotBlocked => '未被阻塞';
+
+  @override
+  String wfNotBlockedHint(String item) {
+    return '若阻塞它的$item未完成则拒绝';
+  }
+
+  @override
+  String get wfNone => '无';
+
+  @override
+  String get wfAssigneeColumn => '负责人列';
+
+  @override
+  String get wfAnyPeopleColumn => '任意人员列';
+
+  @override
+  String get wfRequiredColumns => '必填列已填写';
+
+  @override
+  String get wfRequiresApproval => '需审批通过';
 }

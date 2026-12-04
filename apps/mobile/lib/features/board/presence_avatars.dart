@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_avatar.dart';
 
 /// Overlapping avatars of the other people viewing a board right now, fed by
@@ -28,7 +29,9 @@ class PresenceAvatars extends StatelessWidget {
     final count = shown.length + (extra > 0 ? 1 : 0);
 
     return Tooltip(
-      message: 'Viewing now: ${others.map((v) => v.fullName.isEmpty ? 'Someone' : v.fullName).join(', ')}',
+      message: context.l10n.presenceViewingNow(
+        others.map((v) => v.fullName.isEmpty ? context.l10n.commonSomeone : v.fullName).join(', '),
+      ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: DfSpacing.xxs),
         child: SizedBox(
