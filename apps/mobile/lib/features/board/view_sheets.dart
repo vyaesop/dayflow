@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/settings/org_settings.dart' show OrgFeature;
 import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
 import 'board_controller.dart';
@@ -166,6 +168,17 @@ class _ViewSwitcherSheet extends ConsumerWidget {
               ]),
               onTap: () => _open(context, ref, view),
               onLongPress: board.canEdit ? () => _viewMenu(context, ref, board, controller, view) : null,
+            ),
+          // The agile hub (backlog, releases, reports) sits beside the saved views.
+          if (context.featureOn(OrgFeature.agile))
+            ListTile(
+              key: const ValueKey('view-agile'),
+              leading: const Icon(Icons.directions_run_rounded, color: DfColors.textSecondary),
+              title: Text(l10n.boardMenuAgile),
+              onTap: () {
+                Navigator.pop(context);
+                context.push('/boards/$boardId/agile');
+              },
             ),
           if (board.canEdit)
             Padding(

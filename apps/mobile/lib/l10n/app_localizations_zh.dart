@@ -4312,4 +4312,655 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get budgetEmpty => '将货币列标记为预算、已承诺或实际即可查看汇总。';
+
+  @override
+  String get boardMenuAgile => '待办与冲刺';
+
+  @override
+  String get colTypeSprint => '冲刺';
+
+  @override
+  String get boardColumnTypeSprint => '冲刺';
+
+  @override
+  String get colTypeItemType => '事项类型';
+
+  @override
+  String get boardColumnTypeItemType => '事项类型';
+
+  @override
+  String get agileTitle => '敏捷';
+
+  @override
+  String get agileBacklog => '待办列表';
+
+  @override
+  String get agileReleases => '版本';
+
+  @override
+  String get agileReports => '报表';
+
+  @override
+  String get agileFeatureOff => '你的组织已关闭敏捷功能。';
+
+  @override
+  String agileOwnersOnly(String board) {
+    return '只有$board所有者可以更改敏捷设置。';
+  }
+
+  @override
+  String get agileSetupTitle => '敏捷设置';
+
+  @override
+  String get agileSettingsSaved => '敏捷设置已保存';
+
+  @override
+  String get agileSprintsSection => '冲刺';
+
+  @override
+  String get agileEnableSprints => '启用冲刺';
+
+  @override
+  String get agileEnableSprintsHint => '添加“冲刺”列和冲刺规划待办列表。';
+
+  @override
+  String get agileEstimateColumn => '估算（故事点）列';
+
+  @override
+  String get agileEstimateColumnHint => '一个数字列；用于容量和以点数计的报表。';
+
+  @override
+  String get agileStatusColumn => '报表使用的状态列';
+
+  @override
+  String get agileStatusColumnHint => '其“完成”标签决定哪些算作已完成。';
+
+  @override
+  String get agileFirstStatusColumn => '第一个状态列';
+
+  @override
+  String get agileItemTypes => '事项类型';
+
+  @override
+  String agileItemTypesHint(String items) {
+    return '例如故事或缺陷等类型。$items在设为该类型前必须填写必填列。';
+  }
+
+  @override
+  String get agileNoItemTypes => '还没有事项类型。';
+
+  @override
+  String get agileAddItemType => '添加类型';
+
+  @override
+  String get agileEditItemType => '编辑类型';
+
+  @override
+  String get agileItemTypeName => '名称';
+
+  @override
+  String get agileItemTypeNameRequired => '请输入名称';
+
+  @override
+  String get agileItemTypeIcon => '图标';
+
+  @override
+  String get agileItemTypeColor => '颜色';
+
+  @override
+  String get agileRequiredColumns => '必填列';
+
+  @override
+  String get agileRequiredColumnsHint => '设置此类型前必须填写。';
+
+  @override
+  String agileRequires(String columns) {
+    return '必填：$columns';
+  }
+
+  @override
+  String get agileDefaultType => '新事项的默认类型';
+
+  @override
+  String agileFlaggedTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个历史遗留事项',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agileFlaggedHint => '这些事项在规则添加前创建，仍缺少必填列。它们不会被阻止。';
+
+  @override
+  String agileMissing(String columns) {
+    return '缺少：$columns';
+  }
+
+  @override
+  String agileMissingRequired(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '缺少 $count 个必填列',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agileClearType => '清除类型';
+
+  @override
+  String get agileNoType => '无类型';
+
+  @override
+  String get agileOtherType => '其他';
+
+  @override
+  String agileBacklogEmpty(String items) {
+    return '这里没有$items。拖入$items进行规划。';
+  }
+
+  @override
+  String get agileSprintEmpty => '将事项拖到此处以规划此冲刺。';
+
+  @override
+  String agileCountAndPoints(
+    int count,
+    String item,
+    String items,
+    String points,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个$items',
+    );
+    return '$_temp0 · $points 点';
+  }
+
+  @override
+  String get agileCreateSprint => '创建冲刺';
+
+  @override
+  String get agileFilterAssignee => '负责人';
+
+  @override
+  String get agileFilterLabel => '标签';
+
+  @override
+  String get agileClearFilters => '清除筛选';
+
+  @override
+  String get agileDragToRank => '拖动以排序';
+
+  @override
+  String get agileItemOptions => '事项选项';
+
+  @override
+  String get agileNotEstimated => '未估算';
+
+  @override
+  String agileEstimateLabel(String points) {
+    return '估算 $points';
+  }
+
+  @override
+  String get agileMoveToTop => '移到顶部';
+
+  @override
+  String get agileMoveToBottom => '移到底部';
+
+  @override
+  String get agileMoveToBacklog => '移到待办列表';
+
+  @override
+  String agileMoveToSprint(String name) {
+    return '移到 $name';
+  }
+
+  @override
+  String get agileFixVersions => '修复版本';
+
+  @override
+  String get agileSprintActive => '进行中';
+
+  @override
+  String get agileSprintPlanned => '已计划';
+
+  @override
+  String get agileSprintOptions => '冲刺选项';
+
+  @override
+  String get agileNewSprint => '新冲刺';
+
+  @override
+  String get agileEditSprint => '编辑冲刺';
+
+  @override
+  String get agileSprintName => '名称';
+
+  @override
+  String get agileSprintNameHint => '冲刺 1';
+
+  @override
+  String get agileSprintGoal => '冲刺目标';
+
+  @override
+  String get agileSprintStartDate => '开始日期';
+
+  @override
+  String get agileSprintEndDate => '结束日期';
+
+  @override
+  String get agileSprintCapacity => '容量（点数）';
+
+  @override
+  String get agileSprintCapacityHint => '可选。承诺点数超出时发出警告。';
+
+  @override
+  String get agileCapacityInvalid => '请输入点数';
+
+  @override
+  String get agileSprintDatesOrder => '开始日期不能晚于结束日期。';
+
+  @override
+  String get agileSprintDatesRequired => '请设置开始和结束日期以开始冲刺。';
+
+  @override
+  String get agileNoDate => '无日期';
+
+  @override
+  String get agileStartSprint => '开始冲刺';
+
+  @override
+  String get agileCompleteSprint => '完成冲刺';
+
+  @override
+  String get agileCannotStartSprint => '无法开始此冲刺';
+
+  @override
+  String get agileSprintAlreadyActive => '此看板上已有一个进行中的冲刺。请先完成它再开始新的冲刺。';
+
+  @override
+  String agileSprintAlreadyActiveNamed(String name) {
+    return '“$name”正在进行中。同一时间只能有一个冲刺——请先完成它。';
+  }
+
+  @override
+  String agileSprintStarted(String name) {
+    return '$name 已开始';
+  }
+
+  @override
+  String agileSprintCompleted(String name) {
+    return '$name 已完成';
+  }
+
+  @override
+  String agileDeleteSprintTitle(String name) {
+    return '删除 $name？';
+  }
+
+  @override
+  String get agileDeleteSprintBody => '其中的事项将回到待办列表。';
+
+  @override
+  String agileCompleteSprintTitle(String name) {
+    return '完成 $name';
+  }
+
+  @override
+  String agileCompleteSummary(
+    int done,
+    int total,
+    String donePoints,
+    String points,
+  ) {
+    return '已完成 $done/$total · $donePoints/$points 点';
+  }
+
+  @override
+  String get agileCompleteAllDone => '此冲刺中的所有事项均已完成。';
+
+  @override
+  String agileCompleteMoveOpen(int count, String item, String items) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '将 $count 个未完成的$items移到：',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agileMoveToNewSprint => '新冲刺';
+
+  @override
+  String agileDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '剩余 $count 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agileEndsToday => '今天结束';
+
+  @override
+  String agileOverdueDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已逾期 $count 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String agileProgressLabel(int percent) {
+    return '已完成 $percent%';
+  }
+
+  @override
+  String agilePointsDone(String done, String total) {
+    return '已完成 $done/$total 点';
+  }
+
+  @override
+  String agileItemsDone(int done, int total) {
+    return '已完成 $done/$total';
+  }
+
+  @override
+  String agileCommittedPoints(String points) {
+    return '已承诺 $points 点';
+  }
+
+  @override
+  String agileCommittedOfCapacity(String points, String capacity) {
+    return '已承诺 $points / 容量 $capacity 点';
+  }
+
+  @override
+  String agileOverCapacity(String points) {
+    return '超出容量 $points 点';
+  }
+
+  @override
+  String agileUnestimated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个未估算',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agileNewRelease => '新版本';
+
+  @override
+  String get agileEditRelease => '编辑版本';
+
+  @override
+  String get agileReleaseName => '版本名称';
+
+  @override
+  String get agileReleaseNameRequired => '请输入版本名称';
+
+  @override
+  String get agileReleaseDescription => '描述';
+
+  @override
+  String get agileReleaseStartDate => '开始日期';
+
+  @override
+  String get agileReleaseDate => '发布日期';
+
+  @override
+  String agileNoReleases(String items) {
+    return '还没有版本。创建一个，然后将其作为修复版本添加到$items。';
+  }
+
+  @override
+  String get agileReleased => '已发布';
+
+  @override
+  String get agileUnreleased => '未发布';
+
+  @override
+  String get agileRelease => '发布';
+
+  @override
+  String get agileUnrelease => '标记为未发布';
+
+  @override
+  String get agileReleaseOptions => '版本选项';
+
+  @override
+  String get agileReleaseNotes => '发布说明';
+
+  @override
+  String agileReleaseDone(String name) {
+    return '$name 已发布';
+  }
+
+  @override
+  String agileDeleteReleaseTitle(String name) {
+    return '删除 $name？';
+  }
+
+  @override
+  String get agileDeleteReleaseBody => '事项会保留其他修复版本。';
+
+  @override
+  String agileUnresolvedTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个未解决的事项',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String agileUnresolvedBody(String name) {
+    return '$name 中的这些事项尚未完成。要如何处理？';
+  }
+
+  @override
+  String get agileUnresolvedMove => '移到另一个版本';
+
+  @override
+  String get agileUnresolvedRemove => '从此版本中移除';
+
+  @override
+  String get agileUnresolvedKeep => '保留在此版本中';
+
+  @override
+  String agileAndMore(int count) {
+    return '还有 $count 项';
+  }
+
+  @override
+  String get agileCopyText => '复制为文本';
+
+  @override
+  String get agileCopyMarkdown => '复制为 Markdown';
+
+  @override
+  String get agileCopied => '已复制到剪贴板';
+
+  @override
+  String agileReleaseNoItems(String items) {
+    return '此版本中还没有$items。';
+  }
+
+  @override
+  String get agileDone => '已完成';
+
+  @override
+  String get agileNotDone => '未完成';
+
+  @override
+  String get agileReportPeriod => '时间范围';
+
+  @override
+  String agileLastDays(int days) {
+    return '$days 天';
+  }
+
+  @override
+  String get agileUnitPoints => '点';
+
+  @override
+  String get agileUnitPointsCap => '点数';
+
+  @override
+  String get agileReportBurndown => '燃尽图';
+
+  @override
+  String get agileReportBurnup => '燃起图';
+
+  @override
+  String get agileReportVelocity => '速率';
+
+  @override
+  String get agileReportCumulativeFlow => '累积流';
+
+  @override
+  String get agileReportCreatedResolved => '创建与解决';
+
+  @override
+  String get agileCycleTime => '周期时间';
+
+  @override
+  String get agileLeadTime => '前置时间';
+
+  @override
+  String get agileGroupDay => '按天';
+
+  @override
+  String get agileGroupMonth => '按月';
+
+  @override
+  String get agileGroupQuarter => '按季度';
+
+  @override
+  String get agileGroupEcMonth => '按埃塞俄比亚月';
+
+  @override
+  String get agileGroupEfyQuarter => '按埃塞俄比亚财年季度';
+
+  @override
+  String get agileReportNoStartedSprint => '开始一个冲刺以查看其燃尽图。';
+
+  @override
+  String get agileReportNoSprintData => '此冲刺暂无数据。';
+
+  @override
+  String get agileReportNoClosedSprints => '完成一个冲刺以查看速率。';
+
+  @override
+  String get agileReportNoData => '此时间范围内没有数据。';
+
+  @override
+  String get agileReportNoDoneItems => '此时间范围内没有完成的事项。';
+
+  @override
+  String get agileSeriesRemaining => '剩余';
+
+  @override
+  String get agileSeriesIdeal => '理想';
+
+  @override
+  String get agileSeriesScope => '范围';
+
+  @override
+  String get agileSeriesCompleted => '已完成';
+
+  @override
+  String get agileSeriesCommitted => '已承诺';
+
+  @override
+  String get agileSeriesScopeChange => '范围变更';
+
+  @override
+  String agileSeriesAverage(String value) {
+    return '平均 $value';
+  }
+
+  @override
+  String get agileSeriesCreated => '已创建';
+
+  @override
+  String get agileSeriesResolved => '已解决';
+
+  @override
+  String get agileSeriesItemsByDays => '按完成天数的事项';
+
+  @override
+  String get agileSeriesAboveP85 => '慢于 p85';
+
+  @override
+  String get agileStatItems => '事项';
+
+  @override
+  String get agileNoStatus => '无状态';
+
+  @override
+  String agileDays(String days) {
+    return '$days 天';
+  }
+
+  @override
+  String agileScopeChanges(String added, String removed, String unit) {
+    return '范围变更：+$added / −$removed $unit';
+  }
+
+  @override
+  String agileBurndownSummary(String remaining, String committed, String unit) {
+    return '燃尽图：$committed $unit中剩余 $remaining。';
+  }
+
+  @override
+  String agileBurnupSummary(String completed, String scope, String unit) {
+    return '燃起图：$scope $unit中已完成 $completed。';
+  }
+
+  @override
+  String agileVelocitySummary(int count, String average, String unit) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '速率图：$count 个冲刺',
+    );
+    return '$_temp0，平均完成 $average $unit。';
+  }
+
+  @override
+  String agileFlowSummary(String counts) {
+    return '累积流图。当前：$counts。';
+  }
+
+  @override
+  String agileCycleSummary(
+    String kind,
+    int count,
+    String p50,
+    String p85,
+    String p95,
+  ) {
+    return '$count 个事项的$kind：中位数 $p50，第 85 百分位 $p85，第 95 百分位 $p95。';
+  }
+
+  @override
+  String agileCreatedResolvedSummary(int created, int resolved) {
+    return '创建与解决：已创建 $created，已解决 $resolved。';
+  }
 }

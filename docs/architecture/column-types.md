@@ -151,9 +151,15 @@ points at them.
 
 Types that exist only on the API are registered as `FallbackColumnType('…')`
 and behave exactly as an unknown type: no filter kind, default width, not
-editable, not in the picker. Today these are sprint, item_type, the relation
-types and the computed types. Read-only types are also listed in
+editable, not in the picker. Today these are the relation types and the
+computed types. Read-only types are also listed in
 `readOnlyColumnTypes` (`lib/core/models/models.dart`).
+
+`sprint` and `item_type` (`column_types/agile_types.dart`) render and edit
+on mobile but stay out of the picker: the board's agile settings create them.
+Their chips resolve sprint names and type definitions through
+`AgileColumnDirectory` (column → board, filled when a board loads) and the
+agile providers in `lib/features/agile/`.
 
 ### l10n
 

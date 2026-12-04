@@ -561,6 +561,12 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
         PopupMenuItem(value: 'filters', child: Text(l10n.boardScreenFilters)),
         PopupMenuItem(value: 'colors', child: Text(l10n.boardMenuConditionalColors)),
         if (board.canEdit) PopupMenuItem(value: 'select', child: Text(l10n.boardMenuSelectItems)),
+        // Agile (hidden when the organisation switched it off).
+        if (context.featureOn(OrgFeature.agile)) ...[
+          const PopupMenuDivider(),
+          PopupMenuItem(value: 'agile', child: Text(l10n.boardMenuAgile)),
+          if (board.canManage) PopupMenuItem(value: 'agileSetup', child: Text(l10n.agileSetupTitle)),
+        ],
         const PopupMenuDivider(),
         PopupMenuItem(value: 'members', child: Text(l10n.boardMenuMembers)),
         PopupMenuItem(value: 'discussion', child: Text(l10n.boardMenuDiscussion)),
@@ -630,6 +636,10 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
         setState(() => _selected = {});
       case 'members':
         await showBoardMembersSheet(context, ref, boardId: boardId);
+      case 'agile':
+        await context.push('/boards/$boardId/agile');
+      case 'agileSetup':
+        await context.push('/boards/$boardId/agile/setup');
       case 'discussion':
         await context.push('/boards/$boardId/discussion');
       case 'activity':

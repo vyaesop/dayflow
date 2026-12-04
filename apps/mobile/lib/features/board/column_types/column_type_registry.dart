@@ -8,6 +8,7 @@ library;
 import 'board_info_types.dart';
 import 'choice_types.dart';
 import 'column_type_definition.dart';
+import 'agile_types.dart';
 import 'approval_type.dart';
 import 'date_types.dart';
 import 'money_types.dart';
@@ -44,11 +45,12 @@ abstract final class ColumnTypes {
     ItemIdColumnType(),
     CreationLogColumnType(),
     LastUpdatedColumnType(),
+    // Created by the board's agile settings, not from the picker.
+    SprintColumnType(),
+    ItemTypeColumnType(),
     AutoNumberColumnType(),
     // Known to the API but not yet rendered or editable on mobile: they keep
     // the fallback behaviour and stay out of the picker.
-    FallbackColumnType('sprint'),
-    FallbackColumnType('item_type'),
     FallbackColumnType('dependency'),
     FallbackColumnType('connect_boards'),
     FallbackColumnType('mirror'),

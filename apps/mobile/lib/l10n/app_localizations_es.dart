@@ -4487,4 +4487,679 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get budgetEmpty =>
       'Marca columnas de moneda como Presupuesto, Comprometido o Real para ver el resumen.';
+
+  @override
+  String get boardMenuAgile => 'Backlog y sprints';
+
+  @override
+  String get colTypeSprint => 'Sprint';
+
+  @override
+  String get boardColumnTypeSprint => 'sprint';
+
+  @override
+  String get colTypeItemType => 'Tipo de elemento';
+
+  @override
+  String get boardColumnTypeItemType => 'tipo de elemento';
+
+  @override
+  String get agileTitle => 'Ágil';
+
+  @override
+  String get agileBacklog => 'Backlog';
+
+  @override
+  String get agileReleases => 'Versiones';
+
+  @override
+  String get agileReports => 'Informes';
+
+  @override
+  String get agileFeatureOff =>
+      'Las funciones ágiles están desactivadas para tu organización.';
+
+  @override
+  String agileOwnersOnly(String board) {
+    return 'Solo los propietarios del $board pueden cambiar la configuración ágil.';
+  }
+
+  @override
+  String get agileSetupTitle => 'Configuración ágil';
+
+  @override
+  String get agileSettingsSaved => 'Configuración ágil guardada';
+
+  @override
+  String get agileSprintsSection => 'Sprints';
+
+  @override
+  String get agileEnableSprints => 'Activar sprints';
+
+  @override
+  String get agileEnableSprintsHint =>
+      'Añade una columna Sprint y el backlog de planificación de sprints.';
+
+  @override
+  String get agileEstimateColumn =>
+      'Columna de estimación (puntos de historia)';
+
+  @override
+  String get agileEstimateColumnHint =>
+      'Una columna numérica; determina la capacidad y los informes en puntos.';
+
+  @override
+  String get agileStatusColumn => 'Columna de estado para informes';
+
+  @override
+  String get agileStatusColumnHint =>
+      'Sus etiquetas de finalizado deciden qué cuenta como terminado.';
+
+  @override
+  String get agileFirstStatusColumn => 'Primera columna de estado';
+
+  @override
+  String get agileItemTypes => 'Tipos de elemento';
+
+  @override
+  String agileItemTypesHint(String items) {
+    return 'Tipos como Historia o Error. Las columnas obligatorias deben completarse antes de que los $items puedan tener el tipo.';
+  }
+
+  @override
+  String get agileNoItemTypes => 'Aún no hay tipos de elemento.';
+
+  @override
+  String get agileAddItemType => 'Añadir tipo';
+
+  @override
+  String get agileEditItemType => 'Editar tipo';
+
+  @override
+  String get agileItemTypeName => 'Nombre';
+
+  @override
+  String get agileItemTypeNameRequired => 'Escribe un nombre';
+
+  @override
+  String get agileItemTypeIcon => 'Icono';
+
+  @override
+  String get agileItemTypeColor => 'Color';
+
+  @override
+  String get agileRequiredColumns => 'Columnas obligatorias';
+
+  @override
+  String get agileRequiredColumnsHint =>
+      'Deben completarse para asignar este tipo.';
+
+  @override
+  String agileRequires(String columns) {
+    return 'Requiere: $columns';
+  }
+
+  @override
+  String get agileDefaultType => 'Tipo predeterminado para elementos nuevos';
+
+  @override
+  String agileFlaggedTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos heredados',
+      one: '1 elemento heredado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agileFlaggedHint =>
+      'Se crearon antes de añadir una regla y aún les falta una columna obligatoria. No están bloqueados.';
+
+  @override
+  String agileMissing(String columns) {
+    return 'Falta: $columns';
+  }
+
+  @override
+  String agileMissingRequired(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Faltan $count columnas obligatorias',
+      one: 'Falta 1 columna obligatoria',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agileClearType => 'Quitar tipo';
+
+  @override
+  String get agileNoType => 'Sin tipo';
+
+  @override
+  String get agileOtherType => 'Otros';
+
+  @override
+  String agileBacklogEmpty(String items) {
+    return 'No hay $items aquí. Arrastra $items para planificarlos.';
+  }
+
+  @override
+  String get agileSprintEmpty =>
+      'Arrastra elementos aquí para planificar este sprint.';
+
+  @override
+  String agileCountAndPoints(
+    int count,
+    String item,
+    String items,
+    String points,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count $items',
+      one: '1 $item',
+    );
+    return '$_temp0 · $points pts';
+  }
+
+  @override
+  String get agileCreateSprint => 'Crear sprint';
+
+  @override
+  String get agileFilterAssignee => 'Responsable';
+
+  @override
+  String get agileFilterLabel => 'Etiqueta';
+
+  @override
+  String get agileClearFilters => 'Borrar filtros';
+
+  @override
+  String get agileDragToRank => 'Arrastra para ordenar';
+
+  @override
+  String get agileItemOptions => 'Opciones del elemento';
+
+  @override
+  String get agileNotEstimated => 'Sin estimar';
+
+  @override
+  String agileEstimateLabel(String points) {
+    return 'Estimación $points';
+  }
+
+  @override
+  String get agileMoveToTop => 'Mover arriba del todo';
+
+  @override
+  String get agileMoveToBottom => 'Mover al final';
+
+  @override
+  String get agileMoveToBacklog => 'Mover al backlog';
+
+  @override
+  String agileMoveToSprint(String name) {
+    return 'Mover a $name';
+  }
+
+  @override
+  String get agileFixVersions => 'Versiones de corrección';
+
+  @override
+  String get agileSprintActive => 'Activo';
+
+  @override
+  String get agileSprintPlanned => 'Planificado';
+
+  @override
+  String get agileSprintOptions => 'Opciones del sprint';
+
+  @override
+  String get agileNewSprint => 'Nuevo sprint';
+
+  @override
+  String get agileEditSprint => 'Editar sprint';
+
+  @override
+  String get agileSprintName => 'Nombre';
+
+  @override
+  String get agileSprintNameHint => 'Sprint 1';
+
+  @override
+  String get agileSprintGoal => 'Objetivo del sprint';
+
+  @override
+  String get agileSprintStartDate => 'Fecha de inicio';
+
+  @override
+  String get agileSprintEndDate => 'Fecha de fin';
+
+  @override
+  String get agileSprintCapacity => 'Capacidad (puntos)';
+
+  @override
+  String get agileSprintCapacityHint =>
+      'Opcional. Avisa cuando los puntos comprometidos la superan.';
+
+  @override
+  String get agileCapacityInvalid => 'Escribe un número de puntos';
+
+  @override
+  String get agileSprintDatesOrder =>
+      'La fecha de inicio no puede ser posterior a la de fin.';
+
+  @override
+  String get agileSprintDatesRequired =>
+      'Define una fecha de inicio y de fin para iniciar el sprint.';
+
+  @override
+  String get agileNoDate => 'Sin fecha';
+
+  @override
+  String get agileStartSprint => 'Iniciar sprint';
+
+  @override
+  String get agileCompleteSprint => 'Completar sprint';
+
+  @override
+  String get agileCannotStartSprint => 'No se puede iniciar este sprint';
+
+  @override
+  String get agileSprintAlreadyActive =>
+      'Ya hay otro sprint activo en este tablero. Complétalo antes de iniciar uno nuevo.';
+
+  @override
+  String agileSprintAlreadyActiveNamed(String name) {
+    return '“$name” ya está activo. Solo puede haber un sprint a la vez: complétalo primero.';
+  }
+
+  @override
+  String agileSprintStarted(String name) {
+    return '$name iniciado';
+  }
+
+  @override
+  String agileSprintCompleted(String name) {
+    return '$name completado';
+  }
+
+  @override
+  String agileDeleteSprintTitle(String name) {
+    return '¿Eliminar $name?';
+  }
+
+  @override
+  String get agileDeleteSprintBody => 'Sus elementos vuelven al backlog.';
+
+  @override
+  String agileCompleteSprintTitle(String name) {
+    return 'Completar $name';
+  }
+
+  @override
+  String agileCompleteSummary(
+    int done,
+    int total,
+    String donePoints,
+    String points,
+  ) {
+    return '$done de $total terminados · $donePoints de $points puntos';
+  }
+
+  @override
+  String get agileCompleteAllDone => 'Todo lo de este sprint está terminado.';
+
+  @override
+  String agileCompleteMoveOpen(int count, String item, String items) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mover los $count $items sin terminar a:',
+      one: 'Mover el $item sin terminar a:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agileMoveToNewSprint => 'Un sprint nuevo';
+
+  @override
+  String agileDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Quedan $count días',
+      one: 'Queda 1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agileEndsToday => 'Termina hoy';
+
+  @override
+  String agileOverdueDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días de retraso',
+      one: '1 día de retraso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String agileProgressLabel(int percent) {
+    return '$percent% terminado';
+  }
+
+  @override
+  String agilePointsDone(String done, String total) {
+    return '$done de $total puntos terminados';
+  }
+
+  @override
+  String agileItemsDone(int done, int total) {
+    return '$done de $total terminados';
+  }
+
+  @override
+  String agileCommittedPoints(String points) {
+    return 'Comprometido $points pts';
+  }
+
+  @override
+  String agileCommittedOfCapacity(String points, String capacity) {
+    return 'Comprometido $points / capacidad $capacity pts';
+  }
+
+  @override
+  String agileOverCapacity(String points) {
+    return '$points pts por encima de la capacidad';
+  }
+
+  @override
+  String agileUnestimated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sin estimar',
+      one: '1 sin estimar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agileNewRelease => 'Nueva versión';
+
+  @override
+  String get agileEditRelease => 'Editar versión';
+
+  @override
+  String get agileReleaseName => 'Nombre de la versión';
+
+  @override
+  String get agileReleaseNameRequired => 'Escribe un nombre de versión';
+
+  @override
+  String get agileReleaseDescription => 'Descripción';
+
+  @override
+  String get agileReleaseStartDate => 'Fecha de inicio';
+
+  @override
+  String get agileReleaseDate => 'Fecha de lanzamiento';
+
+  @override
+  String agileNoReleases(String items) {
+    return 'Aún no hay versiones. Crea una y añádela a los $items como versión de corrección.';
+  }
+
+  @override
+  String get agileReleased => 'Publicada';
+
+  @override
+  String get agileUnreleased => 'Sin publicar';
+
+  @override
+  String get agileRelease => 'Publicar';
+
+  @override
+  String get agileUnrelease => 'Marcar como no publicada';
+
+  @override
+  String get agileReleaseOptions => 'Opciones de la versión';
+
+  @override
+  String get agileReleaseNotes => 'Notas de la versión';
+
+  @override
+  String agileReleaseDone(String name) {
+    return '$name publicada';
+  }
+
+  @override
+  String agileDeleteReleaseTitle(String name) {
+    return '¿Eliminar $name?';
+  }
+
+  @override
+  String get agileDeleteReleaseBody =>
+      'Los elementos conservan sus otras versiones de corrección.';
+
+  @override
+  String agileUnresolvedTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos sin resolver',
+      one: '1 elemento sin resolver',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String agileUnresolvedBody(String name) {
+    return 'Estos elementos de $name no están terminados. ¿Qué hacemos con ellos?';
+  }
+
+  @override
+  String get agileUnresolvedMove => 'Moverlos a otra versión';
+
+  @override
+  String get agileUnresolvedRemove => 'Quitarlos de esta versión';
+
+  @override
+  String get agileUnresolvedKeep => 'Mantenerlos en esta versión';
+
+  @override
+  String agileAndMore(int count) {
+    return 'y $count más';
+  }
+
+  @override
+  String get agileCopyText => 'Copiar como texto';
+
+  @override
+  String get agileCopyMarkdown => 'Copiar como Markdown';
+
+  @override
+  String get agileCopied => 'Copiado al portapapeles';
+
+  @override
+  String agileReleaseNoItems(String items) {
+    return 'Aún no hay $items en esta versión.';
+  }
+
+  @override
+  String get agileDone => 'Terminado';
+
+  @override
+  String get agileNotDone => 'Sin terminar';
+
+  @override
+  String get agileReportPeriod => 'Periodo';
+
+  @override
+  String agileLastDays(int days) {
+    return '$days d';
+  }
+
+  @override
+  String get agileUnitPoints => 'puntos';
+
+  @override
+  String get agileUnitPointsCap => 'Puntos';
+
+  @override
+  String get agileReportBurndown => 'Burndown';
+
+  @override
+  String get agileReportBurnup => 'Burnup';
+
+  @override
+  String get agileReportVelocity => 'Velocidad';
+
+  @override
+  String get agileReportCumulativeFlow => 'Flujo acumulado';
+
+  @override
+  String get agileReportCreatedResolved => 'Creados vs. resueltos';
+
+  @override
+  String get agileCycleTime => 'Tiempo de ciclo';
+
+  @override
+  String get agileLeadTime => 'Tiempo de entrega';
+
+  @override
+  String get agileGroupDay => 'Diario';
+
+  @override
+  String get agileGroupMonth => 'Por mes';
+
+  @override
+  String get agileGroupQuarter => 'Por trimestre';
+
+  @override
+  String get agileGroupEcMonth => 'Por mes etíope';
+
+  @override
+  String get agileGroupEfyQuarter => 'Por trimestre del año fiscal etíope';
+
+  @override
+  String get agileReportNoStartedSprint =>
+      'Inicia un sprint para ver su burndown.';
+
+  @override
+  String get agileReportNoSprintData => 'Aún no hay datos para este sprint.';
+
+  @override
+  String get agileReportNoClosedSprints =>
+      'Completa un sprint para ver la velocidad.';
+
+  @override
+  String get agileReportNoData => 'Nada en este periodo.';
+
+  @override
+  String get agileReportNoDoneItems => 'No se terminó nada en este periodo.';
+
+  @override
+  String get agileSeriesRemaining => 'Restante';
+
+  @override
+  String get agileSeriesIdeal => 'Ideal';
+
+  @override
+  String get agileSeriesScope => 'Alcance';
+
+  @override
+  String get agileSeriesCompleted => 'Completado';
+
+  @override
+  String get agileSeriesCommitted => 'Comprometido';
+
+  @override
+  String get agileSeriesScopeChange => 'Cambio de alcance';
+
+  @override
+  String agileSeriesAverage(String value) {
+    return 'Promedio $value';
+  }
+
+  @override
+  String get agileSeriesCreated => 'Creados';
+
+  @override
+  String get agileSeriesResolved => 'Resueltos';
+
+  @override
+  String get agileSeriesItemsByDays => 'Elementos por días hasta terminar';
+
+  @override
+  String get agileSeriesAboveP85 => 'Más lento que p85';
+
+  @override
+  String get agileStatItems => 'elementos';
+
+  @override
+  String get agileNoStatus => 'Sin estado';
+
+  @override
+  String agileDays(String days) {
+    return '$days d';
+  }
+
+  @override
+  String agileScopeChanges(String added, String removed, String unit) {
+    return 'Cambios de alcance: +$added / −$removed $unit';
+  }
+
+  @override
+  String agileBurndownSummary(String remaining, String committed, String unit) {
+    return 'Gráfico burndown: quedan $remaining de $committed $unit.';
+  }
+
+  @override
+  String agileBurnupSummary(String completed, String scope, String unit) {
+    return 'Gráfico burnup: $completed de $scope $unit completados.';
+  }
+
+  @override
+  String agileVelocitySummary(int count, String average, String unit) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Gráfico de velocidad: $count sprints',
+      one: 'Gráfico de velocidad: 1 sprint',
+    );
+    return '$_temp0, promedio de $average $unit completados.';
+  }
+
+  @override
+  String agileFlowSummary(String counts) {
+    return 'Gráfico de flujo acumulado. Ahora: $counts.';
+  }
+
+  @override
+  String agileCycleSummary(
+    String kind,
+    int count,
+    String p50,
+    String p85,
+    String p95,
+  ) {
+    return '$kind de $count elementos: mediana $p50, percentil 85 $p85, percentil 95 $p95.';
+  }
+
+  @override
+  String agileCreatedResolvedSummary(int created, int resolved) {
+    return 'Creados vs. resueltos: $created creados, $resolved resueltos.';
+  }
 }

@@ -8,6 +8,7 @@ import '../../core/api/api_client.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/models/models.dart';
 import '../../core/realtime/realtime_client.dart';
+import '../agile/agile_repository.dart' show AgileColumnDirectory;
 import 'board_filters.dart';
 import 'board_paging.dart';
 import 'board_repository.dart';
@@ -110,6 +111,8 @@ class BoardController extends AutoDisposeFamilyAsyncNotifier<BoardDetail, String
   /// first page of every group is fetched through the active view.
   Future<BoardDetail> _load(String boardId) async {
     final load = await _repo.fetchAuto(boardId);
+    // Sprint / item-type cells resolve names through their board.
+    AgileColumnDirectory.register(boardId, load.board.columns);
     if (load.itemsIncluded) {
       _paged = false;
       _queryBody = null;
