@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/api/api_errors.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/models/models.dart';
@@ -298,6 +299,13 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
                     ref.invalidate(workspacesProvider);
                   }),
                 ),
+                if (context.featureOn(OrgFeature.automations))
+                  IconButton(
+                    key: const ValueKey('board-automations'),
+                    icon: const Icon(Icons.bolt_rounded),
+                    tooltip: l10n.autoTitle,
+                    onPressed: () => context.push('/boards/$boardId/automations'),
+                  ),
                 IconButton(
                   icon: Icon(viewTypeIcon(view?.type ?? 'table')),
                   tooltip: l10n.boardScreenViews,
@@ -571,6 +579,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
         PopupMenuItem(value: 'members', child: Text(l10n.boardMenuMembers)),
         PopupMenuItem(value: 'discussion', child: Text(l10n.boardMenuDiscussion)),
         PopupMenuItem(value: 'activity', child: Text(l10n.boardMenuActivity)),
+        if (context.featureOn(OrgFeature.automations)) PopupMenuItem(value: 'automations', child: Text(l10n.autoTitle)),
         PopupMenuItem(value: 'archived', child: Text(l10n.boardMenuArchived)),
         const PopupMenuDivider(),
         if (board.canEdit) PopupMenuItem(value: 'rename', child: Text(l10n.boardMenuRename)),
@@ -644,6 +653,8 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
         await context.push('/boards/$boardId/discussion');
       case 'activity':
         await context.push('/boards/$boardId/activity');
+      case 'automations':
+        await context.push('/boards/$boardId/automations');
       case 'archived':
         await context.push('/archive?boardId=$boardId');
       case 'rename':
@@ -889,12 +900,13 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
 }
 
 /// Runs [action], surfacing an API failure as a toast instead of a red screen.
-Future<void> _guard(BuildContext context, Future<void> Function() action) async {
+/// [columns] lets workflow/approval refusals name the columns and labels.
+Future<void> _guard(BuildContext context, Future<void> Function() action, {List<BoardColumn> columns = const []}) async {
   try {
     await action();
   } on ApiException catch (e) {
     if (context.mounted) {
-      showDfToast(context, e.message, icon: Icons.error_outline_rounded);
+      showDfToast(context, context.apiErrorText(e, columns: columns), icon: Icons.error_outline_rounded);
     }
   }
 }
@@ -1641,12 +1653,14 @@ Future<void> _editBoardCell(
     members: assignable,
     meUserId: meUserId,
     files: ref.read(itemRepositoryProvider),
+    boardColumns: board.columns,
   );
   if (!context.mounted) return;
   if (result.changed) {
     await _guard(
       context,
       () => actions.setCell(itemId: target.id, columnId: column.id, value: result.value),
+      columns: board.columns,
     );
   }
   if (result.refresh && context.mounted) await _guard(context, actions.refresh);

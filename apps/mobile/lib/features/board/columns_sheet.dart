@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/models/models.dart';
+import '../../core/settings/org_settings.dart' show OrgFeature;
+import '../../l10n/terminology.dart';
+import '../workflows/workflow_editor.dart';
 import '../../core/theme/tokens.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../l10n/l10n.dart';
@@ -295,12 +298,15 @@ class _ColumnsSheetState extends ConsumerState<_ColumnsSheet> {
                           onSelected: (action) => switch (action) {
                             'rename' => _rename(column),
                             'settings' => _settings(column),
+                            'workflow' => openWorkflowEditor(context, board: board, column: column),
                             'delete' => _delete(column),
                             _ => null,
                           },
                           itemBuilder: (context) => [
                             PopupMenuItem(value: 'rename', child: Text(l10n.commonRename)),
                             PopupMenuItem(value: 'settings', child: Text(l10n.columnsSheetSettings)),
+                            if (column.type == 'status' && context.featureOn(OrgFeature.agile))
+                              PopupMenuItem(value: 'workflow', child: Text(l10n.wfMenu)),
                             PopupMenuItem(
                               value: 'delete',
                               child: Text(l10n.commonDelete, style: const TextStyle(color: DfColors.danger)),

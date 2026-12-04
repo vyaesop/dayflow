@@ -8204,6 +8204,2097 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Created vs resolved: {created} created, {resolved} resolved.'**
   String agileCreatedResolvedSummary(int created, int resolved);
+
+  /// No description provided for @errStaleVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone else changed this — reloaded'**
+  String get errStaleVersion;
+
+  /// No description provided for @errFileLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is checked out by someone else'**
+  String get errFileLocked;
+
+  /// No description provided for @errFeatureDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'This feature is turned off for your organization'**
+  String get errFeatureDisabled;
+
+  /// No description provided for @errApprovalLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'{columns} is locked while its approval is pending'**
+  String errApprovalLocked(String columns);
+
+  /// No description provided for @errApprovalNotApprover.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not an approver for this step'**
+  String get errApprovalNotApprover;
+
+  /// No description provided for @errApprovalSelfApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t approve your own request'**
+  String get errApprovalSelfApproval;
+
+  /// No description provided for @errApprovalForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the requester or an owner can do that'**
+  String get errApprovalForbidden;
+
+  /// No description provided for @errApprovalInvalidState.
+  ///
+  /// In en, this message translates to:
+  /// **'This approval has already moved on — refresh to see where it is'**
+  String get errApprovalInvalidState;
+
+  /// No description provided for @errApprovalNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'This approval column has no steps yet'**
+  String get errApprovalNotConfigured;
+
+  /// No description provided for @errApprovalNoApprovers.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody can approve this step yet'**
+  String get errApprovalNoApprovers;
+
+  /// No description provided for @errApprovalCommentRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a comment to continue'**
+  String get errApprovalCommentRequired;
+
+  /// No description provided for @errWorkflowTransition.
+  ///
+  /// In en, this message translates to:
+  /// **'The workflow doesn\'t allow moving from {from} to {to}'**
+  String errWorkflowTransition(String from, String to);
+
+  /// No description provided for @errWorkflowConditionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This status change doesn\'t meet the workflow\'s conditions'**
+  String get errWorkflowConditionFailed;
+
+  /// No description provided for @errRequiredColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in {columns} first.'**
+  String errRequiredColumns(String columns);
+
+  /// No description provided for @errAccountReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account role can only view'**
+  String get errAccountReadOnly;
+
+  /// No description provided for @errBoardViewer.
+  ///
+  /// In en, this message translates to:
+  /// **'You can only view this board'**
+  String get errBoardViewer;
+
+  /// No description provided for @errBoardViewOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only owners can edit this board right now'**
+  String get errBoardViewOnly;
+
+  /// No description provided for @errBoardStructureLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Only owners can change columns, groups and views here'**
+  String get errBoardStructureLocked;
+
+  /// No description provided for @errBoardAssignedRowsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'You can only edit rows assigned to you or your team'**
+  String get errBoardAssignedRowsOnly;
+
+  /// No description provided for @errBoardOwnerRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Only board owners can do that'**
+  String get errBoardOwnerRequired;
+
+  /// No description provided for @errColumnEditRestricted.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission to edit this column'**
+  String get errColumnEditRestricted;
+
+  /// No description provided for @errColumnViewRestricted.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission to see this column'**
+  String get errColumnViewRestricted;
+
+  /// No description provided for @errWorkspaceClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'This workspace is closed to non-members'**
+  String get errWorkspaceClosed;
+
+  /// No description provided for @errWorkspaceOwnerRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Only workspace owners can do that'**
+  String get errWorkspaceOwnerRequired;
+
+  /// No description provided for @errTeamManagerRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Only team owners can do that'**
+  String get errTeamManagerRequired;
+
+  /// No description provided for @errAdminRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Only admins can do that'**
+  String get errAdminRequired;
+
+  /// No description provided for @errAutomationCreatorLostAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'The automation\'s owner can no longer edit this board'**
+  String get errAutomationCreatorLostAccess;
+
+  /// No description provided for @errRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests — try again in a moment'**
+  String get errRateLimited;
+
+  /// No description provided for @errWorkflowOnlyAssignees.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the assignees can make this change.'**
+  String get errWorkflowOnlyAssignees;
+
+  /// No description provided for @errWorkflowOnlyOwners.
+  ///
+  /// In en, this message translates to:
+  /// **'Only board owners can make this change.'**
+  String get errWorkflowOnlyOwners;
+
+  /// No description provided for @errWorkflowBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This is blocked by unfinished work.'**
+  String get errWorkflowBlocked;
+
+  /// No description provided for @errWorkflowApprovalRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'{columns} must be approved first.'**
+  String errWorkflowApprovalRequired(String columns);
+
+  /// No description provided for @errUnknownColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'a column'**
+  String get errUnknownColumn;
+
+  /// No description provided for @errNoStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'no status'**
+  String get errNoStatus;
+
+  /// No description provided for @presenceViewingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewing now: {names}'**
+  String presenceViewingNow(String names);
+
+  /// No description provided for @workflowPickerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the moves this workflow allows are shown'**
+  String get workflowPickerHint;
+
+  /// No description provided for @workflowPickerNoMoves.
+  ///
+  /// In en, this message translates to:
+  /// **'The workflow allows no other status from here'**
+  String get workflowPickerNoMoves;
+
+  /// No description provided for @autoMissingColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'a deleted column'**
+  String get autoMissingColumn;
+
+  /// No description provided for @autoMissingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'a deleted label'**
+  String get autoMissingLabel;
+
+  /// No description provided for @autoMissingGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'a deleted group'**
+  String get autoMissingGroup;
+
+  /// No description provided for @autoValueEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'empty'**
+  String get autoValueEmpty;
+
+  /// No description provided for @autoValueChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'checked'**
+  String get autoValueChecked;
+
+  /// No description provided for @autoValueSet.
+  ///
+  /// In en, this message translates to:
+  /// **'a value'**
+  String get autoValueSet;
+
+  /// No description provided for @autoAnd.
+  ///
+  /// In en, this message translates to:
+  /// **'and'**
+  String get autoAnd;
+
+  /// No description provided for @autoTrigItemCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'When a new {item} is created'**
+  String autoTrigItemCreated(String item);
+
+  /// No description provided for @autoTrigColumnChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'When {column} changes'**
+  String autoTrigColumnChanged(String column);
+
+  /// No description provided for @autoTrigColumnCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'When {column} is cleared'**
+  String autoTrigColumnCleared(String column);
+
+  /// No description provided for @autoTrigColumnChangedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'When {column} changes to {value}'**
+  String autoTrigColumnChangedTo(String column, String value);
+
+  /// No description provided for @autoTrigStatusFromTo.
+  ///
+  /// In en, this message translates to:
+  /// **'When {column} changes from {from} to {to}'**
+  String autoTrigStatusFromTo(String column, String from, String to);
+
+  /// No description provided for @autoTrigStatusFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'When {column} changes from {from}'**
+  String autoTrigStatusFrom(String column, String from);
+
+  /// No description provided for @autoTrigMovedAnyGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'When the {item} moves to another {group}'**
+  String autoTrigMovedAnyGroup(String item, String group);
+
+  /// No description provided for @autoTrigMovedToGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'When the {item} moves to {group}'**
+  String autoTrigMovedToGroup(String item, String group);
+
+  /// No description provided for @autoTrigPersonAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'When someone is assigned in {column}'**
+  String autoTrigPersonAssigned(String column);
+
+  /// No description provided for @autoTrigUserAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'When {user} is assigned in {column}'**
+  String autoTrigUserAssigned(String user, String column);
+
+  /// No description provided for @autoTrigUpdatePosted.
+  ///
+  /// In en, this message translates to:
+  /// **'When a new {update} is posted'**
+  String autoTrigUpdatePosted(String update);
+
+  /// No description provided for @autoTrigDateArrives.
+  ///
+  /// In en, this message translates to:
+  /// **'When {column} arrives'**
+  String autoTrigDateArrives(String column);
+
+  /// No description provided for @autoTrigDaysBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}} before {column}'**
+  String autoTrigDaysBefore(int count, String column);
+
+  /// No description provided for @autoTrigDaysAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}} after {column}'**
+  String autoTrigDaysAfter(int count, String column);
+
+  /// No description provided for @autoAtTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{sentence} at {time}'**
+  String autoAtTime(String sentence, String time);
+
+  /// No description provided for @autoTrigEveryDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day at {time}'**
+  String autoTrigEveryDay(String time);
+
+  /// No description provided for @autoTrigEveryWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Every week on {days} at {time}'**
+  String autoTrigEveryWeek(String days, String time);
+
+  /// No description provided for @autoTrigEveryMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Every month on day {day} at {time}'**
+  String autoTrigEveryMonth(String day, String time);
+
+  /// No description provided for @autoTrigItemArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'When the {item} is archived'**
+  String autoTrigItemArchived(String item);
+
+  /// No description provided for @autoTrigFileVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'When a new file version is uploaded'**
+  String get autoTrigFileVersion;
+
+  /// No description provided for @autoTrigFileVersionIn.
+  ///
+  /// In en, this message translates to:
+  /// **'When a new file version is uploaded in {column}'**
+  String autoTrigFileVersionIn(String column);
+
+  /// No description provided for @autoTrigApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'When {column} is approved'**
+  String autoTrigApproved(String column);
+
+  /// No description provided for @autoTrigRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'When {column} is rejected'**
+  String autoTrigRejected(String column);
+
+  /// No description provided for @autoTrigAnyStep.
+  ///
+  /// In en, this message translates to:
+  /// **'When {column} reaches any step'**
+  String autoTrigAnyStep(String column);
+
+  /// No description provided for @autoTrigStep.
+  ///
+  /// In en, this message translates to:
+  /// **'When {column} reaches step {step}'**
+  String autoTrigStep(String column, int step);
+
+  /// No description provided for @autoActNotify.
+  ///
+  /// In en, this message translates to:
+  /// **'notify {recipients}'**
+  String autoActNotify(String recipients);
+
+  /// No description provided for @autoActSetToday.
+  ///
+  /// In en, this message translates to:
+  /// **'set {column} to today'**
+  String autoActSetToday(String column);
+
+  /// No description provided for @autoActSetTodayPlus.
+  ///
+  /// In en, this message translates to:
+  /// **'set {column} to today + {count, plural, =1{1 day} other{{count} days}}'**
+  String autoActSetTodayPlus(String column, int count);
+
+  /// No description provided for @autoActSetTodayMinus.
+  ///
+  /// In en, this message translates to:
+  /// **'set {column} to today − {count, plural, =1{1 day} other{{count} days}}'**
+  String autoActSetTodayMinus(String column, int count);
+
+  /// No description provided for @autoActAssignTriggerUser.
+  ///
+  /// In en, this message translates to:
+  /// **'assign the person who triggered it in {column}'**
+  String autoActAssignTriggerUser(String column);
+
+  /// No description provided for @autoActAssignCreator.
+  ///
+  /// In en, this message translates to:
+  /// **'assign the {item}\'s creator in {column}'**
+  String autoActAssignCreator(String item, String column);
+
+  /// No description provided for @autoActSetColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'set {column} to {value}'**
+  String autoActSetColumn(String column, String value);
+
+  /// No description provided for @autoActClear.
+  ///
+  /// In en, this message translates to:
+  /// **'clear {column}'**
+  String autoActClear(String column);
+
+  /// No description provided for @autoActMoveToGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'move the {item} to {group}'**
+  String autoActMoveToGroup(String item, String group);
+
+  /// No description provided for @autoActMoveToBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'move the {item} to {board}'**
+  String autoActMoveToBoard(String item, String board);
+
+  /// No description provided for @autoAnotherBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'another {board}'**
+  String autoAnotherBoard(String board);
+
+  /// No description provided for @autoActDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'duplicate the {item}'**
+  String autoActDuplicate(String item);
+
+  /// No description provided for @autoActCreateItem.
+  ///
+  /// In en, this message translates to:
+  /// **'create a new {item} in {group}'**
+  String autoActCreateItem(String item, String group);
+
+  /// No description provided for @autoActCreateSubitem.
+  ///
+  /// In en, this message translates to:
+  /// **'create a new {subitem}'**
+  String autoActCreateSubitem(String subitem);
+
+  /// No description provided for @autoActArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'archive the {item}'**
+  String autoActArchive(String item);
+
+  /// No description provided for @autoActDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'delete the {item}'**
+  String autoActDelete(String item);
+
+  /// No description provided for @autoActPostUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'post a new {update}'**
+  String autoActPostUpdate(String update);
+
+  /// No description provided for @autoActSubmitApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'submit {column} for approval'**
+  String autoActSubmitApproval(String column);
+
+  /// No description provided for @autoRecipientColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'the people in {column}'**
+  String autoRecipientColumn(String column);
+
+  /// No description provided for @autoRecipientCreator.
+  ///
+  /// In en, this message translates to:
+  /// **'the {item}\'s creator'**
+  String autoRecipientCreator(String item);
+
+  /// No description provided for @autoRecipientTriggerUser.
+  ///
+  /// In en, this message translates to:
+  /// **'the person who triggered it'**
+  String get autoRecipientTriggerUser;
+
+  /// No description provided for @autoRecipientNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'nobody yet'**
+  String get autoRecipientNobody;
+
+  /// No description provided for @autoRuleSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'{when}, {then}'**
+  String autoRuleSentence(String when, String then);
+
+  /// No description provided for @autoRuleSentenceIf.
+  ///
+  /// In en, this message translates to:
+  /// **'{when}, if {count, plural, =1{1 condition matches} other{{count} conditions match}}, {then}'**
+  String autoRuleSentenceIf(String when, int count, String then);
+
+  /// No description provided for @autoErrPickColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a column of the right type'**
+  String get autoErrPickColumn;
+
+  /// No description provided for @autoErrColumnGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This column no longer exists'**
+  String get autoErrColumnGone;
+
+  /// No description provided for @autoErrLabelGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This label no longer exists'**
+  String get autoErrLabelGone;
+
+  /// No description provided for @autoErrPickGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a {group}'**
+  String autoErrPickGroup(String group);
+
+  /// No description provided for @autoErrGroupGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This {group} no longer exists'**
+  String autoErrGroupGone(String group);
+
+  /// No description provided for @autoErrText.
+  ///
+  /// In en, this message translates to:
+  /// **'Write something here'**
+  String get autoErrText;
+
+  /// No description provided for @autoErrTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'This is too long'**
+  String get autoErrTooLong;
+
+  /// No description provided for @autoErrReadOnlyColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'An automation can\'t change this column'**
+  String get autoErrReadOnlyColumn;
+
+  /// No description provided for @autoErrOffset.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a number of days between −365 and 365'**
+  String get autoErrOffset;
+
+  /// No description provided for @autoErrTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a time like 09:00'**
+  String get autoErrTime;
+
+  /// No description provided for @autoErrValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a value'**
+  String get autoErrValue;
+
+  /// No description provided for @autoErrWeekdays.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick at least one weekday'**
+  String get autoErrWeekdays;
+
+  /// No description provided for @autoErrDayOfMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a day between 1 and 31'**
+  String get autoErrDayOfMonth;
+
+  /// No description provided for @autoErrStep.
+  ///
+  /// In en, this message translates to:
+  /// **'This approval has no such step'**
+  String get autoErrStep;
+
+  /// No description provided for @autoErrNoConditions.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled rules without an item can\'t have conditions'**
+  String get autoErrNoConditions;
+
+  /// No description provided for @autoErrTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add at most {count}'**
+  String autoErrTooMany(int count);
+
+  /// No description provided for @autoErrNoActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one action'**
+  String get autoErrNoActions;
+
+  /// No description provided for @autoErrAfterTerminal.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing can follow the previous action — the {item} has left the board'**
+  String autoErrAfterTerminal(String item);
+
+  /// No description provided for @autoErrNeedsItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a “create {item}” action before this one'**
+  String autoErrNeedsItem(String item);
+
+  /// No description provided for @autoErrArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'This can\'t act on an archived {item}'**
+  String autoErrArchived(String item);
+
+  /// No description provided for @autoErrNoTriggerUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled rules have no “person who triggered”'**
+  String get autoErrNoTriggerUser;
+
+  /// No description provided for @autoErrNoItemYet.
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s no {item} to take recipients from yet'**
+  String autoErrNoItemYet(String item);
+
+  /// No description provided for @autoErrRecipients.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one recipient'**
+  String get autoErrRecipients;
+
+  /// No description provided for @autoErrSubitemMove.
+  ///
+  /// In en, this message translates to:
+  /// **'{subitems} move with their parent'**
+  String autoErrSubitemMove(String subitems);
+
+  /// No description provided for @autoErrPickBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a {board}'**
+  String autoErrPickBoard(String board);
+
+  /// No description provided for @autoErrSameBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'The {item} is already on this {board}'**
+  String autoErrSameBoard(String item, String board);
+
+  /// No description provided for @autoErrNestedSubitems.
+  ///
+  /// In en, this message translates to:
+  /// **'{subitems} can\'t be nested'**
+  String autoErrNestedSubitems(String subitems);
+
+  /// No description provided for @recipeStatusChangeNotify.
+  ///
+  /// In en, this message translates to:
+  /// **'When {status} changes to {label}, notify {people}'**
+  String recipeStatusChangeNotify(String status, String label, String people);
+
+  /// No description provided for @recipeStatusChangeMoveGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'When {status} changes to {label}, move the {item} to {group}'**
+  String recipeStatusChangeMoveGroup(
+    String status,
+    String label,
+    String item,
+    String group,
+  );
+
+  /// No description provided for @recipeStatusChangeNotifyAndMove.
+  ///
+  /// In en, this message translates to:
+  /// **'When {status} changes to {label}, notify {people} and move the {item} to {group}'**
+  String recipeStatusChangeNotifyAndMove(
+    String status,
+    String label,
+    String people,
+    String item,
+    String group,
+  );
+
+  /// No description provided for @recipeStatusChangeArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'When {status} changes to {label}, archive the {item}'**
+  String recipeStatusChangeArchive(String status, String label, String item);
+
+  /// No description provided for @recipeStatusChangeMoveBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'When {status} changes to {label}, move the {item} to {target}'**
+  String recipeStatusChangeMoveBoard(
+    String status,
+    String label,
+    String item,
+    String target,
+  );
+
+  /// No description provided for @recipeStatusFromToNotify.
+  ///
+  /// In en, this message translates to:
+  /// **'When {status} changes from {from} to {to}, notify {people}'**
+  String recipeStatusFromToNotify(
+    String status,
+    String from,
+    String to,
+    String people,
+  );
+
+  /// No description provided for @recipeStatusChangeCreateItem.
+  ///
+  /// In en, this message translates to:
+  /// **'When {status} changes to {label}, create a new {item} in {group}'**
+  String recipeStatusChangeCreateItem(
+    String status,
+    String label,
+    String item,
+    String group,
+  );
+
+  /// No description provided for @recipeStatusChangeDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'When {status} changes to {label}, duplicate the {item}'**
+  String recipeStatusChangeDuplicate(String status, String label, String item);
+
+  /// No description provided for @recipeItemCreatedAssignCreator.
+  ///
+  /// In en, this message translates to:
+  /// **'When a new {item} is created, assign its creator in {peopleColumn}'**
+  String recipeItemCreatedAssignCreator(String item, String peopleColumn);
+
+  /// No description provided for @recipeItemCreatedNotify.
+  ///
+  /// In en, this message translates to:
+  /// **'When a new {item} is created, notify {people}'**
+  String recipeItemCreatedNotify(String item, String people);
+
+  /// No description provided for @recipeItemCreatedSetStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'When a new {item} is created, set {status} to {label}'**
+  String recipeItemCreatedSetStatus(String item, String status, String label);
+
+  /// No description provided for @recipeItemCreatedSetDate.
+  ///
+  /// In en, this message translates to:
+  /// **'When a new {item} is created, set {date} to today plus {days} days'**
+  String recipeItemCreatedSetDate(String item, String date, String days);
+
+  /// No description provided for @recipePersonAssignedNotify.
+  ///
+  /// In en, this message translates to:
+  /// **'When someone is assigned in {peopleColumn}, notify them'**
+  String recipePersonAssignedNotify(String peopleColumn);
+
+  /// No description provided for @recipeDateArrivesNotify.
+  ///
+  /// In en, this message translates to:
+  /// **'When {date} arrives, notify {peopleColumn}'**
+  String recipeDateArrivesNotify(String date, String peopleColumn);
+
+  /// No description provided for @recipeDateBeforeNotify.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days before {date} at {time}, notify {peopleColumn}'**
+  String recipeDateBeforeNotify(
+    String days,
+    String date,
+    String time,
+    String peopleColumn,
+  );
+
+  /// No description provided for @recipeDatePassedNotDoneNotify.
+  ///
+  /// In en, this message translates to:
+  /// **'When {date} has passed and {status} is not {label}, notify {peopleColumn}'**
+  String recipeDatePassedNotDoneNotify(
+    String date,
+    String status,
+    String label,
+    String peopleColumn,
+  );
+
+  /// No description provided for @recipeDateArrivesSetStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'When {date} arrives, set {status} to {label}'**
+  String recipeDateArrivesSetStatus(String date, String status, String label);
+
+  /// No description provided for @recipeRecurringCreateItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {frequency} at {time}, create a new {item} in {group} named {name}'**
+  String recipeRecurringCreateItem(
+    String frequency,
+    String time,
+    String item,
+    String group,
+    String name,
+  );
+
+  /// No description provided for @recipeMovedToGroupSetStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'When the {item} moves to {group}, set {status} to {label}'**
+  String recipeMovedToGroupSetStatus(
+    String item,
+    String group,
+    String status,
+    String label,
+  );
+
+  /// No description provided for @recipeMovedToGroupNotify.
+  ///
+  /// In en, this message translates to:
+  /// **'When the {item} moves to {group}, notify {people}'**
+  String recipeMovedToGroupNotify(String item, String group, String people);
+
+  /// No description provided for @recipeSubitemCreatedNotify.
+  ///
+  /// In en, this message translates to:
+  /// **'When a new {subitem} is created, notify {people}'**
+  String recipeSubitemCreatedNotify(String subitem, String people);
+
+  /// No description provided for @recipeUpdatePostedNotify.
+  ///
+  /// In en, this message translates to:
+  /// **'When a new {update} is posted, notify {peopleColumn}'**
+  String recipeUpdatePostedNotify(String update, String peopleColumn);
+
+  /// No description provided for @recipeColumnChangeNotify.
+  ///
+  /// In en, this message translates to:
+  /// **'When {column} changes, notify {people}'**
+  String recipeColumnChangeNotify(String column, String people);
+
+  /// No description provided for @recipeCheckboxCheckedSetStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'When {checkbox} is checked, set {status} to {label}'**
+  String recipeCheckboxCheckedSetStatus(
+    String checkbox,
+    String status,
+    String label,
+  );
+
+  /// No description provided for @recipeItemArchivedNotify.
+  ///
+  /// In en, this message translates to:
+  /// **'When the {item} is archived, notify {people}'**
+  String recipeItemArchivedNotify(String item, String people);
+
+  /// No description provided for @autoPickerEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to choose from yet'**
+  String get autoPickerEmpty;
+
+  /// No description provided for @autoPickColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a column'**
+  String get autoPickColumn;
+
+  /// No description provided for @autoPickColumnNone.
+  ///
+  /// In en, this message translates to:
+  /// **'This board has no column of the right type yet'**
+  String get autoPickColumnNone;
+
+  /// No description provided for @autoPickLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a label'**
+  String get autoPickLabel;
+
+  /// No description provided for @autoPickLabelFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the status column first'**
+  String get autoPickLabelFirst;
+
+  /// No description provided for @autoPickGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a {group}'**
+  String autoPickGroup(String group);
+
+  /// No description provided for @autoPickPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose people'**
+  String get autoPickPeople;
+
+  /// No description provided for @autoPickTeams.
+  ///
+  /// In en, this message translates to:
+  /// **'Teams'**
+  String get autoPickTeams;
+
+  /// No description provided for @autoPickTeamHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds everyone on the team'**
+  String get autoPickTeamHint;
+
+  /// No description provided for @autoTeamLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the team'**
+  String get autoTeamLoadFailed;
+
+  /// No description provided for @autoErrRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a whole number from {min} to {max}'**
+  String autoErrRange(int min, int max);
+
+  /// No description provided for @autoPickWeekdays.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose weekdays'**
+  String get autoPickWeekdays;
+
+  /// No description provided for @autoPickFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'How often'**
+  String get autoPickFrequency;
+
+  /// No description provided for @autoFreqDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'day'**
+  String get autoFreqDaily;
+
+  /// No description provided for @autoFreqWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'week'**
+  String get autoFreqWeekly;
+
+  /// No description provided for @autoFreqMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'month'**
+  String get autoFreqMonthly;
+
+  /// No description provided for @autoPickBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a {board}'**
+  String autoPickBoard(String board);
+
+  /// No description provided for @autoCatStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get autoCatStatus;
+
+  /// No description provided for @autoCatItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get autoCatItems;
+
+  /// No description provided for @autoCatDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates'**
+  String get autoCatDates;
+
+  /// No description provided for @autoCatRecurring.
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring'**
+  String get autoCatRecurring;
+
+  /// No description provided for @autoCatNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get autoCatNotifications;
+
+  /// No description provided for @autoCatAssignments.
+  ///
+  /// In en, this message translates to:
+  /// **'Assignments'**
+  String get autoCatAssignments;
+
+  /// No description provided for @autoCatAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get autoCatAll;
+
+  /// No description provided for @recipeFieldMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get recipeFieldMessage;
+
+  /// No description provided for @recipeFieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get recipeFieldName;
+
+  /// No description provided for @recipeFieldTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get recipeFieldTime;
+
+  /// No description provided for @recipeFieldWeekdays.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekdays'**
+  String get recipeFieldWeekdays;
+
+  /// No description provided for @recipeFieldDayOfMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Day of the month'**
+  String get recipeFieldDayOfMonth;
+
+  /// No description provided for @recipeFieldDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get recipeFieldDays;
+
+  /// No description provided for @recipeOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get recipeOptions;
+
+  /// No description provided for @recipeDefaultHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to use the default'**
+  String get recipeDefaultHint;
+
+  /// No description provided for @recipeUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this recipe'**
+  String get recipeUse;
+
+  /// No description provided for @recipeCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create automation'**
+  String get recipeCreate;
+
+  /// No description provided for @recipeFillBlanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap each blank to fill it in'**
+  String get recipeFillBlanks;
+
+  /// No description provided for @recipeSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search recipes'**
+  String get recipeSearch;
+
+  /// No description provided for @autoBlankColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'column'**
+  String get autoBlankColumn;
+
+  /// No description provided for @autoBlankLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'something'**
+  String get autoBlankLabel;
+
+  /// No description provided for @autoBlankSomeone.
+  ///
+  /// In en, this message translates to:
+  /// **'someone'**
+  String get autoBlankSomeone;
+
+  /// No description provided for @autoBlankStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'status'**
+  String get autoBlankStatus;
+
+  /// No description provided for @autoBlankPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'person'**
+  String get autoBlankPerson;
+
+  /// No description provided for @autoBlankDate.
+  ///
+  /// In en, this message translates to:
+  /// **'date'**
+  String get autoBlankDate;
+
+  /// No description provided for @autoBlankCheckbox.
+  ///
+  /// In en, this message translates to:
+  /// **'checkbox'**
+  String get autoBlankCheckbox;
+
+  /// No description provided for @autoFixFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix the highlighted fields to continue'**
+  String get autoFixFields;
+
+  /// No description provided for @autoWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get autoWhen;
+
+  /// No description provided for @autoIf.
+  ///
+  /// In en, this message translates to:
+  /// **'If'**
+  String get autoIf;
+
+  /// No description provided for @autoThen.
+  ///
+  /// In en, this message translates to:
+  /// **'Then'**
+  String get autoThen;
+
+  /// No description provided for @autoAnyColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'any column'**
+  String get autoAnyColumn;
+
+  /// No description provided for @autoAnyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'anything'**
+  String get autoAnyLabel;
+
+  /// No description provided for @autoChangesTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes to'**
+  String get autoChangesTo;
+
+  /// No description provided for @autoAnyChange.
+  ///
+  /// In en, this message translates to:
+  /// **'any change'**
+  String get autoAnyChange;
+
+  /// No description provided for @autoIsCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'is cleared'**
+  String get autoIsCleared;
+
+  /// No description provided for @autoSpecificValue.
+  ///
+  /// In en, this message translates to:
+  /// **'a specific value…'**
+  String get autoSpecificValue;
+
+  /// No description provided for @autoWhenExactly.
+  ///
+  /// In en, this message translates to:
+  /// **'When exactly'**
+  String get autoWhenExactly;
+
+  /// No description provided for @autoCustomDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom…'**
+  String get autoCustomDays;
+
+  /// No description provided for @autoCustomDaysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Days (negative = before)'**
+  String get autoCustomDaysHint;
+
+  /// No description provided for @autoTimeFromCell.
+  ///
+  /// In en, this message translates to:
+  /// **'the date\'s own time, else 09:00'**
+  String get autoTimeFromCell;
+
+  /// No description provided for @autoTimePick.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a time…'**
+  String get autoTimePick;
+
+  /// No description provided for @autoPickStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step'**
+  String get autoPickStep;
+
+  /// No description provided for @autoAnyStep.
+  ///
+  /// In en, this message translates to:
+  /// **'any step'**
+  String get autoAnyStep;
+
+  /// No description provided for @autoStepN.
+  ///
+  /// In en, this message translates to:
+  /// **'step {n}'**
+  String autoStepN(int n);
+
+  /// No description provided for @autoFieldColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Column'**
+  String get autoFieldColumn;
+
+  /// No description provided for @autoFieldStatusColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Status column'**
+  String get autoFieldStatusColumn;
+
+  /// No description provided for @autoFieldFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get autoFieldFrom;
+
+  /// No description provided for @autoFieldTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get autoFieldTo;
+
+  /// No description provided for @autoAnyGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'any {group}'**
+  String autoAnyGroup(String group);
+
+  /// No description provided for @autoFieldPeopleColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'People column'**
+  String get autoFieldPeopleColumn;
+
+  /// No description provided for @autoFieldPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get autoFieldPerson;
+
+  /// No description provided for @autoAnyone.
+  ///
+  /// In en, this message translates to:
+  /// **'anyone'**
+  String get autoAnyone;
+
+  /// No description provided for @autoFieldDateColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Date column'**
+  String get autoFieldDateColumn;
+
+  /// No description provided for @autoFieldFilesColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Files column'**
+  String get autoFieldFilesColumn;
+
+  /// No description provided for @autoFieldApprovalColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Approval column'**
+  String get autoFieldApprovalColumn;
+
+  /// No description provided for @autoDefaultMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'“{token}” needs your attention'**
+  String autoDefaultMessage(String token);
+
+  /// No description provided for @autoDefaultItemName.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow up: {token}'**
+  String autoDefaultItemName(String token);
+
+  /// No description provided for @autoFieldValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get autoFieldValue;
+
+  /// No description provided for @autoValueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'today'**
+  String get autoValueToday;
+
+  /// No description provided for @autoValueTodayPlus.
+  ///
+  /// In en, this message translates to:
+  /// **'today plus some days…'**
+  String get autoValueTodayPlus;
+
+  /// No description provided for @autoValueFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'a specific date…'**
+  String get autoValueFixed;
+
+  /// No description provided for @autoValuePeople.
+  ///
+  /// In en, this message translates to:
+  /// **'specific people…'**
+  String get autoValuePeople;
+
+  /// No description provided for @autoValueTodayOffset.
+  ///
+  /// In en, this message translates to:
+  /// **'today {offset} days'**
+  String autoValueTodayOffset(String offset);
+
+  /// No description provided for @autoTemplateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can use {tokens}'**
+  String autoTemplateHint(String tokens);
+
+  /// No description provided for @autoFieldRecipients.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipients'**
+  String get autoFieldRecipients;
+
+  /// No description provided for @autoAddPeopleMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to the people already there'**
+  String get autoAddPeopleMode;
+
+  /// No description provided for @autoFieldBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get autoFieldBody;
+
+  /// No description provided for @autoTimezone.
+  ///
+  /// In en, this message translates to:
+  /// **'Time zone'**
+  String get autoTimezone;
+
+  /// No description provided for @autoName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get autoName;
+
+  /// No description provided for @autoNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional — defaults to the sentence'**
+  String get autoNameHint;
+
+  /// No description provided for @autoNoConditions.
+  ///
+  /// In en, this message translates to:
+  /// **'No conditions — runs every time'**
+  String get autoNoConditions;
+
+  /// No description provided for @autoAddCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Add condition'**
+  String get autoAddCondition;
+
+  /// No description provided for @autoAddAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add action'**
+  String get autoAddAction;
+
+  /// No description provided for @autoEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned on'**
+  String get autoEnabled;
+
+  /// No description provided for @autoTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test'**
+  String get autoTest;
+
+  /// No description provided for @autoPickTrigStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'When a status changes'**
+  String get autoPickTrigStatus;
+
+  /// No description provided for @autoPickTrigColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'When a column changes'**
+  String get autoPickTrigColumn;
+
+  /// No description provided for @autoPickTrigPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'When someone is assigned'**
+  String get autoPickTrigPerson;
+
+  /// No description provided for @autoPickTrigDate.
+  ///
+  /// In en, this message translates to:
+  /// **'When a date arrives'**
+  String get autoPickTrigDate;
+
+  /// No description provided for @autoPickTrigSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'On a schedule'**
+  String get autoPickTrigSchedule;
+
+  /// No description provided for @autoPickTrigApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'When an approval is approved'**
+  String get autoPickTrigApproved;
+
+  /// No description provided for @autoPickTrigRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'When an approval is rejected'**
+  String get autoPickTrigRejected;
+
+  /// No description provided for @autoPickTrigStep.
+  ///
+  /// In en, this message translates to:
+  /// **'When an approval step starts'**
+  String get autoPickTrigStep;
+
+  /// No description provided for @autoPickActNotify.
+  ///
+  /// In en, this message translates to:
+  /// **'Notify'**
+  String get autoPickActNotify;
+
+  /// No description provided for @autoPickActSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a column'**
+  String get autoPickActSet;
+
+  /// No description provided for @autoPickActClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear a column'**
+  String get autoPickActClear;
+
+  /// No description provided for @autoPickActAssignCreator.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign the creator'**
+  String get autoPickActAssignCreator;
+
+  /// No description provided for @autoPickActMoveGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to a {group}'**
+  String autoPickActMoveGroup(String group);
+
+  /// No description provided for @autoPickActMoveBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to another {board}'**
+  String autoPickActMoveBoard(String board);
+
+  /// No description provided for @autoPickActCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new {item}'**
+  String autoPickActCreate(String item);
+
+  /// No description provided for @autoPickActSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit for approval'**
+  String get autoPickActSubmit;
+
+  /// No description provided for @autoOnTheDay.
+  ///
+  /// In en, this message translates to:
+  /// **'on the day'**
+  String get autoOnTheDay;
+
+  /// No description provided for @autoDaysBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day before} other{{count} days before}}'**
+  String autoDaysBefore(int count);
+
+  /// No description provided for @autoDaysAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day after} other{{count} days after}}'**
+  String autoDaysAfter(int count);
+
+  /// No description provided for @autoEveryDay.
+  ///
+  /// In en, this message translates to:
+  /// **'every day'**
+  String get autoEveryDay;
+
+  /// No description provided for @autoEveryWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'every week'**
+  String get autoEveryWeek;
+
+  /// No description provided for @autoEveryMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'every month'**
+  String get autoEveryMonth;
+
+  /// No description provided for @autoMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get autoMoveUp;
+
+  /// No description provided for @autoMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get autoMoveDown;
+
+  /// No description provided for @autoDryRunTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Test run'**
+  String get autoDryRunTitle;
+
+  /// No description provided for @autoDryRunPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an {item} to see what would happen. Nothing is changed.'**
+  String autoDryRunPick(String item);
+
+  /// No description provided for @autoDryRunFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Test on “{name}”'**
+  String autoDryRunFor(String name);
+
+  /// No description provided for @autoDryRunNothingWritten.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a preview — nothing was changed or sent.'**
+  String get autoDryRunNothingWritten;
+
+  /// No description provided for @autoDryRunWouldRun.
+  ///
+  /// In en, this message translates to:
+  /// **'The conditions match — these actions would run'**
+  String get autoDryRunWouldRun;
+
+  /// No description provided for @autoDryRunWouldSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'The conditions don\'t match — the rule would be skipped'**
+  String get autoDryRunWouldSkip;
+
+  /// No description provided for @autoDryRunFireAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Would fire on {date} at {time}'**
+  String autoDryRunFireAt(String date, String time);
+
+  /// No description provided for @autoDryRunRecipients.
+  ///
+  /// In en, this message translates to:
+  /// **'To: {names}'**
+  String autoDryRunRecipients(String names);
+
+  /// No description provided for @autoRunSucceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Succeeded'**
+  String get autoRunSucceeded;
+
+  /// No description provided for @autoRunFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get autoRunFailed;
+
+  /// No description provided for @autoRunSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get autoRunSkipped;
+
+  /// No description provided for @autoRunStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped'**
+  String get autoRunStopped;
+
+  /// No description provided for @autoRunRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get autoRunRunning;
+
+  /// No description provided for @autoReasonCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'conditions not met'**
+  String get autoReasonCondition;
+
+  /// No description provided for @autoReasonItemGone.
+  ///
+  /// In en, this message translates to:
+  /// **'the item was gone'**
+  String get autoReasonItemGone;
+
+  /// No description provided for @autoReasonLoop.
+  ///
+  /// In en, this message translates to:
+  /// **'automation loop prevented'**
+  String get autoReasonLoop;
+
+  /// No description provided for @autoReasonRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'too many runs this minute'**
+  String get autoReasonRateLimited;
+
+  /// No description provided for @autoReasonCreatorLost.
+  ///
+  /// In en, this message translates to:
+  /// **'the owner lost access, so it was turned off'**
+  String get autoReasonCreatorLost;
+
+  /// No description provided for @autoReasonInvalidConfig.
+  ///
+  /// In en, this message translates to:
+  /// **'the rule no longer fits the board, so it was turned off'**
+  String get autoReasonInvalidConfig;
+
+  /// No description provided for @autoReasonBoardInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'the board is archived or deleted'**
+  String get autoReasonBoardInactive;
+
+  /// No description provided for @autoReasonActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'an action was refused'**
+  String get autoReasonActionFailed;
+
+  /// No description provided for @autoRunsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No runs yet'**
+  String get autoRunsEmpty;
+
+  /// No description provided for @autoRunNoItem.
+  ///
+  /// In en, this message translates to:
+  /// **'no {item}'**
+  String autoRunNoItem(String item);
+
+  /// No description provided for @autoRunItemGone.
+  ///
+  /// In en, this message translates to:
+  /// **'a removed {item}'**
+  String autoRunItemGone(String item);
+
+  /// No description provided for @autoRunNoActions.
+  ///
+  /// In en, this message translates to:
+  /// **'No actions ran'**
+  String get autoRunNoActions;
+
+  /// No description provided for @autoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Automations'**
+  String get autoTitle;
+
+  /// No description provided for @autoFeatureOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Automations are turned off'**
+  String get autoFeatureOff;
+
+  /// No description provided for @autoLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load automations'**
+  String get autoLoadFailed;
+
+  /// No description provided for @autoNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New automation'**
+  String get autoNew;
+
+  /// No description provided for @autoEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit automation'**
+  String get autoEdit;
+
+  /// No description provided for @autoRunLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Run log'**
+  String get autoRunLog;
+
+  /// No description provided for @autoSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Automation saved'**
+  String get autoSaved;
+
+  /// No description provided for @autoDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this automation?'**
+  String get autoDeleteTitle;
+
+  /// No description provided for @autoTabRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules'**
+  String get autoTabRules;
+
+  /// No description provided for @autoTabRecipes.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipes'**
+  String get autoTabRecipes;
+
+  /// No description provided for @autoEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No automations yet'**
+  String get autoEmptyTitle;
+
+  /// No description provided for @autoEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Let this {board} do the busywork: start from a recipe or build your own rule.'**
+  String autoEmptyBody(String board);
+
+  /// No description provided for @autoBrowseRecipes.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse recipes'**
+  String get autoBrowseRecipes;
+
+  /// No description provided for @autoRunCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Never ran} =1{Ran once} other{Ran {count} times}}'**
+  String autoRunCount(int count);
+
+  /// No description provided for @autoLastRun.
+  ///
+  /// In en, this message translates to:
+  /// **'last {when}'**
+  String autoLastRun(String when);
+
+  /// No description provided for @autoNextRun.
+  ///
+  /// In en, this message translates to:
+  /// **'next {when}'**
+  String autoNextRun(String when);
+
+  /// No description provided for @autoDisabledCreator.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned off: its owner can no longer edit this board. Turning it on makes you the owner.'**
+  String get autoDisabledCreator;
+
+  /// No description provided for @autoDisabledInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned off: {message} Edit it to fix.'**
+  String autoDisabledInvalid(String message);
+
+  /// No description provided for @wfMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Workflow'**
+  String get wfMenu;
+
+  /// No description provided for @wfTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Workflow · {column}'**
+  String wfTitle(String column);
+
+  /// No description provided for @wfIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Decide which status can follow which, and who may move {items} along.'**
+  String wfIntro(String items);
+
+  /// No description provided for @wfEnforce.
+  ///
+  /// In en, this message translates to:
+  /// **'Enforce this workflow'**
+  String get wfEnforce;
+
+  /// No description provided for @wfStartLabels.
+  ///
+  /// In en, this message translates to:
+  /// **'Start labels'**
+  String get wfStartLabels;
+
+  /// No description provided for @wfStartHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open from no status; new {items} start at the first. None selected = any label.'**
+  String wfStartHint(String items);
+
+  /// No description provided for @wfDoneLabels.
+  ///
+  /// In en, this message translates to:
+  /// **'Done labels'**
+  String get wfDoneLabels;
+
+  /// No description provided for @wfDoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Used by reports and \"done\" checks.'**
+  String get wfDoneHint;
+
+  /// No description provided for @wfAllowClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow clearing the status'**
+  String get wfAllowClear;
+
+  /// No description provided for @wfTransitions.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed moves'**
+  String get wfTransitions;
+
+  /// No description provided for @wfNoTransitions.
+  ///
+  /// In en, this message translates to:
+  /// **'No moves allowed yet — only start labels can be set.'**
+  String get wfNoTransitions;
+
+  /// No description provided for @wfAddTransition.
+  ///
+  /// In en, this message translates to:
+  /// **'Add move'**
+  String get wfAddTransition;
+
+  /// No description provided for @wfRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove workflow'**
+  String get wfRemove;
+
+  /// No description provided for @wfRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this workflow?'**
+  String get wfRemoveTitle;
+
+  /// No description provided for @wfRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone who can edit will be able to set any status again.'**
+  String get wfRemoveBody;
+
+  /// No description provided for @wfSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Workflow saved'**
+  String get wfSaved;
+
+  /// No description provided for @wfErrEmptyTargets.
+  ///
+  /// In en, this message translates to:
+  /// **'Each move needs at least one target label'**
+  String get wfErrEmptyTargets;
+
+  /// No description provided for @wfAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get wfAny;
+
+  /// No description provided for @wfAnyIncludingEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Any (including no status)'**
+  String get wfAnyIncludingEmpty;
+
+  /// No description provided for @wfFromTo.
+  ///
+  /// In en, this message translates to:
+  /// **'From ↓ / To →'**
+  String get wfFromTo;
+
+  /// No description provided for @wfTransition.
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get wfTransition;
+
+  /// No description provided for @wfFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get wfFrom;
+
+  /// No description provided for @wfTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get wfTo;
+
+  /// No description provided for @wfConditions.
+  ///
+  /// In en, this message translates to:
+  /// **'Only when'**
+  String get wfConditions;
+
+  /// No description provided for @wfOnlyAssignees.
+  ///
+  /// In en, this message translates to:
+  /// **'Only assignees'**
+  String get wfOnlyAssignees;
+
+  /// No description provided for @wfOnlyAssigneesIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Only people in {columns}'**
+  String wfOnlyAssigneesIn(String columns);
+
+  /// No description provided for @wfOnlyOwners.
+  ///
+  /// In en, this message translates to:
+  /// **'Only board owners'**
+  String get wfOnlyOwners;
+
+  /// No description provided for @wfRequiredFilled.
+  ///
+  /// In en, this message translates to:
+  /// **'{columns} filled in'**
+  String wfRequiredFilled(String columns);
+
+  /// No description provided for @wfApprovedFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'{columns} approved'**
+  String wfApprovedFirst(String columns);
+
+  /// No description provided for @wfNotBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not blocked'**
+  String get wfNotBlocked;
+
+  /// No description provided for @wfNotBlockedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Refused while an {item} blocking this one is unfinished'**
+  String wfNotBlockedHint(String item);
+
+  /// No description provided for @wfNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get wfNone;
+
+  /// No description provided for @wfAssigneeColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Assignees column'**
+  String get wfAssigneeColumn;
+
+  /// No description provided for @wfAnyPeopleColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Any people column'**
+  String get wfAnyPeopleColumn;
+
+  /// No description provided for @wfRequiredColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'Required columns filled'**
+  String get wfRequiredColumns;
+
+  /// No description provided for @wfRequiresApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Requires approval approved'**
+  String get wfRequiresApproval;
 }
 
 class _AppLocalizationsDelegate

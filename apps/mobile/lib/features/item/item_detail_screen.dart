@@ -4,6 +4,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/api/api_errors.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/models/models.dart';
@@ -41,8 +42,8 @@ String? _meUserId(WidgetRef ref) {
   return auth is SignedIn ? auth.me.id : null;
 }
 
-void _toastError(BuildContext context, ApiException e) {
-  if (context.mounted) showDfToast(context, e.message, icon: Icons.error_outline_rounded);
+void _toastError(BuildContext context, ApiException e, {List<BoardColumn> columns = const []}) {
+  if (context.mounted) showDfToast(context, context.apiErrorText(e, columns: columns), icon: Icons.error_outline_rounded);
 }
 
 /// Item card: Columns / Updates / Files tabs, plus Subitems for top-level items.
@@ -304,6 +305,7 @@ class _ColumnsTab extends ConsumerWidget {
       members: assignable,
       meUserId: _meUserId(ref),
       files: ref.read(itemRepositoryProvider),
+      boardColumns: item.columns,
     );
     if (!context.mounted) return;
     if (result.refresh) {
@@ -316,7 +318,7 @@ class _ColumnsTab extends ConsumerWidget {
       onChanged();
       ref.invalidate(boardControllerProvider(item.boardId));
     } on ApiException catch (e) {
-      if (context.mounted) _toastError(context, e);
+      if (context.mounted) _toastError(context, e, columns: item.columns);
     }
   }
 

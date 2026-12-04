@@ -437,7 +437,8 @@ class BoardController extends AutoDisposeFamilyAsyncNotifier<BoardDetail, String
     } on ApiException catch (e) {
       if (!e.isConflict) rethrow;
       await _reloadAfterConflict(itemId, e);
-      throw ApiException(conflictMessage, statusCode: 409, data: e.data);
+      // `code` lets the UI show the localized message (see `localizeApiError`).
+      throw ApiException(conflictMessage, statusCode: 409, data: {...?e.data, 'code': 'stale_version'});
     } finally {
       final left = (_inflight[itemId] ?? 1) - 1;
       if (left <= 0) {
