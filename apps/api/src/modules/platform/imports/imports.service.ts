@@ -439,7 +439,7 @@ export class ImportsService implements OnModuleInit {
       const scope = isSub ? 'sub' : 'item';
       for (const c of cols) {
         if (!wantsChoices(c)) continue;
-        const raw = cellValue(record, c.index, c.mergeIndexes, LIST_TYPES.has(typeOf(c)));
+        const raw = cellValue(record, c.index, c.mergeIndexes, LIST_TYPES.has(typeOf(c)), c.valueMap);
         if (!raw) continue;
         const bag = distinct.get(`${scope}:${c.index}`) ?? new Map<string, string>();
         const parts = typeOf(c) === 'status' ? [raw] : raw.split(/[,;\n]/).map((p) => p.trim()).filter(Boolean);
@@ -605,7 +605,7 @@ export class ImportsService implements OnModuleInit {
   ): CellWrite[] {
     const out: CellWrite[] = [];
     for (const plan of plans) {
-      const raw = cellValue(record, plan.mapping.index, plan.mapping.mergeIndexes, LIST_TYPES.has(plan.type));
+      const raw = cellValue(record, plan.mapping.index, plan.mapping.mergeIndexes, LIST_TYPES.has(plan.type), plan.mapping.valueMap);
       if (!raw) continue;
       const { value, error } = coerceCell(plan.type, raw, ctxFor(plan));
       if (error) addError({ row: record.line, column: plan.title, message: error });

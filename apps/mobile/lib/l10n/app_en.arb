@@ -5402,5 +5402,828 @@
   "wfAssigneeColumn": "Assignees column",
   "wfAnyPeopleColumn": "Any people column",
   "wfRequiredColumns": "Required columns filled",
-  "wfRequiresApproval": "Requires approval approved"
+  "wfRequiresApproval": "Requires approval approved",
+  "acctSecurityTitle": "Security & sign-in",
+  "acct2faTitle": "Two-factor authentication",
+  "acct2faBlurb": "Ask for a code from an authenticator app when you sign in with a password.",
+  "acct2faTurnOn": "Turn on two-factor authentication",
+  "acct2faDisable": "Turn off two-factor authentication",
+  "acct2faDisabled": "Two-factor authentication is off",
+  "acct2faScan": "Scan this QR code with an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password…), or enter the key by hand.",
+  "acct2faManualKey": "Setup key",
+  "acct2faCodeLabel": "6-digit code",
+  "acct2faConfirm": "Confirm and turn on",
+  "acct2faVerify": "Verify",
+  "acct2faSetupTitle": "Set up two-factor authentication",
+  "acct2faRequiredByOrg": "Your organisation requires two-factor authentication. Set it up to finish signing in.",
+  "acct2faEnterCode": "Enter the code from your authenticator app.",
+  "acct2faEnterRecovery": "Enter one of your recovery codes. Each code works once.",
+  "acct2faUseRecovery": "Use a recovery code",
+  "acct2faUseApp": "Use the authenticator app",
+  "acct2faExpired": "This sign-in step has expired. Start again.",
+  "acctRecoveryCodeLabel": "Recovery code",
+  "acctRecoveryTitle": "Recovery codes",
+  "acctRecoveryIntro": "Save these codes somewhere safe. Each one signs you in once if you lose your phone. They will not be shown again.",
+  "acctRecoverySaved": "I've saved my codes",
+  "acctRecoveryRegenerate": "New recovery codes",
+  "acctRecoveryRemaining": "{count, plural, =1{1 recovery code left} other{{count} recovery codes left}}",
+  "@acctRecoveryRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "acctCodeOrRecovery": "Authenticator or recovery code",
+  "acctUsePasswordInstead": "Use my password instead",
+  "acctUseCodeInstead": "Use a code instead",
+  "acctSessionsTitle": "Where you are signed in",
+  "acctSessionsBlurb": "Sign out devices you do not recognise.",
+  "acctSignOut": "Sign out",
+  "acctSignOutSession": "Sign out this session?",
+  "acctSignOutOthers": "Sign out everywhere else",
+  "acctSignOutOthersBody": "Every other device will be signed out on its next request. This one stays signed in.",
+  "acctThisSession": "This device",
+  "acctUnknownDevice": "Unknown device",
+  "acctMethodPassword": "Password",
+  "acctMethodOtp": "Email code",
+  "acctMethodGoogle": "Google",
+  "acctMethodSsoOidc": "SSO (OIDC)",
+  "acctMethodSsoSaml": "SSO (SAML)",
+  "acctMethodSignup": "Sign-up",
+  "acctMethodOther": "Other",
+  "acctErrInvalidCode": "That code is not right. Try again.",
+  "acctErr2faLocked": "Too many wrong codes. Wait 15 minutes and try again.",
+  "acctErrInvalidPassword": "Your current password is not right.",
+  "loginSsoTitle": "Sign in with your organisation",
+  "loginSsoBlurb": "Enter your work email. We'll send you to your organisation's sign-in page.",
+  "loginSsoRequired": "Your organisation requires single sign-on. Continue with your organisation account.",
+  "loginSsoContinue": "Continue with your organisation",
+  "loginSsoOpened": "Finish signing in to {name} in your browser. You will come back here automatically.",
+  "@loginSsoOpened": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "loginSsoNotUsed": "This email's organisation does not use single sign-on.",
+  "loginSsoUsePassword": "Sign in with a password instead",
+  "loginSsoBrowserFailed": "Could not open the browser.",
+  "loginSsoSigningIn": "Signing you in…",
+  "loginSsoFailed": "Sign-in did not finish",
+  "loginSsoTryAgain": "Try again",
+  "loginSsoErrDomain": "Your email's domain is not verified for this organisation.",
+  "loginSsoErrNotProvisioned": "You do not have an account in this organisation yet. Ask an admin to add you.",
+  "loginSsoErrInactive": "Your access to this organisation has been turned off.",
+  "loginSsoErrDisabled": "Single sign-on is turned off for this organisation.",
+  "loginSsoErrExpired": "The sign-in took too long. Start again.",
+  "loginSsoErrGeneric": "Your identity provider refused the sign-in.",
+  "admTitle": "Admin",
+  "admAdminOnly": "Only admins can open the admin console.",
+  "admSectionMembers": "Members",
+  "admSectionMembersBlurb": "Roles, status, last activity, invitations",
+  "admSectionTeams": "Teams",
+  "admSectionTeamsBlurb": "Create teams and manage members and owners",
+  "admSectionSecurity": "Security",
+  "admSectionSecurityBlurb": "Two-factor policy, IP allowlist, sessions",
+  "admSectionSso": "Single sign-on",
+  "admSectionSsoBlurb": "OIDC / SAML, domains, provisioning, SCIM",
+  "admSectionAudit": "Audit log",
+  "admSectionAuditBlurb": "Who did what, when, and from where",
+  "admSectionApi": "API tokens",
+  "admSectionApiBlurb": "Personal and account tokens for integrations",
+  "admSectionWebhooks": "Webhooks",
+  "admSectionWebhooksBlurb": "Send events to other systems",
+  "admSectionData": "Import & export",
+  "admSectionDataBlurb": "Bring data in, export a {board} to Excel, storage",
+  "@admSectionDataBlurb": {
+    "placeholders": {
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "admAdd": "Add",
+  "admCreate": "Create",
+  "admNext": "Next",
+  "admBack": "Back",
+  "admRename": "Rename",
+  "admRevoke": "Revoke",
+  "admRefresh": "Refresh",
+  "admDownload": "Download",
+  "admTurnOn": "Turn on",
+  "admLoadMore": "Load more",
+  "admCopied": "Copied",
+  "admSecret": "Secret",
+  "admSecretShownOnce": "Copy it now: it is shown only once and cannot be recovered.",
+  "admSecretSaved": "I've copied it",
+  "admFileSaved": "Saved {name}",
+  "@admFileSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "admFileCopied": "Copied to the clipboard",
+  "admStatusActive": "Active",
+  "adm2faOn": "2FA",
+  "admNeverActive": "never",
+  "admNeverUsed": "Never used",
+  "admLastActive": "Last active {when}",
+  "@admLastActive": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "admDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@admDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "admErrInvalidCidr": "Not a valid IP address or CIDR block: {list}",
+  "@admErrInvalidCidr": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "admErrExcludesYou": "This list would lock you out: your current address {ip} is not in it.",
+  "@admErrExcludesYou": {
+    "placeholders": {
+      "ip": {
+        "type": "String"
+      }
+    }
+  },
+  "admErrOidcDiscovery": "Could not read the issuer's OpenID configuration. Check the issuer URL.",
+  "admErrSamlMetadata": "The SAML metadata could not be read.",
+  "admErrNoVerifiedDomain": "Verify at least one email domain before enforcing SSO.",
+  "admErrTxtNotFound": "The DNS TXT record was not found yet. DNS changes can take a while; try again later.",
+  "admErrDomainClaimed": "Another organisation has already verified this domain.",
+  "admErrLastVerifiedDomain": "This is the last verified domain while SSO is enforced. Turn off enforcement first.",
+  "admErrWebhookChallenge": "The URL did not answer the verification challenge. It must echo the challenge within 10 seconds.",
+  "admErrInvalidUrl": "Enter a valid https URL.",
+  "admErrFeatureDisabled": "This feature is turned off for your organisation.",
+  "admSearchMembers": "Search members",
+  "admFilterAll": "All",
+  "admFilterActive": "Active",
+  "admFilterDeactivated": "Deactivated ({count})",
+  "@admFilterDeactivated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "admRevokeSessions": "Sign out everywhere",
+  "admRevokeSessionsTitle": "Sign {name} out everywhere?",
+  "@admRevokeSessionsTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "admRevokeSessionsBody": "Every device will be signed out of this organisation at once. They can sign in again.",
+  "admSessionsRevoked": "{count, plural, =0{No sessions to sign out} =1{1 session signed out} other{{count} sessions signed out}}",
+  "@admSessionsRevoked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "admTeamCreate": "New team",
+  "admTeamName": "Team name",
+  "admTeamDescription": "Description",
+  "admTeamCreated": "Team {name} created",
+  "@admTeamCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "admTeamsEmpty": "No teams yet.",
+  "admTeamMemberCount": "{count, plural, =1{1 member} other{{count} members}}",
+  "@admTeamMemberCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "admTeamOwner": "Owner",
+  "admTeamMember": "Member",
+  "admTeamMakeOwner": "Make owner",
+  "admTeamMakeMember": "Make member",
+  "admTeamAddMembers": "Add members",
+  "admTeamDeleteTitle": "Delete {name}?",
+  "@admTeamDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "admTeamDeleteBody": "The team and its board access are removed. Its members stay in the organisation.",
+  "admNobodyToAdd": "Everyone is already in this team.",
+  "admRequire2fa": "Require two-factor authentication",
+  "admRequire2faBlurb": "Password sign-ins need a code from an authenticator app.",
+  "admRequire2faNote": "Members without 2FA set it up the next time they sign in with a password. SSO sign-ins follow your identity provider.",
+  "admRequire2faConfirm": "Members without two-factor authentication will have to set it up on their next password sign-in.",
+  "admPasswordPolicy": "Password policy",
+  "admPasswordPolicyBlurb": "Set by the server operator; applies to every new password.",
+  "admPasswordMinLength": "At least {count} characters",
+  "@admPasswordMinLength": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "admPasswordHistory": "{count, plural, =0{Earlier passwords may be reused} =1{The last password cannot be reused} other{The last {count} passwords cannot be reused}}",
+  "@admPasswordHistory": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "admPasswordBreachOn": "Passwords found in known data breaches are refused",
+  "admPasswordBreachOff": "Breached-password check is off",
+  "admIpAllowlist": "IP allowlist",
+  "admIpAllowlistBlurb": "Only these addresses or CIDR blocks can use the organisation: sign-in, apps, API tokens and SCIM.",
+  "admIpAllowlistEmpty": "No restriction: every address is allowed.",
+  "admIpHint": "203.0.113.0/24 or 2001:db8::/32",
+  "admYourIp": "Your current address: {ip}",
+  "@admYourIp": {
+    "placeholders": {
+      "ip": {
+        "type": "String"
+      }
+    }
+  },
+  "admAddMyIp": "Add my address",
+  "admOrgSessions": "Active sessions",
+  "admOrgSessionsBlurb": "Every signed-in device in this organisation.",
+  "admNoSessions": "No active sessions.",
+  "admRevokeOneBody": "{name} will be signed out on this device at once.",
+  "@admRevokeOneBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "admSsoConnection": "Identity provider",
+  "admSsoConnectionBlurb": "Let people sign in with your organisation accounts (Microsoft Entra ID, Okta, Keycloak, Google Workspace…).",
+  "admSsoNotConfigured": "Not set up yet.",
+  "admSsoEnabled": "On",
+  "admSsoDisabled": "Off",
+  "admSsoEnforced": "Enforced",
+  "admSsoSetUp": "Set up SSO",
+  "admSsoEdit": "Edit connection",
+  "admSsoRemove": "Remove connection",
+  "admSsoRemoveBody": "People will sign in with passwords or email codes again.",
+  "admSsoSaved": "SSO connection saved",
+  "admSsoStepProtocol": "Protocol",
+  "admSsoStepIdp": "Configure your identity provider",
+  "admSsoStepDetails": "Identity provider details",
+  "admSsoStepReview": "Review and save",
+  "admSsoOidcBlurb": "Recommended for Entra ID, Okta, Keycloak and Google.",
+  "admSsoSamlBlurb": "For identity providers that only speak SAML (ADFS, Shibboleth…).",
+  "admSsoIdpOidcIntro": "Register Dayflow as a web application in your identity provider with this redirect URI:",
+  "admSsoIdpSamlIntro": "Create a SAML application in your identity provider with these values, or give it the metadata URL:",
+  "admSsoRedirectUri": "Redirect URI",
+  "admSsoScopes": "Scopes",
+  "admSsoSpEntityId": "Entity ID (Audience)",
+  "admSsoAcsUrl": "Assertion Consumer Service URL",
+  "admSsoSpMetadataUrl": "Service provider metadata",
+  "admSsoSamlAttributes": "Send the email in the email or mail attribute (or as an email-shaped NameID), and sign assertions.",
+  "admSsoIssuer": "Issuer URL",
+  "admSsoClientId": "Client ID",
+  "admSsoClientSecret": "Client secret",
+  "admSsoSecretKeep": "Leave blank to keep the saved secret",
+  "admSsoOidcDiscoveryNote": "The issuer is checked when you save; the client secret is stored encrypted and never shown again.",
+  "admSsoMetadataUrl": "Metadata URL",
+  "admSsoMetadataXml": "Metadata XML",
+  "admSsoManual": "Manual",
+  "admSsoIdpEntityId": "Identity provider entity ID",
+  "admSsoIdpSsoUrl": "Single sign-on URL",
+  "admSsoCertificate": "Signing certificate (PEM)",
+  "admSsoCertInfo": "Certificate {subject}, valid until {date}",
+  "@admSsoCertInfo": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "admSsoReviewNote": "Saving checks the identity provider. Nothing changes for members until SSO is on and their domain is verified.",
+  "admSsoEnableNow": "Single sign-on on",
+  "admSsoEnableNowBlurb": "People on verified domains can use \"Continue with your organisation\".",
+  "admSsoDomains": "Email domains",
+  "admSsoDomainsBlurb": "Prove you own a domain with a DNS TXT record. Only emails on verified domains sign in through your identity provider.",
+  "admSsoVerified": "Verified",
+  "admSsoPending": "Not verified",
+  "admSsoTxtInstructions": "Add this TXT record at your DNS provider, then press Verify:",
+  "admSsoTxtName": "Name (host)",
+  "admSsoTxtValue": "Value",
+  "admSsoVerify": "Verify",
+  "admSsoDomainVerified": "{domain} verified",
+  "@admSsoDomainVerified": {
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      }
+    }
+  },
+  "admSsoLastChecked": "Last checked {when}",
+  "@admSsoLastChecked": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "admSsoAddDomain": "Add a domain",
+  "admSsoRemoveDomain": "Remove {domain}?",
+  "@admSsoRemoveDomain": {
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      }
+    }
+  },
+  "admSsoRemoveDomainBody": "People with this email domain can no longer sign in through your identity provider.",
+  "admSsoOptions": "Sign-in options",
+  "admSsoJit": "Just-in-time provisioning",
+  "admSsoJitBlurb": "Create a membership the first time someone from a verified domain signs in.",
+  "admSsoDefaultRole": "Role for new people",
+  "admSsoEnforce": "Require SSO",
+  "admSsoEnforceBlurb": "Passwords, email codes and Google sign-in are refused for this organisation.",
+  "admSsoEnforceNeeds": "Turn SSO on and verify a domain first.",
+  "admSsoEnforceConfirmTitle": "Require single sign-on?",
+  "admSsoEnforceConfirmBody": "Everyone will have to sign in through your identity provider. If it is misconfigured or down, members cannot sign in. Test a sign-in first.",
+  "admSsoBreakGlass": "Break-glass: an admin can still sign in with an emailed one-time code when the identity provider fails. Each such sign-in is recorded in the audit log (auth.login.break_glass).",
+  "admScim": "SCIM provisioning",
+  "admScimBlurb": "Let your identity provider create, update and deactivate members and teams automatically.",
+  "admScimBaseUrl": "SCIM base URL",
+  "admScimActive": "Token {hint} active · last used {when}",
+  "@admScimActive": {
+    "placeholders": {
+      "hint": {
+        "type": "String"
+      },
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "admScimNone": "No SCIM token yet.",
+  "admScimCreate": "Generate token",
+  "admScimRotate": "Rotate token",
+  "admScimRotateBody": "The current token stops working at once. Update your identity provider with the new one.",
+  "admScimTokenTitle": "SCIM token",
+  "admScimRevokeTitle": "Revoke the SCIM token?",
+  "admScimRevokeBody": "Provisioning from your identity provider stops until you generate a new token.",
+  "admAuditActor": "Who",
+  "admAuditAnyone": "Anyone",
+  "admAuditAction": "Action",
+  "admAuditPresets": "Common actions",
+  "admAuditFrom": "From",
+  "admAuditTo": "To",
+  "admClearFilters": "Clear filters",
+  "admExportCsv": "Export CSV",
+  "admAuditEmpty": "No entries match these filters.",
+  "admAuditTarget": "Target",
+  "admAuditIp": "IP address",
+  "admAuditDevice": "Device",
+  "admAuditRequest": "Request ID",
+  "admActorToken": "API token of {name}",
+  "@admActorToken": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "admActorScim": "SCIM provisioning",
+  "admActorSystem": "System",
+  "admActorUnknown": "Unknown",
+  "admTokenCreate": "New token",
+  "admTokenShowAll": "Every member's tokens",
+  "admTokenIntro": "Tokens act as their creator and never exceed that person's permissions. Scopes narrow them further.",
+  "admTokensEmpty": "No API tokens yet.",
+  "admTokenPersonal": "Personal",
+  "admTokenAccount": "Account",
+  "admTokenPersonalBlurb": "Acts as you, with your current role.",
+  "admTokenAccountBlurb": "For organisation-wide integrations; stops working if you stop being an admin.",
+  "admTokenName": "Name",
+  "admTokenNameHint": "e.g. Reporting dashboard",
+  "admTokenScopes": "Scopes",
+  "admTokenExpiry": "Expires after",
+  "admTokenNoExpiry": "No expiry",
+  "admTokenCreated": "Token {name} created",
+  "@admTokenCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "admTokenExpires": "Expires {date}",
+  "@admTokenExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "admTokenLastUsed": "Last used {when} from {ip}",
+  "@admTokenLastUsed": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "ip": {
+        "type": "String"
+      }
+    }
+  },
+  "admTokenExpired": "Expired",
+  "admTokenRevoked": "Revoked",
+  "admTokenRevokeTitle": "Revoke {name}?",
+  "@admTokenRevokeTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "admTokenRevokeBody": "Integrations using this token stop working at once.",
+  "admWebhookCreate": "New webhook",
+  "admWebhooksEmpty": "No webhooks yet.",
+  "admWebhookUrl": "Endpoint URL",
+  "admWebhookChallengeNote": "We first send a challenge; your endpoint must answer with the same value.",
+  "admWebhookDescription": "Description",
+  "admWebhookAccountWide": "Whole organisation",
+  "admWebhookBoard": "Only {name}",
+  "@admWebhookBoard": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "admWebhookAllEvents": "All events",
+  "admWebhookEventCount": "{count, plural, =1{1 event} other{{count} events}}",
+  "@admWebhookEventCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "admWebhookDisabled": "Disabled",
+  "admWebhookDisabledFailures": "Turned off automatically after repeated failed deliveries.",
+  "admWebhookDisabledCreator": "Turned off because its creator left the organisation.",
+  "admWebhookDisabledManual": "Turned off by an admin.",
+  "admWebhookReenable": "Turn back on",
+  "admWebhookReenabled": "Webhook turned back on",
+  "admWebhookFailing": "{count, plural, =1{1 failed attempt in a row} other{{count} failed attempts in a row}}",
+  "@admWebhookFailing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "admWebhookSecretTitle": "Signing secret",
+  "admWebhookSecretNote": "Use it to verify the Dayflow-Signature header. It is shown only once.",
+  "admWebhookSendTest": "Send test event",
+  "admWebhookTestResult": "Test sent: {status} in {ms} ms",
+  "@admWebhookTestResult": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "admWebhookRotate": "Rotate secret",
+  "admWebhookRotateBody": "The old secret stops being used for new deliveries. Update your endpoint.",
+  "admWebhookDeleteTitle": "Delete this webhook?",
+  "admWebhookDeleteBody": "No more events are sent to this URL.",
+  "admWebhookDeliveries": "Recent deliveries",
+  "admWebhookNoDeliveries": "Nothing delivered yet.",
+  "admWebhookTest": "test",
+  "admWebhookRedeliver": "Redeliver",
+  "admWebhookRedelivered": "Queued for redelivery",
+  "admLatency": "{ms} ms",
+  "@admLatency": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "admAttempts": "{count, plural, =1{1 attempt} other{{count} attempts}}",
+  "@admAttempts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "admImportTitle": "Import data",
+  "admImportBlurb": "CSV, Excel, Jira CSV or a monday.com Excel export (up to 20 MB, 50,000 rows).",
+  "admImportStepUpload": "Upload",
+  "admImportStepMap": "Map columns",
+  "admImportStepConfirm": "Confirm",
+  "admImportStepRun": "Import",
+  "admImportFormats": "The file type is detected automatically; pick one if detection gets it wrong.",
+  "admImportSource": "File type",
+  "admImportSourceAuto": "Detect automatically",
+  "admImportChooseFile": "Choose file",
+  "admImportDetected": "{file} · {source}",
+  "@admImportDetected": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "admImportNewBoard": "New {board}",
+  "@admImportNewBoard": {
+    "placeholders": {
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "admImportExistingBoard": "Existing {board}",
+  "@admImportExistingBoard": {
+    "placeholders": {
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "admImportBoardName": "{board} name",
+  "@admImportBoardName": {
+    "placeholders": {
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "admImportDefaultWorkspace": "Default workspace",
+  "admImportNameColumn": "{item} name column",
+  "@admImportNameColumn": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "admImportGroupColumn": "Split into {groups} by",
+  "@admImportGroupColumn": {
+    "placeholders": {
+      "groups": {
+        "type": "String"
+      }
+    }
+  },
+  "admImportNoGrouping": "No grouping",
+  "admImportColumns": "Columns",
+  "admImportDetectedType": "Detected: {type}",
+  "@admImportDetectedType": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "admImportDateRate": "{percent}% readable dates",
+  "@admImportDateRate": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "admImportPeopleRate": "{percent}% match members",
+  "@admImportPeopleRate": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "admImportEmpty": "{count} empty",
+  "@admImportEmpty": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "admImportMappedExisting": "Goes into the existing column with this name.",
+  "admImportType": "Type",
+  "admImportColumnTitle": "Column title",
+  "admImportLabelValues": "{count, plural, =1{1 label} other{{count} labels}}",
+  "@admImportLabelValues": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "admImportLabelHint": "Rename or merge labels before importing (Done, Closed and Resolved are marked done).",
+  "admImportPeopleValues": "{count, plural, =1{1 person} other{{count} people}}",
+  "@admImportPeopleValues": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "admImportPeopleHint": "Point names at members' emails; unmatched names become row errors.",
+  "admImportIntoNew": "Into a new board: {name}",
+  "@admImportIntoNew": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "admImportIntoExisting": "Into {name}",
+  "@admImportIntoExisting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "admImportSummary": "{created} columns imported, {skipped} skipped.",
+  "@admImportSummary": {
+    "placeholders": {
+      "created": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "admImportValuesRemapped": "{count} values renamed or matched.",
+  "@admImportValuesRemapped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "admImportWorkflowNote": "Workflow rules apply: a status the workflow refuses becomes a row error.",
+  "admImportStart": "Start import",
+  "admImportProgress": "{done} of {total} rows",
+  "@admImportProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "admImportDone": "Imported {items} items and {subitems} subitems",
+  "@admImportDone": {
+    "placeholders": {
+      "items": {
+        "type": "int"
+      },
+      "subitems": {
+        "type": "int"
+      }
+    }
+  },
+  "admImportFailed": "Failed: {reason}",
+  "@admImportFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "admImportRowErrors": "{count, plural, =1{1 row error} other{{count} row errors}}",
+  "@admImportRowErrors": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "admImportRowError": "Row {row}: {message}",
+  "@admImportRowError": {
+    "placeholders": {
+      "row": {
+        "type": "int"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "admImportCellError": "Row {row}, {column}: {message}",
+  "@admImportCellError": {
+    "placeholders": {
+      "row": {
+        "type": "int"
+      },
+      "column": {
+        "type": "String"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "admImportOpenBoard": "Open {board}",
+  "@admImportOpenBoard": {
+    "placeholders": {
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "admImportAnother": "Import another file",
+  "admExportTitle": "Export a {board} to Excel",
+  "@admExportTitle": {
+    "placeholders": {
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "admExportBlurb": "Same layout as monday.com exports, so it can be imported again. Files are kept for 7 days.",
+  "admExportIncludeUpdates": "Include {updates}",
+  "@admExportIncludeUpdates": {
+    "placeholders": {
+      "updates": {
+        "type": "String"
+      }
+    }
+  },
+  "admExportStart": "Export to Excel",
+  "admExportRunning": "Preparing the file…",
+  "admExportReady": "{file} ({size}) is ready",
+  "@admExportReady": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "admStorageTitle": "Storage",
+  "admStorageStored": "Stored",
+  "admStorageFiles": "Files",
+  "admStorageVersions": "Versions",
+  "admStorageAllVersions": "All versions",
+  "admTypeText": "Text",
+  "admTypeLongText": "Long text",
+  "admTypeNumber": "Number",
+  "admTypeStatus": "Status",
+  "admTypeDropdown": "Dropdown",
+  "admTypeTags": "Tags",
+  "admTypePeople": "People",
+  "admTypeDate": "Date",
+  "admTypeTimeline": "Timeline",
+  "admTypeCheckbox": "Checkbox",
+  "admTypeEmail": "Email",
+  "admTypePhone": "Phone",
+  "admTypeLink": "Link",
+  "admTypeLocation": "Location",
+  "admTypeRating": "Rating"
 }

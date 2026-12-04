@@ -370,6 +370,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               _EditRow(label: l10n.settingsPassword, value: l10n.settingsChange, onTap: _changePassword),
               const Divider(height: 1),
               _EditRow(
+                key: const ValueKey('settings-security'),
+                label: l10n.acctSecurityTitle,
+                value: l10n.settingsManage,
+                onTap: () => context.push('/settings/security'),
+              ),
+              const Divider(height: 1),
+              _EditRow(
                 label: l10n.settingsTimezone,
                 value: context.org.userTimezone ?? l10n.settingsFollowOrg(context.org.locale.timezone),
                 onTap: _editTimezone,
@@ -455,6 +462,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 onTap: () => context.push('/settings/organisation'),
               ),
               if (me.account.role == 'admin') ...[
+                const Divider(height: 1),
+                _EditRow(
+                  key: const ValueKey('settings-admin'),
+                  label: l10n.admTitle,
+                  value: l10n.settingsManage,
+                  onTap: () => context.push('/admin'),
+                ),
                 const Divider(height: 1),
                 _EditRow(
                   key: const ValueKey('settings-packs'),

@@ -15,6 +15,12 @@ export interface ColumnMapping {
   columnId?: string;
   /** Other source columns merged into this one (Jira repeats `Labels`, `Sprint`, …): lists are unioned, scalars take the last non-empty value. */
   mergeIndexes?: number[];
+  /**
+   * Source value → value to import, matched case-insensitively (status labels,
+   * dropdown/tag options, people: "J. Smith" → "jane@agency.gov"). An empty
+   * target drops the value. List types are remapped per entry.
+   */
+  valueMap?: Record<string, string>;
 }
 
 export interface ImportMapping {
@@ -159,6 +165,12 @@ export function validateMapping(mapping: ImportMapping, headers: string[], subHe
         if (!c.title?.trim()) errors.push(`${label}: column ${c.index} needs a title`);
       }
       if (c.action === 'map' && !c.columnId) errors.push(`${label}: column ${c.index} needs a columnId to map onto`);
+      if (c.valueMap !== undefined) {
+        const entries = c.valueMap && typeof c.valueMap === 'object' && !Array.isArray(c.valueMap) ? Object.entries(c.valueMap) : null;
+        if (!entries || entries.length > 1000 || entries.some(([k, v]) => typeof v !== 'string' || k.length > 500 || v.length > 500)) {
+          errors.push(`${label}: column ${c.index} has an invalid valueMap (up to 1000 string → string entries)`);
+        }
+      }
     }
   };
   check(mapping.columns ?? [], headers, 'columns');
@@ -167,11 +179,37 @@ export function validateMapping(mapping: ImportMapping, headers: string[], subHe
 }
 
 /** The value of a (possibly merged) source column for one record. */
-export function cellValue(record: SourceRecord, index: number, mergeIndexes: number[] | undefined, listType: boolean): string {
+export function cellValue(
+  record: SourceRecord,
+  index: number,
+  mergeIndexes: number[] | undefined,
+  listType: boolean,
+  valueMap?: Record<string, string>,
+): string {
   const indexes = [index, ...(mergeIndexes ?? [])];
   const values = indexes.map((i) => (record.cells[i] ?? '').trim()).filter(Boolean);
-  if (values.length <= 1) return values[0] ?? '';
-  return listType ? [...new Set(values)].join(', ') : values[values.length - 1];
+  const raw = values.length <= 1 ? (values[0] ?? '') : listType ? [...new Set(values)].join(', ') : values[values.length - 1];
+  return raw && valueMap ? remapValue(raw, valueMap, listType) : raw;
+}
+
+const lookups = new WeakMap<Record<string, string>, Map<string, string>>();
+
+/** Applies a column's `valueMap` (see ColumnMapping) to one cell. */
+export function remapValue(raw: string, valueMap: Record<string, string>, listType: boolean): string {
+  let lookup = lookups.get(valueMap);
+  if (!lookup) {
+    lookup = new Map(Object.entries(valueMap).map(([from, to]) => [normalizeKey(from), String(to).trim()]));
+    lookups.set(valueMap, lookup);
+  }
+  const one = (v: string) => lookup.get(normalizeKey(v)) ?? v;
+  if (!listType) return one(raw);
+  const parts = raw
+    .split(/[,;\n]/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .map(one)
+    .filter(Boolean);
+  return [...new Set(parts)].join(', ');
 }
 
 export function lastNonEmpty(record: SourceRecord, indexes: number[]): string {

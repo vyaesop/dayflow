@@ -140,6 +140,23 @@ class MembersScreen extends ConsumerWidget {
   }
 }
 
+/// Opens the invite sheet; completes when it closes (the admin console reuses it).
+Future<void> showMemberInviteSheet(BuildContext context) => showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) => Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.of(sheetContext).viewInsets.bottom),
+        child: const _InviteSheet(),
+      ),
+    );
+
+/// The role picker for [member]; the chosen role, or null when cancelled.
+Future<String?> pickMemberRole(BuildContext context, AccountMember member) => showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) => _RoleSheet(member: member),
+    );
+
 /// Radio list of [memberRoleKeys]; used by the invite sheet and the role picker.
 class _RoleRadios extends StatelessWidget {
   const _RoleRadios({required this.value, required this.onChanged});

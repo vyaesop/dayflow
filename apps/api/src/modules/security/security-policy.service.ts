@@ -4,7 +4,9 @@ import { eq, inArray } from 'drizzle-orm';
 import { Database, DRIZZLE } from '../../db/db.module';
 import { accountSecurityPolicies, accountSettings, ssoConnections, userMfa } from '../../db/schema';
 import type { AuthContext, MfaChallengePayload } from '../../common/auth-context';
+import { EventStream } from '../events/event-stream.service';
 import { AuditService } from './audit.service';
+import { PasswordPolicyService } from './password-policy.service';
 import { canonicalizeCidrList, ipAllowed, normalizeIp } from './cidr';
 import type { AuthMethod } from './session-registry.service';
 
@@ -14,6 +16,8 @@ export interface SecurityPolicyPayload {
   /** The caller's address as the API sees it — what the allowlist is matched against. */
   yourIp: string | null;
   updatedAt: string | null;
+  /** Server-configured password rules (PASSWORD_* env), shown read-only to admins. */
+  passwordPolicy: { minLength: number; historyCount: number; breachCheck: boolean };
 }
 
 export interface SsoEnforcement {
@@ -34,6 +38,8 @@ export class SecurityPolicyService {
     @Inject(DRIZZLE) private readonly db: Database,
     private readonly jwt: JwtService,
     private readonly audit: AuditService,
+    private readonly stream: EventStream,
+    private readonly passwords: PasswordPolicyService,
   ) {}
 
   async get(auth: AuthContext): Promise<SecurityPolicyPayload> {
@@ -48,6 +54,7 @@ export class SecurityPolicyService {
       ipAllowlist: row?.ipAllowlist ?? [],
       yourIp: normalizeIp(auth.ip),
       updatedAt: row?.updatedAt.toISOString() ?? null,
+      passwordPolicy: this.passwords.describe(),
     };
   }
 
@@ -91,6 +98,8 @@ export class SecurityPolicyService {
         after: { require2fa, ipAllowlist: allowlist },
       },
     });
+    // Open realtime connections from addresses no longer allowed disconnect.
+    if (patch.ipAllowlist) await this.stream.publishAccessChange({ accountId: auth.accountId });
     return this.get(auth);
   }
 

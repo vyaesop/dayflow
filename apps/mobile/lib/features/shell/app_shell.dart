@@ -85,6 +85,13 @@ final _moreDestination = ShellDestination(
   alsoMatches: const ['/members', '/support', '/archive'],
 );
 
+final _adminDestination = ShellDestination(
+  path: '/admin',
+  icon: Icons.admin_panel_settings_outlined,
+  selectedIcon: Icons.admin_panel_settings_rounded,
+  label: (c) => c.l10n.admTitle,
+);
+
 final _settingsDestination = ShellDestination(
   path: '/settings',
   icon: Icons.settings_outlined,
@@ -350,7 +357,11 @@ class DfSidebar extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: DfSpacing.sm, vertical: DfSpacing.xs),
             child: Column(children: [
-              for (final d in [_settingsDestination, _moreDestination])
+              for (final d in [
+                _settingsDestination,
+                if (ref.watch(authControllerProvider.select((s) => s is SignedIn && s.me.account.role == 'admin'))) _adminDestination,
+                _moreDestination,
+              ])
                 _SidebarTile(
                   key: ValueKey('sidebar-${d.path}'),
                   icon: d.matches(location) ? d.selectedIcon : d.icon,

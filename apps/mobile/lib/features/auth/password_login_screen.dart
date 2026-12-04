@@ -9,6 +9,7 @@ import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_text_field.dart';
+import '../account_security/login_steps.dart';
 import 'signup_flow_state.dart';
 
 /// Password log-in for an existing account, with a fallback to email codes.
@@ -43,6 +44,9 @@ class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
       switch (result) {
         case PasswordLoginSignedIn(:final me):
           ref.read(authControllerProvider.notifier).signedIn(me);
+        case PasswordLoginTwoFactor(:final challengeToken):
+          ref.read(twoFactorChallengeProvider.notifier).state = TwoFactorChallenge(challengeToken: challengeToken, setup: false);
+          context.push('/auth/2fa');
         case PasswordLoginChooseAccount(:final selectToken, :final accounts):
           ref
               .read(signupFlowProvider.notifier)
@@ -50,6 +54,7 @@ class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
           context.pushReplacement('/auth/accounts');
       }
     } on ApiException catch (e) {
+      if (mounted && handleLoginGate(context, ref, e)) return;
       setState(() => _error = e.message);
     } finally {
       if (mounted) setState(() => _loading = false);

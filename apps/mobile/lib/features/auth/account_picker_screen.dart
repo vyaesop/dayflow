@@ -9,6 +9,7 @@ import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_avatar.dart';
 import '../../ui/widgets/df_misc.dart';
+import '../account_security/login_steps.dart';
 import 'signup_flow_state.dart';
 
 /// "Choose an account to log in" — shown when the email maps to several accounts.
@@ -34,6 +35,7 @@ class _AccountPickerScreenState extends ConsumerState<AccountPickerScreen> {
     } on ApiException catch (e) {
       if (mounted) {
         setState(() => _selectingId = null);
+        if (handleLoginGate(context, ref, e)) return;
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
       }
     }

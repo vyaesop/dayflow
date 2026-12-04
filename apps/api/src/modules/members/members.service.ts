@@ -7,7 +7,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { and, asc, count, eq, gt, inArray, isNull } from 'drizzle-orm';
+import { and, asc, count, eq, gt, inArray, isNotNull, isNull, max } from 'drizzle-orm';
 import { createHash, randomBytes } from 'node:crypto';
 import { Database, DRIZZLE } from '../../db/db.module';
 import {
@@ -20,6 +20,8 @@ import {
   users,
   workspaceMembers,
   workspaces,
+  userSessions,
+  userMfa,
 } from '../../db/schema';
 import type { AuthContext } from '../../common/auth-context';
 import type { Env } from '../../config/env';
@@ -39,6 +41,10 @@ export interface MemberPayload {
   role: string;
   status: string;
   isYou: boolean;
+  /** Admins only: latest activity of any of the member's sessions in this account. */
+  lastActiveAt?: string | null;
+  /** Admins only: whether the member has two-factor authentication on. */
+  twoFactor?: boolean;
 }
 
 export interface PendingInvitePayload {
@@ -107,6 +113,27 @@ export class MembersService {
     }));
 
     if (auth.role !== 'admin') return { members, invitations: [] };
+
+    // Admin-only columns: last activity in this account and 2FA status (global identity tables, no RLS).
+    if (members.length) {
+      const ids = members.map((m) => m.userId);
+      const activity = await this.db
+        .select({ userId: userSessions.userId, lastActiveAt: max(userSessions.lastUsedAt) })
+        .from(userSessions)
+        .where(and(eq(userSessions.accountId, auth.accountId), inArray(userSessions.userId, ids)))
+        .groupBy(userSessions.userId);
+      const mfa = await this.db
+        .select({ userId: userMfa.userId })
+        .from(userMfa)
+        .where(and(inArray(userMfa.userId, ids), isNotNull(userMfa.enabledAt)));
+      const lastActive = new Map(activity.map((a) => [a.userId, a.lastActiveAt]));
+      const withMfa = new Set(mfa.map((m) => m.userId));
+      for (const m of members) {
+        const at = lastActive.get(m.userId);
+        m.lastActiveAt = at ? new Date(at).toISOString() : null;
+        m.twoFactor = withMfa.has(m.userId);
+      }
+    }
 
     const inviteRows = await this.db
       .select({

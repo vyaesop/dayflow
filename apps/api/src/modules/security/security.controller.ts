@@ -231,6 +231,24 @@ export class SecurityController {
     return { revoked };
   }
 
+  @Get('admin/sessions')
+  @ApiOperation({ summary: "Active sessions of this account's members, newest activity first (admins only)" })
+  adminSessions(@CurrentAuth() auth: AuthContext) {
+    if (auth.role !== 'admin') throw new ForbiddenException('Only account admins can list sessions');
+    return this.sessions.listForAccount(auth.accountId, auth.sessionId);
+  }
+
+  @Delete('admin/sessions/:id')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Sign out one session of this account (admins only)' })
+  async adminRevokeOne(@CurrentAuth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    if (auth.role !== 'admin') throw new ForbiddenException('Only account admins can revoke sessions');
+    const owner = await this.sessions.accountOf(id);
+    if (owner.accountId !== auth.accountId) throw new NotFoundException('Session not found');
+    await this.sessions.revoke(id, 'admin');
+    await this.audit.record(auth, { action: 'session.revoked_by_admin', targetType: 'session', targetId: id, metadata: { userId: owner.userId } });
+  }
+
   @Post('admin/members/:userId/sessions/revoke')
   @ApiOperation({ summary: "Sign a member out of this account on every device (admins only)" })
   async adminRevoke(

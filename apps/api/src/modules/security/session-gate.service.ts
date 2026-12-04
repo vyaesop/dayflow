@@ -39,6 +39,28 @@ export class SessionGate {
     const ua = request.headers['user-agent'];
     if (typeof ua === 'string') auth.userAgent = ua;
 
+    const verdict = await this.evaluate(auth, ip);
+    if (!verdict.ok) {
+      if (verdict.code === 'ip_not_allowed') throw ipNotAllowed();
+      throw new UnauthorizedException(
+        verdict.code === 'session_revoked'
+          ? { code: 'session_revoked', message: 'This session has been signed out.' }
+          : { code: 'membership_inactive', message: 'You no longer have access to this account.' },
+      );
+    }
+    auth.role = verdict.role ?? auth.role;
+
+    if (auth.sessionId) {
+      this.sessions.touchLazily(auth.sessionId, ip).catch((err: Error) => this.logger.warn(`Session touch failed: ${err.message}`));
+    }
+  }
+
+  /**
+   * The same checks without a request, for long-lived connections (realtime
+   * WebSockets re-check on subscribe, periodically and on access-change
+   * signals). Must run in the account's tenant scope.
+   */
+  async evaluate(auth: Pick<AuthContext, 'sessionId' | 'userId' | 'accountId'>, ip: string | null): Promise<GateVerdict> {
     const res = await this.db.execute(sql`
       select
         (select s.revoked_at is null from user_sessions s where s.id = ${auth.sessionId ?? null}::uuid) as session_ok,
@@ -47,22 +69,16 @@ export class SessionGate {
         (select p.ip_allowlist from account_security_policies p where p.account_id = ${auth.accountId}::uuid) as allowlist`);
     const row = rowsOf(res)[0] ?? {};
 
-    if (auth.sessionId && row.session_ok !== true) {
-      throw new UnauthorizedException({ code: 'session_revoked', message: 'This session has been signed out.' });
-    }
-    if (row.status !== 'active') {
-      throw new UnauthorizedException({ code: 'membership_inactive', message: 'You no longer have access to this account.' });
-    }
-    if (typeof row.role === 'string') auth.role = row.role as AuthContext['role'];
-
-    const allowlist = parseTextArray(row.allowlist);
-    if (!ipAllowed(ip, allowlist)) throw ipNotAllowed();
-
-    if (auth.sessionId) {
-      this.sessions.touchLazily(auth.sessionId, ip).catch((err: Error) => this.logger.warn(`Session touch failed: ${err.message}`));
-    }
+    if (auth.sessionId && row.session_ok !== true) return { ok: false, code: 'session_revoked' };
+    if (row.status !== 'active') return { ok: false, code: 'membership_inactive' };
+    if (!ipAllowed(ip, parseTextArray(row.allowlist))) return { ok: false, code: 'ip_not_allowed' };
+    return { ok: true, role: typeof row.role === 'string' ? (row.role as AuthContext['role']) : undefined };
   }
 }
+
+export type GateVerdict =
+  | { ok: true; role?: AuthContext['role'] }
+  | { ok: false; code: 'session_revoked' | 'membership_inactive' | 'ip_not_allowed' };
 
 /** node-postgres returns text[] as an array; other drivers may hand back the `{a,b}` literal. */
 function parseTextArray(value: unknown): string[] {

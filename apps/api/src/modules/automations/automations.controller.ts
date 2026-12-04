@@ -2,6 +2,7 @@ import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, P
 import { RequiresFeature } from '../settings/feature.guard';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { CurrentAuth } from '../../common/current-auth.decorator';
+import { ApiTokenScope } from '../../common/api-scopes';
 import { JwtAuthGuard } from '../../common/jwt-auth.guard';
 import type { AuthContext } from '../../common/auth-context';
 import { AutomationsService } from './automations.service';
@@ -15,6 +16,7 @@ import { AutomationsService } from './automations.service';
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
 @RequiresFeature('automations')
+@ApiTokenScope({ read: 'automations:read', write: 'automations:write' })
 @Controller()
 export class AutomationsController {
   constructor(private readonly automations: AutomationsService) {}

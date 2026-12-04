@@ -12,6 +12,9 @@ export const API_SCOPES = [
   'updates:write',
   'webhooks:write',
   'account:read',
+  'automations:read',
+  'automations:write',
+  'teams:write',
   'admin',
 ] as const;
 export type ApiScope = (typeof API_SCOPES)[number];
@@ -21,7 +24,10 @@ export const API_SCOPE_DESCRIPTIONS: Record<ApiScope, string> = {
   'boards:write': 'Create and change boards, groups, columns, items and cells; import and export (implies boards:read)',
   'updates:write': 'Post, edit and react to updates (comments)',
   'webhooks:write': 'Create, change, test and delete webhooks and read their delivery logs',
-  'account:read': 'Read the account member list and the token owner profile',
+  'account:read': 'Read the account member list, teams and the token owner profile',
+  'automations:read': 'Read automation rules, the recipe catalog and run logs of boards you can see',
+  'automations:write': 'Create, change, enable, disable, test and delete automation rules (implies automations:read)',
+  'teams:write': 'Create teams and manage team members and owners, within your own team/admin rights',
   admin: 'Everything above plus account administration endpoints (account tokens of admins only)',
 };
 
@@ -59,12 +65,18 @@ export function requiredScope(rule: ScopeRule, method: string): ApiScope {
   return READ_METHODS.has(method.toUpperCase()) ? rule.read : rule.write;
 }
 
-/** Implications: admin ⊇ everything, boards:write ⊇ boards:read. */
+/** Write scopes that imply their read counterpart. */
+const IMPLIED_READ: Partial<Record<ApiScope, ApiScope>> = {
+  'boards:read': 'boards:write',
+  'automations:read': 'automations:write',
+};
+
+/** Implications: admin ⊇ everything, boards:write ⊇ boards:read, automations:write ⊇ automations:read. */
 export function scopeSatisfied(granted: readonly string[], needed: ApiScope): boolean {
   if (granted.includes('admin')) return true;
   if (granted.includes(needed)) return true;
-  if (needed === 'boards:read' && granted.includes('boards:write')) return true;
-  return false;
+  const writer = IMPLIED_READ[needed];
+  return writer !== undefined && granted.includes(writer);
 }
 
 export function isApiScope(value: string): value is ApiScope {

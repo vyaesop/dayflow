@@ -1,5 +1,6 @@
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { HttpAdapterHost } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { randomUUID } from 'node:crypto';
 import { IncomingMessage } from 'node:http';
@@ -11,9 +12,11 @@ import { BoardAccessService } from '../access/board-access.service';
 import { BoardContextService } from '../access/board-context.service';
 import { redactEventPayload } from '../access/column-permissions';
 import { realtimeFrame, type DomainEvent } from '../events/event-types';
-import { EventStream, type PresenceSignal } from '../events/event-stream.service';
+import { EventStream, type AccessSignal, type PresenceSignal } from '../events/event-stream.service';
 import { EventsService } from '../events/events.service';
 import { isContiguous, isOriginConnection, planLiveDelivery, planReplay } from '../events/queue-logic';
+import { normalizeIp } from '../security/cidr';
+import { SessionGate, type GateVerdict } from '../security/session-gate.service';
 import { PresenceService } from './presence.service';
 import { runAsAccount, runWithoutTenant } from '../../db/tenant-scope';
 
@@ -38,7 +41,13 @@ interface Connection {
   /** Subscribed boards → last `seq` this connection has been brought up to. */
   boards: Map<string, number | undefined>;
   alive: boolean;
+  /** Client address as the HTTP API would see it (honours TRUST_PROXY), for the IP allowlist. */
+  ip: string | null;
 }
+
+/** WebSocket close codes for access lost mid-connection (the client goes back to login on 4401). */
+const CLOSE_UNAUTHORIZED = 4401;
+const CLOSE_FORBIDDEN = 4403;
 
 /**
  * Board fan-out over a raw `ws` server mounted at `/v1/realtime`.
@@ -66,6 +75,15 @@ interface Connection {
  * write and `clientId` here) does not get it back — its UI already applied
  * it optimistically — but the same user's other tabs and devices do.
  *
+ * Access is re-checked like an HTTP request's (`SessionGate`: session not
+ * revoked, membership active, IP allowlist) when the connection
+ * authenticates, on every subscribe, every `REALTIME_RECHECK_MS`, and at once
+ * when an access-change signal arrives (session revoked, member deactivated
+ * or removed, allowlist changed — relayed between instances over
+ * LISTEN/NOTIFY). A failing connection gets `{type:'error', code}` (code
+ * `session_revoked` | `membership_inactive` | `ip_not_allowed`) and is closed
+ * with 4401 (4403 for the allowlist).
+ *
  * Events reach this gateway from the outbox: via LISTEN/NOTIFY from any
  * instance, or in-process after commit when LISTEN is unavailable (see
  * EventStream).
@@ -76,6 +94,8 @@ export class RealtimeGateway implements OnModuleDestroy {
   private readonly connections = new Set<Connection>();
   private server: WebSocketServer | null = null;
   private heartbeat: NodeJS.Timeout | null = null;
+  private recheckTimer: NodeJS.Timeout | null = null;
+  private recheckRunning = false;
   private readonly unlisten: Array<() => void> = [];
   /** Per-board promise chain: fan-out, gap fills and replays for one board never interleave. */
   private readonly chains = new Map<string, Promise<void>>();
@@ -90,6 +110,8 @@ export class RealtimeGateway implements OnModuleDestroy {
     private readonly presence: PresenceService,
     private readonly boards: BoardContextService,
     private readonly access: BoardAccessService,
+    private readonly gate: SessionGate,
+    private readonly adapterHost: HttpAdapterHost,
   ) {}
 
   /** Attaches the WebSocket server to the running HTTP server. */
@@ -100,6 +122,7 @@ export class RealtimeGateway implements OnModuleDestroy {
     this.unlisten.push(
       this.stream.onEvents((events) => this.onEvents(events)),
       this.stream.onPresence((signal) => this.onPresence(signal)),
+      this.stream.onAccessChange((signal) => this.onAccessChange(signal)),
     );
     void this.stream.start();
 
@@ -123,7 +146,7 @@ export class RealtimeGateway implements OnModuleDestroy {
           return;
         }
         this.server!.handleUpgrade(request, socket, head, (ws) => {
-          this.register(ws, auth, parseClientId(searchParams.get('clientId')), request);
+          void this.admit(ws, auth, parseClientId(searchParams.get('clientId')), request);
         });
       });
     });
@@ -144,11 +167,16 @@ export class RealtimeGateway implements OnModuleDestroy {
       );
     }, 30_000);
 
+    const recheckMs = this.config.get('REALTIME_RECHECK_MS', { infer: true }) ?? 60_000;
+    this.recheckTimer = setInterval(() => void this.recheckAll(), recheckMs);
+    this.recheckTimer.unref?.();
+
     this.logger.log('Realtime gateway listening on /v1/realtime');
   }
 
   async onModuleDestroy(): Promise<void> {
     if (this.heartbeat) clearInterval(this.heartbeat);
+    if (this.recheckTimer) clearInterval(this.recheckTimer);
     for (const off of this.unlisten) off();
     for (const conn of this.connections) conn.socket.close();
     this.connections.clear();
@@ -250,10 +278,80 @@ export class RealtimeGateway implements OnModuleDestroy {
     }
   }
 
+  // ------------------------------------------------------------------ access
+
+  /**
+   * Runs the SessionGate checks for a connection. On failure the client is
+   * told why and disconnected; on success its role is refreshed (a demoted
+   * admin stops seeing hidden columns). Returns whether it may continue.
+   */
+  private async recheck(conn: Connection): Promise<boolean> {
+    if (!this.connections.has(conn)) return false;
+    let verdict: GateVerdict;
+    try {
+      verdict = await runAsAccount(conn.auth.accountId, () => this.gate.evaluate(conn.auth, conn.ip));
+    } catch (err) {
+      // A database hiccup should not disconnect everyone; the next check decides.
+      this.logger.warn(`Realtime access check failed: ${(err as Error).message}`);
+      return true;
+    }
+    if (verdict.ok) {
+      if (verdict.role && verdict.role !== conn.auth.role) {
+        conn.auth = { ...conn.auth, role: verdict.role };
+        const prefix = `${conn.auth.accountId}:${conn.auth.userId}:`;
+        for (const key of this.hiddenCache.keys()) if (key.startsWith(prefix)) this.hiddenCache.delete(key);
+      }
+      return true;
+    }
+    this.send(conn, { type: 'error', code: verdict.code });
+    conn.socket.close(verdict.code === 'ip_not_allowed' ? CLOSE_FORBIDDEN : CLOSE_UNAUTHORIZED, verdict.code);
+    await runAsAccount(conn.auth.accountId, () => this.drop(conn)).catch(() => undefined);
+    return false;
+  }
+
+  private onAccessChange(signal: AccessSignal): void {
+    for (const conn of this.connections) {
+      if (signal.sessionId && conn.auth.sessionId !== signal.sessionId) continue;
+      if (signal.userId && conn.auth.userId !== signal.userId) continue;
+      if (signal.accountId && conn.auth.accountId !== signal.accountId) continue;
+      void this.recheck(conn);
+    }
+  }
+
+  /** Periodic sweep; one at a time, connections checked sequentially to keep the pool free. */
+  private async recheckAll(): Promise<void> {
+    if (this.recheckRunning) return;
+    this.recheckRunning = true;
+    try {
+      for (const conn of [...this.connections]) await this.recheck(conn);
+    } finally {
+      this.recheckRunning = false;
+    }
+  }
+
+  /** The client address exactly as Express computes `req.ip` (TRUST_PROXY applies). */
+  private clientIp(request: IncomingMessage): string | null {
+    const app = this.adapterHost?.httpAdapter?.getInstance?.() as { request?: object } | undefined;
+    if (app?.request) {
+      try {
+        const req = Object.create(app.request, {
+          headers: { value: request.headers },
+          socket: { value: request.socket },
+          connection: { value: request.socket },
+        }) as { ip?: string };
+        return normalizeIp(req.ip);
+      } catch {
+        // fall through to the socket address
+      }
+    }
+    return normalizeIp(request.socket?.remoteAddress);
+  }
+
   // ------------------------------------------------------------ subscriptions
 
   private async subscribe(conn: Connection, boardId: string, sinceSeq: number | undefined): Promise<void> {
     if (!UUID.test(boardId)) return;
+    if (!(await this.recheck(conn))) return;
     try {
       // Same visibility rules as the HTTP API: private boards stay private.
       await this.boards.visibleBoard(conn.auth, boardId);
@@ -356,7 +454,7 @@ export class RealtimeGateway implements OnModuleDestroy {
         secret: this.config.get('JWT_SECRET', { infer: true }),
       });
       if (payload.typ !== 'access' || !payload.acc) return null;
-      return { userId: payload.sub, accountId: payload.acc, role: payload.role };
+      return { userId: payload.sub, accountId: payload.acc, role: payload.role, ...(payload.sid ? { sessionId: payload.sid } : {}) };
     } catch {
       return null;
     }
@@ -385,16 +483,27 @@ export class RealtimeGateway implements OnModuleDestroy {
           return;
         }
         if (socket.readyState !== WebSocket.OPEN) return;
-        this.register(socket, auth, parseClientId(message.clientId), request);
+        void this.admit(socket, auth, parseClientId(message.clientId), request);
       });
     });
 
     socket.once('close', () => clearTimeout(deadline));
   }
 
-  private register(socket: WebSocket, auth: AuthContext, clientId: string | undefined, request: IncomingMessage): void {
-    const conn: Connection = { id: randomUUID(), socket, auth, clientId, boards: new Map(), alive: true };
+  /** Registers an authenticated socket once the session, membership and IP allowlist checks pass. */
+  private async admit(socket: WebSocket, auth: AuthContext, clientId: string | undefined, request: IncomingMessage): Promise<void> {
+    const conn: Connection = { id: randomUUID(), socket, auth, clientId, boards: new Map(), alive: true, ip: this.clientIp(request) };
     this.connections.add(conn);
+    if (!(await this.recheck(conn))) return;
+    if (socket.readyState !== WebSocket.OPEN) {
+      await runAsAccount(conn.auth.accountId, () => this.drop(conn)).catch(() => undefined);
+      return;
+    }
+    this.register(conn, request);
+  }
+
+  private register(conn: Connection, request: IncomingMessage): void {
+    const socket = conn.socket;
 
     socket.on('pong', () => {
       conn.alive = true;

@@ -77,7 +77,7 @@ export class StartImportDto implements ImportMapping {
   @IsIn(['auto', 'DMY', 'MDY'])
   dateOrder?: 'auto' | 'DMY' | 'MDY';
 
-  @ApiProperty({ description: '[{ index, action: create|map|skip, type?, title?, columnId?, mergeIndexes? }]' })
+  @ApiProperty({ description: '[{ index, action: create|map|skip, type?, title?, columnId?, mergeIndexes?, valueMap? }]' })
   @IsArray()
   @IsObject({ each: true })
   columns!: ColumnMapping[];

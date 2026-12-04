@@ -10295,6 +10295,2208 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Requires approval approved'**
   String get wfRequiresApproval;
+
+  /// No description provided for @acctSecurityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Security & sign-in'**
+  String get acctSecurityTitle;
+
+  /// No description provided for @acct2faTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor authentication'**
+  String get acct2faTitle;
+
+  /// No description provided for @acct2faBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for a code from an authenticator app when you sign in with a password.'**
+  String get acct2faBlurb;
+
+  /// No description provided for @acct2faTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on two-factor authentication'**
+  String get acct2faTurnOn;
+
+  /// No description provided for @acct2faDisable.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off two-factor authentication'**
+  String get acct2faDisable;
+
+  /// No description provided for @acct2faDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor authentication is off'**
+  String get acct2faDisabled;
+
+  /// No description provided for @acct2faScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan this QR code with an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password…), or enter the key by hand.'**
+  String get acct2faScan;
+
+  /// No description provided for @acct2faManualKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup key'**
+  String get acct2faManualKey;
+
+  /// No description provided for @acct2faCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit code'**
+  String get acct2faCodeLabel;
+
+  /// No description provided for @acct2faConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm and turn on'**
+  String get acct2faConfirm;
+
+  /// No description provided for @acct2faVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get acct2faVerify;
+
+  /// No description provided for @acct2faSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up two-factor authentication'**
+  String get acct2faSetupTitle;
+
+  /// No description provided for @acct2faRequiredByOrg.
+  ///
+  /// In en, this message translates to:
+  /// **'Your organisation requires two-factor authentication. Set it up to finish signing in.'**
+  String get acct2faRequiredByOrg;
+
+  /// No description provided for @acct2faEnterCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code from your authenticator app.'**
+  String get acct2faEnterCode;
+
+  /// No description provided for @acct2faEnterRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter one of your recovery codes. Each code works once.'**
+  String get acct2faEnterRecovery;
+
+  /// No description provided for @acct2faUseRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a recovery code'**
+  String get acct2faUseRecovery;
+
+  /// No description provided for @acct2faUseApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the authenticator app'**
+  String get acct2faUseApp;
+
+  /// No description provided for @acct2faExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This sign-in step has expired. Start again.'**
+  String get acct2faExpired;
+
+  /// No description provided for @acctRecoveryCodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery code'**
+  String get acctRecoveryCodeLabel;
+
+  /// No description provided for @acctRecoveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery codes'**
+  String get acctRecoveryTitle;
+
+  /// No description provided for @acctRecoveryIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Save these codes somewhere safe. Each one signs you in once if you lose your phone. They will not be shown again.'**
+  String get acctRecoveryIntro;
+
+  /// No description provided for @acctRecoverySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve saved my codes'**
+  String get acctRecoverySaved;
+
+  /// No description provided for @acctRecoveryRegenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'New recovery codes'**
+  String get acctRecoveryRegenerate;
+
+  /// No description provided for @acctRecoveryRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 recovery code left} other{{count} recovery codes left}}'**
+  String acctRecoveryRemaining(int count);
+
+  /// No description provided for @acctCodeOrRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticator or recovery code'**
+  String get acctCodeOrRecovery;
+
+  /// No description provided for @acctUsePasswordInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Use my password instead'**
+  String get acctUsePasswordInstead;
+
+  /// No description provided for @acctUseCodeInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a code instead'**
+  String get acctUseCodeInstead;
+
+  /// No description provided for @acctSessionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where you are signed in'**
+  String get acctSessionsTitle;
+
+  /// No description provided for @acctSessionsBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out devices you do not recognise.'**
+  String get acctSessionsBlurb;
+
+  /// No description provided for @acctSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get acctSignOut;
+
+  /// No description provided for @acctSignOutSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out this session?'**
+  String get acctSignOutSession;
+
+  /// No description provided for @acctSignOutOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out everywhere else'**
+  String get acctSignOutOthers;
+
+  /// No description provided for @acctSignOutOthersBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every other device will be signed out on its next request. This one stays signed in.'**
+  String get acctSignOutOthersBody;
+
+  /// No description provided for @acctThisSession.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get acctThisSession;
+
+  /// No description provided for @acctUnknownDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown device'**
+  String get acctUnknownDevice;
+
+  /// No description provided for @acctMethodPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get acctMethodPassword;
+
+  /// No description provided for @acctMethodOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Email code'**
+  String get acctMethodOtp;
+
+  /// No description provided for @acctMethodGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Google'**
+  String get acctMethodGoogle;
+
+  /// No description provided for @acctMethodSsoOidc.
+  ///
+  /// In en, this message translates to:
+  /// **'SSO (OIDC)'**
+  String get acctMethodSsoOidc;
+
+  /// No description provided for @acctMethodSsoSaml.
+  ///
+  /// In en, this message translates to:
+  /// **'SSO (SAML)'**
+  String get acctMethodSsoSaml;
+
+  /// No description provided for @acctMethodSignup.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-up'**
+  String get acctMethodSignup;
+
+  /// No description provided for @acctMethodOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get acctMethodOther;
+
+  /// No description provided for @acctErrInvalidCode.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is not right. Try again.'**
+  String get acctErrInvalidCode;
+
+  /// No description provided for @acctErr2faLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong codes. Wait 15 minutes and try again.'**
+  String get acctErr2faLocked;
+
+  /// No description provided for @acctErrInvalidPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Your current password is not right.'**
+  String get acctErrInvalidPassword;
+
+  /// No description provided for @loginSsoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with your organisation'**
+  String get loginSsoTitle;
+
+  /// No description provided for @loginSsoBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your work email. We\'ll send you to your organisation\'s sign-in page.'**
+  String get loginSsoBlurb;
+
+  /// No description provided for @loginSsoRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your organisation requires single sign-on. Continue with your organisation account.'**
+  String get loginSsoRequired;
+
+  /// No description provided for @loginSsoContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with your organisation'**
+  String get loginSsoContinue;
+
+  /// No description provided for @loginSsoOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish signing in to {name} in your browser. You will come back here automatically.'**
+  String loginSsoOpened(String name);
+
+  /// No description provided for @loginSsoNotUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'This email\'s organisation does not use single sign-on.'**
+  String get loginSsoNotUsed;
+
+  /// No description provided for @loginSsoUsePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with a password instead'**
+  String get loginSsoUsePassword;
+
+  /// No description provided for @loginSsoBrowserFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the browser.'**
+  String get loginSsoBrowserFailed;
+
+  /// No description provided for @loginSsoSigningIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing you in…'**
+  String get loginSsoSigningIn;
+
+  /// No description provided for @loginSsoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in did not finish'**
+  String get loginSsoFailed;
+
+  /// No description provided for @loginSsoTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get loginSsoTryAgain;
+
+  /// No description provided for @loginSsoErrDomain.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email\'s domain is not verified for this organisation.'**
+  String get loginSsoErrDomain;
+
+  /// No description provided for @loginSsoErrNotProvisioned.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have an account in this organisation yet. Ask an admin to add you.'**
+  String get loginSsoErrNotProvisioned;
+
+  /// No description provided for @loginSsoErrInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Your access to this organisation has been turned off.'**
+  String get loginSsoErrInactive;
+
+  /// No description provided for @loginSsoErrDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Single sign-on is turned off for this organisation.'**
+  String get loginSsoErrDisabled;
+
+  /// No description provided for @loginSsoErrExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The sign-in took too long. Start again.'**
+  String get loginSsoErrExpired;
+
+  /// No description provided for @loginSsoErrGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Your identity provider refused the sign-in.'**
+  String get loginSsoErrGeneric;
+
+  /// No description provided for @admTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get admTitle;
+
+  /// No description provided for @admAdminOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only admins can open the admin console.'**
+  String get admAdminOnly;
+
+  /// No description provided for @admSectionMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get admSectionMembers;
+
+  /// No description provided for @admSectionMembersBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Roles, status, last activity, invitations'**
+  String get admSectionMembersBlurb;
+
+  /// No description provided for @admSectionTeams.
+  ///
+  /// In en, this message translates to:
+  /// **'Teams'**
+  String get admSectionTeams;
+
+  /// No description provided for @admSectionTeamsBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Create teams and manage members and owners'**
+  String get admSectionTeamsBlurb;
+
+  /// No description provided for @admSectionSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get admSectionSecurity;
+
+  /// No description provided for @admSectionSecurityBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor policy, IP allowlist, sessions'**
+  String get admSectionSecurityBlurb;
+
+  /// No description provided for @admSectionSso.
+  ///
+  /// In en, this message translates to:
+  /// **'Single sign-on'**
+  String get admSectionSso;
+
+  /// No description provided for @admSectionSsoBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'OIDC / SAML, domains, provisioning, SCIM'**
+  String get admSectionSsoBlurb;
+
+  /// No description provided for @admSectionAudit.
+  ///
+  /// In en, this message translates to:
+  /// **'Audit log'**
+  String get admSectionAudit;
+
+  /// No description provided for @admSectionAuditBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Who did what, when, and from where'**
+  String get admSectionAuditBlurb;
+
+  /// No description provided for @admSectionApi.
+  ///
+  /// In en, this message translates to:
+  /// **'API tokens'**
+  String get admSectionApi;
+
+  /// No description provided for @admSectionApiBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal and account tokens for integrations'**
+  String get admSectionApiBlurb;
+
+  /// No description provided for @admSectionWebhooks.
+  ///
+  /// In en, this message translates to:
+  /// **'Webhooks'**
+  String get admSectionWebhooks;
+
+  /// No description provided for @admSectionWebhooksBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Send events to other systems'**
+  String get admSectionWebhooksBlurb;
+
+  /// No description provided for @admSectionData.
+  ///
+  /// In en, this message translates to:
+  /// **'Import & export'**
+  String get admSectionData;
+
+  /// No description provided for @admSectionDataBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring data in, export a {board} to Excel, storage'**
+  String admSectionDataBlurb(String board);
+
+  /// No description provided for @admAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get admAdd;
+
+  /// No description provided for @admCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get admCreate;
+
+  /// No description provided for @admNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get admNext;
+
+  /// No description provided for @admBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get admBack;
+
+  /// No description provided for @admRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get admRename;
+
+  /// No description provided for @admRevoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke'**
+  String get admRevoke;
+
+  /// No description provided for @admRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get admRefresh;
+
+  /// No description provided for @admDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get admDownload;
+
+  /// No description provided for @admTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get admTurnOn;
+
+  /// No description provided for @admLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get admLoadMore;
+
+  /// No description provided for @admCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get admCopied;
+
+  /// No description provided for @admSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'Secret'**
+  String get admSecret;
+
+  /// No description provided for @admSecretShownOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy it now: it is shown only once and cannot be recovered.'**
+  String get admSecretShownOnce;
+
+  /// No description provided for @admSecretSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve copied it'**
+  String get admSecretSaved;
+
+  /// No description provided for @admFileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {name}'**
+  String admFileSaved(String name);
+
+  /// No description provided for @admFileCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied to the clipboard'**
+  String get admFileCopied;
+
+  /// No description provided for @admStatusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get admStatusActive;
+
+  /// No description provided for @adm2faOn.
+  ///
+  /// In en, this message translates to:
+  /// **'2FA'**
+  String get adm2faOn;
+
+  /// No description provided for @admNeverActive.
+  ///
+  /// In en, this message translates to:
+  /// **'never'**
+  String get admNeverActive;
+
+  /// No description provided for @admNeverUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Never used'**
+  String get admNeverUsed;
+
+  /// No description provided for @admLastActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Last active {when}'**
+  String admLastActive(String when);
+
+  /// No description provided for @admDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String admDays(int count);
+
+  /// No description provided for @admErrInvalidCidr.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a valid IP address or CIDR block: {list}'**
+  String admErrInvalidCidr(String list);
+
+  /// No description provided for @admErrExcludesYou.
+  ///
+  /// In en, this message translates to:
+  /// **'This list would lock you out: your current address {ip} is not in it.'**
+  String admErrExcludesYou(String ip);
+
+  /// No description provided for @admErrOidcDiscovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the issuer\'s OpenID configuration. Check the issuer URL.'**
+  String get admErrOidcDiscovery;
+
+  /// No description provided for @admErrSamlMetadata.
+  ///
+  /// In en, this message translates to:
+  /// **'The SAML metadata could not be read.'**
+  String get admErrSamlMetadata;
+
+  /// No description provided for @admErrNoVerifiedDomain.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify at least one email domain before enforcing SSO.'**
+  String get admErrNoVerifiedDomain;
+
+  /// No description provided for @admErrTxtNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'The DNS TXT record was not found yet. DNS changes can take a while; try again later.'**
+  String get admErrTxtNotFound;
+
+  /// No description provided for @admErrDomainClaimed.
+  ///
+  /// In en, this message translates to:
+  /// **'Another organisation has already verified this domain.'**
+  String get admErrDomainClaimed;
+
+  /// No description provided for @admErrLastVerifiedDomain.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the last verified domain while SSO is enforced. Turn off enforcement first.'**
+  String get admErrLastVerifiedDomain;
+
+  /// No description provided for @admErrWebhookChallenge.
+  ///
+  /// In en, this message translates to:
+  /// **'The URL did not answer the verification challenge. It must echo the challenge within 10 seconds.'**
+  String get admErrWebhookChallenge;
+
+  /// No description provided for @admErrInvalidUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid https URL.'**
+  String get admErrInvalidUrl;
+
+  /// No description provided for @admErrFeatureDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'This feature is turned off for your organisation.'**
+  String get admErrFeatureDisabled;
+
+  /// No description provided for @admSearchMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Search members'**
+  String get admSearchMembers;
+
+  /// No description provided for @admFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get admFilterAll;
+
+  /// No description provided for @admFilterActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get admFilterActive;
+
+  /// No description provided for @admFilterDeactivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivated ({count})'**
+  String admFilterDeactivated(int count);
+
+  /// No description provided for @admRevokeSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out everywhere'**
+  String get admRevokeSessions;
+
+  /// No description provided for @admRevokeSessionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign {name} out everywhere?'**
+  String admRevokeSessionsTitle(String name);
+
+  /// No description provided for @admRevokeSessionsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every device will be signed out of this organisation at once. They can sign in again.'**
+  String get admRevokeSessionsBody;
+
+  /// No description provided for @admSessionsRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No sessions to sign out} =1{1 session signed out} other{{count} sessions signed out}}'**
+  String admSessionsRevoked(int count);
+
+  /// No description provided for @admTeamCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'New team'**
+  String get admTeamCreate;
+
+  /// No description provided for @admTeamName.
+  ///
+  /// In en, this message translates to:
+  /// **'Team name'**
+  String get admTeamName;
+
+  /// No description provided for @admTeamDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get admTeamDescription;
+
+  /// No description provided for @admTeamCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Team {name} created'**
+  String admTeamCreated(String name);
+
+  /// No description provided for @admTeamsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No teams yet.'**
+  String get admTeamsEmpty;
+
+  /// No description provided for @admTeamMemberCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 member} other{{count} members}}'**
+  String admTeamMemberCount(int count);
+
+  /// No description provided for @admTeamOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get admTeamOwner;
+
+  /// No description provided for @admTeamMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Member'**
+  String get admTeamMember;
+
+  /// No description provided for @admTeamMakeOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Make owner'**
+  String get admTeamMakeOwner;
+
+  /// No description provided for @admTeamMakeMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Make member'**
+  String get admTeamMakeMember;
+
+  /// No description provided for @admTeamAddMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Add members'**
+  String get admTeamAddMembers;
+
+  /// No description provided for @admTeamDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String admTeamDeleteTitle(String name);
+
+  /// No description provided for @admTeamDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The team and its board access are removed. Its members stay in the organisation.'**
+  String get admTeamDeleteBody;
+
+  /// No description provided for @admNobodyToAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone is already in this team.'**
+  String get admNobodyToAdd;
+
+  /// No description provided for @admRequire2fa.
+  ///
+  /// In en, this message translates to:
+  /// **'Require two-factor authentication'**
+  String get admRequire2fa;
+
+  /// No description provided for @admRequire2faBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Password sign-ins need a code from an authenticator app.'**
+  String get admRequire2faBlurb;
+
+  /// No description provided for @admRequire2faNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Members without 2FA set it up the next time they sign in with a password. SSO sign-ins follow your identity provider.'**
+  String get admRequire2faNote;
+
+  /// No description provided for @admRequire2faConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Members without two-factor authentication will have to set it up on their next password sign-in.'**
+  String get admRequire2faConfirm;
+
+  /// No description provided for @admPasswordPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Password policy'**
+  String get admPasswordPolicy;
+
+  /// No description provided for @admPasswordPolicyBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Set by the server operator; applies to every new password.'**
+  String get admPasswordPolicyBlurb;
+
+  /// No description provided for @admPasswordMinLength.
+  ///
+  /// In en, this message translates to:
+  /// **'At least {count} characters'**
+  String admPasswordMinLength(int count);
+
+  /// No description provided for @admPasswordHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Earlier passwords may be reused} =1{The last password cannot be reused} other{The last {count} passwords cannot be reused}}'**
+  String admPasswordHistory(int count);
+
+  /// No description provided for @admPasswordBreachOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords found in known data breaches are refused'**
+  String get admPasswordBreachOn;
+
+  /// No description provided for @admPasswordBreachOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Breached-password check is off'**
+  String get admPasswordBreachOff;
+
+  /// No description provided for @admIpAllowlist.
+  ///
+  /// In en, this message translates to:
+  /// **'IP allowlist'**
+  String get admIpAllowlist;
+
+  /// No description provided for @admIpAllowlistBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Only these addresses or CIDR blocks can use the organisation: sign-in, apps, API tokens and SCIM.'**
+  String get admIpAllowlistBlurb;
+
+  /// No description provided for @admIpAllowlistEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No restriction: every address is allowed.'**
+  String get admIpAllowlistEmpty;
+
+  /// No description provided for @admIpHint.
+  ///
+  /// In en, this message translates to:
+  /// **'203.0.113.0/24 or 2001:db8::/32'**
+  String get admIpHint;
+
+  /// No description provided for @admYourIp.
+  ///
+  /// In en, this message translates to:
+  /// **'Your current address: {ip}'**
+  String admYourIp(String ip);
+
+  /// No description provided for @admAddMyIp.
+  ///
+  /// In en, this message translates to:
+  /// **'Add my address'**
+  String get admAddMyIp;
+
+  /// No description provided for @admOrgSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Active sessions'**
+  String get admOrgSessions;
+
+  /// No description provided for @admOrgSessionsBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Every signed-in device in this organisation.'**
+  String get admOrgSessionsBlurb;
+
+  /// No description provided for @admNoSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'No active sessions.'**
+  String get admNoSessions;
+
+  /// No description provided for @admRevokeOneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will be signed out on this device at once.'**
+  String admRevokeOneBody(String name);
+
+  /// No description provided for @admSsoConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity provider'**
+  String get admSsoConnection;
+
+  /// No description provided for @admSsoConnectionBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Let people sign in with your organisation accounts (Microsoft Entra ID, Okta, Keycloak, Google Workspace…).'**
+  String get admSsoConnectionBlurb;
+
+  /// No description provided for @admSsoNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set up yet.'**
+  String get admSsoNotConfigured;
+
+  /// No description provided for @admSsoEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get admSsoEnabled;
+
+  /// No description provided for @admSsoDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get admSsoDisabled;
+
+  /// No description provided for @admSsoEnforced.
+  ///
+  /// In en, this message translates to:
+  /// **'Enforced'**
+  String get admSsoEnforced;
+
+  /// No description provided for @admSsoSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up SSO'**
+  String get admSsoSetUp;
+
+  /// No description provided for @admSsoEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit connection'**
+  String get admSsoEdit;
+
+  /// No description provided for @admSsoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove connection'**
+  String get admSsoRemove;
+
+  /// No description provided for @admSsoRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'People will sign in with passwords or email codes again.'**
+  String get admSsoRemoveBody;
+
+  /// No description provided for @admSsoSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'SSO connection saved'**
+  String get admSsoSaved;
+
+  /// No description provided for @admSsoStepProtocol.
+  ///
+  /// In en, this message translates to:
+  /// **'Protocol'**
+  String get admSsoStepProtocol;
+
+  /// No description provided for @admSsoStepIdp.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure your identity provider'**
+  String get admSsoStepIdp;
+
+  /// No description provided for @admSsoStepDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity provider details'**
+  String get admSsoStepDetails;
+
+  /// No description provided for @admSsoStepReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review and save'**
+  String get admSsoStepReview;
+
+  /// No description provided for @admSsoOidcBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended for Entra ID, Okta, Keycloak and Google.'**
+  String get admSsoOidcBlurb;
+
+  /// No description provided for @admSsoSamlBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'For identity providers that only speak SAML (ADFS, Shibboleth…).'**
+  String get admSsoSamlBlurb;
+
+  /// No description provided for @admSsoIdpOidcIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Register Dayflow as a web application in your identity provider with this redirect URI:'**
+  String get admSsoIdpOidcIntro;
+
+  /// No description provided for @admSsoIdpSamlIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a SAML application in your identity provider with these values, or give it the metadata URL:'**
+  String get admSsoIdpSamlIntro;
+
+  /// No description provided for @admSsoRedirectUri.
+  ///
+  /// In en, this message translates to:
+  /// **'Redirect URI'**
+  String get admSsoRedirectUri;
+
+  /// No description provided for @admSsoScopes.
+  ///
+  /// In en, this message translates to:
+  /// **'Scopes'**
+  String get admSsoScopes;
+
+  /// No description provided for @admSsoSpEntityId.
+  ///
+  /// In en, this message translates to:
+  /// **'Entity ID (Audience)'**
+  String get admSsoSpEntityId;
+
+  /// No description provided for @admSsoAcsUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Assertion Consumer Service URL'**
+  String get admSsoAcsUrl;
+
+  /// No description provided for @admSsoSpMetadataUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Service provider metadata'**
+  String get admSsoSpMetadataUrl;
+
+  /// No description provided for @admSsoSamlAttributes.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the email in the email or mail attribute (or as an email-shaped NameID), and sign assertions.'**
+  String get admSsoSamlAttributes;
+
+  /// No description provided for @admSsoIssuer.
+  ///
+  /// In en, this message translates to:
+  /// **'Issuer URL'**
+  String get admSsoIssuer;
+
+  /// No description provided for @admSsoClientId.
+  ///
+  /// In en, this message translates to:
+  /// **'Client ID'**
+  String get admSsoClientId;
+
+  /// No description provided for @admSsoClientSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'Client secret'**
+  String get admSsoClientSecret;
+
+  /// No description provided for @admSsoSecretKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave blank to keep the saved secret'**
+  String get admSsoSecretKeep;
+
+  /// No description provided for @admSsoOidcDiscoveryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The issuer is checked when you save; the client secret is stored encrypted and never shown again.'**
+  String get admSsoOidcDiscoveryNote;
+
+  /// No description provided for @admSsoMetadataUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Metadata URL'**
+  String get admSsoMetadataUrl;
+
+  /// No description provided for @admSsoMetadataXml.
+  ///
+  /// In en, this message translates to:
+  /// **'Metadata XML'**
+  String get admSsoMetadataXml;
+
+  /// No description provided for @admSsoManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get admSsoManual;
+
+  /// No description provided for @admSsoIdpEntityId.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity provider entity ID'**
+  String get admSsoIdpEntityId;
+
+  /// No description provided for @admSsoIdpSsoUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Single sign-on URL'**
+  String get admSsoIdpSsoUrl;
+
+  /// No description provided for @admSsoCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing certificate (PEM)'**
+  String get admSsoCertificate;
+
+  /// No description provided for @admSsoCertInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate {subject}, valid until {date}'**
+  String admSsoCertInfo(String subject, String date);
+
+  /// No description provided for @admSsoReviewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving checks the identity provider. Nothing changes for members until SSO is on and their domain is verified.'**
+  String get admSsoReviewNote;
+
+  /// No description provided for @admSsoEnableNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Single sign-on on'**
+  String get admSsoEnableNow;
+
+  /// No description provided for @admSsoEnableNowBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'People on verified domains can use \"Continue with your organisation\".'**
+  String get admSsoEnableNowBlurb;
+
+  /// No description provided for @admSsoDomains.
+  ///
+  /// In en, this message translates to:
+  /// **'Email domains'**
+  String get admSsoDomains;
+
+  /// No description provided for @admSsoDomainsBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Prove you own a domain with a DNS TXT record. Only emails on verified domains sign in through your identity provider.'**
+  String get admSsoDomainsBlurb;
+
+  /// No description provided for @admSsoVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get admSsoVerified;
+
+  /// No description provided for @admSsoPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Not verified'**
+  String get admSsoPending;
+
+  /// No description provided for @admSsoTxtInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Add this TXT record at your DNS provider, then press Verify:'**
+  String get admSsoTxtInstructions;
+
+  /// No description provided for @admSsoTxtName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (host)'**
+  String get admSsoTxtName;
+
+  /// No description provided for @admSsoTxtValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get admSsoTxtValue;
+
+  /// No description provided for @admSsoVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get admSsoVerify;
+
+  /// No description provided for @admSsoDomainVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'{domain} verified'**
+  String admSsoDomainVerified(String domain);
+
+  /// No description provided for @admSsoLastChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Last checked {when}'**
+  String admSsoLastChecked(String when);
+
+  /// No description provided for @admSsoAddDomain.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a domain'**
+  String get admSsoAddDomain;
+
+  /// No description provided for @admSsoRemoveDomain.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {domain}?'**
+  String admSsoRemoveDomain(String domain);
+
+  /// No description provided for @admSsoRemoveDomainBody.
+  ///
+  /// In en, this message translates to:
+  /// **'People with this email domain can no longer sign in through your identity provider.'**
+  String get admSsoRemoveDomainBody;
+
+  /// No description provided for @admSsoOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in options'**
+  String get admSsoOptions;
+
+  /// No description provided for @admSsoJit.
+  ///
+  /// In en, this message translates to:
+  /// **'Just-in-time provisioning'**
+  String get admSsoJit;
+
+  /// No description provided for @admSsoJitBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a membership the first time someone from a verified domain signs in.'**
+  String get admSsoJitBlurb;
+
+  /// No description provided for @admSsoDefaultRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Role for new people'**
+  String get admSsoDefaultRole;
+
+  /// No description provided for @admSsoEnforce.
+  ///
+  /// In en, this message translates to:
+  /// **'Require SSO'**
+  String get admSsoEnforce;
+
+  /// No description provided for @admSsoEnforceBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords, email codes and Google sign-in are refused for this organisation.'**
+  String get admSsoEnforceBlurb;
+
+  /// No description provided for @admSsoEnforceNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn SSO on and verify a domain first.'**
+  String get admSsoEnforceNeeds;
+
+  /// No description provided for @admSsoEnforceConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Require single sign-on?'**
+  String get admSsoEnforceConfirmTitle;
+
+  /// No description provided for @admSsoEnforceConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone will have to sign in through your identity provider. If it is misconfigured or down, members cannot sign in. Test a sign-in first.'**
+  String get admSsoEnforceConfirmBody;
+
+  /// No description provided for @admSsoBreakGlass.
+  ///
+  /// In en, this message translates to:
+  /// **'Break-glass: an admin can still sign in with an emailed one-time code when the identity provider fails. Each such sign-in is recorded in the audit log (auth.login.break_glass).'**
+  String get admSsoBreakGlass;
+
+  /// No description provided for @admScim.
+  ///
+  /// In en, this message translates to:
+  /// **'SCIM provisioning'**
+  String get admScim;
+
+  /// No description provided for @admScimBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Let your identity provider create, update and deactivate members and teams automatically.'**
+  String get admScimBlurb;
+
+  /// No description provided for @admScimBaseUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'SCIM base URL'**
+  String get admScimBaseUrl;
+
+  /// No description provided for @admScimActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Token {hint} active · last used {when}'**
+  String admScimActive(String hint, String when);
+
+  /// No description provided for @admScimNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No SCIM token yet.'**
+  String get admScimNone;
+
+  /// No description provided for @admScimCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate token'**
+  String get admScimCreate;
+
+  /// No description provided for @admScimRotate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate token'**
+  String get admScimRotate;
+
+  /// No description provided for @admScimRotateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The current token stops working at once. Update your identity provider with the new one.'**
+  String get admScimRotateBody;
+
+  /// No description provided for @admScimTokenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SCIM token'**
+  String get admScimTokenTitle;
+
+  /// No description provided for @admScimRevokeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke the SCIM token?'**
+  String get admScimRevokeTitle;
+
+  /// No description provided for @admScimRevokeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Provisioning from your identity provider stops until you generate a new token.'**
+  String get admScimRevokeBody;
+
+  /// No description provided for @admAuditActor.
+  ///
+  /// In en, this message translates to:
+  /// **'Who'**
+  String get admAuditActor;
+
+  /// No description provided for @admAuditAnyone.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone'**
+  String get admAuditAnyone;
+
+  /// No description provided for @admAuditAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Action'**
+  String get admAuditAction;
+
+  /// No description provided for @admAuditPresets.
+  ///
+  /// In en, this message translates to:
+  /// **'Common actions'**
+  String get admAuditPresets;
+
+  /// No description provided for @admAuditFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get admAuditFrom;
+
+  /// No description provided for @admAuditTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get admAuditTo;
+
+  /// No description provided for @admClearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get admClearFilters;
+
+  /// No description provided for @admExportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Export CSV'**
+  String get admExportCsv;
+
+  /// No description provided for @admAuditEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries match these filters.'**
+  String get admAuditEmpty;
+
+  /// No description provided for @admAuditTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get admAuditTarget;
+
+  /// No description provided for @admAuditIp.
+  ///
+  /// In en, this message translates to:
+  /// **'IP address'**
+  String get admAuditIp;
+
+  /// No description provided for @admAuditDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Device'**
+  String get admAuditDevice;
+
+  /// No description provided for @admAuditRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Request ID'**
+  String get admAuditRequest;
+
+  /// No description provided for @admActorToken.
+  ///
+  /// In en, this message translates to:
+  /// **'API token of {name}'**
+  String admActorToken(String name);
+
+  /// No description provided for @admActorScim.
+  ///
+  /// In en, this message translates to:
+  /// **'SCIM provisioning'**
+  String get admActorScim;
+
+  /// No description provided for @admActorSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get admActorSystem;
+
+  /// No description provided for @admActorUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get admActorUnknown;
+
+  /// No description provided for @admTokenCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'New token'**
+  String get admTokenCreate;
+
+  /// No description provided for @admTokenShowAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Every member\'s tokens'**
+  String get admTokenShowAll;
+
+  /// No description provided for @admTokenIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Tokens act as their creator and never exceed that person\'s permissions. Scopes narrow them further.'**
+  String get admTokenIntro;
+
+  /// No description provided for @admTokensEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No API tokens yet.'**
+  String get admTokensEmpty;
+
+  /// No description provided for @admTokenPersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal'**
+  String get admTokenPersonal;
+
+  /// No description provided for @admTokenAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get admTokenAccount;
+
+  /// No description provided for @admTokenPersonalBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Acts as you, with your current role.'**
+  String get admTokenPersonalBlurb;
+
+  /// No description provided for @admTokenAccountBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'For organisation-wide integrations; stops working if you stop being an admin.'**
+  String get admTokenAccountBlurb;
+
+  /// No description provided for @admTokenName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get admTokenName;
+
+  /// No description provided for @admTokenNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Reporting dashboard'**
+  String get admTokenNameHint;
+
+  /// No description provided for @admTokenScopes.
+  ///
+  /// In en, this message translates to:
+  /// **'Scopes'**
+  String get admTokenScopes;
+
+  /// No description provided for @admTokenExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires after'**
+  String get admTokenExpiry;
+
+  /// No description provided for @admTokenNoExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'No expiry'**
+  String get admTokenNoExpiry;
+
+  /// No description provided for @admTokenCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Token {name} created'**
+  String admTokenCreated(String name);
+
+  /// No description provided for @admTokenExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires {date}'**
+  String admTokenExpires(String date);
+
+  /// No description provided for @admTokenLastUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Last used {when} from {ip}'**
+  String admTokenLastUsed(String when, String ip);
+
+  /// No description provided for @admTokenExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get admTokenExpired;
+
+  /// No description provided for @admTokenRevoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoked'**
+  String get admTokenRevoked;
+
+  /// No description provided for @admTokenRevokeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke {name}?'**
+  String admTokenRevokeTitle(String name);
+
+  /// No description provided for @admTokenRevokeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Integrations using this token stop working at once.'**
+  String get admTokenRevokeBody;
+
+  /// No description provided for @admWebhookCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'New webhook'**
+  String get admWebhookCreate;
+
+  /// No description provided for @admWebhooksEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No webhooks yet.'**
+  String get admWebhooksEmpty;
+
+  /// No description provided for @admWebhookUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Endpoint URL'**
+  String get admWebhookUrl;
+
+  /// No description provided for @admWebhookChallengeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'We first send a challenge; your endpoint must answer with the same value.'**
+  String get admWebhookChallengeNote;
+
+  /// No description provided for @admWebhookDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get admWebhookDescription;
+
+  /// No description provided for @admWebhookAccountWide.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole organisation'**
+  String get admWebhookAccountWide;
+
+  /// No description provided for @admWebhookBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {name}'**
+  String admWebhookBoard(String name);
+
+  /// No description provided for @admWebhookAllEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'All events'**
+  String get admWebhookAllEvents;
+
+  /// No description provided for @admWebhookEventCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 event} other{{count} events}}'**
+  String admWebhookEventCount(int count);
+
+  /// No description provided for @admWebhookDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get admWebhookDisabled;
+
+  /// No description provided for @admWebhookDisabledFailures.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned off automatically after repeated failed deliveries.'**
+  String get admWebhookDisabledFailures;
+
+  /// No description provided for @admWebhookDisabledCreator.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned off because its creator left the organisation.'**
+  String get admWebhookDisabledCreator;
+
+  /// No description provided for @admWebhookDisabledManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned off by an admin.'**
+  String get admWebhookDisabledManual;
+
+  /// No description provided for @admWebhookReenable.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn back on'**
+  String get admWebhookReenable;
+
+  /// No description provided for @admWebhookReenabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Webhook turned back on'**
+  String get admWebhookReenabled;
+
+  /// No description provided for @admWebhookFailing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 failed attempt in a row} other{{count} failed attempts in a row}}'**
+  String admWebhookFailing(int count);
+
+  /// No description provided for @admWebhookSecretTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing secret'**
+  String get admWebhookSecretTitle;
+
+  /// No description provided for @admWebhookSecretNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Use it to verify the Dayflow-Signature header. It is shown only once.'**
+  String get admWebhookSecretNote;
+
+  /// No description provided for @admWebhookSendTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send test event'**
+  String get admWebhookSendTest;
+
+  /// No description provided for @admWebhookTestResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Test sent: {status} in {ms} ms'**
+  String admWebhookTestResult(String status, int ms);
+
+  /// No description provided for @admWebhookRotate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate secret'**
+  String get admWebhookRotate;
+
+  /// No description provided for @admWebhookRotateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The old secret stops being used for new deliveries. Update your endpoint.'**
+  String get admWebhookRotateBody;
+
+  /// No description provided for @admWebhookDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this webhook?'**
+  String get admWebhookDeleteTitle;
+
+  /// No description provided for @admWebhookDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No more events are sent to this URL.'**
+  String get admWebhookDeleteBody;
+
+  /// No description provided for @admWebhookDeliveries.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent deliveries'**
+  String get admWebhookDeliveries;
+
+  /// No description provided for @admWebhookNoDeliveries.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing delivered yet.'**
+  String get admWebhookNoDeliveries;
+
+  /// No description provided for @admWebhookTest.
+  ///
+  /// In en, this message translates to:
+  /// **'test'**
+  String get admWebhookTest;
+
+  /// No description provided for @admWebhookRedeliver.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeliver'**
+  String get admWebhookRedeliver;
+
+  /// No description provided for @admWebhookRedelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued for redelivery'**
+  String get admWebhookRedelivered;
+
+  /// No description provided for @admLatency.
+  ///
+  /// In en, this message translates to:
+  /// **'{ms} ms'**
+  String admLatency(int ms);
+
+  /// No description provided for @admAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 attempt} other{{count} attempts}}'**
+  String admAttempts(int count);
+
+  /// No description provided for @admImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import data'**
+  String get admImportTitle;
+
+  /// No description provided for @admImportBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'CSV, Excel, Jira CSV or a monday.com Excel export (up to 20 MB, 50,000 rows).'**
+  String get admImportBlurb;
+
+  /// No description provided for @admImportStepUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get admImportStepUpload;
+
+  /// No description provided for @admImportStepMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Map columns'**
+  String get admImportStepMap;
+
+  /// No description provided for @admImportStepConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get admImportStepConfirm;
+
+  /// No description provided for @admImportStepRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get admImportStepRun;
+
+  /// No description provided for @admImportFormats.
+  ///
+  /// In en, this message translates to:
+  /// **'The file type is detected automatically; pick one if detection gets it wrong.'**
+  String get admImportFormats;
+
+  /// No description provided for @admImportSource.
+  ///
+  /// In en, this message translates to:
+  /// **'File type'**
+  String get admImportSource;
+
+  /// No description provided for @admImportSourceAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Detect automatically'**
+  String get admImportSourceAuto;
+
+  /// No description provided for @admImportChooseFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose file'**
+  String get admImportChooseFile;
+
+  /// No description provided for @admImportDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'{file} · {source}'**
+  String admImportDetected(String file, String source);
+
+  /// No description provided for @admImportNewBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'New {board}'**
+  String admImportNewBoard(String board);
+
+  /// No description provided for @admImportExistingBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing {board}'**
+  String admImportExistingBoard(String board);
+
+  /// No description provided for @admImportBoardName.
+  ///
+  /// In en, this message translates to:
+  /// **'{board} name'**
+  String admImportBoardName(String board);
+
+  /// No description provided for @admImportDefaultWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Default workspace'**
+  String get admImportDefaultWorkspace;
+
+  /// No description provided for @admImportNameColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'{item} name column'**
+  String admImportNameColumn(String item);
+
+  /// No description provided for @admImportGroupColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Split into {groups} by'**
+  String admImportGroupColumn(String groups);
+
+  /// No description provided for @admImportNoGrouping.
+  ///
+  /// In en, this message translates to:
+  /// **'No grouping'**
+  String get admImportNoGrouping;
+
+  /// No description provided for @admImportColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'Columns'**
+  String get admImportColumns;
+
+  /// No description provided for @admImportDetectedType.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected: {type}'**
+  String admImportDetectedType(String type);
+
+  /// No description provided for @admImportDateRate.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% readable dates'**
+  String admImportDateRate(int percent);
+
+  /// No description provided for @admImportPeopleRate.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% match members'**
+  String admImportPeopleRate(int percent);
+
+  /// No description provided for @admImportEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} empty'**
+  String admImportEmpty(int count);
+
+  /// No description provided for @admImportMappedExisting.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes into the existing column with this name.'**
+  String get admImportMappedExisting;
+
+  /// No description provided for @admImportType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get admImportType;
+
+  /// No description provided for @admImportColumnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Column title'**
+  String get admImportColumnTitle;
+
+  /// No description provided for @admImportLabelValues.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 label} other{{count} labels}}'**
+  String admImportLabelValues(int count);
+
+  /// No description provided for @admImportLabelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename or merge labels before importing (Done, Closed and Resolved are marked done).'**
+  String get admImportLabelHint;
+
+  /// No description provided for @admImportPeopleValues.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person} other{{count} people}}'**
+  String admImportPeopleValues(int count);
+
+  /// No description provided for @admImportPeopleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Point names at members\' emails; unmatched names become row errors.'**
+  String get admImportPeopleHint;
+
+  /// No description provided for @admImportIntoNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Into a new board: {name}'**
+  String admImportIntoNew(String name);
+
+  /// No description provided for @admImportIntoExisting.
+  ///
+  /// In en, this message translates to:
+  /// **'Into {name}'**
+  String admImportIntoExisting(String name);
+
+  /// No description provided for @admImportSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{created} columns imported, {skipped} skipped.'**
+  String admImportSummary(int created, int skipped);
+
+  /// No description provided for @admImportValuesRemapped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} values renamed or matched.'**
+  String admImportValuesRemapped(int count);
+
+  /// No description provided for @admImportWorkflowNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Workflow rules apply: a status the workflow refuses becomes a row error.'**
+  String get admImportWorkflowNote;
+
+  /// No description provided for @admImportStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start import'**
+  String get admImportStart;
+
+  /// No description provided for @admImportProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} rows'**
+  String admImportProgress(int done, int total);
+
+  /// No description provided for @admImportDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported {items} items and {subitems} subitems'**
+  String admImportDone(int items, int subitems);
+
+  /// No description provided for @admImportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed: {reason}'**
+  String admImportFailed(String reason);
+
+  /// No description provided for @admImportRowErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 row error} other{{count} row errors}}'**
+  String admImportRowErrors(int count);
+
+  /// No description provided for @admImportRowError.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}: {message}'**
+  String admImportRowError(int row, String message);
+
+  /// No description provided for @admImportCellError.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}, {column}: {message}'**
+  String admImportCellError(int row, String column, String message);
+
+  /// No description provided for @admImportOpenBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {board}'**
+  String admImportOpenBoard(String board);
+
+  /// No description provided for @admImportAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Import another file'**
+  String get admImportAnother;
+
+  /// No description provided for @admExportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export a {board} to Excel'**
+  String admExportTitle(String board);
+
+  /// No description provided for @admExportBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Same layout as monday.com exports, so it can be imported again. Files are kept for 7 days.'**
+  String get admExportBlurb;
+
+  /// No description provided for @admExportIncludeUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Include {updates}'**
+  String admExportIncludeUpdates(String updates);
+
+  /// No description provided for @admExportStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Export to Excel'**
+  String get admExportStart;
+
+  /// No description provided for @admExportRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the file…'**
+  String get admExportRunning;
+
+  /// No description provided for @admExportReady.
+  ///
+  /// In en, this message translates to:
+  /// **'{file} ({size}) is ready'**
+  String admExportReady(String file, String size);
+
+  /// No description provided for @admStorageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage'**
+  String get admStorageTitle;
+
+  /// No description provided for @admStorageStored.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored'**
+  String get admStorageStored;
+
+  /// No description provided for @admStorageFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get admStorageFiles;
+
+  /// No description provided for @admStorageVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'Versions'**
+  String get admStorageVersions;
+
+  /// No description provided for @admStorageAllVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'All versions'**
+  String get admStorageAllVersions;
+
+  /// No description provided for @admTypeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get admTypeText;
+
+  /// No description provided for @admTypeLongText.
+  ///
+  /// In en, this message translates to:
+  /// **'Long text'**
+  String get admTypeLongText;
+
+  /// No description provided for @admTypeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Number'**
+  String get admTypeNumber;
+
+  /// No description provided for @admTypeStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get admTypeStatus;
+
+  /// No description provided for @admTypeDropdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Dropdown'**
+  String get admTypeDropdown;
+
+  /// No description provided for @admTypeTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get admTypeTags;
+
+  /// No description provided for @admTypePeople.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get admTypePeople;
+
+  /// No description provided for @admTypeDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get admTypeDate;
+
+  /// No description provided for @admTypeTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get admTypeTimeline;
+
+  /// No description provided for @admTypeCheckbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Checkbox'**
+  String get admTypeCheckbox;
+
+  /// No description provided for @admTypeEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get admTypeEmail;
+
+  /// No description provided for @admTypePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get admTypePhone;
+
+  /// No description provided for @admTypeLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get admTypeLink;
+
+  /// No description provided for @admTypeLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get admTypeLocation;
+
+  /// No description provided for @admTypeRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating'**
+  String get admTypeRating;
 }
 
 class _AppLocalizationsDelegate

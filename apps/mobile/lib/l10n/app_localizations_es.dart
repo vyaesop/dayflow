@@ -6554,4 +6554,1374 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get wfRequiresApproval => 'Requiere aprobación aprobada';
+
+  @override
+  String get acctSecurityTitle => 'Seguridad e inicio de sesión';
+
+  @override
+  String get acct2faTitle => 'Verificación en dos pasos';
+
+  @override
+  String get acct2faBlurb =>
+      'Pide un código de una app de autenticación al iniciar sesión con contraseña.';
+
+  @override
+  String get acct2faTurnOn => 'Activar la verificación en dos pasos';
+
+  @override
+  String get acct2faDisable => 'Desactivar la verificación en dos pasos';
+
+  @override
+  String get acct2faDisabled => 'La verificación en dos pasos está desactivada';
+
+  @override
+  String get acct2faScan =>
+      'Escanea este código QR con una app de autenticación (Google Authenticator, Microsoft Authenticator, 1Password…) o escribe la clave a mano.';
+
+  @override
+  String get acct2faManualKey => 'Clave de configuración';
+
+  @override
+  String get acct2faCodeLabel => 'Código de 6 dígitos';
+
+  @override
+  String get acct2faConfirm => 'Confirmar y activar';
+
+  @override
+  String get acct2faVerify => 'Verificar';
+
+  @override
+  String get acct2faSetupTitle => 'Configura la verificación en dos pasos';
+
+  @override
+  String get acct2faRequiredByOrg =>
+      'Tu organización exige la verificación en dos pasos. Configúrala para terminar de iniciar sesión.';
+
+  @override
+  String get acct2faEnterCode =>
+      'Introduce el código de tu app de autenticación.';
+
+  @override
+  String get acct2faEnterRecovery =>
+      'Introduce uno de tus códigos de recuperación. Cada código sirve una vez.';
+
+  @override
+  String get acct2faUseRecovery => 'Usar un código de recuperación';
+
+  @override
+  String get acct2faUseApp => 'Usar la app de autenticación';
+
+  @override
+  String get acct2faExpired =>
+      'Este paso de inicio de sesión ha caducado. Vuelve a empezar.';
+
+  @override
+  String get acctRecoveryCodeLabel => 'Código de recuperación';
+
+  @override
+  String get acctRecoveryTitle => 'Códigos de recuperación';
+
+  @override
+  String get acctRecoveryIntro =>
+      'Guarda estos códigos en un lugar seguro. Cada uno te permite entrar una vez si pierdes el teléfono. No se volverán a mostrar.';
+
+  @override
+  String get acctRecoverySaved => 'He guardado mis códigos';
+
+  @override
+  String get acctRecoveryRegenerate => 'Nuevos códigos de recuperación';
+
+  @override
+  String acctRecoveryRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Quedan $count códigos de recuperación',
+      one: 'Queda 1 código de recuperación',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get acctCodeOrRecovery => 'Código de la app o de recuperación';
+
+  @override
+  String get acctUsePasswordInstead => 'Usar mi contraseña';
+
+  @override
+  String get acctUseCodeInstead => 'Usar un código';
+
+  @override
+  String get acctSessionsTitle => 'Dónde has iniciado sesión';
+
+  @override
+  String get acctSessionsBlurb =>
+      'Cierra la sesión en los dispositivos que no reconozcas.';
+
+  @override
+  String get acctSignOut => 'Cerrar sesión';
+
+  @override
+  String get acctSignOutSession => '¿Cerrar esta sesión?';
+
+  @override
+  String get acctSignOutOthers => 'Cerrar las demás sesiones';
+
+  @override
+  String get acctSignOutOthersBody =>
+      'Todos los demás dispositivos se cerrarán en su próxima petición. Este seguirá conectado.';
+
+  @override
+  String get acctThisSession => 'Este dispositivo';
+
+  @override
+  String get acctUnknownDevice => 'Dispositivo desconocido';
+
+  @override
+  String get acctMethodPassword => 'Contraseña';
+
+  @override
+  String get acctMethodOtp => 'Código por correo';
+
+  @override
+  String get acctMethodGoogle => 'Google';
+
+  @override
+  String get acctMethodSsoOidc => 'SSO (OIDC)';
+
+  @override
+  String get acctMethodSsoSaml => 'SSO (SAML)';
+
+  @override
+  String get acctMethodSignup => 'Registro';
+
+  @override
+  String get acctMethodOther => 'Otro';
+
+  @override
+  String get acctErrInvalidCode =>
+      'Ese código no es correcto. Inténtalo de nuevo.';
+
+  @override
+  String get acctErr2faLocked =>
+      'Demasiados códigos erróneos. Espera 15 minutos e inténtalo de nuevo.';
+
+  @override
+  String get acctErrInvalidPassword => 'Tu contraseña actual no es correcta.';
+
+  @override
+  String get loginSsoTitle => 'Inicia sesión con tu organización';
+
+  @override
+  String get loginSsoBlurb =>
+      'Escribe tu correo de trabajo. Te llevaremos a la página de inicio de sesión de tu organización.';
+
+  @override
+  String get loginSsoRequired =>
+      'Tu organización exige el inicio de sesión único. Continúa con la cuenta de tu organización.';
+
+  @override
+  String get loginSsoContinue => 'Continuar con tu organización';
+
+  @override
+  String loginSsoOpened(String name) {
+    return 'Termina de iniciar sesión en $name en tu navegador. Volverás aquí automáticamente.';
+  }
+
+  @override
+  String get loginSsoNotUsed =>
+      'La organización de este correo no usa inicio de sesión único.';
+
+  @override
+  String get loginSsoUsePassword => 'Iniciar sesión con contraseña';
+
+  @override
+  String get loginSsoBrowserFailed => 'No se pudo abrir el navegador.';
+
+  @override
+  String get loginSsoSigningIn => 'Iniciando sesión…';
+
+  @override
+  String get loginSsoFailed => 'No se completó el inicio de sesión';
+
+  @override
+  String get loginSsoTryAgain => 'Intentar de nuevo';
+
+  @override
+  String get loginSsoErrDomain =>
+      'El dominio de tu correo no está verificado para esta organización.';
+
+  @override
+  String get loginSsoErrNotProvisioned =>
+      'Aún no tienes cuenta en esta organización. Pide a un administrador que te añada.';
+
+  @override
+  String get loginSsoErrInactive =>
+      'Tu acceso a esta organización está desactivado.';
+
+  @override
+  String get loginSsoErrDisabled =>
+      'El inicio de sesión único está desactivado para esta organización.';
+
+  @override
+  String get loginSsoErrExpired =>
+      'El inicio de sesión tardó demasiado. Vuelve a empezar.';
+
+  @override
+  String get loginSsoErrGeneric =>
+      'Tu proveedor de identidad rechazó el inicio de sesión.';
+
+  @override
+  String get admTitle => 'Administración';
+
+  @override
+  String get admAdminOnly =>
+      'Solo los administradores pueden abrir la consola de administración.';
+
+  @override
+  String get admSectionMembers => 'Miembros';
+
+  @override
+  String get admSectionMembersBlurb =>
+      'Roles, estado, última actividad, invitaciones';
+
+  @override
+  String get admSectionTeams => 'Equipos';
+
+  @override
+  String get admSectionTeamsBlurb =>
+      'Crea equipos y gestiona miembros y responsables';
+
+  @override
+  String get admSectionSecurity => 'Seguridad';
+
+  @override
+  String get admSectionSecurityBlurb =>
+      'Política de dos pasos, lista de IP permitidas, sesiones';
+
+  @override
+  String get admSectionSso => 'Inicio de sesión único';
+
+  @override
+  String get admSectionSsoBlurb =>
+      'OIDC / SAML, dominios, aprovisionamiento, SCIM';
+
+  @override
+  String get admSectionAudit => 'Registro de auditoría';
+
+  @override
+  String get admSectionAuditBlurb => 'Quién hizo qué, cuándo y desde dónde';
+
+  @override
+  String get admSectionApi => 'Tokens de API';
+
+  @override
+  String get admSectionApiBlurb =>
+      'Tokens personales y de cuenta para integraciones';
+
+  @override
+  String get admSectionWebhooks => 'Webhooks';
+
+  @override
+  String get admSectionWebhooksBlurb => 'Envía eventos a otros sistemas';
+
+  @override
+  String get admSectionData => 'Importar y exportar';
+
+  @override
+  String admSectionDataBlurb(String board) {
+    return 'Importa datos, exporta un $board a Excel, almacenamiento';
+  }
+
+  @override
+  String get admAdd => 'Añadir';
+
+  @override
+  String get admCreate => 'Crear';
+
+  @override
+  String get admNext => 'Siguiente';
+
+  @override
+  String get admBack => 'Atrás';
+
+  @override
+  String get admRename => 'Cambiar nombre';
+
+  @override
+  String get admRevoke => 'Revocar';
+
+  @override
+  String get admRefresh => 'Actualizar';
+
+  @override
+  String get admDownload => 'Descargar';
+
+  @override
+  String get admTurnOn => 'Activar';
+
+  @override
+  String get admLoadMore => 'Cargar más';
+
+  @override
+  String get admCopied => 'Copiado';
+
+  @override
+  String get admSecret => 'Secreto';
+
+  @override
+  String get admSecretShownOnce =>
+      'Cópialo ahora: solo se muestra una vez y no se puede recuperar.';
+
+  @override
+  String get admSecretSaved => 'Ya lo he copiado';
+
+  @override
+  String admFileSaved(String name) {
+    return '$name guardado';
+  }
+
+  @override
+  String get admFileCopied => 'Copiado al portapapeles';
+
+  @override
+  String get admStatusActive => 'Activo';
+
+  @override
+  String get adm2faOn => '2FA';
+
+  @override
+  String get admNeverActive => 'nunca';
+
+  @override
+  String get admNeverUsed => 'Nunca usado';
+
+  @override
+  String admLastActive(String when) {
+    return 'Última actividad $when';
+  }
+
+  @override
+  String admDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días',
+      one: '1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admErrInvalidCidr(String list) {
+    return 'No es una dirección IP ni un bloque CIDR válido: $list';
+  }
+
+  @override
+  String admErrExcludesYou(String ip) {
+    return 'Esta lista te dejaría fuera: tu dirección actual $ip no está incluida.';
+  }
+
+  @override
+  String get admErrOidcDiscovery =>
+      'No se pudo leer la configuración OpenID del emisor. Revisa la URL del emisor.';
+
+  @override
+  String get admErrSamlMetadata => 'No se pudieron leer los metadatos SAML.';
+
+  @override
+  String get admErrNoVerifiedDomain =>
+      'Verifica al menos un dominio de correo antes de exigir SSO.';
+
+  @override
+  String get admErrTxtNotFound =>
+      'Aún no se encuentra el registro TXT de DNS. Los cambios de DNS pueden tardar; inténtalo más tarde.';
+
+  @override
+  String get admErrDomainClaimed =>
+      'Otra organización ya ha verificado este dominio.';
+
+  @override
+  String get admErrLastVerifiedDomain =>
+      'Es el último dominio verificado mientras se exige SSO. Desactiva primero la exigencia.';
+
+  @override
+  String get admErrWebhookChallenge =>
+      'La URL no respondió al desafío de verificación. Debe devolver el desafío en 10 segundos.';
+
+  @override
+  String get admErrInvalidUrl => 'Introduce una URL https válida.';
+
+  @override
+  String get admErrFeatureDisabled =>
+      'Esta función está desactivada en tu organización.';
+
+  @override
+  String get admSearchMembers => 'Buscar miembros';
+
+  @override
+  String get admFilterAll => 'Todos';
+
+  @override
+  String get admFilterActive => 'Activos';
+
+  @override
+  String admFilterDeactivated(int count) {
+    return 'Desactivados ($count)';
+  }
+
+  @override
+  String get admRevokeSessions => 'Cerrar todas sus sesiones';
+
+  @override
+  String admRevokeSessionsTitle(String name) {
+    return '¿Cerrar todas las sesiones de $name?';
+  }
+
+  @override
+  String get admRevokeSessionsBody =>
+      'Todos sus dispositivos saldrán de esta organización de inmediato. Podrá volver a iniciar sesión.';
+
+  @override
+  String admSessionsRevoked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sesiones cerradas',
+      one: '1 sesión cerrada',
+      zero: 'No hay sesiones que cerrar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admTeamCreate => 'Nuevo equipo';
+
+  @override
+  String get admTeamName => 'Nombre del equipo';
+
+  @override
+  String get admTeamDescription => 'Descripción';
+
+  @override
+  String admTeamCreated(String name) {
+    return 'Equipo $name creado';
+  }
+
+  @override
+  String get admTeamsEmpty => 'Aún no hay equipos.';
+
+  @override
+  String admTeamMemberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count miembros',
+      one: '1 miembro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admTeamOwner => 'Responsable';
+
+  @override
+  String get admTeamMember => 'Miembro';
+
+  @override
+  String get admTeamMakeOwner => 'Hacer responsable';
+
+  @override
+  String get admTeamMakeMember => 'Hacer miembro';
+
+  @override
+  String get admTeamAddMembers => 'Añadir miembros';
+
+  @override
+  String admTeamDeleteTitle(String name) {
+    return '¿Eliminar $name?';
+  }
+
+  @override
+  String get admTeamDeleteBody =>
+      'Se eliminan el equipo y su acceso a los tableros. Sus miembros siguen en la organización.';
+
+  @override
+  String get admNobodyToAdd => 'Todos ya están en este equipo.';
+
+  @override
+  String get admRequire2fa => 'Exigir la verificación en dos pasos';
+
+  @override
+  String get admRequire2faBlurb =>
+      'Los inicios de sesión con contraseña necesitan un código de una app de autenticación.';
+
+  @override
+  String get admRequire2faNote =>
+      'Los miembros sin 2FA la configurarán la próxima vez que inicien sesión con contraseña. Los inicios con SSO siguen a tu proveedor de identidad.';
+
+  @override
+  String get admRequire2faConfirm =>
+      'Los miembros sin verificación en dos pasos tendrán que configurarla en su próximo inicio de sesión con contraseña.';
+
+  @override
+  String get admPasswordPolicy => 'Política de contraseñas';
+
+  @override
+  String get admPasswordPolicyBlurb =>
+      'La define el operador del servidor; se aplica a cada contraseña nueva.';
+
+  @override
+  String admPasswordMinLength(int count) {
+    return 'Al menos $count caracteres';
+  }
+
+  @override
+  String admPasswordHistory(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'No se pueden reutilizar las últimas $count contraseñas',
+      one: 'No se puede reutilizar la última contraseña',
+      zero: 'Se pueden reutilizar contraseñas anteriores',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admPasswordBreachOn =>
+      'Se rechazan las contraseñas que aparecen en filtraciones conocidas';
+
+  @override
+  String get admPasswordBreachOff =>
+      'La comprobación de contraseñas filtradas está desactivada';
+
+  @override
+  String get admIpAllowlist => 'Lista de IP permitidas';
+
+  @override
+  String get admIpAllowlistBlurb =>
+      'Solo estas direcciones o bloques CIDR pueden usar la organización: inicio de sesión, apps, tokens de API y SCIM.';
+
+  @override
+  String get admIpAllowlistEmpty =>
+      'Sin restricción: se permiten todas las direcciones.';
+
+  @override
+  String get admIpHint => '203.0.113.0/24 o 2001:db8::/32';
+
+  @override
+  String admYourIp(String ip) {
+    return 'Tu dirección actual: $ip';
+  }
+
+  @override
+  String get admAddMyIp => 'Añadir mi dirección';
+
+  @override
+  String get admOrgSessions => 'Sesiones activas';
+
+  @override
+  String get admOrgSessionsBlurb =>
+      'Todos los dispositivos con sesión iniciada en esta organización.';
+
+  @override
+  String get admNoSessions => 'No hay sesiones activas.';
+
+  @override
+  String admRevokeOneBody(String name) {
+    return '$name saldrá de este dispositivo de inmediato.';
+  }
+
+  @override
+  String get admSsoConnection => 'Proveedor de identidad';
+
+  @override
+  String get admSsoConnectionBlurb =>
+      'Permite iniciar sesión con las cuentas de tu organización (Microsoft Entra ID, Okta, Keycloak, Google Workspace…).';
+
+  @override
+  String get admSsoNotConfigured => 'Aún no está configurado.';
+
+  @override
+  String get admSsoEnabled => 'Activado';
+
+  @override
+  String get admSsoDisabled => 'Desactivado';
+
+  @override
+  String get admSsoEnforced => 'Obligatorio';
+
+  @override
+  String get admSsoSetUp => 'Configurar SSO';
+
+  @override
+  String get admSsoEdit => 'Editar conexión';
+
+  @override
+  String get admSsoRemove => 'Quitar conexión';
+
+  @override
+  String get admSsoRemoveBody =>
+      'Las personas volverán a iniciar sesión con contraseña o código por correo.';
+
+  @override
+  String get admSsoSaved => 'Conexión SSO guardada';
+
+  @override
+  String get admSsoStepProtocol => 'Protocolo';
+
+  @override
+  String get admSsoStepIdp => 'Configura tu proveedor de identidad';
+
+  @override
+  String get admSsoStepDetails => 'Datos del proveedor de identidad';
+
+  @override
+  String get admSsoStepReview => 'Revisar y guardar';
+
+  @override
+  String get admSsoOidcBlurb =>
+      'Recomendado para Entra ID, Okta, Keycloak y Google.';
+
+  @override
+  String get admSsoSamlBlurb =>
+      'Para proveedores que solo usan SAML (ADFS, Shibboleth…).';
+
+  @override
+  String get admSsoIdpOidcIntro =>
+      'Registra Dayflow como aplicación web en tu proveedor de identidad con esta URI de redirección:';
+
+  @override
+  String get admSsoIdpSamlIntro =>
+      'Crea una aplicación SAML en tu proveedor de identidad con estos valores, o dale la URL de metadatos:';
+
+  @override
+  String get admSsoRedirectUri => 'URI de redirección';
+
+  @override
+  String get admSsoScopes => 'Ámbitos';
+
+  @override
+  String get admSsoSpEntityId => 'ID de entidad (Audience)';
+
+  @override
+  String get admSsoAcsUrl => 'URL del Assertion Consumer Service';
+
+  @override
+  String get admSsoSpMetadataUrl => 'Metadatos del proveedor de servicio';
+
+  @override
+  String get admSsoSamlAttributes =>
+      'Envía el correo en el atributo email o mail (o como NameID con forma de correo) y firma las aserciones.';
+
+  @override
+  String get admSsoIssuer => 'URL del emisor';
+
+  @override
+  String get admSsoClientId => 'ID de cliente';
+
+  @override
+  String get admSsoClientSecret => 'Secreto de cliente';
+
+  @override
+  String get admSsoSecretKeep =>
+      'Déjalo vacío para conservar el secreto guardado';
+
+  @override
+  String get admSsoOidcDiscoveryNote =>
+      'El emisor se comprueba al guardar; el secreto se guarda cifrado y no se vuelve a mostrar.';
+
+  @override
+  String get admSsoMetadataUrl => 'URL de metadatos';
+
+  @override
+  String get admSsoMetadataXml => 'XML de metadatos';
+
+  @override
+  String get admSsoManual => 'Manual';
+
+  @override
+  String get admSsoIdpEntityId => 'ID de entidad del proveedor';
+
+  @override
+  String get admSsoIdpSsoUrl => 'URL de inicio de sesión único';
+
+  @override
+  String get admSsoCertificate => 'Certificado de firma (PEM)';
+
+  @override
+  String admSsoCertInfo(String subject, String date) {
+    return 'Certificado $subject, válido hasta $date';
+  }
+
+  @override
+  String get admSsoReviewNote =>
+      'Al guardar se comprueba el proveedor. Nada cambia para los miembros hasta que SSO esté activado y su dominio verificado.';
+
+  @override
+  String get admSsoEnableNow => 'Inicio de sesión único activado';
+
+  @override
+  String get admSsoEnableNowBlurb =>
+      'Las personas de dominios verificados pueden usar \"Continuar con tu organización\".';
+
+  @override
+  String get admSsoDomains => 'Dominios de correo';
+
+  @override
+  String get admSsoDomainsBlurb =>
+      'Demuestra que el dominio es tuyo con un registro TXT de DNS. Solo los correos de dominios verificados entran con tu proveedor.';
+
+  @override
+  String get admSsoVerified => 'Verificado';
+
+  @override
+  String get admSsoPending => 'Sin verificar';
+
+  @override
+  String get admSsoTxtInstructions =>
+      'Añade este registro TXT en tu proveedor de DNS y pulsa Verificar:';
+
+  @override
+  String get admSsoTxtName => 'Nombre (host)';
+
+  @override
+  String get admSsoTxtValue => 'Valor';
+
+  @override
+  String get admSsoVerify => 'Verificar';
+
+  @override
+  String admSsoDomainVerified(String domain) {
+    return '$domain verificado';
+  }
+
+  @override
+  String admSsoLastChecked(String when) {
+    return 'Última comprobación $when';
+  }
+
+  @override
+  String get admSsoAddDomain => 'Añadir un dominio';
+
+  @override
+  String admSsoRemoveDomain(String domain) {
+    return '¿Quitar $domain?';
+  }
+
+  @override
+  String get admSsoRemoveDomainBody =>
+      'Las personas con este dominio ya no podrán entrar con tu proveedor de identidad.';
+
+  @override
+  String get admSsoOptions => 'Opciones de inicio de sesión';
+
+  @override
+  String get admSsoJit => 'Aprovisionamiento automático';
+
+  @override
+  String get admSsoJitBlurb =>
+      'Crea la membresía la primera vez que alguien de un dominio verificado inicia sesión.';
+
+  @override
+  String get admSsoDefaultRole => 'Rol de las personas nuevas';
+
+  @override
+  String get admSsoEnforce => 'Exigir SSO';
+
+  @override
+  String get admSsoEnforceBlurb =>
+      'Se rechazan las contraseñas, los códigos por correo y Google para esta organización.';
+
+  @override
+  String get admSsoEnforceNeeds => 'Activa SSO y verifica un dominio primero.';
+
+  @override
+  String get admSsoEnforceConfirmTitle => '¿Exigir el inicio de sesión único?';
+
+  @override
+  String get admSsoEnforceConfirmBody =>
+      'Todos tendrán que entrar con tu proveedor de identidad. Si está mal configurado o caído, nadie podrá entrar. Prueba primero un inicio de sesión.';
+
+  @override
+  String get admSsoBreakGlass =>
+      'Acceso de emergencia: un administrador aún puede entrar con un código de un solo uso enviado por correo si el proveedor falla. Cada acceso queda en el registro de auditoría (auth.login.break_glass).';
+
+  @override
+  String get admScim => 'Aprovisionamiento SCIM';
+
+  @override
+  String get admScimBlurb =>
+      'Permite que tu proveedor cree, actualice y desactive miembros y equipos automáticamente.';
+
+  @override
+  String get admScimBaseUrl => 'URL base de SCIM';
+
+  @override
+  String admScimActive(String hint, String when) {
+    return 'Token $hint activo · último uso $when';
+  }
+
+  @override
+  String get admScimNone => 'Aún no hay token SCIM.';
+
+  @override
+  String get admScimCreate => 'Generar token';
+
+  @override
+  String get admScimRotate => 'Renovar token';
+
+  @override
+  String get admScimRotateBody =>
+      'El token actual deja de funcionar de inmediato. Actualiza tu proveedor con el nuevo.';
+
+  @override
+  String get admScimTokenTitle => 'Token SCIM';
+
+  @override
+  String get admScimRevokeTitle => '¿Revocar el token SCIM?';
+
+  @override
+  String get admScimRevokeBody =>
+      'El aprovisionamiento desde tu proveedor se detiene hasta que generes otro token.';
+
+  @override
+  String get admAuditActor => 'Quién';
+
+  @override
+  String get admAuditAnyone => 'Cualquiera';
+
+  @override
+  String get admAuditAction => 'Acción';
+
+  @override
+  String get admAuditPresets => 'Acciones habituales';
+
+  @override
+  String get admAuditFrom => 'Desde';
+
+  @override
+  String get admAuditTo => 'Hasta';
+
+  @override
+  String get admClearFilters => 'Quitar filtros';
+
+  @override
+  String get admExportCsv => 'Exportar CSV';
+
+  @override
+  String get admAuditEmpty => 'Ninguna entrada coincide con estos filtros.';
+
+  @override
+  String get admAuditTarget => 'Objetivo';
+
+  @override
+  String get admAuditIp => 'Dirección IP';
+
+  @override
+  String get admAuditDevice => 'Dispositivo';
+
+  @override
+  String get admAuditRequest => 'ID de petición';
+
+  @override
+  String admActorToken(String name) {
+    return 'Token de API de $name';
+  }
+
+  @override
+  String get admActorScim => 'Aprovisionamiento SCIM';
+
+  @override
+  String get admActorSystem => 'Sistema';
+
+  @override
+  String get admActorUnknown => 'Desconocido';
+
+  @override
+  String get admTokenCreate => 'Nuevo token';
+
+  @override
+  String get admTokenShowAll => 'Tokens de todos los miembros';
+
+  @override
+  String get admTokenIntro =>
+      'Los tokens actúan como su creador y nunca superan sus permisos. Los ámbitos los limitan aún más.';
+
+  @override
+  String get admTokensEmpty => 'Aún no hay tokens de API.';
+
+  @override
+  String get admTokenPersonal => 'Personal';
+
+  @override
+  String get admTokenAccount => 'Cuenta';
+
+  @override
+  String get admTokenPersonalBlurb => 'Actúa como tú, con tu rol actual.';
+
+  @override
+  String get admTokenAccountBlurb =>
+      'Para integraciones de toda la organización; deja de funcionar si dejas de ser administrador.';
+
+  @override
+  String get admTokenName => 'Nombre';
+
+  @override
+  String get admTokenNameHint => 'p. ej. Panel de informes';
+
+  @override
+  String get admTokenScopes => 'Ámbitos';
+
+  @override
+  String get admTokenExpiry => 'Caduca después de';
+
+  @override
+  String get admTokenNoExpiry => 'Sin caducidad';
+
+  @override
+  String admTokenCreated(String name) {
+    return 'Token $name creado';
+  }
+
+  @override
+  String admTokenExpires(String date) {
+    return 'Caduca el $date';
+  }
+
+  @override
+  String admTokenLastUsed(String when, String ip) {
+    return 'Último uso $when desde $ip';
+  }
+
+  @override
+  String get admTokenExpired => 'Caducado';
+
+  @override
+  String get admTokenRevoked => 'Revocado';
+
+  @override
+  String admTokenRevokeTitle(String name) {
+    return '¿Revocar $name?';
+  }
+
+  @override
+  String get admTokenRevokeBody =>
+      'Las integraciones que usan este token dejan de funcionar de inmediato.';
+
+  @override
+  String get admWebhookCreate => 'Nuevo webhook';
+
+  @override
+  String get admWebhooksEmpty => 'Aún no hay webhooks.';
+
+  @override
+  String get admWebhookUrl => 'URL del endpoint';
+
+  @override
+  String get admWebhookChallengeNote =>
+      'Primero enviamos un desafío; tu endpoint debe responder con el mismo valor.';
+
+  @override
+  String get admWebhookDescription => 'Descripción';
+
+  @override
+  String get admWebhookAccountWide => 'Toda la organización';
+
+  @override
+  String admWebhookBoard(String name) {
+    return 'Solo $name';
+  }
+
+  @override
+  String get admWebhookAllEvents => 'Todos los eventos';
+
+  @override
+  String admWebhookEventCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count eventos',
+      one: '1 evento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admWebhookDisabled => 'Desactivado';
+
+  @override
+  String get admWebhookDisabledFailures =>
+      'Desactivado automáticamente tras varios envíos fallidos.';
+
+  @override
+  String get admWebhookDisabledCreator =>
+      'Desactivado porque su creador dejó la organización.';
+
+  @override
+  String get admWebhookDisabledManual => 'Desactivado por un administrador.';
+
+  @override
+  String get admWebhookReenable => 'Volver a activar';
+
+  @override
+  String get admWebhookReenabled => 'Webhook activado de nuevo';
+
+  @override
+  String admWebhookFailing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count intentos fallidos seguidos',
+      one: '1 intento fallido seguido',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admWebhookSecretTitle => 'Secreto de firma';
+
+  @override
+  String get admWebhookSecretNote =>
+      'Úsalo para verificar la cabecera Dayflow-Signature. Solo se muestra una vez.';
+
+  @override
+  String get admWebhookSendTest => 'Enviar evento de prueba';
+
+  @override
+  String admWebhookTestResult(String status, int ms) {
+    return 'Prueba enviada: $status en $ms ms';
+  }
+
+  @override
+  String get admWebhookRotate => 'Renovar secreto';
+
+  @override
+  String get admWebhookRotateBody =>
+      'El secreto anterior deja de usarse en los nuevos envíos. Actualiza tu endpoint.';
+
+  @override
+  String get admWebhookDeleteTitle => '¿Eliminar este webhook?';
+
+  @override
+  String get admWebhookDeleteBody => 'No se enviarán más eventos a esta URL.';
+
+  @override
+  String get admWebhookDeliveries => 'Envíos recientes';
+
+  @override
+  String get admWebhookNoDeliveries => 'Aún no se ha enviado nada.';
+
+  @override
+  String get admWebhookTest => 'prueba';
+
+  @override
+  String get admWebhookRedeliver => 'Reenviar';
+
+  @override
+  String get admWebhookRedelivered => 'En cola para reenviar';
+
+  @override
+  String admLatency(int ms) {
+    return '$ms ms';
+  }
+
+  @override
+  String admAttempts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count intentos',
+      one: '1 intento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admImportTitle => 'Importar datos';
+
+  @override
+  String get admImportBlurb =>
+      'CSV, Excel, CSV de Jira o una exportación de Excel de monday.com (hasta 20 MB y 50.000 filas).';
+
+  @override
+  String get admImportStepUpload => 'Subir';
+
+  @override
+  String get admImportStepMap => 'Asignar columnas';
+
+  @override
+  String get admImportStepConfirm => 'Confirmar';
+
+  @override
+  String get admImportStepRun => 'Importar';
+
+  @override
+  String get admImportFormats =>
+      'El tipo de archivo se detecta solo; elige uno si la detección se equivoca.';
+
+  @override
+  String get admImportSource => 'Tipo de archivo';
+
+  @override
+  String get admImportSourceAuto => 'Detectar automáticamente';
+
+  @override
+  String get admImportChooseFile => 'Elegir archivo';
+
+  @override
+  String admImportDetected(String file, String source) {
+    return '$file · $source';
+  }
+
+  @override
+  String admImportNewBoard(String board) {
+    return 'Nuevo $board';
+  }
+
+  @override
+  String admImportExistingBoard(String board) {
+    return '$board existente';
+  }
+
+  @override
+  String admImportBoardName(String board) {
+    return 'Nombre del $board';
+  }
+
+  @override
+  String get admImportDefaultWorkspace => 'Espacio de trabajo predeterminado';
+
+  @override
+  String admImportNameColumn(String item) {
+    return 'Columna del nombre del $item';
+  }
+
+  @override
+  String admImportGroupColumn(String groups) {
+    return 'Dividir en $groups según';
+  }
+
+  @override
+  String get admImportNoGrouping => 'Sin agrupar';
+
+  @override
+  String get admImportColumns => 'Columnas';
+
+  @override
+  String admImportDetectedType(String type) {
+    return 'Detectado: $type';
+  }
+
+  @override
+  String admImportDateRate(int percent) {
+    return '$percent% de fechas legibles';
+  }
+
+  @override
+  String admImportPeopleRate(int percent) {
+    return '$percent% coincide con miembros';
+  }
+
+  @override
+  String admImportEmpty(int count) {
+    return '$count vacías';
+  }
+
+  @override
+  String get admImportMappedExisting =>
+      'Va a la columna existente con este nombre.';
+
+  @override
+  String get admImportType => 'Tipo';
+
+  @override
+  String get admImportColumnTitle => 'Título de la columna';
+
+  @override
+  String admImportLabelValues(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count etiquetas',
+      one: '1 etiqueta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admImportLabelHint =>
+      'Renombra o combina etiquetas antes de importar (Done, Closed y Resolved se marcan como terminadas).';
+
+  @override
+  String admImportPeopleValues(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personas',
+      one: '1 persona',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get admImportPeopleHint =>
+      'Asocia los nombres al correo de los miembros; los que no coincidan serán errores de fila.';
+
+  @override
+  String admImportIntoNew(String name) {
+    return 'En un tablero nuevo: $name';
+  }
+
+  @override
+  String admImportIntoExisting(String name) {
+    return 'En $name';
+  }
+
+  @override
+  String admImportSummary(int created, int skipped) {
+    return '$created columnas importadas, $skipped omitidas.';
+  }
+
+  @override
+  String admImportValuesRemapped(int count) {
+    return '$count valores renombrados o asociados.';
+  }
+
+  @override
+  String get admImportWorkflowNote =>
+      'Se aplican las reglas del flujo: un estado que el flujo rechace será un error de fila.';
+
+  @override
+  String get admImportStart => 'Iniciar importación';
+
+  @override
+  String admImportProgress(int done, int total) {
+    return '$done de $total filas';
+  }
+
+  @override
+  String admImportDone(int items, int subitems) {
+    return 'Importados $items elementos y $subitems subelementos';
+  }
+
+  @override
+  String admImportFailed(String reason) {
+    return 'Error: $reason';
+  }
+
+  @override
+  String admImportRowErrors(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count errores de fila',
+      one: '1 error de fila',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String admImportRowError(int row, String message) {
+    return 'Fila $row: $message';
+  }
+
+  @override
+  String admImportCellError(int row, String column, String message) {
+    return 'Fila $row, $column: $message';
+  }
+
+  @override
+  String admImportOpenBoard(String board) {
+    return 'Abrir $board';
+  }
+
+  @override
+  String get admImportAnother => 'Importar otro archivo';
+
+  @override
+  String admExportTitle(String board) {
+    return 'Exportar un $board a Excel';
+  }
+
+  @override
+  String get admExportBlurb =>
+      'Mismo formato que las exportaciones de monday.com, así se puede volver a importar. Los archivos se guardan 7 días.';
+
+  @override
+  String admExportIncludeUpdates(String updates) {
+    return 'Incluir $updates';
+  }
+
+  @override
+  String get admExportStart => 'Exportar a Excel';
+
+  @override
+  String get admExportRunning => 'Preparando el archivo…';
+
+  @override
+  String admExportReady(String file, String size) {
+    return '$file ($size) está listo';
+  }
+
+  @override
+  String get admStorageTitle => 'Almacenamiento';
+
+  @override
+  String get admStorageStored => 'Almacenado';
+
+  @override
+  String get admStorageFiles => 'Archivos';
+
+  @override
+  String get admStorageVersions => 'Versiones';
+
+  @override
+  String get admStorageAllVersions => 'Todas las versiones';
+
+  @override
+  String get admTypeText => 'Texto';
+
+  @override
+  String get admTypeLongText => 'Texto largo';
+
+  @override
+  String get admTypeNumber => 'Número';
+
+  @override
+  String get admTypeStatus => 'Estado';
+
+  @override
+  String get admTypeDropdown => 'Desplegable';
+
+  @override
+  String get admTypeTags => 'Etiquetas';
+
+  @override
+  String get admTypePeople => 'Personas';
+
+  @override
+  String get admTypeDate => 'Fecha';
+
+  @override
+  String get admTypeTimeline => 'Cronograma';
+
+  @override
+  String get admTypeCheckbox => 'Casilla';
+
+  @override
+  String get admTypeEmail => 'Correo';
+
+  @override
+  String get admTypePhone => 'Teléfono';
+
+  @override
+  String get admTypeLink => 'Enlace';
+
+  @override
+  String get admTypeLocation => 'Ubicación';
+
+  @override
+  String get admTypeRating => 'Valoración';
 }

@@ -117,6 +117,16 @@ class ApiClient {
     }
   }
 
+  /// Binary GET (Excel exports and other downloads).
+  Future<Uint8List> getBytes(String path) async {
+    try {
+      final response = await _dio.get<List<int>>(path, options: Options(responseType: ResponseType.bytes));
+      return Uint8List.fromList(response.data ?? const []);
+    } catch (e) {
+      throw ApiException.from(e);
+    }
+  }
+
   Future<Map<String, dynamic>> _run(Future<Response<dynamic>> Function() call) async {
     try {
       final response = await call();

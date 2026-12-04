@@ -43,6 +43,11 @@ export class PasswordPolicyService {
     this.hibpUrl = config.get('HIBP_API_URL', { infer: true }).replace(/\/+$/, '');
   }
 
+  /** The rules, for the admin security page. */
+  describe(): { minLength: number; historyCount: number; breachCheck: boolean } {
+    return { minLength: this.minLength, historyCount: this.historyCount, breachCheck: this.breachCheck };
+  }
+
   /** Throws 400 `{ code }` when `password` may not be used. `currentHash` is the user's current password hash, if any. */
   async assertAcceptable(password: string, options: { userId?: string; currentHash?: string | null } = {}): Promise<void> {
     if (password.length < this.minLength) {

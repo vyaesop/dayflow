@@ -24,18 +24,28 @@ deactivated or removed from the account, answers `401` on the next request.
 
 | Scope | Grants |
 | --- | --- |
-| `boards:read` | workspaces, boards, items (incl. paged `GET /boards/:id/items`), views, activity, files list, search, Excel export |
-| `boards:write` | all board/group/column/item/cell writes, file upload, imports (implies `boards:read`) |
+| `boards:read` | workspaces, boards, items (incl. paged `GET /boards/:id/items`), views, activity, files list and file versions, search, Excel export; agile (settings, backlog, workflows, sprints, releases, status history, reports); item links, computed values, time entries, formula functions/validation; approvals |
+| `boards:write` | all board/group/column/item/cell writes, file upload and new versions/locks, imports; agile writes (workflows, sprints, releases, ranking, fix versions); item links; timers and time entries; approval actions (submit, approve, reject, …) (implies `boards:read`) |
 | `updates:write` | post/edit/delete updates, reactions, bookmarks |
 | `webhooks:write` | everything under `/webhooks` |
-| `account:read` | `GET /me`, `GET /members` |
+| `account:read` | `GET /me`, `GET /members`, `GET /teams`, `GET /teams/:id` |
+| `automations:read` | `GET` automation rules of a board, a rule, its runs, the recipe catalog |
+| `automations:write` | create, change, enable/disable, test and delete automation rules (implies `automations:read`) |
+| `teams:write` | create/rename/delete teams, add/remove members, change team owners — within the user's own rights (team owners manage their teams; create/delete need an admin) |
 | `admin` | everything (account tokens only); member/invitation writes need it |
 
 Endpoints without a declared scope are **closed to tokens** (`403
 {code:'token_not_allowed'}`): auth, sessions, token management,
-notifications, home, archive, admin, automations, agile, teams. A missing
-scope answers `403 {code:'insufficient_scope', requiredScope}`. Realtime
-(WebSocket) needs a session, not a token.
+notifications, home, archive and admin (security policy, SSO, SCIM, audit
+log). A missing scope answers `403 {code:'insufficient_scope', requiredScope}`.
+Feature flags still apply to tokens (`403 feature_disabled` when e.g.
+`automations` or `agile` is off). Realtime (WebSocket) needs a session, not a
+token.
+
+Automation rules have their own scopes because a rule keeps acting (as its
+creator) after the token that created it is revoked; reading boards does not
+imply reading or changing their automations. Team writes are separate from
+`account:read` because team membership grants board access.
 
 ### Endpoints (session only)
 
@@ -175,7 +185,9 @@ Flow: upload → preview → confirm mapping → background job → poll.
     { "index": 1, "action": "create", "type": "status", "title": "Status" },
     { "index": 2, "action": "map", "columnId": "<existing column>" },
     { "index": 3, "action": "skip" },
-    { "index": 6, "action": "create", "type": "tags", "title": "Labels", "mergeIndexes": [7] }
+    { "index": 6, "action": "create", "type": "tags", "title": "Labels", "mergeIndexes": [7] },
+    { "index": 8, "action": "create", "type": "people", "title": "Owner",
+      "valueMap": { "J. Smith": "jane@agency.gov", "n/a": "" } } // optional per column
   ],
   "subitemColumns": [ … ],        // monday exports only, indexes into subitemHeaders
   "subitemNameColumn": 0          // monday exports only
@@ -184,6 +196,13 @@ Flow: upload → preview → confirm mapping → background job → poll.
 
    Importable types: text, long_text, number, status, dropdown, tags, people,
    date, timeline, checkbox, email, phone, link, location, rating.
+
+   `valueMap` (any column, optional, ≤ 1000 entries) rewrites source values
+   before they are interpreted, matched case-insensitively: rename or merge
+   status labels / dropdown and tag options (`"In prog": "Working on it"`),
+   point names at members for people columns (`"J. Smith": "jane@agency.gov"`),
+   or drop a value (`""`). List types (tags, dropdown, people) are remapped per
+   entry.
 3. `GET /imports/:id` (poll every ~1 s while `queued|running`):
    `{status: uploaded|queued|running|completed|failed, boardId, progress:
    {totalRows, processedRows, createdItems, createdSubitems, errorCount,

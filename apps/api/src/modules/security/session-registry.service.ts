@@ -1,7 +1,8 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { and, desc, eq, gt, isNull, lt, ne, or, sql } from 'drizzle-orm';
 import { Database, DRIZZLE, type Executor } from '../../db/db.module';
-import { refreshTokens, userSessions } from '../../db/schema';
+import { refreshTokens, userProfiles, userSessions, users } from '../../db/schema';
+import { EventStream } from '../events/event-stream.service';
 
 export type AuthMethod = 'password' | 'otp' | 'google' | 'sso_oidc' | 'sso_saml' | 'signup' | 'legacy';
 
@@ -24,6 +25,12 @@ export interface SessionPayload {
   lastUsedAt: string;
 }
 
+export interface AccountSessionPayload extends SessionPayload {
+  userId: string;
+  email: string;
+  fullName: string;
+}
+
 /** How often (at most) a request bumps `last_used_at` — keeps the guard from writing on every call. */
 const TOUCH_INTERVAL_MS = 60_000;
 
@@ -35,7 +42,10 @@ const TOUCH_INTERVAL_MS = 60_000;
  */
 @Injectable()
 export class SessionRegistry {
-  constructor(@Inject(DRIZZLE) private readonly db: Database) {}
+  constructor(
+    @Inject(DRIZZLE) private readonly db: Database,
+    private readonly stream: EventStream,
+  ) {}
 
   async create(
     exec: Executor,
@@ -87,6 +97,8 @@ export class SessionRegistry {
       .update(refreshTokens)
       .set({ revokedAt: new Date() })
       .where(and(eq(refreshTokens.familyId, id), isNull(refreshTokens.revokedAt)));
+    // Open realtime connections of this session disconnect (after commit).
+    if (rows.length > 0) await this.stream.publishAccessChange({ sessionId: id }, exec);
     return rows.length > 0;
   }
 
@@ -123,6 +135,8 @@ export class SessionRegistry {
           options.exceptId ? ne(refreshTokens.familyId, options.exceptId) : undefined,
         ),
       );
+    // Realtime connections of the user re-check (deactivation and removal come through here too).
+    await this.stream.publishAccessChange({ userId, ...(options.accountId ? { accountId: options.accountId } : {}) }, exec);
     return rows.length;
   }
 
@@ -150,6 +164,53 @@ export class SessionRegistry {
       createdAt: r.createdAt.toISOString(),
       lastUsedAt: r.lastUsedAt.toISOString(),
     }));
+  }
+
+  /** Active sessions of every member of an account (admin view), newest activity first. */
+  async listForAccount(accountId: string, currentId: string | undefined): Promise<AccountSessionPayload[]> {
+    const rows = await this.db
+      .select({
+        session: userSessions,
+        email: users.email,
+        fullName: userProfiles.fullName,
+      })
+      .from(userSessions)
+      .innerJoin(users, eq(users.id, userSessions.userId))
+      .leftJoin(userProfiles, eq(userProfiles.userId, userSessions.userId))
+      .where(
+        and(
+          eq(userSessions.accountId, accountId),
+          isNull(userSessions.revokedAt),
+          or(isNull(userSessions.expiresAt), gt(userSessions.expiresAt, new Date())),
+        ),
+      )
+      .orderBy(desc(userSessions.lastUsedAt))
+      .limit(500);
+    return rows.map(({ session: r, email, fullName }) => ({
+      id: r.id,
+      current: r.id === currentId,
+      accountId: r.accountId,
+      userId: r.userId,
+      email,
+      fullName: fullName ?? email,
+      authMethod: r.authMethod,
+      mfa: r.mfa,
+      userAgent: r.userAgent,
+      ip: r.ip,
+      createdAt: r.createdAt.toISOString(),
+      lastUsedAt: r.lastUsedAt.toISOString(),
+    }));
+  }
+
+  /** The session's account, or 404 when it does not exist. */
+  async accountOf(id: string): Promise<{ accountId: string | null; userId: string }> {
+    const [row] = await this.db
+      .select({ accountId: userSessions.accountId, userId: userSessions.userId })
+      .from(userSessions)
+      .where(eq(userSessions.id, id))
+      .limit(1);
+    if (!row) throw new NotFoundException('Session not found');
+    return row;
   }
 
   async assertOwned(userId: string, id: string): Promise<void> {

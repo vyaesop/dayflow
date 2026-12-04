@@ -95,6 +95,9 @@ const envSchema = z
     JOBS_WORKER: z.enum(['inline', 'off']).default('inline'),
     /** Idle poll interval of the job worker; LISTEN/NOTIFY wakes it sooner when available. */
     JOBS_POLL_MS: z.coerce.number().int().min(50).max(60_000).default(1_000),
+    // How often open realtime connections re-check their session, membership and IP allowlist
+    // (revocations and policy changes also trigger an immediate re-check).
+    REALTIME_RECHECK_MS: z.coerce.number().int().min(1_000).max(3_600_000).default(60_000),
     // --- Identity & security (see docs/api/identity-security.md) ---
     /** AES-256-GCM key for secrets at rest (SSO client credentials, TOTP seeds). 32 bytes base64/hex, or ≥ 32 chars. */
     APP_ENCRYPTION_KEY: unsetIfBlank(z.string().optional()),

@@ -27,6 +27,12 @@ class PasswordLoginSignedIn extends PasswordLoginResult {
   final Me me;
 }
 
+/// The user has 2FA: continue with `POST /auth/login/2fa` (docs/api/security.md).
+class PasswordLoginTwoFactor extends PasswordLoginResult {
+  const PasswordLoginTwoFactor(this.challengeToken);
+  final String challengeToken;
+}
+
 class PasswordLoginChooseAccount extends PasswordLoginResult {
   const PasswordLoginChooseAccount(this.selectToken, this.accounts);
   final String selectToken;
@@ -88,6 +94,7 @@ class AuthRepository {
       noAuth: true,
       body: {'email': email, 'password': password},
     );
+    if (json['status'] == '2fa_required') return PasswordLoginTwoFactor(json['challengeToken'] as String);
     if (json['status'] == 'choose') {
       return PasswordLoginChooseAccount(
         json['selectToken'] as String,
@@ -147,6 +154,9 @@ class AuthRepository {
     final json = await _api.post('/me/checklist', body: {'step': step});
     return Me.fromJson(json);
   }
+
+  /// Stores a session payload from another login step (SSO exchange, 2FA).
+  Future<Me> adoptSession(Map<String, dynamic> json) => _storeSession(json);
 
   Future<Me> _storeSession(Map<String, dynamic> json) async {
     await TokenStore.instance.save(

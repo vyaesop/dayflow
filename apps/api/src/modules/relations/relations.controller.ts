@@ -4,6 +4,7 @@ import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger'
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import { Inject } from '@nestjs/common';
 import { CurrentAuth } from '../../common/current-auth.decorator';
+import { ApiTokenScope } from '../../common/api-scopes';
 import { JwtAuthGuard } from '../../common/jwt-auth.guard';
 import type { AuthContext } from '../../common/auth-context';
 import { Database, DRIZZLE } from '../../db/db.module';
@@ -22,6 +23,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 @ApiTags('relations')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
+@ApiTokenScope({ read: 'boards:read', write: 'boards:write' })
 @Controller()
 export class RelationsController {
   constructor(
@@ -92,6 +94,8 @@ export class RelationsController {
 
   @Post('boards/:id/formulas/validate')
   @RequiresFeature('formulas')
+  // Validation writes nothing, so a read token may call it.
+  @ApiTokenScope('boards:read')
   @ApiOperation({ summary: 'Check a formula against this board without saving it (400 with the error, or its canonical form and type)' })
   async validateFormula(@CurrentAuth() auth: AuthContext, @Param('id', ParseUUIDPipe) boardId: string, @Body() dto: ValidateFormulaDto) {
     await this.ctx.visibleBoard(auth, boardId);
