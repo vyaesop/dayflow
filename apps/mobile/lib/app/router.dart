@@ -9,6 +9,8 @@ import '../features/auth/email_screen.dart';
 import '../features/auth/otp_screen.dart';
 import '../features/auth/password_login_screen.dart';
 import '../features/activity/board_activity_screen.dart';
+import '../features/agile/agile_screen.dart';
+import '../features/agile/agile_setup_screen.dart';
 import '../features/archive/archive_screen.dart';
 import '../features/board/board_discussion_screen.dart';
 import '../features/board/board_screen.dart';
@@ -133,6 +135,17 @@ final routerProvider = Provider<GoRouter>((ref) {
               boardId: state.pathParameters['id']!,
               viewId: state.uri.queryParameters['viewId'],
             ),
+          ),
+          GoRoute(
+            path: '/boards/:id/agile',
+            builder: (context, state) => AgileScreen(
+              boardId: state.pathParameters['id']!,
+              initialTab: state.uri.queryParameters['tab'],
+            ),
+          ),
+          GoRoute(
+            path: '/boards/:id/agile/setup',
+            builder: (context, state) => AgileSetupScreen(boardId: state.pathParameters['id']!),
           ),
           GoRoute(
             path: '/boards/:id/dashboard',

@@ -3451,5 +3451,546 @@
       }
     }
   },
-  "budgetEmpty": "Mark currency columns as Budget, Committed or Actual to see the roll-up."
+  "budgetEmpty": "Mark currency columns as Budget, Committed or Actual to see the roll-up.",
+  "boardMenuAgile": "Backlog & sprints",
+  "colTypeSprint": "Sprint",
+  "boardColumnTypeSprint": "sprint",
+  "colTypeItemType": "Item type",
+  "boardColumnTypeItemType": "item type",
+  "agileTitle": "Agile",
+  "agileBacklog": "Backlog",
+  "agileReleases": "Releases",
+  "agileReports": "Reports",
+  "agileFeatureOff": "Agile features are turned off for your organisation.",
+  "agileOwnersOnly": "Only {board} owners can change the agile setup.",
+  "@agileOwnersOnly": {
+    "placeholders": {
+      "board": {
+        "type": "String"
+      }
+    }
+  },
+  "agileSetupTitle": "Agile setup",
+  "agileSettingsSaved": "Agile settings saved",
+  "agileSprintsSection": "Sprints",
+  "agileEnableSprints": "Enable sprints",
+  "agileEnableSprintsHint": "Adds a Sprint column and the sprint planning backlog.",
+  "agileEstimateColumn": "Estimate (story points) column",
+  "agileEstimateColumnHint": "A Number column; drives capacity and reports in points.",
+  "agileStatusColumn": "Status column for reports",
+  "agileStatusColumnHint": "Its done labels decide what counts as finished.",
+  "agileFirstStatusColumn": "First status column",
+  "agileItemTypes": "Item types",
+  "agileItemTypesHint": "Types such as Story or Bug. Required columns must be filled before {items} can take the type.",
+  "@agileItemTypesHint": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "agileNoItemTypes": "No item types yet.",
+  "agileAddItemType": "Add type",
+  "agileEditItemType": "Edit type",
+  "agileItemTypeName": "Name",
+  "agileItemTypeNameRequired": "Enter a name",
+  "agileItemTypeIcon": "Icon",
+  "agileItemTypeColor": "Colour",
+  "agileRequiredColumns": "Required columns",
+  "agileRequiredColumnsHint": "Must be filled to set this type.",
+  "agileRequires": "Requires: {columns}",
+  "@agileRequires": {
+    "placeholders": {
+      "columns": {
+        "type": "String"
+      }
+    }
+  },
+  "agileDefaultType": "Default type for new items",
+  "agileFlaggedTitle": "{count, plural, =1{1 grandfathered item} other{{count} grandfathered items}}",
+  "@agileFlaggedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "agileFlaggedHint": "These were created before a rule was added and still miss a required column. They are not blocked.",
+  "agileMissing": "Missing: {columns}",
+  "@agileMissing": {
+    "placeholders": {
+      "columns": {
+        "type": "String"
+      }
+    }
+  },
+  "agileMissingRequired": "{count, plural, =1{Missing 1 required column} other{Missing {count} required columns}}",
+  "@agileMissingRequired": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "agileClearType": "Clear type",
+  "agileNoType": "No type",
+  "agileOtherType": "Other",
+  "agileBacklogEmpty": "No {items} here. Drag {items} in to plan them.",
+  "@agileBacklogEmpty": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "agileSprintEmpty": "Drag items here to plan this sprint.",
+  "agileCountAndPoints": "{count, plural, =1{1 {item}} other{{count} {items}}} · {points} pts",
+  "@agileCountAndPoints": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "item": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
+      },
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "agileCreateSprint": "Create sprint",
+  "agileFilterAssignee": "Assignee",
+  "agileFilterLabel": "Label",
+  "agileClearFilters": "Clear filters",
+  "agileDragToRank": "Drag to rank",
+  "agileItemOptions": "Item options",
+  "agileNotEstimated": "Not estimated",
+  "agileEstimateLabel": "Estimate {points}",
+  "@agileEstimateLabel": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "agileMoveToTop": "Move to top",
+  "agileMoveToBottom": "Move to bottom",
+  "agileMoveToBacklog": "Move to backlog",
+  "agileMoveToSprint": "Move to {name}",
+  "@agileMoveToSprint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "agileFixVersions": "Fix versions",
+  "agileSprintActive": "Active",
+  "agileSprintPlanned": "Planned",
+  "agileSprintOptions": "Sprint options",
+  "agileNewSprint": "New sprint",
+  "agileEditSprint": "Edit sprint",
+  "agileSprintName": "Name",
+  "agileSprintNameHint": "Sprint 1",
+  "agileSprintGoal": "Sprint goal",
+  "agileSprintStartDate": "Start date",
+  "agileSprintEndDate": "End date",
+  "agileSprintCapacity": "Capacity (points)",
+  "agileSprintCapacityHint": "Optional. Warns when the committed points exceed it.",
+  "agileCapacityInvalid": "Enter a number of points",
+  "agileSprintDatesOrder": "The start date must not be after the end date.",
+  "agileSprintDatesRequired": "Set a start and an end date to start the sprint.",
+  "agileNoDate": "No date",
+  "agileStartSprint": "Start sprint",
+  "agileCompleteSprint": "Complete sprint",
+  "agileCannotStartSprint": "Can't start this sprint",
+  "agileSprintAlreadyActive": "Another sprint is already active on this board. Complete it before starting a new one.",
+  "agileSprintAlreadyActiveNamed": "“{name}” is already active. Only one sprint can run at a time — complete it first.",
+  "@agileSprintAlreadyActiveNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "agileSprintStarted": "{name} started",
+  "@agileSprintStarted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "agileSprintCompleted": "{name} completed",
+  "@agileSprintCompleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "agileDeleteSprintTitle": "Delete {name}?",
+  "@agileDeleteSprintTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "agileDeleteSprintBody": "Its items go back to the backlog.",
+  "agileCompleteSprintTitle": "Complete {name}",
+  "@agileCompleteSprintTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "agileCompleteSummary": "{done} of {total} done · {donePoints} of {points} points",
+  "@agileCompleteSummary": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "donePoints": {
+        "type": "String"
+      },
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "agileCompleteAllDone": "Everything in this sprint is done.",
+  "agileCompleteMoveOpen": "{count, plural, =1{Move the unfinished {item} to:} other{Move the {count} unfinished {items} to:}}",
+  "@agileCompleteMoveOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "item": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "agileMoveToNewSprint": "A new sprint",
+  "agileDaysLeft": "{count, plural, =1{1 day left} other{{count} days left}}",
+  "@agileDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "agileEndsToday": "Ends today",
+  "agileOverdueDays": "{count, plural, =1{1 day overdue} other{{count} days overdue}}",
+  "@agileOverdueDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "agileProgressLabel": "{percent}% done",
+  "@agileProgressLabel": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "agilePointsDone": "{done} of {total} points done",
+  "@agilePointsDone": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "agileItemsDone": "{done} of {total} done",
+  "@agileItemsDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "agileCommittedPoints": "Committed {points} pts",
+  "@agileCommittedPoints": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "agileCommittedOfCapacity": "Committed {points} / capacity {capacity} pts",
+  "@agileCommittedOfCapacity": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      },
+      "capacity": {
+        "type": "String"
+      }
+    }
+  },
+  "agileOverCapacity": "{points} pts over capacity",
+  "@agileOverCapacity": {
+    "placeholders": {
+      "points": {
+        "type": "String"
+      }
+    }
+  },
+  "agileUnestimated": "{count, plural, =1{1 not estimated} other{{count} not estimated}}",
+  "@agileUnestimated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "agileNewRelease": "New release",
+  "agileEditRelease": "Edit release",
+  "agileReleaseName": "Version name",
+  "agileReleaseNameRequired": "Enter a version name",
+  "agileReleaseDescription": "Description",
+  "agileReleaseStartDate": "Start date",
+  "agileReleaseDate": "Release date",
+  "agileNoReleases": "No releases yet. Create one, then add it to {items} as a fix version.",
+  "@agileNoReleases": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "agileReleased": "Released",
+  "agileUnreleased": "Unreleased",
+  "agileRelease": "Release",
+  "agileUnrelease": "Mark unreleased",
+  "agileReleaseOptions": "Release options",
+  "agileReleaseNotes": "Release notes",
+  "agileReleaseDone": "{name} released",
+  "@agileReleaseDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "agileDeleteReleaseTitle": "Delete {name}?",
+  "@agileDeleteReleaseTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "agileDeleteReleaseBody": "Items keep their other fix versions.",
+  "agileUnresolvedTitle": "{count, plural, =1{1 unresolved item} other{{count} unresolved items}}",
+  "@agileUnresolvedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "agileUnresolvedBody": "These items in {name} are not done. What should happen to them?",
+  "@agileUnresolvedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "agileUnresolvedMove": "Move them to another version",
+  "agileUnresolvedRemove": "Remove them from this version",
+  "agileUnresolvedKeep": "Keep them in this version",
+  "agileAndMore": "and {count} more",
+  "@agileAndMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "agileCopyText": "Copy as text",
+  "agileCopyMarkdown": "Copy as Markdown",
+  "agileCopied": "Copied to the clipboard",
+  "agileReleaseNoItems": "No {items} in this release yet.",
+  "@agileReleaseNoItems": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "agileDone": "Done",
+  "agileNotDone": "Not done",
+  "agileReportPeriod": "Period",
+  "agileLastDays": "{days} d",
+  "@agileLastDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "agileUnitPoints": "points",
+  "agileUnitPointsCap": "Points",
+  "agileReportBurndown": "Burndown",
+  "agileReportBurnup": "Burnup",
+  "agileReportVelocity": "Velocity",
+  "agileReportCumulativeFlow": "Cumulative flow",
+  "agileReportCreatedResolved": "Created vs resolved",
+  "agileCycleTime": "Cycle time",
+  "agileLeadTime": "Lead time",
+  "agileGroupDay": "Daily",
+  "agileGroupMonth": "By month",
+  "agileGroupQuarter": "By quarter",
+  "agileGroupEcMonth": "By Ethiopian month",
+  "agileGroupEfyQuarter": "By EFY quarter",
+  "agileReportNoStartedSprint": "Start a sprint to see its burndown.",
+  "agileReportNoSprintData": "No data for this sprint yet.",
+  "agileReportNoClosedSprints": "Complete a sprint to see velocity.",
+  "agileReportNoData": "Nothing in this period.",
+  "agileReportNoDoneItems": "Nothing was finished in this period.",
+  "agileSeriesRemaining": "Remaining",
+  "agileSeriesIdeal": "Ideal",
+  "agileSeriesScope": "Scope",
+  "agileSeriesCompleted": "Completed",
+  "agileSeriesCommitted": "Committed",
+  "agileSeriesScopeChange": "Scope change",
+  "agileSeriesAverage": "Average {value}",
+  "@agileSeriesAverage": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "agileSeriesCreated": "Created",
+  "agileSeriesResolved": "Resolved",
+  "agileSeriesItemsByDays": "Items by days to done",
+  "agileSeriesAboveP85": "Slower than p85",
+  "agileStatItems": "items",
+  "agileNoStatus": "No status",
+  "agileDays": "{days} d",
+  "@agileDays": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "agileScopeChanges": "Scope changes: +{added} / −{removed} {unit}",
+  "@agileScopeChanges": {
+    "placeholders": {
+      "added": {
+        "type": "String"
+      },
+      "removed": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "agileBurndownSummary": "Burndown chart: {remaining} of {committed} {unit} remaining.",
+  "@agileBurndownSummary": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      },
+      "committed": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "agileBurnupSummary": "Burnup chart: {completed} of {scope} {unit} completed.",
+  "@agileBurnupSummary": {
+    "placeholders": {
+      "completed": {
+        "type": "String"
+      },
+      "scope": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "agileVelocitySummary": "{count, plural, =1{Velocity chart: 1 sprint} other{Velocity chart: {count} sprints}}, average {average} {unit} completed.",
+  "@agileVelocitySummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "average": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "agileFlowSummary": "Cumulative flow chart. Now: {counts}.",
+  "@agileFlowSummary": {
+    "placeholders": {
+      "counts": {
+        "type": "String"
+      }
+    }
+  },
+  "agileCycleSummary": "{kind} of {count} items: median {p50}, 85th percentile {p85}, 95th percentile {p95}.",
+  "@agileCycleSummary": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "p50": {
+        "type": "String"
+      },
+      "p85": {
+        "type": "String"
+      },
+      "p95": {
+        "type": "String"
+      }
+    }
+  },
+  "agileCreatedResolvedSummary": "Created vs resolved: {created} created, {resolved} resolved.",
+  "@agileCreatedResolvedSummary": {
+    "placeholders": {
+      "created": {
+        "type": "int"
+      },
+      "resolved": {
+        "type": "int"
+      }
+    }
+  }
 }

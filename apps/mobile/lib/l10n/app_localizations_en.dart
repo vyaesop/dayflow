@@ -4452,4 +4452,674 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get budgetEmpty =>
       'Mark currency columns as Budget, Committed or Actual to see the roll-up.';
+
+  @override
+  String get boardMenuAgile => 'Backlog & sprints';
+
+  @override
+  String get colTypeSprint => 'Sprint';
+
+  @override
+  String get boardColumnTypeSprint => 'sprint';
+
+  @override
+  String get colTypeItemType => 'Item type';
+
+  @override
+  String get boardColumnTypeItemType => 'item type';
+
+  @override
+  String get agileTitle => 'Agile';
+
+  @override
+  String get agileBacklog => 'Backlog';
+
+  @override
+  String get agileReleases => 'Releases';
+
+  @override
+  String get agileReports => 'Reports';
+
+  @override
+  String get agileFeatureOff =>
+      'Agile features are turned off for your organisation.';
+
+  @override
+  String agileOwnersOnly(String board) {
+    return 'Only $board owners can change the agile setup.';
+  }
+
+  @override
+  String get agileSetupTitle => 'Agile setup';
+
+  @override
+  String get agileSettingsSaved => 'Agile settings saved';
+
+  @override
+  String get agileSprintsSection => 'Sprints';
+
+  @override
+  String get agileEnableSprints => 'Enable sprints';
+
+  @override
+  String get agileEnableSprintsHint =>
+      'Adds a Sprint column and the sprint planning backlog.';
+
+  @override
+  String get agileEstimateColumn => 'Estimate (story points) column';
+
+  @override
+  String get agileEstimateColumnHint =>
+      'A Number column; drives capacity and reports in points.';
+
+  @override
+  String get agileStatusColumn => 'Status column for reports';
+
+  @override
+  String get agileStatusColumnHint =>
+      'Its done labels decide what counts as finished.';
+
+  @override
+  String get agileFirstStatusColumn => 'First status column';
+
+  @override
+  String get agileItemTypes => 'Item types';
+
+  @override
+  String agileItemTypesHint(String items) {
+    return 'Types such as Story or Bug. Required columns must be filled before $items can take the type.';
+  }
+
+  @override
+  String get agileNoItemTypes => 'No item types yet.';
+
+  @override
+  String get agileAddItemType => 'Add type';
+
+  @override
+  String get agileEditItemType => 'Edit type';
+
+  @override
+  String get agileItemTypeName => 'Name';
+
+  @override
+  String get agileItemTypeNameRequired => 'Enter a name';
+
+  @override
+  String get agileItemTypeIcon => 'Icon';
+
+  @override
+  String get agileItemTypeColor => 'Colour';
+
+  @override
+  String get agileRequiredColumns => 'Required columns';
+
+  @override
+  String get agileRequiredColumnsHint => 'Must be filled to set this type.';
+
+  @override
+  String agileRequires(String columns) {
+    return 'Requires: $columns';
+  }
+
+  @override
+  String get agileDefaultType => 'Default type for new items';
+
+  @override
+  String agileFlaggedTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count grandfathered items',
+      one: '1 grandfathered item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agileFlaggedHint =>
+      'These were created before a rule was added and still miss a required column. They are not blocked.';
+
+  @override
+  String agileMissing(String columns) {
+    return 'Missing: $columns';
+  }
+
+  @override
+  String agileMissingRequired(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Missing $count required columns',
+      one: 'Missing 1 required column',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agileClearType => 'Clear type';
+
+  @override
+  String get agileNoType => 'No type';
+
+  @override
+  String get agileOtherType => 'Other';
+
+  @override
+  String agileBacklogEmpty(String items) {
+    return 'No $items here. Drag $items in to plan them.';
+  }
+
+  @override
+  String get agileSprintEmpty => 'Drag items here to plan this sprint.';
+
+  @override
+  String agileCountAndPoints(
+    int count,
+    String item,
+    String items,
+    String points,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count $items',
+      one: '1 $item',
+    );
+    return '$_temp0 · $points pts';
+  }
+
+  @override
+  String get agileCreateSprint => 'Create sprint';
+
+  @override
+  String get agileFilterAssignee => 'Assignee';
+
+  @override
+  String get agileFilterLabel => 'Label';
+
+  @override
+  String get agileClearFilters => 'Clear filters';
+
+  @override
+  String get agileDragToRank => 'Drag to rank';
+
+  @override
+  String get agileItemOptions => 'Item options';
+
+  @override
+  String get agileNotEstimated => 'Not estimated';
+
+  @override
+  String agileEstimateLabel(String points) {
+    return 'Estimate $points';
+  }
+
+  @override
+  String get agileMoveToTop => 'Move to top';
+
+  @override
+  String get agileMoveToBottom => 'Move to bottom';
+
+  @override
+  String get agileMoveToBacklog => 'Move to backlog';
+
+  @override
+  String agileMoveToSprint(String name) {
+    return 'Move to $name';
+  }
+
+  @override
+  String get agileFixVersions => 'Fix versions';
+
+  @override
+  String get agileSprintActive => 'Active';
+
+  @override
+  String get agileSprintPlanned => 'Planned';
+
+  @override
+  String get agileSprintOptions => 'Sprint options';
+
+  @override
+  String get agileNewSprint => 'New sprint';
+
+  @override
+  String get agileEditSprint => 'Edit sprint';
+
+  @override
+  String get agileSprintName => 'Name';
+
+  @override
+  String get agileSprintNameHint => 'Sprint 1';
+
+  @override
+  String get agileSprintGoal => 'Sprint goal';
+
+  @override
+  String get agileSprintStartDate => 'Start date';
+
+  @override
+  String get agileSprintEndDate => 'End date';
+
+  @override
+  String get agileSprintCapacity => 'Capacity (points)';
+
+  @override
+  String get agileSprintCapacityHint =>
+      'Optional. Warns when the committed points exceed it.';
+
+  @override
+  String get agileCapacityInvalid => 'Enter a number of points';
+
+  @override
+  String get agileSprintDatesOrder =>
+      'The start date must not be after the end date.';
+
+  @override
+  String get agileSprintDatesRequired =>
+      'Set a start and an end date to start the sprint.';
+
+  @override
+  String get agileNoDate => 'No date';
+
+  @override
+  String get agileStartSprint => 'Start sprint';
+
+  @override
+  String get agileCompleteSprint => 'Complete sprint';
+
+  @override
+  String get agileCannotStartSprint => 'Can\'t start this sprint';
+
+  @override
+  String get agileSprintAlreadyActive =>
+      'Another sprint is already active on this board. Complete it before starting a new one.';
+
+  @override
+  String agileSprintAlreadyActiveNamed(String name) {
+    return '“$name” is already active. Only one sprint can run at a time — complete it first.';
+  }
+
+  @override
+  String agileSprintStarted(String name) {
+    return '$name started';
+  }
+
+  @override
+  String agileSprintCompleted(String name) {
+    return '$name completed';
+  }
+
+  @override
+  String agileDeleteSprintTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get agileDeleteSprintBody => 'Its items go back to the backlog.';
+
+  @override
+  String agileCompleteSprintTitle(String name) {
+    return 'Complete $name';
+  }
+
+  @override
+  String agileCompleteSummary(
+    int done,
+    int total,
+    String donePoints,
+    String points,
+  ) {
+    return '$done of $total done · $donePoints of $points points';
+  }
+
+  @override
+  String get agileCompleteAllDone => 'Everything in this sprint is done.';
+
+  @override
+  String agileCompleteMoveOpen(int count, String item, String items) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Move the $count unfinished $items to:',
+      one: 'Move the unfinished $item to:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agileMoveToNewSprint => 'A new sprint';
+
+  @override
+  String agileDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days left',
+      one: '1 day left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agileEndsToday => 'Ends today';
+
+  @override
+  String agileOverdueDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days overdue',
+      one: '1 day overdue',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String agileProgressLabel(int percent) {
+    return '$percent% done';
+  }
+
+  @override
+  String agilePointsDone(String done, String total) {
+    return '$done of $total points done';
+  }
+
+  @override
+  String agileItemsDone(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
+  String agileCommittedPoints(String points) {
+    return 'Committed $points pts';
+  }
+
+  @override
+  String agileCommittedOfCapacity(String points, String capacity) {
+    return 'Committed $points / capacity $capacity pts';
+  }
+
+  @override
+  String agileOverCapacity(String points) {
+    return '$points pts over capacity';
+  }
+
+  @override
+  String agileUnestimated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count not estimated',
+      one: '1 not estimated',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get agileNewRelease => 'New release';
+
+  @override
+  String get agileEditRelease => 'Edit release';
+
+  @override
+  String get agileReleaseName => 'Version name';
+
+  @override
+  String get agileReleaseNameRequired => 'Enter a version name';
+
+  @override
+  String get agileReleaseDescription => 'Description';
+
+  @override
+  String get agileReleaseStartDate => 'Start date';
+
+  @override
+  String get agileReleaseDate => 'Release date';
+
+  @override
+  String agileNoReleases(String items) {
+    return 'No releases yet. Create one, then add it to $items as a fix version.';
+  }
+
+  @override
+  String get agileReleased => 'Released';
+
+  @override
+  String get agileUnreleased => 'Unreleased';
+
+  @override
+  String get agileRelease => 'Release';
+
+  @override
+  String get agileUnrelease => 'Mark unreleased';
+
+  @override
+  String get agileReleaseOptions => 'Release options';
+
+  @override
+  String get agileReleaseNotes => 'Release notes';
+
+  @override
+  String agileReleaseDone(String name) {
+    return '$name released';
+  }
+
+  @override
+  String agileDeleteReleaseTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get agileDeleteReleaseBody => 'Items keep their other fix versions.';
+
+  @override
+  String agileUnresolvedTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unresolved items',
+      one: '1 unresolved item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String agileUnresolvedBody(String name) {
+    return 'These items in $name are not done. What should happen to them?';
+  }
+
+  @override
+  String get agileUnresolvedMove => 'Move them to another version';
+
+  @override
+  String get agileUnresolvedRemove => 'Remove them from this version';
+
+  @override
+  String get agileUnresolvedKeep => 'Keep them in this version';
+
+  @override
+  String agileAndMore(int count) {
+    return 'and $count more';
+  }
+
+  @override
+  String get agileCopyText => 'Copy as text';
+
+  @override
+  String get agileCopyMarkdown => 'Copy as Markdown';
+
+  @override
+  String get agileCopied => 'Copied to the clipboard';
+
+  @override
+  String agileReleaseNoItems(String items) {
+    return 'No $items in this release yet.';
+  }
+
+  @override
+  String get agileDone => 'Done';
+
+  @override
+  String get agileNotDone => 'Not done';
+
+  @override
+  String get agileReportPeriod => 'Period';
+
+  @override
+  String agileLastDays(int days) {
+    return '$days d';
+  }
+
+  @override
+  String get agileUnitPoints => 'points';
+
+  @override
+  String get agileUnitPointsCap => 'Points';
+
+  @override
+  String get agileReportBurndown => 'Burndown';
+
+  @override
+  String get agileReportBurnup => 'Burnup';
+
+  @override
+  String get agileReportVelocity => 'Velocity';
+
+  @override
+  String get agileReportCumulativeFlow => 'Cumulative flow';
+
+  @override
+  String get agileReportCreatedResolved => 'Created vs resolved';
+
+  @override
+  String get agileCycleTime => 'Cycle time';
+
+  @override
+  String get agileLeadTime => 'Lead time';
+
+  @override
+  String get agileGroupDay => 'Daily';
+
+  @override
+  String get agileGroupMonth => 'By month';
+
+  @override
+  String get agileGroupQuarter => 'By quarter';
+
+  @override
+  String get agileGroupEcMonth => 'By Ethiopian month';
+
+  @override
+  String get agileGroupEfyQuarter => 'By EFY quarter';
+
+  @override
+  String get agileReportNoStartedSprint =>
+      'Start a sprint to see its burndown.';
+
+  @override
+  String get agileReportNoSprintData => 'No data for this sprint yet.';
+
+  @override
+  String get agileReportNoClosedSprints => 'Complete a sprint to see velocity.';
+
+  @override
+  String get agileReportNoData => 'Nothing in this period.';
+
+  @override
+  String get agileReportNoDoneItems => 'Nothing was finished in this period.';
+
+  @override
+  String get agileSeriesRemaining => 'Remaining';
+
+  @override
+  String get agileSeriesIdeal => 'Ideal';
+
+  @override
+  String get agileSeriesScope => 'Scope';
+
+  @override
+  String get agileSeriesCompleted => 'Completed';
+
+  @override
+  String get agileSeriesCommitted => 'Committed';
+
+  @override
+  String get agileSeriesScopeChange => 'Scope change';
+
+  @override
+  String agileSeriesAverage(String value) {
+    return 'Average $value';
+  }
+
+  @override
+  String get agileSeriesCreated => 'Created';
+
+  @override
+  String get agileSeriesResolved => 'Resolved';
+
+  @override
+  String get agileSeriesItemsByDays => 'Items by days to done';
+
+  @override
+  String get agileSeriesAboveP85 => 'Slower than p85';
+
+  @override
+  String get agileStatItems => 'items';
+
+  @override
+  String get agileNoStatus => 'No status';
+
+  @override
+  String agileDays(String days) {
+    return '$days d';
+  }
+
+  @override
+  String agileScopeChanges(String added, String removed, String unit) {
+    return 'Scope changes: +$added / −$removed $unit';
+  }
+
+  @override
+  String agileBurndownSummary(String remaining, String committed, String unit) {
+    return 'Burndown chart: $remaining of $committed $unit remaining.';
+  }
+
+  @override
+  String agileBurnupSummary(String completed, String scope, String unit) {
+    return 'Burnup chart: $completed of $scope $unit completed.';
+  }
+
+  @override
+  String agileVelocitySummary(int count, String average, String unit) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Velocity chart: $count sprints',
+      one: 'Velocity chart: 1 sprint',
+    );
+    return '$_temp0, average $average $unit completed.';
+  }
+
+  @override
+  String agileFlowSummary(String counts) {
+    return 'Cumulative flow chart. Now: $counts.';
+  }
+
+  @override
+  String agileCycleSummary(
+    String kind,
+    int count,
+    String p50,
+    String p85,
+    String p95,
+  ) {
+    return '$kind of $count items: median $p50, 85th percentile $p85, 95th percentile $p95.';
+  }
+
+  @override
+  String agileCreatedResolvedSummary(int created, int resolved) {
+    return 'Created vs resolved: $created created, $resolved resolved.';
+  }
 }

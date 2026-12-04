@@ -7180,6 +7180,1030 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mark currency columns as Budget, Committed or Actual to see the roll-up.'**
   String get budgetEmpty;
+
+  /// No description provided for @boardMenuAgile.
+  ///
+  /// In en, this message translates to:
+  /// **'Backlog & sprints'**
+  String get boardMenuAgile;
+
+  /// No description provided for @colTypeSprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sprint'**
+  String get colTypeSprint;
+
+  /// No description provided for @boardColumnTypeSprint.
+  ///
+  /// In en, this message translates to:
+  /// **'sprint'**
+  String get boardColumnTypeSprint;
+
+  /// No description provided for @colTypeItemType.
+  ///
+  /// In en, this message translates to:
+  /// **'Item type'**
+  String get colTypeItemType;
+
+  /// No description provided for @boardColumnTypeItemType.
+  ///
+  /// In en, this message translates to:
+  /// **'item type'**
+  String get boardColumnTypeItemType;
+
+  /// No description provided for @agileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Agile'**
+  String get agileTitle;
+
+  /// No description provided for @agileBacklog.
+  ///
+  /// In en, this message translates to:
+  /// **'Backlog'**
+  String get agileBacklog;
+
+  /// No description provided for @agileReleases.
+  ///
+  /// In en, this message translates to:
+  /// **'Releases'**
+  String get agileReleases;
+
+  /// No description provided for @agileReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get agileReports;
+
+  /// No description provided for @agileFeatureOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Agile features are turned off for your organisation.'**
+  String get agileFeatureOff;
+
+  /// No description provided for @agileOwnersOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {board} owners can change the agile setup.'**
+  String agileOwnersOnly(String board);
+
+  /// No description provided for @agileSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Agile setup'**
+  String get agileSetupTitle;
+
+  /// No description provided for @agileSettingsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Agile settings saved'**
+  String get agileSettingsSaved;
+
+  /// No description provided for @agileSprintsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Sprints'**
+  String get agileSprintsSection;
+
+  /// No description provided for @agileEnableSprints.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable sprints'**
+  String get agileEnableSprints;
+
+  /// No description provided for @agileEnableSprintsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds a Sprint column and the sprint planning backlog.'**
+  String get agileEnableSprintsHint;
+
+  /// No description provided for @agileEstimateColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate (story points) column'**
+  String get agileEstimateColumn;
+
+  /// No description provided for @agileEstimateColumnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A Number column; drives capacity and reports in points.'**
+  String get agileEstimateColumnHint;
+
+  /// No description provided for @agileStatusColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Status column for reports'**
+  String get agileStatusColumn;
+
+  /// No description provided for @agileStatusColumnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Its done labels decide what counts as finished.'**
+  String get agileStatusColumnHint;
+
+  /// No description provided for @agileFirstStatusColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'First status column'**
+  String get agileFirstStatusColumn;
+
+  /// No description provided for @agileItemTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Item types'**
+  String get agileItemTypes;
+
+  /// No description provided for @agileItemTypesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Types such as Story or Bug. Required columns must be filled before {items} can take the type.'**
+  String agileItemTypesHint(String items);
+
+  /// No description provided for @agileNoItemTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'No item types yet.'**
+  String get agileNoItemTypes;
+
+  /// No description provided for @agileAddItemType.
+  ///
+  /// In en, this message translates to:
+  /// **'Add type'**
+  String get agileAddItemType;
+
+  /// No description provided for @agileEditItemType.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit type'**
+  String get agileEditItemType;
+
+  /// No description provided for @agileItemTypeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get agileItemTypeName;
+
+  /// No description provided for @agileItemTypeNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name'**
+  String get agileItemTypeNameRequired;
+
+  /// No description provided for @agileItemTypeIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get agileItemTypeIcon;
+
+  /// No description provided for @agileItemTypeColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get agileItemTypeColor;
+
+  /// No description provided for @agileRequiredColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'Required columns'**
+  String get agileRequiredColumns;
+
+  /// No description provided for @agileRequiredColumnsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Must be filled to set this type.'**
+  String get agileRequiredColumnsHint;
+
+  /// No description provided for @agileRequires.
+  ///
+  /// In en, this message translates to:
+  /// **'Requires: {columns}'**
+  String agileRequires(String columns);
+
+  /// No description provided for @agileDefaultType.
+  ///
+  /// In en, this message translates to:
+  /// **'Default type for new items'**
+  String get agileDefaultType;
+
+  /// No description provided for @agileFlaggedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 grandfathered item} other{{count} grandfathered items}}'**
+  String agileFlaggedTitle(int count);
+
+  /// No description provided for @agileFlaggedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'These were created before a rule was added and still miss a required column. They are not blocked.'**
+  String get agileFlaggedHint;
+
+  /// No description provided for @agileMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing: {columns}'**
+  String agileMissing(String columns);
+
+  /// No description provided for @agileMissingRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Missing 1 required column} other{Missing {count} required columns}}'**
+  String agileMissingRequired(int count);
+
+  /// No description provided for @agileClearType.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear type'**
+  String get agileClearType;
+
+  /// No description provided for @agileNoType.
+  ///
+  /// In en, this message translates to:
+  /// **'No type'**
+  String get agileNoType;
+
+  /// No description provided for @agileOtherType.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get agileOtherType;
+
+  /// No description provided for @agileBacklogEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No {items} here. Drag {items} in to plan them.'**
+  String agileBacklogEmpty(String items);
+
+  /// No description provided for @agileSprintEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag items here to plan this sprint.'**
+  String get agileSprintEmpty;
+
+  /// No description provided for @agileCountAndPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 {item}} other{{count} {items}}} · {points} pts'**
+  String agileCountAndPoints(
+    int count,
+    String item,
+    String items,
+    String points,
+  );
+
+  /// No description provided for @agileCreateSprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Create sprint'**
+  String get agileCreateSprint;
+
+  /// No description provided for @agileFilterAssignee.
+  ///
+  /// In en, this message translates to:
+  /// **'Assignee'**
+  String get agileFilterAssignee;
+
+  /// No description provided for @agileFilterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Label'**
+  String get agileFilterLabel;
+
+  /// No description provided for @agileClearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get agileClearFilters;
+
+  /// No description provided for @agileDragToRank.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to rank'**
+  String get agileDragToRank;
+
+  /// No description provided for @agileItemOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Item options'**
+  String get agileItemOptions;
+
+  /// No description provided for @agileNotEstimated.
+  ///
+  /// In en, this message translates to:
+  /// **'Not estimated'**
+  String get agileNotEstimated;
+
+  /// No description provided for @agileEstimateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate {points}'**
+  String agileEstimateLabel(String points);
+
+  /// No description provided for @agileMoveToTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to top'**
+  String get agileMoveToTop;
+
+  /// No description provided for @agileMoveToBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to bottom'**
+  String get agileMoveToBottom;
+
+  /// No description provided for @agileMoveToBacklog.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to backlog'**
+  String get agileMoveToBacklog;
+
+  /// No description provided for @agileMoveToSprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to {name}'**
+  String agileMoveToSprint(String name);
+
+  /// No description provided for @agileFixVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix versions'**
+  String get agileFixVersions;
+
+  /// No description provided for @agileSprintActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get agileSprintActive;
+
+  /// No description provided for @agileSprintPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get agileSprintPlanned;
+
+  /// No description provided for @agileSprintOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Sprint options'**
+  String get agileSprintOptions;
+
+  /// No description provided for @agileNewSprint.
+  ///
+  /// In en, this message translates to:
+  /// **'New sprint'**
+  String get agileNewSprint;
+
+  /// No description provided for @agileEditSprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit sprint'**
+  String get agileEditSprint;
+
+  /// No description provided for @agileSprintName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get agileSprintName;
+
+  /// No description provided for @agileSprintNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sprint 1'**
+  String get agileSprintNameHint;
+
+  /// No description provided for @agileSprintGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Sprint goal'**
+  String get agileSprintGoal;
+
+  /// No description provided for @agileSprintStartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get agileSprintStartDate;
+
+  /// No description provided for @agileSprintEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'End date'**
+  String get agileSprintEndDate;
+
+  /// No description provided for @agileSprintCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Capacity (points)'**
+  String get agileSprintCapacity;
+
+  /// No description provided for @agileSprintCapacityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Warns when the committed points exceed it.'**
+  String get agileSprintCapacityHint;
+
+  /// No description provided for @agileCapacityInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number of points'**
+  String get agileCapacityInvalid;
+
+  /// No description provided for @agileSprintDatesOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'The start date must not be after the end date.'**
+  String get agileSprintDatesOrder;
+
+  /// No description provided for @agileSprintDatesRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a start and an end date to start the sprint.'**
+  String get agileSprintDatesRequired;
+
+  /// No description provided for @agileNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No date'**
+  String get agileNoDate;
+
+  /// No description provided for @agileStartSprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Start sprint'**
+  String get agileStartSprint;
+
+  /// No description provided for @agileCompleteSprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete sprint'**
+  String get agileCompleteSprint;
+
+  /// No description provided for @agileCannotStartSprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t start this sprint'**
+  String get agileCannotStartSprint;
+
+  /// No description provided for @agileSprintAlreadyActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Another sprint is already active on this board. Complete it before starting a new one.'**
+  String get agileSprintAlreadyActive;
+
+  /// No description provided for @agileSprintAlreadyActiveNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” is already active. Only one sprint can run at a time — complete it first.'**
+  String agileSprintAlreadyActiveNamed(String name);
+
+  /// No description provided for @agileSprintStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} started'**
+  String agileSprintStarted(String name);
+
+  /// No description provided for @agileSprintCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} completed'**
+  String agileSprintCompleted(String name);
+
+  /// No description provided for @agileDeleteSprintTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String agileDeleteSprintTitle(String name);
+
+  /// No description provided for @agileDeleteSprintBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Its items go back to the backlog.'**
+  String get agileDeleteSprintBody;
+
+  /// No description provided for @agileCompleteSprintTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete {name}'**
+  String agileCompleteSprintTitle(String name);
+
+  /// No description provided for @agileCompleteSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done · {donePoints} of {points} points'**
+  String agileCompleteSummary(
+    int done,
+    int total,
+    String donePoints,
+    String points,
+  );
+
+  /// No description provided for @agileCompleteAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything in this sprint is done.'**
+  String get agileCompleteAllDone;
+
+  /// No description provided for @agileCompleteMoveOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Move the unfinished {item} to:} other{Move the {count} unfinished {items} to:}}'**
+  String agileCompleteMoveOpen(int count, String item, String items);
+
+  /// No description provided for @agileMoveToNewSprint.
+  ///
+  /// In en, this message translates to:
+  /// **'A new sprint'**
+  String get agileMoveToNewSprint;
+
+  /// No description provided for @agileDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day left} other{{count} days left}}'**
+  String agileDaysLeft(int count);
+
+  /// No description provided for @agileEndsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends today'**
+  String get agileEndsToday;
+
+  /// No description provided for @agileOverdueDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day overdue} other{{count} days overdue}}'**
+  String agileOverdueDays(int count);
+
+  /// No description provided for @agileProgressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% done'**
+  String agileProgressLabel(int percent);
+
+  /// No description provided for @agilePointsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} points done'**
+  String agilePointsDone(String done, String total);
+
+  /// No description provided for @agileItemsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done'**
+  String agileItemsDone(int done, int total);
+
+  /// No description provided for @agileCommittedPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Committed {points} pts'**
+  String agileCommittedPoints(String points);
+
+  /// No description provided for @agileCommittedOfCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Committed {points} / capacity {capacity} pts'**
+  String agileCommittedOfCapacity(String points, String capacity);
+
+  /// No description provided for @agileOverCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} pts over capacity'**
+  String agileOverCapacity(String points);
+
+  /// No description provided for @agileUnestimated.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 not estimated} other{{count} not estimated}}'**
+  String agileUnestimated(int count);
+
+  /// No description provided for @agileNewRelease.
+  ///
+  /// In en, this message translates to:
+  /// **'New release'**
+  String get agileNewRelease;
+
+  /// No description provided for @agileEditRelease.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit release'**
+  String get agileEditRelease;
+
+  /// No description provided for @agileReleaseName.
+  ///
+  /// In en, this message translates to:
+  /// **'Version name'**
+  String get agileReleaseName;
+
+  /// No description provided for @agileReleaseNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a version name'**
+  String get agileReleaseNameRequired;
+
+  /// No description provided for @agileReleaseDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get agileReleaseDescription;
+
+  /// No description provided for @agileReleaseStartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get agileReleaseStartDate;
+
+  /// No description provided for @agileReleaseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Release date'**
+  String get agileReleaseDate;
+
+  /// No description provided for @agileNoReleases.
+  ///
+  /// In en, this message translates to:
+  /// **'No releases yet. Create one, then add it to {items} as a fix version.'**
+  String agileNoReleases(String items);
+
+  /// No description provided for @agileReleased.
+  ///
+  /// In en, this message translates to:
+  /// **'Released'**
+  String get agileReleased;
+
+  /// No description provided for @agileUnreleased.
+  ///
+  /// In en, this message translates to:
+  /// **'Unreleased'**
+  String get agileUnreleased;
+
+  /// No description provided for @agileRelease.
+  ///
+  /// In en, this message translates to:
+  /// **'Release'**
+  String get agileRelease;
+
+  /// No description provided for @agileUnrelease.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark unreleased'**
+  String get agileUnrelease;
+
+  /// No description provided for @agileReleaseOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Release options'**
+  String get agileReleaseOptions;
+
+  /// No description provided for @agileReleaseNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Release notes'**
+  String get agileReleaseNotes;
+
+  /// No description provided for @agileReleaseDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} released'**
+  String agileReleaseDone(String name);
+
+  /// No description provided for @agileDeleteReleaseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String agileDeleteReleaseTitle(String name);
+
+  /// No description provided for @agileDeleteReleaseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Items keep their other fix versions.'**
+  String get agileDeleteReleaseBody;
+
+  /// No description provided for @agileUnresolvedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 unresolved item} other{{count} unresolved items}}'**
+  String agileUnresolvedTitle(int count);
+
+  /// No description provided for @agileUnresolvedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'These items in {name} are not done. What should happen to them?'**
+  String agileUnresolvedBody(String name);
+
+  /// No description provided for @agileUnresolvedMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move them to another version'**
+  String get agileUnresolvedMove;
+
+  /// No description provided for @agileUnresolvedRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove them from this version'**
+  String get agileUnresolvedRemove;
+
+  /// No description provided for @agileUnresolvedKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep them in this version'**
+  String get agileUnresolvedKeep;
+
+  /// No description provided for @agileAndMore.
+  ///
+  /// In en, this message translates to:
+  /// **'and {count} more'**
+  String agileAndMore(int count);
+
+  /// No description provided for @agileCopyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy as text'**
+  String get agileCopyText;
+
+  /// No description provided for @agileCopyMarkdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy as Markdown'**
+  String get agileCopyMarkdown;
+
+  /// No description provided for @agileCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied to the clipboard'**
+  String get agileCopied;
+
+  /// No description provided for @agileReleaseNoItems.
+  ///
+  /// In en, this message translates to:
+  /// **'No {items} in this release yet.'**
+  String agileReleaseNoItems(String items);
+
+  /// No description provided for @agileDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get agileDone;
+
+  /// No description provided for @agileNotDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Not done'**
+  String get agileNotDone;
+
+  /// No description provided for @agileReportPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get agileReportPeriod;
+
+  /// No description provided for @agileLastDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} d'**
+  String agileLastDays(int days);
+
+  /// No description provided for @agileUnitPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'points'**
+  String get agileUnitPoints;
+
+  /// No description provided for @agileUnitPointsCap.
+  ///
+  /// In en, this message translates to:
+  /// **'Points'**
+  String get agileUnitPointsCap;
+
+  /// No description provided for @agileReportBurndown.
+  ///
+  /// In en, this message translates to:
+  /// **'Burndown'**
+  String get agileReportBurndown;
+
+  /// No description provided for @agileReportBurnup.
+  ///
+  /// In en, this message translates to:
+  /// **'Burnup'**
+  String get agileReportBurnup;
+
+  /// No description provided for @agileReportVelocity.
+  ///
+  /// In en, this message translates to:
+  /// **'Velocity'**
+  String get agileReportVelocity;
+
+  /// No description provided for @agileReportCumulativeFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Cumulative flow'**
+  String get agileReportCumulativeFlow;
+
+  /// No description provided for @agileReportCreatedResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Created vs resolved'**
+  String get agileReportCreatedResolved;
+
+  /// No description provided for @agileCycleTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle time'**
+  String get agileCycleTime;
+
+  /// No description provided for @agileLeadTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Lead time'**
+  String get agileLeadTime;
+
+  /// No description provided for @agileGroupDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get agileGroupDay;
+
+  /// No description provided for @agileGroupMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'By month'**
+  String get agileGroupMonth;
+
+  /// No description provided for @agileGroupQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'By quarter'**
+  String get agileGroupQuarter;
+
+  /// No description provided for @agileGroupEcMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'By Ethiopian month'**
+  String get agileGroupEcMonth;
+
+  /// No description provided for @agileGroupEfyQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'By EFY quarter'**
+  String get agileGroupEfyQuarter;
+
+  /// No description provided for @agileReportNoStartedSprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a sprint to see its burndown.'**
+  String get agileReportNoStartedSprint;
+
+  /// No description provided for @agileReportNoSprintData.
+  ///
+  /// In en, this message translates to:
+  /// **'No data for this sprint yet.'**
+  String get agileReportNoSprintData;
+
+  /// No description provided for @agileReportNoClosedSprints.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete a sprint to see velocity.'**
+  String get agileReportNoClosedSprints;
+
+  /// No description provided for @agileReportNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in this period.'**
+  String get agileReportNoData;
+
+  /// No description provided for @agileReportNoDoneItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was finished in this period.'**
+  String get agileReportNoDoneItems;
+
+  /// No description provided for @agileSeriesRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining'**
+  String get agileSeriesRemaining;
+
+  /// No description provided for @agileSeriesIdeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Ideal'**
+  String get agileSeriesIdeal;
+
+  /// No description provided for @agileSeriesScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Scope'**
+  String get agileSeriesScope;
+
+  /// No description provided for @agileSeriesCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get agileSeriesCompleted;
+
+  /// No description provided for @agileSeriesCommitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Committed'**
+  String get agileSeriesCommitted;
+
+  /// No description provided for @agileSeriesScopeChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Scope change'**
+  String get agileSeriesScopeChange;
+
+  /// No description provided for @agileSeriesAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average {value}'**
+  String agileSeriesAverage(String value);
+
+  /// No description provided for @agileSeriesCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get agileSeriesCreated;
+
+  /// No description provided for @agileSeriesResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolved'**
+  String get agileSeriesResolved;
+
+  /// No description provided for @agileSeriesItemsByDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Items by days to done'**
+  String get agileSeriesItemsByDays;
+
+  /// No description provided for @agileSeriesAboveP85.
+  ///
+  /// In en, this message translates to:
+  /// **'Slower than p85'**
+  String get agileSeriesAboveP85;
+
+  /// No description provided for @agileStatItems.
+  ///
+  /// In en, this message translates to:
+  /// **'items'**
+  String get agileStatItems;
+
+  /// No description provided for @agileNoStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'No status'**
+  String get agileNoStatus;
+
+  /// No description provided for @agileDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} d'**
+  String agileDays(String days);
+
+  /// No description provided for @agileScopeChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Scope changes: +{added} / −{removed} {unit}'**
+  String agileScopeChanges(String added, String removed, String unit);
+
+  /// No description provided for @agileBurndownSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Burndown chart: {remaining} of {committed} {unit} remaining.'**
+  String agileBurndownSummary(String remaining, String committed, String unit);
+
+  /// No description provided for @agileBurnupSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Burnup chart: {completed} of {scope} {unit} completed.'**
+  String agileBurnupSummary(String completed, String scope, String unit);
+
+  /// No description provided for @agileVelocitySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Velocity chart: 1 sprint} other{Velocity chart: {count} sprints}}, average {average} {unit} completed.'**
+  String agileVelocitySummary(int count, String average, String unit);
+
+  /// No description provided for @agileFlowSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Cumulative flow chart. Now: {counts}.'**
+  String agileFlowSummary(String counts);
+
+  /// No description provided for @agileCycleSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind} of {count} items: median {p50}, 85th percentile {p85}, 95th percentile {p95}.'**
+  String agileCycleSummary(
+    String kind,
+    int count,
+    String p50,
+    String p85,
+    String p95,
+  );
+
+  /// No description provided for @agileCreatedResolvedSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Created vs resolved: {created} created, {resolved} resolved.'**
+  String agileCreatedResolvedSummary(int created, int resolved);
 }
 
 class _AppLocalizationsDelegate
