@@ -70,7 +70,7 @@ Future<({String type, String title, Map<String, dynamic>? settings})?> showAddCo
           Padding(
             padding: const EdgeInsets.all(DfSpacing.md),
             child: Text(
-              scope == 'subitems' ? l10n.colTypePickerTitleSubitem : l10n.colTypePickerTitle,
+              scope == 'subitems' ? l10n.colTypePickerTitleSubitem(context.term.subitem.one, context.term.subitem.oneCap) : l10n.colTypePickerTitle,
               style: Theme.of(sheetContext).textTheme.titleMedium,
             ),
           ),
@@ -80,7 +80,7 @@ Future<({String type, String title, Map<String, dynamic>? settings})?> showAddCo
               Padding(
                 padding: const EdgeInsets.fromLTRB(DfSpacing.md, DfSpacing.sm, DfSpacing.md, DfSpacing.xxs),
                 child: Text(
-                  l10n.colTypeSectionBoardInfo.toUpperCase(),
+                  l10n.colTypeSectionBoardInfo(context.term.board.one, context.term.board.oneCap).toUpperCase(),
                   style: Theme.of(sheetContext).textTheme.labelSmall,
                 ),
               ),
@@ -203,7 +203,7 @@ class _ColumnsSheetState extends ConsumerState<_ColumnsSheet> {
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.columnsSheetDeleteTitle(column.title), style: Theme.of(dialogContext).textTheme.titleMedium),
         content: Text(
-          column.isSubitemColumn ? l10n.columnsSheetDeleteBodySubitems : l10n.columnsSheetDeleteBodyItems,
+          column.isSubitemColumn ? l10n.columnsSheetDeleteBodySubitems(context.term.subitem.one, context.term.subitem.oneCap, context.term.board.one, context.term.board.oneCap) : l10n.columnsSheetDeleteBodyItems(context.term.item.one, context.term.item.oneCap, context.term.board.one, context.term.board.oneCap),
           style: Theme.of(dialogContext).textTheme.bodyMedium,
         ),
         actions: [
@@ -245,7 +245,7 @@ class _ColumnsSheetState extends ConsumerState<_ColumnsSheet> {
           if (canEdit)
             IconButton(
               icon: const Icon(Icons.add_rounded, color: DfColors.primary),
-              tooltip: _scope == 'subitems' ? l10n.columnsSheetAddSubitemColumn : l10n.columnsSheetAddColumn,
+              tooltip: _scope == 'subitems' ? l10n.columnsSheetAddSubitemColumn(context.term.subitem.one, context.term.subitem.oneCap) : l10n.columnsSheetAddColumn,
               onPressed: _add,
             ),
         ]),
@@ -255,8 +255,8 @@ class _ColumnsSheetState extends ConsumerState<_ColumnsSheet> {
         child: SegmentedButton<String>(
           showSelectedIcon: false,
           segments: [
-            ButtonSegment(value: 'items', label: Text(l10n.columnsSheetItemColumns)),
-            ButtonSegment(value: 'subitems', label: Text(l10n.columnsSheetSubitemColumns)),
+            ButtonSegment(value: 'items', label: Text(l10n.columnsSheetItemColumns(context.term.item.one, context.term.item.oneCap))),
+            ButtonSegment(value: 'subitems', label: Text(l10n.columnsSheetSubitemColumns(context.term.subitem.one, context.term.subitem.oneCap))),
           ],
           selected: {_scope},
           onSelectionChanged: (selection) => setState(() => _scope = selection.first),
@@ -267,7 +267,7 @@ class _ColumnsSheetState extends ConsumerState<_ColumnsSheet> {
         child: Align(
           alignment: Alignment.centerLeft,
           child: Text(
-            canEdit ? l10n.columnsSheetHintEditable : l10n.columnsSheetHintReadOnly,
+            canEdit ? l10n.columnsSheetHintEditable(context.term.board.one, context.term.board.oneCap) : l10n.columnsSheetHintReadOnly,
             style: text.labelSmall,
           ),
         ),
@@ -276,7 +276,7 @@ class _ColumnsSheetState extends ConsumerState<_ColumnsSheet> {
         child: columns.isEmpty
             ? Center(
                 child: Text(
-                  _scope == 'subitems' ? l10n.columnsSheetEmptySubitems : l10n.columnsSheetEmpty,
+                  _scope == 'subitems' ? l10n.columnsSheetEmptySubitems(context.term.subitem.one, context.term.subitem.oneCap) : l10n.columnsSheetEmpty,
                   style: text.bodySmall,
                 ),
               )
@@ -350,7 +350,7 @@ class _ColumnsSheetState extends ConsumerState<_ColumnsSheet> {
         Padding(
           padding: const EdgeInsets.all(DfSpacing.md),
           child: DfButton(
-            label: _scope == 'subitems' ? l10n.columnsSheetAddSubitemColumn : l10n.columnsSheetAddColumn,
+            label: _scope == 'subitems' ? l10n.columnsSheetAddSubitemColumn(context.term.subitem.one, context.term.subitem.oneCap) : l10n.columnsSheetAddColumn,
             variant: DfButtonVariant.tonal,
             icon: const Icon(Icons.add_rounded, size: 20),
             onPressed: _add,

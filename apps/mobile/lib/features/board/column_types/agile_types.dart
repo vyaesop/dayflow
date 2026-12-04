@@ -86,9 +86,9 @@ class ItemTypeColumnType extends ColumnTypeDefinition {
   @override
   IconData get icon => Icons.category_outlined;
   @override
-  String label(AppLocalizations l10n) => l10n.colTypeItemType;
+  String label(AppLocalizations l10n) => l10n.colTypeItemType(l10n.term.item.one, l10n.term.item.oneCap);
   @override
-  String sentenceLabel(AppLocalizations l10n) => l10n.boardColumnTypeItemType;
+  String sentenceLabel(AppLocalizations l10n) => l10n.boardColumnTypeItemType(l10n.term.item.one, l10n.term.item.oneCap);
   @override
   double get defaultWidth => 130;
 

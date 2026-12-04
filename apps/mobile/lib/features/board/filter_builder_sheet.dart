@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_date_picker.dart';
 import 'batch_bar.dart' show showPeoplePicker;
@@ -29,7 +30,7 @@ List<RuleField> filterableFields(BoardDetail board, {AppLocalizations? l10n}) {
   final t = l10nOrEnglish(l10n);
   return [
     RuleField(id: 'name', label: t.ruleFieldName, icon: Icons.title_rounded, kind: FieldKind.text),
-    RuleField(id: 'group', label: t.ruleFieldGroup, icon: Icons.folder_outlined, kind: FieldKind.group),
+    RuleField(id: 'group', label: t.ruleFieldGroup(t.term.group.one, t.term.group.oneCap), icon: Icons.folder_outlined, kind: FieldKind.group),
     for (final column in board.itemColumns)
       if (fieldKindForType(column.type) case final kind?)
         RuleField(id: column.id, label: column.title, icon: columnTypeIcon(column.type), kind: kind),
@@ -196,7 +197,7 @@ class _FilterBuilderSheetState extends State<_FilterBuilderSheet> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: DfSpacing.md),
           child: Row(children: [
-            Flexible(child: Text(l10n.filterSheetMatchLabel, style: text.bodySmall)),
+            Flexible(child: Text(l10n.filterSheetMatchLabel(context.term.item.many, context.term.item.manyCap), style: text.bodySmall)),
             const SizedBox(width: DfSpacing.xs),
             SegmentedButton<String>(
               showSelectedIcon: false,
@@ -523,7 +524,7 @@ Future<({Object? value})?> editRuleValue(
     case FieldKind.group:
       final picked = await _pickMany(
         context,
-        title: l10n.filterSheetGroups,
+        title: l10n.filterSheetGroups(context.term.group.many, context.term.group.manyCap),
         options: [for (final g in board.groups) (id: g.id, label: g.title, color: g.color)],
         selected: _asList(current),
       );

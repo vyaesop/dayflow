@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/widgets/df_button.dart';
 import 'column_types/column_type_registry.dart';
 import 'columns_sheet.dart' show columnTypeIcon;
@@ -25,7 +26,7 @@ List<SortField> sortableFields(BoardDetail board, {AppLocalizations? l10n}) {
     SortField(id: 'name', label: t.ruleFieldName, icon: Icons.title_rounded),
     SortField(id: 'created_at', label: t.sortSheetFieldCreated, icon: Icons.history_rounded),
     SortField(id: 'updated_at', label: t.sortSheetFieldUpdated, icon: Icons.update_rounded),
-    SortField(id: 'serial', label: t.colTypeItemId, icon: Icons.tag_rounded),
+    SortField(id: 'serial', label: t.colTypeItemId(t.term.item.one, t.term.item.oneCap), icon: Icons.tag_rounded),
     for (final column in board.itemColumns)
       if (ColumnTypes.of(column.type).sortable) SortField(id: column.id, label: column.title, icon: columnTypeIcon(column.type)),
   ];
@@ -137,14 +138,14 @@ class _SortSheetState extends State<_SortSheet> {
           padding: const EdgeInsets.symmetric(horizontal: DfSpacing.md),
           child: Align(
             alignment: Alignment.centerLeft,
-            child: Text(l10n.sortSheetTieHint, style: text.labelSmall),
+            child: Text(l10n.sortSheetTieHint(context.term.item.many, context.term.item.manyCap), style: text.labelSmall),
           ),
         ),
       Expanded(
         child: _rules.isEmpty
             ? Center(
                 child: Text(
-                  l10n.sortSheetEmpty,
+                  l10n.sortSheetEmpty(context.term.item.many, context.term.item.manyCap, context.term.board.one, context.term.board.oneCap),
                   style: text.bodySmall,
                   textAlign: TextAlign.center,
                 ),

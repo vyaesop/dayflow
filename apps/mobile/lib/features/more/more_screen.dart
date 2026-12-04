@@ -50,7 +50,7 @@ class MoreScreen extends ConsumerWidget {
           const SizedBox(height: DfSpacing.md),
           _MoreTile(
             icon: Icons.dynamic_feed_rounded,
-            label: l10n.moreUpdateFeed,
+            label: l10n.moreUpdateFeed(context.term.update.one, context.term.update.oneCap),
             onTap: () => context.push('/feed'),
           ),
           _MoreTile(

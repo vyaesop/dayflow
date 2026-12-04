@@ -160,7 +160,7 @@ class _ViewSwitcherSheet extends ConsumerWidget {
           if (board.views.isEmpty)
             Padding(
               padding: const EdgeInsets.all(DfSpacing.md),
-              child: Text(l10n.boardNoSavedViews, style: text.bodySmall),
+              child: Text(l10n.boardNoSavedViews(context.term.item.one, context.term.item.oneCap), style: text.bodySmall),
             ),
           for (final view in board.views)
             if (viewTypeEnabled(context, view.type)) ListTile(
@@ -280,7 +280,7 @@ class _ViewSwitcherSheet extends ConsumerWidget {
           ListTile(
             leading: Icon(Icons.delete_outline_rounded, color: onlyView ? DfColors.textTertiary : DfColors.danger),
             title: Text(l10n.commonDelete, style: TextStyle(color: onlyView ? DfColors.textTertiary : DfColors.danger)),
-            subtitle: onlyView ? Text(l10n.boardViewKeepOne) : null,
+            subtitle: onlyView ? Text(l10n.boardViewKeepOne(context.term.board.one, context.term.board.oneCap)) : null,
             enabled: !onlyView,
             onTap: () => Navigator.pop(menuContext, 'delete'),
           ),
@@ -306,7 +306,7 @@ class _ViewSwitcherSheet extends ConsumerWidget {
           builder: (dialogContext) => AlertDialog(
             title: Text(l10n.boardDeleteViewTitle(view.name), style: Theme.of(dialogContext).textTheme.titleMedium),
             content: Text(
-              l10n.boardDeleteViewBody,
+              l10n.boardDeleteViewBody(context.term.item.many, context.term.item.manyCap),
               style: Theme.of(dialogContext).textTheme.bodyMedium,
             ),
             actions: [

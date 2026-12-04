@@ -32,7 +32,7 @@ Changing the calendar setting never rewrites data.
 ### Month names
 
 Month names stay in Amharic transliteration in every UI language. Ge'ez script
-is used when the UI language is Amharic (`am`, ready for when it ships). The
+is used when the UI language is Amharic (`am`). The
 English name is an approximate equivalent for reports and tooltips.
 
 | # | Transliteration | Ge'ez | ≈ English | Starts (non-leap) |

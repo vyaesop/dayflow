@@ -183,7 +183,7 @@ class _AgileSetupFormState extends State<AgileSetupForm> {
           ),
           const SizedBox(height: DfSpacing.xl),
           Row(children: [
-            Expanded(child: Text(l10n.agileItemTypes, style: text.titleMedium)),
+            Expanded(child: Text(l10n.agileItemTypes(context.term.item.one, context.term.item.oneCap), style: text.titleMedium)),
             TextButton.icon(
               key: const ValueKey('add-item-type'),
               onPressed: _types.length >= 30 ? null : () => _editType(),
@@ -193,7 +193,7 @@ class _AgileSetupFormState extends State<AgileSetupForm> {
           ]),
           Text(l10n.agileItemTypesHint(context.term.item.many), style: text.bodySmall),
           const SizedBox(height: DfSpacing.xs),
-          if (_types.isEmpty) Text(l10n.agileNoItemTypes, style: text.bodySmall),
+          if (_types.isEmpty) Text(l10n.agileNoItemTypes(context.term.item.one, context.term.item.oneCap), style: text.bodySmall),
           RadioGroup<String>(
             groupValue: _defaultType,
             onChanged: (v) => setState(() => _defaultType = v),
@@ -209,7 +209,7 @@ class _AgileSetupFormState extends State<AgileSetupForm> {
                       : Text(l10n.agileRequires(t.requiredColumnIds.map((id) => titles[id] ?? id).join(', '))),
                   onTap: () => _editType(t),
                   trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Tooltip(message: l10n.agileDefaultType, child: Radio<String>(value: t.id)),
+                    Tooltip(message: l10n.agileDefaultType(context.term.item.many, context.term.item.manyCap), child: Radio<String>(value: t.id)),
                     IconButton(
                       tooltip: l10n.commonRemove,
                       icon: const Icon(Icons.delete_outline_rounded),
@@ -224,7 +224,7 @@ class _AgileSetupFormState extends State<AgileSetupForm> {
             Row(children: [
               const Icon(Icons.warning_amber_rounded, color: DfColors.accentAmber),
               const SizedBox(width: DfSpacing.xs),
-              Expanded(child: Text(l10n.agileFlaggedTitle(widget.flagged.length), style: text.titleMedium)),
+              Expanded(child: Text(l10n.agileFlaggedTitle(widget.flagged.length, context.term.item.one, context.term.item.many), style: text.titleMedium)),
             ]),
             Text(l10n.agileFlaggedHint, style: text.bodySmall),
             for (final item in widget.flagged)

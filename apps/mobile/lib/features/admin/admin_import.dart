@@ -317,7 +317,7 @@ class ImportWizardState extends ConsumerState<ImportWizard> {
               isExpanded: true,
               decoration: InputDecoration(labelText: context.term.workspace.oneCap, isDense: true),
               items: [
-                DropdownMenuItem<String?>(value: null, child: Text(l10n.admImportDefaultWorkspace)),
+                DropdownMenuItem<String?>(value: null, child: Text(l10n.admImportDefaultWorkspace(context.term.workspace.one, context.term.workspace.oneCap))),
                 for (final w in workspaces) DropdownMenuItem<String?>(value: w.id, child: Text(w.name, overflow: TextOverflow.ellipsis)),
               ],
               onChanged: (v) => setState(() => _workspaceId = v),
@@ -406,7 +406,7 @@ class ImportWizardState extends ConsumerState<ImportWizard> {
                 ?.name ??
             '';
     return Column(key: const ValueKey('import-confirm'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text(_newBoard ? l10n.admImportIntoNew(targetName) : l10n.admImportIntoExisting(targetName), style: text.titleSmall),
+      Text(_newBoard ? l10n.admImportIntoNew(targetName, context.term.board.one, context.term.board.oneCap) : l10n.admImportIntoExisting(targetName), style: text.titleSmall),
       const SizedBox(height: DfSpacing.xxs),
       Text(l10n.admImportSummary(active.length, skipped), style: text.bodySmall),
       if (renamed > 0) Text(l10n.admImportValuesRemapped(renamed), style: text.bodySmall),
@@ -433,7 +433,7 @@ class ImportWizardState extends ConsumerState<ImportWizard> {
         Text(l10n.admImportFailed(job.failureReason ?? ''), key: const ValueKey('import-failed'), style: text.titleSmall?.copyWith(color: DfColors.danger))
       else
         Text(
-          l10n.admImportDone(job.createdItems, job.createdSubitems),
+          l10n.admImportDone(job.createdItems, job.createdSubitems, context.term.item.many, context.term.item.manyCap, context.term.subitem.many, context.term.subitem.manyCap),
           key: const ValueKey('import-done'),
           style: text.titleSmall?.copyWith(color: DfColors.success),
         ),

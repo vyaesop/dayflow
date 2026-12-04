@@ -226,7 +226,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.settingsDeleteAccountTitle(me.account.name), style: Theme.of(dialogContext).textTheme.titleMedium),
         content: Text(
-          l10n.settingsDeleteAccountBody(graceDays),
+          l10n.settingsDeleteAccountBody(graceDays, context.term.board.many, context.term.item.many),
           style: Theme.of(dialogContext).textTheme.bodySmall,
         ),
         actions: [

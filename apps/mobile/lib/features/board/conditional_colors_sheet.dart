@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/widgets/df_button.dart';
 import 'filter_builder_sheet.dart';
 import 'view_engine.dart';
@@ -130,7 +131,7 @@ class _ConditionalColorsSheetState extends State<_ConditionalColorsSheet> {
         padding: const EdgeInsets.symmetric(horizontal: DfSpacing.md),
         child: Align(
           alignment: Alignment.centerLeft,
-          child: Text(l10n.condColorsHint, style: text.labelSmall),
+          child: Text(l10n.condColorsHint(context.term.item.one, context.term.item.oneCap), style: text.labelSmall),
         ),
       ),
       Expanded(

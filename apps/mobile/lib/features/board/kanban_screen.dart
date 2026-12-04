@@ -210,7 +210,7 @@ class _Lanes extends StatelessWidget {
 
   Future<void> _setLane(BuildContext context, BoardItem item, String? id) async {
     if (!board.canEdit) {
-      showDfToast(context, context.l10n.boardViewOnlyToast, icon: Icons.info_outline_rounded);
+      showDfToast(context, context.l10n.boardViewOnlyToast(context.term.board.one, context.term.board.oneCap), icon: Icons.info_outline_rounded);
       return;
     }
     final value = id == null

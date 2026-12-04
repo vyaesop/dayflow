@@ -205,7 +205,7 @@ class _BacklogViewState extends ConsumerState<BacklogView> {
           context: context,
           builder: (context) => AlertDialog(
             title: Text(l10n.agileDeleteSprintTitle(sprint.name)),
-            content: Text(l10n.agileDeleteSprintBody),
+            content: Text(l10n.agileDeleteSprintBody(context.term.item.many, context.term.item.manyCap)),
             actions: [
               TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.commonCancel)),
               FilledButton(
@@ -307,7 +307,7 @@ class _BacklogViewState extends ConsumerState<BacklogView> {
                     items: visible(sprint.items),
                     settings: widget.settings,
                     canEdit: canEdit,
-                    emptyText: l10n.agileSprintEmpty,
+                    emptyText: l10n.agileSprintEmpty(context.term.item.many, context.term.item.manyCap),
                     onMove: (move) => _move(data, move),
                     onMenu: (item) => _itemMenu(data, item, sprint.id, visible(sprint.items)),
                   ),
@@ -763,7 +763,7 @@ class _ItemRow extends StatelessWidget {
           IconButton(
             visualDensity: VisualDensity.compact,
             icon: const Icon(Icons.more_horiz_rounded, size: 20),
-            tooltip: l10n.agileItemOptions,
+            tooltip: l10n.agileItemOptions(context.term.item.one, context.term.item.oneCap),
             onPressed: onMenu,
           ),
         ]),

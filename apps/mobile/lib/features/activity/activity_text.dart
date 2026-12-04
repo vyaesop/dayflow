@@ -14,25 +14,25 @@ String activityDescription(AppLocalizations l10n, ActivityEntry entry, String ac
   String p(String key) => '${payload[key] ?? ''}';
   return switch (entry.event) {
     'item_created' =>
-      payload['parentItemId'] != null ? l10n.activitySubitemAdded(actor) : l10n.activityItemCreated(actor),
+      payload['parentItemId'] != null ? l10n.activitySubitemAdded(actor, l10n.term.subitem.one, l10n.term.subitem.oneCap) : l10n.activityItemCreated(actor, l10n.term.item.one, l10n.term.item.oneCap),
     'item_renamed' => l10n.activityItemRenamedTo(actor, p('to')),
-    'item_moved' => l10n.activityItemMoved(actor),
-    'item_moved_to_board' => l10n.activityItemMovedToBoard(actor),
-    'item_duplicated' => l10n.activityItemDuplicated(actor),
+    'item_moved' => l10n.activityItemMoved(actor, l10n.term.group.one, l10n.term.group.oneCap),
+    'item_moved_to_board' => l10n.activityItemMovedToBoard(actor, l10n.term.board.one, l10n.term.board.oneCap),
+    'item_duplicated' => l10n.activityItemDuplicated(actor, l10n.term.item.one, l10n.term.item.oneCap),
     'item_archived' => l10n.activityItemArchived(actor),
     'item_trashed' => l10n.activityItemTrashed(actor),
     'item_restored' => l10n.activityItemRestored(actor),
     'column_value_changed' => entry.columnTitle != null
         ? l10n.activityColumnValueChanged(actor, entry.columnTitle!)
         : l10n.activityValueChanged(actor),
-    'board_created' => l10n.activityBoardCreated(actor),
-    'board_renamed' => l10n.activityBoardRenamed(actor, p('to')),
-    'board_archived' => l10n.activityBoardArchived(actor),
-    'board_trashed' => l10n.activityBoardTrashed(actor),
-    'board_restored' => l10n.activityBoardRestored(actor),
-    'group_created' => l10n.activityGroupCreated(actor),
-    'group_renamed' => l10n.activityGroupRenamed(actor, p('to')),
-    'group_deleted' => l10n.activityGroupDeleted(actor),
+    'board_created' => l10n.activityBoardCreated(actor, l10n.term.board.one, l10n.term.board.oneCap),
+    'board_renamed' => l10n.activityBoardRenamed(actor, p('to'), l10n.term.board.one, l10n.term.board.oneCap),
+    'board_archived' => l10n.activityBoardArchived(actor, l10n.term.board.one, l10n.term.board.oneCap),
+    'board_trashed' => l10n.activityBoardTrashed(actor, l10n.term.board.one, l10n.term.board.oneCap),
+    'board_restored' => l10n.activityBoardRestored(actor, l10n.term.board.one, l10n.term.board.oneCap),
+    'group_created' => l10n.activityGroupCreated(actor, l10n.term.group.one, l10n.term.group.oneCap),
+    'group_renamed' => l10n.activityGroupRenamed(actor, p('to'), l10n.term.group.one, l10n.term.group.oneCap),
+    'group_deleted' => l10n.activityGroupDeleted(actor, l10n.term.group.one, l10n.term.group.oneCap),
     'column_created' => l10n.activityColumnCreated(actor, p('title')),
     'column_renamed' => l10n.activityColumnRenamed(actor, p('to')),
     'column_moved' => l10n.activityColumnMoved(actor),
@@ -63,9 +63,9 @@ String activityBoardDescription(AppLocalizations l10n, ActivityEntry entry, Stri
   if (item == null) return activityDescription(l10n, entry, actor);
   return switch (entry.event) {
     'item_created' => payload['parentItemId'] != null
-        ? l10n.activityFeedSubitemAdded(actor, item)
+        ? l10n.activityFeedSubitemAdded(actor, item, l10n.term.subitem.one, l10n.term.subitem.oneCap)
         : l10n.activityFeedItemCreated(actor, item),
-    'item_moved' => l10n.activityFeedItemMoved(actor, item),
+    'item_moved' => l10n.activityFeedItemMoved(actor, item, l10n.term.group.one, l10n.term.group.oneCap),
     'item_archived' => l10n.activityFeedItemArchived(actor, item),
     'item_trashed' => l10n.activityFeedItemTrashed(actor, item),
     'item_restored' => l10n.activityFeedItemRestored(actor, item),

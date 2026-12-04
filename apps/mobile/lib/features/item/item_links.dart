@@ -13,6 +13,7 @@ import '../../core/api/api_errors.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/layout/breakpoints.dart';
 import '../../ui/widgets/df_misc.dart';
 import '../board/relations/relations_api.dart' show ItemRef;
@@ -317,12 +318,12 @@ class _LinkRow extends StatelessWidget {
                     const SizedBox(width: DfSpacing.xxs),
                     Flexible(
                       child: Text(
-                        l10n.linksRestricted,
+                        l10n.linksRestricted(context.term.item.one, context.term.item.oneCap),
                         style: text.bodyMedium?.copyWith(color: DfColors.textTertiary, fontStyle: FontStyle.italic),
                       ),
                     ),
                     const SizedBox(width: DfSpacing.xs),
-                    Flexible(child: Text(l10n.linksRestrictedHint, style: text.labelSmall, overflow: TextOverflow.ellipsis)),
+                    Flexible(child: Text(l10n.linksRestrictedHint(context.term.board.one, context.term.board.oneCap), style: text.labelSmall, overflow: TextOverflow.ellipsis)),
                   ])
                 : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.bodyMedium),
@@ -467,7 +468,7 @@ class _AddLinkSheetState extends ConsumerState<_AddLinkSheet> {
         child: TextField(
           key: const ValueKey('add-link-search'),
           autofocus: true,
-          decoration: InputDecoration(prefixIcon: const Icon(Icons.search_rounded), hintText: l10n.linksSearchHint),
+          decoration: InputDecoration(prefixIcon: const Icon(Icons.search_rounded), hintText: l10n.linksSearchHint(context.term.board.many, context.term.board.manyCap)),
           onChanged: _onQuery,
         ),
       ),
@@ -481,7 +482,7 @@ class _AddLinkSheetState extends ConsumerState<_AddLinkSheet> {
         child: results == null
             ? const Center(child: CircularProgressIndicator())
             : results.isEmpty
-                ? Center(child: Text(l10n.linksNoResults, style: text.bodySmall))
+                ? Center(child: Text(l10n.linksNoResults(context.term.item.many, context.term.item.manyCap), style: text.bodySmall))
                 : ListView(children: [
                     for (final r in results)
                       ListTile(

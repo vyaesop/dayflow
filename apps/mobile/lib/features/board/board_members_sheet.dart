@@ -6,6 +6,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/widgets/df_avatar.dart';
 import '../../ui/widgets/df_misc.dart';
 import '../members/members_providers.dart';
@@ -13,9 +14,9 @@ import 'board_controller.dart';
 import 'board_permissions.dart' show TeamBadge;
 
 List<({String key, String label, String description})> _boardRoles(AppLocalizations l10n) => [
-      (key: 'owner', label: l10n.boardRoleOwner, description: l10n.boardRoleOwnerDescription),
-      (key: 'member', label: l10n.boardRoleMember, description: l10n.boardRoleMemberDescription),
-      (key: 'viewer', label: l10n.boardRoleViewer, description: l10n.boardRoleViewerDescription),
+      (key: 'owner', label: l10n.boardRoleOwner, description: l10n.boardRoleOwnerDescription(l10n.term.board.one, l10n.term.board.oneCap)),
+      (key: 'member', label: l10n.boardRoleMember, description: l10n.boardRoleMemberDescription(l10n.term.board.one, l10n.term.board.oneCap)),
+      (key: 'viewer', label: l10n.boardRoleViewer, description: l10n.boardRoleViewerDescription(l10n.term.board.one, l10n.term.board.oneCap)),
     ];
 
 /// Board members sheet, monday-style: owners (crowned) and subscribers with a
@@ -93,7 +94,7 @@ class _BoardMembersSheetState extends ConsumerState<_BoardMembersSheet> {
     final candidates = directory.members.where((m) => !onBoard.contains(m.userId)).toList();
 
     if (candidates.isEmpty) {
-      showDfToast(context, context.l10n.boardMembersEveryoneAdded);
+      showDfToast(context, context.l10n.boardMembersEveryoneAdded(context.term.board.one, context.term.board.oneCap));
       return;
     }
 
@@ -103,7 +104,7 @@ class _BoardMembersSheetState extends ConsumerState<_BoardMembersSheet> {
         child: ListView(shrinkWrap: true, children: [
           Padding(
             padding: const EdgeInsets.all(DfSpacing.md),
-            child: Text(pickerContext.l10n.boardMembersAddToBoard, style: Theme.of(pickerContext).textTheme.titleMedium),
+            child: Text(pickerContext.l10n.boardMembersAddToBoard(pickerContext.term.board.one, pickerContext.term.board.oneCap), style: Theme.of(pickerContext).textTheme.titleMedium),
           ),
           for (final member in candidates)
             ListTile(
@@ -141,7 +142,7 @@ class _BoardMembersSheetState extends ConsumerState<_BoardMembersSheet> {
               title: Text(role.label),
               subtitle: Text(
                 role.key == 'owner' && !member.canBeOwner
-                    ? l10n.boardMembersCannotOwn
+                    ? l10n.boardMembersCannotOwn(context.term.board.many, context.term.board.manyCap)
                     : role.description,
               ),
               trailing: member.role == role.key
@@ -154,7 +155,7 @@ class _BoardMembersSheetState extends ConsumerState<_BoardMembersSheet> {
           ListTile(
             leading: const Icon(Icons.person_remove_outlined, size: 20, color: DfColors.danger),
             title: Text(
-              member.isYou ? l10n.boardMembersLeave : l10n.boardMembersRemove,
+              member.isYou ? l10n.boardMembersLeave(context.term.board.one, context.term.board.oneCap) : l10n.boardMembersRemove(context.term.board.one, context.term.board.oneCap),
               style: const TextStyle(color: DfColors.danger),
             ),
             onTap: () => Navigator.pop(menuContext, 'remove'),
@@ -169,7 +170,7 @@ class _BoardMembersSheetState extends ConsumerState<_BoardMembersSheet> {
         () => ref
             .read(boardRepositoryProvider)
             .removeBoardMember(boardId: widget.boardId, userId: member.userId),
-        leftBoard: member.isYou ? l10n.boardMembersYouLeft : null,
+        leftBoard: member.isYou ? l10n.boardMembersYouLeft(l10n.term.board.one, l10n.term.board.oneCap) : null,
       );
     } else {
       await _run(() => ref
@@ -234,7 +235,7 @@ class _BoardMembersSheetState extends ConsumerState<_BoardMembersSheet> {
     final onBoard = list.teams.map((t) => t.teamId).toSet();
     final candidates = all.where((t) => !onBoard.contains(t.id)).toList();
     if (candidates.isEmpty) {
-      showDfToast(context, all.isEmpty ? context.l10n.permNoTeams : context.l10n.boardTeamsAllAdded);
+      showDfToast(context, all.isEmpty ? context.l10n.permNoTeams : context.l10n.boardTeamsAllAdded(context.term.board.one, context.term.board.oneCap));
       return;
     }
     final picked = await showModalBottomSheet<({String id, String name, String? color, int memberCount})>(
@@ -243,7 +244,7 @@ class _BoardMembersSheetState extends ConsumerState<_BoardMembersSheet> {
         child: ListView(shrinkWrap: true, children: [
           Padding(
             padding: const EdgeInsets.all(DfSpacing.md),
-            child: Text(pickerContext.l10n.boardTeamsAddTitle, style: Theme.of(pickerContext).textTheme.titleMedium),
+            child: Text(pickerContext.l10n.boardTeamsAddTitle(pickerContext.term.board.one, pickerContext.term.board.oneCap), style: Theme.of(pickerContext).textTheme.titleMedium),
           ),
           for (final team in candidates)
             ListTile(
@@ -300,7 +301,7 @@ class _BoardMembersSheetState extends ConsumerState<_BoardMembersSheet> {
       Padding(
         padding: const EdgeInsets.fromLTRB(DfSpacing.md, DfSpacing.md, DfSpacing.md, DfSpacing.xs),
         child: Row(children: [
-          Expanded(child: Text(l10n.boardMembersTitle, style: text.titleLarge)),
+          Expanded(child: Text(l10n.boardMembersTitle(context.term.board.one, context.term.board.oneCap), style: text.titleLarge)),
           if (_busy)
             const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
           else if (list?.canManage ?? false) ...[
@@ -323,7 +324,7 @@ class _BoardMembersSheetState extends ConsumerState<_BoardMembersSheet> {
           padding: const EdgeInsets.symmetric(horizontal: DfSpacing.md),
           child: Align(
             alignment: Alignment.centerLeft,
-            child: Text(l10n.boardMembersManageHint, style: text.labelSmall),
+            child: Text(l10n.boardMembersManageHint(context.term.board.one, context.term.board.oneCap), style: text.labelSmall),
           ),
         ),
       Expanded(

@@ -7,10 +7,11 @@ import 'app_localizations.dart';
 
 export '../core/calendar/calendar_prefs.dart' show CalendarPrefs;
 export 'app_localizations.dart';
+export 'terminology.dart' show TermL10n;
 
 /// Languages the app ships translations for, in picker order. The codes are
 /// what `PATCH /v1/me {language}` stores.
-const supportedLanguageCodes = ['en', 'es', 'zh'];
+const supportedLanguageCodes = ['en', 'es', 'zh', 'am'];
 
 extension L10nContext on BuildContext {
   /// The strings for the active locale.
@@ -27,12 +28,16 @@ extension L10nContext on BuildContext {
   }
 }
 
-/// The native name of a language, for pickers ("English", "Español", "中文").
+/// The native name of a language, for pickers ("English", "Español", "中文", "አማርኛ").
 String languageName(AppLocalizations l10n, String code) => switch (code) {
       'es' => l10n.languageSpanish,
       'zh' => l10n.languageChinese,
+      'am' => languageNameAmharic,
       _ => l10n.languageEnglish,
     };
+
+/// Amharic's own name, shown the same in every UI language (like "Español").
+const languageNameAmharic = 'አማርኛ';
 
 /// Resolves a stored language code ("es", "es-MX", "zh_Hans") to a supported
 /// locale, or null when the app has no translation for it.

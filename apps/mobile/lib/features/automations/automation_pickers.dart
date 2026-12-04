@@ -175,7 +175,7 @@ Future<String?> pickColumn(
     context,
     title: l10n.autoPickColumn,
     selected: current,
-    empty: l10n.autoPickColumnNone,
+    empty: l10n.autoPickColumnNone(context.term.board.one, context.term.board.oneCap),
     options: [
       for (final c in columns)
         (

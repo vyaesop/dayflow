@@ -71,10 +71,12 @@ export class NotifierService implements OnModuleInit {
         payload: notifications.payload,
         emailSentAt: notifications.emailSentAt,
         email: users.email,
+        language: userProfiles.language,
         emailEnabled: notificationPrefs.emailEnabled,
       })
       .from(notifications)
       .innerJoin(users, eq(users.id, notifications.userId))
+      .leftJoin(userProfiles, eq(userProfiles.userId, notifications.userId))
       .leftJoin(notificationPrefs, eq(notificationPrefs.userId, notifications.userId))
       .where(eq(notifications.id, notificationId))
       .limit(1);
@@ -95,13 +97,14 @@ export class NotifierService implements OnModuleInit {
       row.type,
       actorName,
       row.payload as { boardName?: string; itemName?: string; accountName?: string; snippet?: string; message?: string },
+      row.language,
     );
     if (!copy) return;
 
     // Throws on provider failure → the job is retried with backoff.
     // Sent in the organisation's name and colours (Settings → Branding).
     const brand = (await this.settings?.brandFor(row.accountId)) ?? undefined;
-    await this.mail.sendNotificationEmail(row.email, copy.subject, copy.line, brand);
+    await this.mail.sendNotificationEmail(row.email, copy.subject, copy.line, brand, row.language);
     await this.db
       .update(notifications)
       .set({ emailSentAt: new Date() })

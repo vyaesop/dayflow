@@ -11,6 +11,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/layout/breakpoints.dart';
 import '../../ui/widgets/df_avatar.dart';
 import '../../ui/widgets/df_button.dart';
@@ -20,7 +21,7 @@ import 'board_controller.dart';
 
 /// Why the caller may not edit [column] on [item], in their language.
 String boardEditRefusal(AppLocalizations l10n, BoardDetail board, BoardItem item, BoardColumn column) {
-  if (!board.canEdit) return board.permissionMode == 'view_only' ? l10n.errBoardViewOnly : l10n.errBoardViewer;
+  if (!board.canEdit) return board.permissionMode == 'view_only' ? l10n.errBoardViewOnly(l10n.term.board.one, l10n.term.board.oneCap) : l10n.errBoardViewer(l10n.term.board.one, l10n.term.board.oneCap);
   if (!board.canEditItem(item)) return l10n.errBoardAssignedRowsOnly;
   if (!column.canEdit) return l10n.errColumnEditRestricted;
   return l10n.cellReadOnly(column.title);
@@ -34,10 +35,10 @@ String permissionModeLabel(AppLocalizations l10n, String mode) => switch (mode) 
     };
 
 String permissionModeBody(AppLocalizations l10n, String mode) => switch (mode) {
-      'edit_content' => l10n.permModeEditContentBody,
+      'edit_content' => l10n.permModeEditContentBody(l10n.term.item.many, l10n.term.item.manyCap, l10n.term.group.many, l10n.term.group.manyCap, l10n.term.board.one, l10n.term.board.oneCap),
       'edit_assigned_rows' => l10n.permModeAssignedBody,
-      'view_only' => l10n.permModeViewOnlyBody,
-      _ => l10n.permModeEditEverythingBody,
+      'view_only' => l10n.permModeViewOnlyBody(l10n.term.update.many, l10n.term.update.manyCap),
+      _ => l10n.permModeEditEverythingBody(l10n.term.item.many, l10n.term.item.manyCap, l10n.term.group.many, l10n.term.group.manyCap, l10n.term.board.one, l10n.term.board.oneCap),
     };
 
 IconData permissionModeIcon(String mode) => switch (mode) {
@@ -51,10 +52,10 @@ IconData permissionModeIcon(String mode) => switch (mode) {
 /// (owners/admins, or nothing restricted).
 String? boardPermissionNotice(AppLocalizations l10n, BoardDetail board) {
   if (board.canManage) return null;
-  if (board.permissionMode == 'view_only' && !board.canEdit) return l10n.permBannerViewOnly;
+  if (board.permissionMode == 'view_only' && !board.canEdit) return l10n.permBannerViewOnly(l10n.term.board.one, l10n.term.board.oneCap);
   if (!board.canEdit) return null; // a viewer: nothing about the mode applies
   if (board.permissionMode == 'edit_assigned_rows' && !board.canEditAllItems) return l10n.permBannerAssigned;
-  if (board.permissionMode == 'edit_content' && !board.canEditStructure) return l10n.permBannerContent;
+  if (board.permissionMode == 'edit_content' && !board.canEditStructure) return l10n.permBannerContent(l10n.term.item.many, l10n.term.item.manyCap, l10n.term.group.many, l10n.term.group.manyCap);
   return null;
 }
 
@@ -159,7 +160,7 @@ class _BoardPermissionsSheetState extends ConsumerState<BoardPermissionsSheet> {
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(DfSpacing.md, DfSpacing.md, DfSpacing.md, DfSpacing.xxs),
-        child: Text(l10n.permTitle, style: text.titleLarge),
+        child: Text(l10n.permTitle(context.term.board.one, context.term.board.oneCap), style: text.titleLarge),
       ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: DfSpacing.md),
@@ -297,7 +298,7 @@ class _ColumnPermissionsSheetState extends ConsumerState<ColumnPermissionsSheet>
       ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: DfSpacing.md),
-        child: Text(l10n.permColumnHint, style: text.bodySmall),
+        child: Text(l10n.permColumnHint(context.term.board.one, context.term.board.oneCap), style: text.bodySmall),
       ),
       Flexible(
         child: FutureBuilder(
@@ -317,7 +318,7 @@ class _ColumnPermissionsSheetState extends ConsumerState<ColumnPermissionsSheet>
               _AudienceSection(
                 key: const ValueKey('perm-view'),
                 title: l10n.permColumnView,
-                hint: l10n.permColumnViewHint,
+                hint: l10n.permColumnViewHint(context.term.board.one, context.term.board.oneCap),
                 audience: _view,
                 members: members,
                 teams: teams,
@@ -389,7 +390,7 @@ class _AudienceSection extends StatelessWidget {
           onChanged();
         },
         child: Column(children: [
-          RadioListTile<bool>(value: false, dense: true, title: Text(l10n.permEveryone)),
+          RadioListTile<bool>(value: false, dense: true, title: Text(l10n.permEveryone(context.term.board.one, context.term.board.oneCap))),
           RadioListTile<bool>(value: true, dense: true, title: Text(l10n.permOnlySelected)),
         ]),
       ),

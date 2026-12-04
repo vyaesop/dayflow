@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'app_localizations_am.dart';
 import 'app_localizations_en.dart';
 import 'app_localizations_es.dart';
 import 'app_localizations_zh.dart';
@@ -95,6 +96,7 @@ abstract class AppLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('am'),
     Locale('en'),
     Locale('es'),
     Locale('zh'),
@@ -652,11 +654,11 @@ abstract class AppLocalizations {
   /// **'Done!'**
   String get onboardingDoneTitle;
 
-  /// No description provided for @onboardingDoneSubtitle.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Your workspace is ready.\nLet’s get your work flowing.'**
-  String get onboardingDoneSubtitle;
+  /// **'Your {workspace} is ready.\nLet’s get your work flowing.'**
+  String onboardingDoneSubtitle(String workspace, String workspaceCap);
 
   /// No description provided for @onboardingStartExploring.
   ///
@@ -856,11 +858,11 @@ abstract class AppLocalizations {
   /// **'Welcome to {account}!'**
   String inviteWelcomeTo(String account);
 
-  /// No description provided for @inviteAllSet.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'You are all set — the team\'s boards are waiting.'**
-  String get inviteAllSet;
+  /// **'You are all set — the team\'s {boards} are waiting.'**
+  String inviteAllSet(String boards, String boardsCap);
 
   /// No description provided for @inviteTakeMeThere.
   ///
@@ -892,17 +894,22 @@ abstract class AppLocalizations {
   /// **'Open More → Members & invitations and enter their email. They get an invite link by email; opening it on a phone with Dayflow installed joins them straight into your account.'**
   String get supportFaqInviteAnswer;
 
-  /// No description provided for @supportFaqBoardTypesQuestion.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'What is the difference between board types?'**
-  String get supportFaqBoardTypesQuestion;
+  /// **'What is the difference between {board} types?'**
+  String supportFaqBoardTypesQuestion(String board, String boardCap);
 
-  /// No description provided for @supportFaqBoardTypesAnswer.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Main boards are visible to everyone in the account. Private and shareable boards are visible only to their board members and account admins.'**
-  String get supportFaqBoardTypesAnswer;
+  /// **'Main {boards} are visible to everyone in the account. Private and shareable {boards} are visible only to their {board} members and account admins.'**
+  String supportFaqBoardTypesAnswer(
+    String boards,
+    String boardsCap,
+    String board,
+    String boardCap,
+  );
 
   /// No description provided for @supportFaqNotificationsQuestion.
   ///
@@ -910,11 +917,16 @@ abstract class AppLocalizations {
   /// **'Where do my notifications come from?'**
   String get supportFaqNotificationsQuestion;
 
-  /// No description provided for @supportFaqNotificationsAnswer.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'You are notified when someone @mentions you, replies to your update, or assigns you to an item. Email delivery for these can be turned off under Settings → Notifications.'**
-  String get supportFaqNotificationsAnswer;
+  /// **'You are notified when someone @mentions you, replies to your {update}, or assigns you to an {item}. Email delivery for these can be turned off under Settings → Notifications.'**
+  String supportFaqNotificationsAnswer(
+    String update,
+    String updateCap,
+    String item,
+    String itemCap,
+  );
 
   /// No description provided for @supportFaqMyWorkQuestion.
   ///
@@ -922,11 +934,16 @@ abstract class AppLocalizations {
   /// **'How does My Work decide its buckets?'**
   String get supportFaqMyWorkQuestion;
 
-  /// No description provided for @supportFaqMyWorkAnswer.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'My Work gathers every item assigned to you through a People column across all boards you can see, grouped by the item\'s date: overdue, today, this week, later, or without a date.'**
-  String get supportFaqMyWorkAnswer;
+  /// **'My Work gathers every {item} assigned to you through a People column across all {boards} you can see, grouped by the {item}\'s date: overdue, today, this week, later, or without a date.'**
+  String supportFaqMyWorkAnswer(
+    String item,
+    String itemCap,
+    String boards,
+    String boardsCap,
+  );
 
   /// No description provided for @supportFaqOfflineQuestion.
   ///
@@ -934,23 +951,30 @@ abstract class AppLocalizations {
   /// **'Can I use Dayflow offline?'**
   String get supportFaqOfflineQuestion;
 
-  /// No description provided for @supportFaqOfflineAnswer.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Dayflow needs a connection to load and save work. If the live-updates link drops, boards fall back to refreshing automatically every half minute until it recovers.'**
-  String get supportFaqOfflineAnswer;
+  /// **'Dayflow needs a connection to load and save work. If the live-updates link drops, {boards} fall back to refreshing automatically every half minute until it recovers.'**
+  String supportFaqOfflineAnswer(String boards, String boardsCap);
 
-  /// No description provided for @supportFaqExportQuestion.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'How do I export a board?'**
-  String get supportFaqExportQuestion;
+  /// **'How do I export a {board}?'**
+  String supportFaqExportQuestion(String board, String boardCap);
 
-  /// No description provided for @supportFaqExportAnswer.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Open the board, tap the ⋮ menu, and choose “Export to CSV”. The file includes every group, item, and column.'**
-  String get supportFaqExportAnswer;
+  /// **'Open the {board}, tap the ⋮ menu, and choose “Export to CSV”. The file includes every {group}, {item}, and column.'**
+  String supportFaqExportAnswer(
+    String board,
+    String boardCap,
+    String group,
+    String groupCap,
+    String item,
+    String itemCap,
+  );
 
   /// No description provided for @supportStillStuck.
   ///
@@ -988,11 +1012,11 @@ abstract class AppLocalizations {
   /// **'{account} · {role}'**
   String moreAccountRole(String account, String role);
 
-  /// No description provided for @moreUpdateFeed.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Update Feed'**
-  String get moreUpdateFeed;
+  /// **'{updateCap} feed'**
+  String moreUpdateFeed(String update, String updateCap);
 
   /// Nouns come from the organisation terminology (context.term).
   ///
@@ -1126,11 +1150,11 @@ abstract class AppLocalizations {
   /// **'Delete {name}?'**
   String settingsDeleteAccountTitle(String name);
 
-  /// No description provided for @settingsDeleteAccountBody.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Everything in this account — boards, items, files, and members — will be permanently deleted in {days, plural, =1{1 day} other{{days} days}}. Until then any admin can cancel from this screen.'**
-  String settingsDeleteAccountBody(int days);
+  /// **'Everything in this account — {boards}, {items}, files, and members — will be permanently deleted in {days, plural, =1{1 day} other{{days} days}}. Until then any admin can cancel from this screen.'**
+  String settingsDeleteAccountBody(int days, String boards, String items);
 
   /// No description provided for @settingsKeepAccount.
   ///
@@ -1431,11 +1455,11 @@ abstract class AppLocalizations {
     String items,
   );
 
-  /// No description provided for @boardViewOnlyToast.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'You can only view this board'**
-  String get boardViewOnlyToast;
+  /// **'You can only view this {board}'**
+  String boardViewOnlyToast(String board, String boardCap);
 
   /// Label of a name text field.
   ///
@@ -1455,11 +1479,11 @@ abstract class AppLocalizations {
   /// **'New view'**
   String get boardNewView;
 
-  /// No description provided for @boardNoSavedViews.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'No saved views yet. The table shows every item.'**
-  String get boardNoSavedViews;
+  /// **'No saved views yet. The table shows every {item}.'**
+  String boardNoSavedViews(String item, String itemCap);
 
   /// Tooltip of the ⋮ button next to a saved view.
   ///
@@ -1473,11 +1497,11 @@ abstract class AppLocalizations {
   /// **'Set as default'**
   String get boardViewSetDefault;
 
-  /// No description provided for @boardViewKeepOne.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'A board keeps at least one view'**
-  String get boardViewKeepOne;
+  /// **'A {board} keeps at least one view'**
+  String boardViewKeepOne(String board, String boardCap);
 
   /// No description provided for @boardRenameView.
   ///
@@ -1491,11 +1515,11 @@ abstract class AppLocalizations {
   /// **'Delete \"{name}\"?'**
   String boardDeleteViewTitle(String name);
 
-  /// No description provided for @boardDeleteViewBody.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Its filters, sort and column settings are lost. Items are not affected.'**
-  String get boardDeleteViewBody;
+  /// **'Its filters, sort and column settings are lost. {itemsCap} are not affected.'**
+  String boardDeleteViewBody(String items, String itemsCap);
 
   /// No description provided for @boardCreateView.
   ///
@@ -1509,35 +1533,50 @@ abstract class AppLocalizations {
   /// **'Structure only'**
   String get boardDuplicateModeStructure;
 
-  /// No description provided for @boardDuplicateModeStructureBlurb.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Columns, groups and views — no items'**
-  String get boardDuplicateModeStructureBlurb;
+  /// **'Columns, {groups} and views — no {items}'**
+  String boardDuplicateModeStructureBlurb(
+    String groups,
+    String groupsCap,
+    String items,
+    String itemsCap,
+  );
 
-  /// No description provided for @boardDuplicateModeItems.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Structure and items'**
-  String get boardDuplicateModeItems;
+  /// **'Structure and {items}'**
+  String boardDuplicateModeItems(String items, String itemsCap);
 
-  /// No description provided for @boardDuplicateModeItemsBlurb.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Everything above plus every item and subitem'**
-  String get boardDuplicateModeItemsBlurb;
+  /// **'Everything above plus every {item} and {subitem}'**
+  String boardDuplicateModeItemsBlurb(
+    String item,
+    String itemCap,
+    String subitem,
+    String subitemCap,
+  );
 
-  /// No description provided for @boardDuplicateModeItemsAndUpdates.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Structure, items and updates'**
-  String get boardDuplicateModeItemsAndUpdates;
+  /// **'Structure, {items} and {updates}'**
+  String boardDuplicateModeItemsAndUpdates(
+    String items,
+    String itemsCap,
+    String updates,
+    String updatesCap,
+  );
 
-  /// No description provided for @boardDuplicateModeItemsAndUpdatesBlurb.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Also copies each item\'s conversation'**
-  String get boardDuplicateModeItemsAndUpdatesBlurb;
+  /// **'Also copies each {item}\'s conversation'**
+  String boardDuplicateModeItemsAndUpdatesBlurb(String item, String itemCap);
 
   /// No description provided for @boardDuplicatedAs.
   ///
@@ -1551,11 +1590,11 @@ abstract class AppLocalizations {
   /// **'{name} (copy)'**
   String boardDuplicateCopyName(String name);
 
-  /// No description provided for @boardDuplicateTitle.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Duplicate board'**
-  String get boardDuplicateTitle;
+  /// **'Duplicate {board}'**
+  String boardDuplicateTitle(String board, String boardCap);
 
   /// No description provided for @boardDuplicateWhatToCopy.
   ///
@@ -1575,11 +1614,11 @@ abstract class AppLocalizations {
   /// **'Save as template'**
   String get boardSaveAsTemplateTitle;
 
-  /// No description provided for @boardSaveAsTemplateSubtitle.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Anyone in your account can start a board from it'**
-  String get boardSaveAsTemplateSubtitle;
+  /// **'Anyone in your account can start a {board} from it'**
+  String boardSaveAsTemplateSubtitle(String board, String boardCap);
 
   /// No description provided for @boardTemplateNameLabel.
   ///
@@ -1593,23 +1632,34 @@ abstract class AppLocalizations {
   /// **'Description (optional)'**
   String get boardTemplateDescriptionLabel;
 
-  /// No description provided for @boardTemplateIncludeItems.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Include items'**
-  String get boardTemplateIncludeItems;
+  /// **'Include {items}'**
+  String boardTemplateIncludeItems(String items, String itemsCap);
 
-  /// No description provided for @boardTemplateNoItems.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'This board has no items yet'**
-  String get boardTemplateNoItems;
+  /// **'This {board} has no {items} yet'**
+  String boardTemplateNoItems(
+    String board,
+    String boardCap,
+    String items,
+    String itemsCap,
+  );
 
-  /// No description provided for @boardTemplateCopiesItems.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Copies 1 item as sample rows (no subitems or updates)} other{Copies {count} items as sample rows (no subitems or updates)}}'**
-  String boardTemplateCopiesItems(int count);
+  /// **'{count, plural, =1{Copies 1 {item} as sample rows (no {subitems} or {updates})} other{Copies {count} {items} as sample rows (no {subitems} or {updates})}}'**
+  String boardTemplateCopiesItems(
+    int count,
+    String item,
+    String subitems,
+    String updates,
+    String items,
+  );
 
   /// No description provided for @boardSaveTemplateButton.
   ///
@@ -1623,11 +1673,11 @@ abstract class AppLocalizations {
   /// **'Moved to {board}'**
   String boardMovedTo(String board);
 
-  /// No description provided for @boardMoveToAnotherBoard.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Move to another board'**
-  String get boardMoveToAnotherBoard;
+  /// **'Move to another {board}'**
+  String boardMoveToAnotherBoard(String board, String boardCap);
 
   /// An item name shown in quotes.
   ///
@@ -1635,23 +1685,28 @@ abstract class AppLocalizations {
   /// **'\"{name}\"'**
   String boardQuotedName(String name);
 
-  /// No description provided for @boardSearchBoards.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Search boards'**
-  String get boardSearchBoards;
+  /// **'Search {boards}'**
+  String boardSearchBoards(String boards, String boardsCap);
 
-  /// No description provided for @boardMoveNoOtherBoard.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'There is no other board to move this item to.'**
-  String get boardMoveNoOtherBoard;
+  /// **'There is no other {board} to move this {item} to.'**
+  String boardMoveNoOtherBoard(
+    String board,
+    String boardCap,
+    String item,
+    String itemCap,
+  );
 
-  /// No description provided for @boardMoveNoBoardsMatch.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'No boards match \"{query}\".'**
-  String boardMoveNoBoardsMatch(String query);
+  /// **'No {boards} match \"{query}\".'**
+  String boardMoveNoBoardsMatch(String query, String boards, String boardsCap);
 
   /// No description provided for @boardMoveToTitle.
   ///
@@ -1659,17 +1714,22 @@ abstract class AppLocalizations {
   /// **'Move to {board}'**
   String boardMoveToTitle(String board);
 
-  /// No description provided for @boardMoveGroup.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Group'**
-  String get boardMoveGroup;
+  /// **'{groupCap}'**
+  String boardMoveGroup(String group, String groupCap);
 
-  /// No description provided for @boardMoveTargetNoGroups.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'That board has no groups yet.'**
-  String get boardMoveTargetNoGroups;
+  /// **'That {board} has no {groups} yet.'**
+  String boardMoveTargetNoGroups(
+    String board,
+    String boardCap,
+    String groups,
+    String groupsCap,
+  );
 
   /// No description provided for @boardMoveWhatMoves.
   ///
@@ -1677,11 +1737,11 @@ abstract class AppLocalizations {
   /// **'What moves'**
   String get boardMoveWhatMoves;
 
-  /// No description provided for @boardMoveNoValues.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'The item name moves; it has no column values to carry over.'**
-  String get boardMoveNoValues;
+  /// **'The {item} name moves; it has no column values to carry over.'**
+  String boardMoveNoValues(String item, String itemCap);
 
   /// No description provided for @boardMoveColumnLost.
   ///
@@ -1695,17 +1755,27 @@ abstract class AppLocalizations {
   /// **'No matching {type} column on {board}'**
   String boardMoveNoMatchingColumn(String type, String board);
 
-  /// No description provided for @boardMoveSubitems.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 subitem moves along and maps to the target board\'s subitem columns.} other{{count} subitems move along and map to the target board\'s subitem columns.}}'**
-  String boardMoveSubitems(int count);
+  /// **'{count, plural, =1{1 {subitem} moves along and maps to the target {board}\'s {subitem} columns.} other{{count} {subitems} move along and map to the target {board}\'s {subitem} columns.}}'**
+  String boardMoveSubitems(
+    int count,
+    String subitem,
+    String board,
+    String subitems,
+  );
 
-  /// No description provided for @boardMoveTravels.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Updates, files and activity travel with the item.'**
-  String get boardMoveTravels;
+  /// **'{updatesCap}, files and activity travel with the {item}.'**
+  String boardMoveTravels(
+    String updates,
+    String updatesCap,
+    String item,
+    String itemCap,
+  );
 
   /// No description provided for @boardMove.
   ///
@@ -1815,11 +1885,11 @@ abstract class AppLocalizations {
   /// **'vote'**
   String get boardColumnTypeVote;
 
-  /// No description provided for @boardColumnTypeItemId.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'item ID'**
-  String get boardColumnTypeItemId;
+  /// **'{item} ID'**
+  String boardColumnTypeItemId(String item, String itemCap);
 
   /// No description provided for @boardColumnTypeCreationLog.
   ///
@@ -1887,11 +1957,11 @@ abstract class AppLocalizations {
   /// **'Dates from'**
   String get boardCalendarDatesFrom;
 
-  /// No description provided for @boardCalendarSelectDay.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Select a day to see its items'**
-  String get boardCalendarSelectDay;
+  /// **'Select a day to see its {items}'**
+  String boardCalendarSelectDay(String items, String itemsCap);
 
   /// {date} is a formatted month and day.
   ///
@@ -1917,11 +1987,11 @@ abstract class AppLocalizations {
   /// **'No date column'**
   String get boardCalendarNoDateTitle;
 
-  /// No description provided for @boardCalendarNoDateBody.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'The calendar places items by their date column.\nAdd one on the table view to use this.'**
-  String get boardCalendarNoDateBody;
+  /// **'The calendar places {items} by their date column.\nAdd one on the table view to use this.'**
+  String boardCalendarNoDateBody(String items, String itemsCap);
 
   /// No description provided for @boardDashboardEmptyTitle.
   ///
@@ -1929,17 +1999,22 @@ abstract class AppLocalizations {
   /// **'Nothing to chart yet'**
   String get boardDashboardEmptyTitle;
 
-  /// No description provided for @boardDashboardEmptyBody.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Add items to the board and this dashboard fills itself in.'**
-  String get boardDashboardEmptyBody;
+  /// **'Add {items} to the {board} and this dashboard fills itself in.'**
+  String boardDashboardEmptyBody(
+    String items,
+    String itemsCap,
+    String board,
+    String boardCap,
+  );
 
-  /// No description provided for @boardDashboardItems.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Items'**
-  String get boardDashboardItems;
+  /// **'{itemsCap}'**
+  String boardDashboardItems(String items, String itemsCap);
 
   /// Stat tile: share of items whose status is done.
   ///
@@ -1965,11 +2040,16 @@ abstract class AppLocalizations {
   /// **'Status'**
   String get boardDashboardStatus;
 
-  /// No description provided for @boardDashboardItemsPerGroup.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Items per group'**
-  String get boardDashboardItemsPerGroup;
+  /// **'{itemsCap} per {group}'**
+  String boardDashboardItemsPerGroup(
+    String items,
+    String itemsCap,
+    String group,
+    String groupCap,
+  );
 
   /// No description provided for @boardDashboardNumbers.
   ///
@@ -1995,11 +2075,11 @@ abstract class AppLocalizations {
   /// **'Coming up'**
   String get boardDashboardComingUp;
 
-  /// No description provided for @boardDashboardNothingScheduled.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Nothing scheduled — items with a date land here.'**
-  String get boardDashboardNothingScheduled;
+  /// **'Nothing scheduled — {items} with a date land here.'**
+  String boardDashboardNothingScheduled(String items, String itemsCap);
 
   /// No description provided for @boardTypeMain.
   ///
@@ -2031,11 +2111,11 @@ abstract class AppLocalizations {
   /// **'Shareable'**
   String get boardTypeShareable;
 
-  /// No description provided for @boardTypeShareableDescription.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Invite-only — the board type guests can join'**
-  String get boardTypeShareableDescription;
+  /// **'Invite-only — the {board} type guests can join'**
+  String boardTypeShareableDescription(String board, String boardCap);
 
   /// No description provided for @boardDeleteTemplateTitle.
   ///
@@ -2043,11 +2123,11 @@ abstract class AppLocalizations {
   /// **'Delete template \"{name}\"?'**
   String boardDeleteTemplateTitle(String name);
 
-  /// No description provided for @boardDeleteTemplateBody.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Boards already created from it are not affected.'**
-  String get boardDeleteTemplateBody;
+  /// **'{boardsCap} already created from it are not affected.'**
+  String boardDeleteTemplateBody(String boards, String boardsCap);
 
   /// No description provided for @boardTemplateDeleted.
   ///
@@ -2097,11 +2177,11 @@ abstract class AppLocalizations {
   /// **'Your templates'**
   String get boardYourTemplates;
 
-  /// No description provided for @boardYourTemplatesSubtitle.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Saved from boards in this account'**
-  String get boardYourTemplatesSubtitle;
+  /// **'Saved from {boards} in this account'**
+  String boardYourTemplatesSubtitle(String boards, String boardsCap);
 
   /// Nouns come from the organisation terminology (context.term).
   ///
@@ -2115,17 +2195,17 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 column} other{{count} columns}}'**
   String boardTemplateColumnCount(int count);
 
-  /// No description provided for @boardTemplateGroupCount.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 group} other{{count} groups}}'**
-  String boardTemplateGroupCount(int count);
+  /// **'{count, plural, =1{1 {group}} other{{count} {groups}}}'**
+  String boardTemplateGroupCount(int count, String group, String groups);
 
-  /// No description provided for @boardTemplateItemCount.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 item} other{{count} items}}'**
-  String boardTemplateItemCount(int count);
+  /// **'{count, plural, =1{1 {item}} other{{count} {items}}}'**
+  String boardTemplateItemCount(int count, String item, String items);
 
   /// Who saved a custom template.
   ///
@@ -2181,17 +2261,22 @@ abstract class AppLocalizations {
   /// **'Whoever is looking at the view'**
   String get boardPeoplePickerMeSubtitle;
 
-  /// No description provided for @boardPeoplePickerEmpty.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'No one has been added to this board yet.'**
-  String get boardPeoplePickerEmpty;
+  /// **'No one has been added to this {board} yet.'**
+  String boardPeoplePickerEmpty(String board, String boardCap);
 
-  /// No description provided for @boardSubitemToggle.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 subitem} other{{count} subitems}} · {done} done'**
-  String boardSubitemToggle(int count, int done);
+  /// **'{count, plural, =1{1 {subitem}} other{{count} {subitems}}} · {done} done'**
+  String boardSubitemToggle(
+    int count,
+    int done,
+    String subitem,
+    String subitems,
+  );
 
   /// Nouns come from the organisation terminology (context.term).
   ///
@@ -2199,11 +2284,11 @@ abstract class AppLocalizations {
   /// **'Add {subitem}'**
   String boardAddSubitem(String subitem);
 
-  /// No description provided for @boardSubitemOptions.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Subitem options'**
-  String get boardSubitemOptions;
+  /// **'{subitemCap} options'**
+  String boardSubitemOptions(String subitem, String subitemCap);
 
   /// No description provided for @boardRoleOwner.
   ///
@@ -2211,11 +2296,11 @@ abstract class AppLocalizations {
   /// **'Owner'**
   String get boardRoleOwner;
 
-  /// No description provided for @boardRoleOwnerDescription.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Manages members, settings, and the board type'**
-  String get boardRoleOwnerDescription;
+  /// **'Manages members, settings, and the {board} type'**
+  String boardRoleOwnerDescription(String board, String boardCap);
 
   /// No description provided for @boardRoleMember.
   ///
@@ -2223,11 +2308,11 @@ abstract class AppLocalizations {
   /// **'Member'**
   String get boardRoleMember;
 
-  /// No description provided for @boardRoleMemberDescription.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Edits everything on the board'**
-  String get boardRoleMemberDescription;
+  /// **'Edits everything on the {board}'**
+  String boardRoleMemberDescription(String board, String boardCap);
 
   /// No description provided for @boardRoleViewer.
   ///
@@ -2235,11 +2320,11 @@ abstract class AppLocalizations {
   /// **'Viewer'**
   String get boardRoleViewer;
 
-  /// No description provided for @boardRoleViewerDescription.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Read-only on this board'**
-  String get boardRoleViewerDescription;
+  /// **'Read-only on this {board}'**
+  String boardRoleViewerDescription(String board, String boardCap);
 
   /// Lower-case role badge next to a board member.
   ///
@@ -2259,47 +2344,47 @@ abstract class AppLocalizations {
   /// **'viewer'**
   String get boardRolePillViewer;
 
-  /// No description provided for @boardMembersEveryoneAdded.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Everyone in the account is already on this board'**
-  String get boardMembersEveryoneAdded;
+  /// **'Everyone in the account is already on this {board}'**
+  String boardMembersEveryoneAdded(String board, String boardCap);
 
-  /// No description provided for @boardMembersAddToBoard.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Add to board'**
-  String get boardMembersAddToBoard;
+  /// **'Add to {board}'**
+  String boardMembersAddToBoard(String board, String boardCap);
 
-  /// No description provided for @boardMembersCannotOwn.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Account viewers and guests cannot own boards'**
-  String get boardMembersCannotOwn;
+  /// **'Account viewers and guests cannot own {boards}'**
+  String boardMembersCannotOwn(String boards, String boardsCap);
 
-  /// No description provided for @boardMembersLeave.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Leave board'**
-  String get boardMembersLeave;
+  /// **'Leave {board}'**
+  String boardMembersLeave(String board, String boardCap);
 
-  /// No description provided for @boardMembersRemove.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Remove from board'**
-  String get boardMembersRemove;
+  /// **'Remove from {board}'**
+  String boardMembersRemove(String board, String boardCap);
 
-  /// No description provided for @boardMembersYouLeft.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'You left the board'**
-  String get boardMembersYouLeft;
+  /// **'You left the {board}'**
+  String boardMembersYouLeft(String board, String boardCap);
 
-  /// No description provided for @boardMembersTitle.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Board members'**
-  String get boardMembersTitle;
+  /// **'{boardCap} members'**
+  String boardMembersTitle(String board, String boardCap);
 
   /// No description provided for @boardMembersAddSomeone.
   ///
@@ -2307,11 +2392,11 @@ abstract class AppLocalizations {
   /// **'Add someone'**
   String get boardMembersAddSomeone;
 
-  /// No description provided for @boardMembersManageHint.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Only board owners and account admins can change this list.'**
-  String get boardMembersManageHint;
+  /// **'Only {board} owners and account admins can change this list.'**
+  String boardMembersManageHint(String board, String boardCap);
 
   /// No description provided for @boardMembersYou.
   ///
@@ -2319,29 +2404,36 @@ abstract class AppLocalizations {
   /// **'{name} (you)'**
   String boardMembersYou(String name);
 
-  /// No description provided for @boardDiscussionTitle.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Board discussion'**
-  String get boardDiscussionTitle;
+  /// **'{boardCap} discussion'**
+  String boardDiscussionTitle(String board, String boardCap);
 
-  /// No description provided for @boardDiscussionEmptyTitle.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Start the conversation about this board'**
-  String get boardDiscussionEmptyTitle;
+  /// **'Start the conversation about this {board}'**
+  String boardDiscussionEmptyTitle(String board, String boardCap);
 
-  /// No description provided for @boardDiscussionEmptyBody.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Updates here are about the board as a whole,\nnot a single item.'**
-  String get boardDiscussionEmptyBody;
+  /// **'{updatesCap} here are about the {board} as a whole,\nnot a single {item}.'**
+  String boardDiscussionEmptyBody(
+    String updates,
+    String updatesCap,
+    String board,
+    String boardCap,
+    String item,
+    String itemCap,
+  );
 
-  /// No description provided for @boardDiscussionHint.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Write to the board… (@name to mention)'**
-  String get boardDiscussionHint;
+  /// **'Write to the {board}… (@name to mention)'**
+  String boardDiscussionHint(String board, String boardCap);
 
   /// No description provided for @boardDiscussionReplyHint.
   ///
@@ -2421,11 +2513,11 @@ abstract class AppLocalizations {
   /// **'Sign in to vote'**
   String get cellSignInToVote;
 
-  /// No description provided for @cellOpenItemForFiles.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Open the item to manage its files'**
-  String get cellOpenItemForFiles;
+  /// **'Open the {item} to manage its files'**
+  String cellOpenItemForFiles(String item, String itemCap);
 
   /// No description provided for @cellNotEditable.
   ///
@@ -2433,11 +2525,11 @@ abstract class AppLocalizations {
   /// **'{column} cannot be edited yet'**
   String cellNotEditable(String column);
 
-  /// No description provided for @cellNoBoardMembers.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'No one has been added to this board yet.'**
-  String get cellNoBoardMembers;
+  /// **'No one has been added to this {board} yet.'**
+  String cellNoBoardMembers(String board, String boardCap);
 
   /// No description provided for @cellAddTime.
   ///
@@ -2745,11 +2837,11 @@ abstract class AppLocalizations {
   /// **'Vote'**
   String get colTypeVote;
 
-  /// No description provided for @colTypeItemId.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Item ID'**
-  String get colTypeItemId;
+  /// **'{itemCap} ID'**
+  String colTypeItemId(String item, String itemCap);
 
   /// No description provided for @colTypeCreationLog.
   ///
@@ -2772,8 +2864,8 @@ abstract class AppLocalizations {
   /// Section header in the column type picker for read-only, automatically filled column types.
   ///
   /// In en, this message translates to:
-  /// **'Board info'**
-  String get colTypeSectionBoardInfo;
+  /// **'{boardCap} info'**
+  String colTypeSectionBoardInfo(String board, String boardCap);
 
   /// No description provided for @colTypeReadOnlyHint.
   ///
@@ -2787,11 +2879,11 @@ abstract class AppLocalizations {
   /// **'Add a column'**
   String get colTypePickerTitle;
 
-  /// No description provided for @colTypePickerTitleSubitem.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Add a subitem column'**
-  String get colTypePickerTitleSubitem;
+  /// **'Add a {subitem} column'**
+  String colTypePickerTitleSubitem(String subitem, String subitemCap);
 
   /// No description provided for @colTypeColumnName.
   ///
@@ -2811,29 +2903,29 @@ abstract class AppLocalizations {
   /// **'Add column'**
   String get columnsSheetAddColumn;
 
-  /// No description provided for @columnsSheetAddSubitemColumn.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Add subitem column'**
-  String get columnsSheetAddSubitemColumn;
+  /// **'Add {subitem} column'**
+  String columnsSheetAddSubitemColumn(String subitem, String subitemCap);
 
-  /// No description provided for @columnsSheetItemColumns.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Item columns'**
-  String get columnsSheetItemColumns;
+  /// **'{itemCap} columns'**
+  String columnsSheetItemColumns(String item, String itemCap);
 
-  /// No description provided for @columnsSheetSubitemColumns.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Subitem columns'**
-  String get columnsSheetSubitemColumns;
+  /// **'{subitemCap} columns'**
+  String columnsSheetSubitemColumns(String subitem, String subitemCap);
 
-  /// No description provided for @columnsSheetHintEditable.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Drag to reorder the board. The eye only changes this view.'**
-  String get columnsSheetHintEditable;
+  /// **'Drag to reorder the {board}. The eye only changes this view.'**
+  String columnsSheetHintEditable(String board, String boardCap);
 
   /// No description provided for @columnsSheetHintReadOnly.
   ///
@@ -2841,11 +2933,11 @@ abstract class AppLocalizations {
   /// **'The eye only changes this view.'**
   String get columnsSheetHintReadOnly;
 
-  /// No description provided for @columnsSheetEmptySubitems.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'No subitem columns yet — they appear with the first subitem.'**
-  String get columnsSheetEmptySubitems;
+  /// **'No {subitem} columns yet — they appear with the first {subitem}.'**
+  String columnsSheetEmptySubitems(String subitem, String subitemCap);
 
   /// No description provided for @columnsSheetEmpty.
   ///
@@ -2883,17 +2975,27 @@ abstract class AppLocalizations {
   /// **'Delete \"{name}\"?'**
   String columnsSheetDeleteTitle(String name);
 
-  /// No description provided for @columnsSheetDeleteBodyItems.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Its values are removed from every item on this board.'**
-  String get columnsSheetDeleteBodyItems;
+  /// **'Its values are removed from every {item} on this {board}.'**
+  String columnsSheetDeleteBodyItems(
+    String item,
+    String itemCap,
+    String board,
+    String boardCap,
+  );
 
-  /// No description provided for @columnsSheetDeleteBodySubitems.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Its values are removed from every subitem on this board.'**
-  String get columnsSheetDeleteBodySubitems;
+  /// **'Its values are removed from every {subitem} on this {board}.'**
+  String columnsSheetDeleteBodySubitems(
+    String subitem,
+    String subitemCap,
+    String board,
+    String boardCap,
+  );
 
   /// No description provided for @colSettingsNewLabel.
   ///
@@ -2967,11 +3069,11 @@ abstract class AppLocalizations {
   /// **'Options'**
   String get colSettingsOptions;
 
-  /// No description provided for @colSettingsDoneHint.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Items on a \"done\" label count as complete.'**
-  String get colSettingsDoneHint;
+  /// **'{itemsCap} on a \"done\" label count as complete.'**
+  String colSettingsDoneHint(String items, String itemsCap);
 
   /// No description provided for @colSettingsAddLabel.
   ///
@@ -3063,11 +3165,11 @@ abstract class AppLocalizations {
   /// **'Show summary in footer'**
   String get colSettingsShowFooterSummary;
 
-  /// No description provided for @colSettingsFooterHintStatus.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Distribution of labels under each group'**
-  String get colSettingsFooterHintStatus;
+  /// **'Distribution of labels under each {group}'**
+  String colSettingsFooterHintStatus(String group, String groupCap);
 
   /// No description provided for @colSettingsFooterHintCheckbox.
   ///
@@ -3105,11 +3207,11 @@ abstract class AppLocalizations {
   /// **'Name'**
   String get ruleFieldName;
 
-  /// No description provided for @ruleFieldGroup.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Group'**
-  String get ruleFieldGroup;
+  /// **'{groupCap}'**
+  String ruleFieldGroup(String group, String groupCap);
 
   /// No description provided for @ruleFieldDeleted.
   ///
@@ -3285,11 +3387,11 @@ abstract class AppLocalizations {
   /// **'Filters'**
   String get filterSheetTitle;
 
-  /// No description provided for @filterSheetMatchLabel.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Show items that match'**
-  String get filterSheetMatchLabel;
+  /// **'Show {items} that match'**
+  String filterSheetMatchLabel(String items, String itemsCap);
 
   /// No description provided for @filterSheetMatchAll.
   ///
@@ -3357,11 +3459,11 @@ abstract class AppLocalizations {
   /// **'Value'**
   String get filterSheetValue;
 
-  /// No description provided for @filterSheetGroups.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Groups'**
-  String get filterSheetGroups;
+  /// **'{groupsCap}'**
+  String filterSheetGroups(String groups, String groupsCap);
 
   /// No description provided for @filterSheetNothingToChoose.
   ///
@@ -3429,17 +3531,22 @@ abstract class AppLocalizations {
   /// **'Sort'**
   String get sortSheetTitle;
 
-  /// No description provided for @sortSheetTieHint.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Items sort by the first rule, then ties by the next.'**
-  String get sortSheetTieHint;
+  /// **'{itemsCap} sort by the first rule, then ties by the next.'**
+  String sortSheetTieHint(String items, String itemsCap);
 
-  /// No description provided for @sortSheetEmpty.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Items follow the board order. Add a rule to sort them.'**
-  String get sortSheetEmpty;
+  /// **'{itemsCap} follow the {board} order. Add a rule to sort them.'**
+  String sortSheetEmpty(
+    String items,
+    String itemsCap,
+    String board,
+    String boardCap,
+  );
 
   /// Short label for descending sort direction.
   ///
@@ -3477,11 +3584,11 @@ abstract class AppLocalizations {
   /// **'Conditional colors'**
   String get condColorsTitle;
 
-  /// No description provided for @condColorsHint.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'The first matching rule wins. Row rules tint the whole item.'**
-  String get condColorsHint;
+  /// **'The first matching rule wins. Row rules tint the whole {item}.'**
+  String condColorsHint(String item, String itemCap);
 
   /// No description provided for @condColorsEmpty.
   ///
@@ -3633,11 +3740,11 @@ abstract class AppLocalizations {
   /// **'General'**
   String get shortcutsSectionGeneral;
 
-  /// No description provided for @shortcutsSectionTable.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Board table'**
-  String get shortcutsSectionTable;
+  /// **'{boardCap} table'**
+  String shortcutsSectionTable(String board, String boardCap);
 
   /// No description provided for @shortcutsSearch.
   ///
@@ -3669,17 +3776,17 @@ abstract class AppLocalizations {
   /// **'Edit the focused cell'**
   String get shortcutsEditCell;
 
-  /// No description provided for @shortcutsOpenItem.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Open the focused item'**
-  String get shortcutsOpenItem;
+  /// **'Open the focused {item}'**
+  String shortcutsOpenItem(String item, String itemCap);
 
-  /// No description provided for @shortcutsAddBelow.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Add an item below'**
-  String get shortcutsAddBelow;
+  /// **'Add an {item} below'**
+  String shortcutsAddBelow(String item, String itemCap);
 
   /// No description provided for @appMisconfiguredTitle.
   ///
@@ -3693,11 +3800,11 @@ abstract class AppLocalizations {
   /// **'It was compiled without an API address. Rebuild with\n--dart-define=API_BASE_URL=https://…'**
   String get appMisconfiguredBody;
 
-  /// No description provided for @boardScreenTitleFallback.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Board'**
-  String get boardScreenTitleFallback;
+  /// **'{boardCap}'**
+  String boardScreenTitleFallback(String board, String boardCap);
 
   /// No description provided for @boardScreenCancelSelection.
   ///
@@ -3740,11 +3847,11 @@ abstract class AppLocalizations {
   /// **'Views'**
   String get boardScreenViews;
 
-  /// No description provided for @boardScreenOptions.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Board options'**
-  String get boardScreenOptions;
+  /// **'{boardCap} options'**
+  String boardScreenOptions(String board, String boardCap);
 
   /// No description provided for @boardScreenLiveSyncOffline.
   ///
@@ -3806,23 +3913,28 @@ abstract class AppLocalizations {
   /// **'Discard'**
   String get boardScreenDiscard;
 
-  /// No description provided for @boardScreenArchiveItemsTitle.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Archive 1 item?} other{Archive {count} items?}}'**
-  String boardScreenArchiveItemsTitle(int count);
+  /// **'{count, plural, =1{Archive 1 {item}?} other{Archive {count} {items}?}}'**
+  String boardScreenArchiveItemsTitle(int count, String item, String items);
 
-  /// No description provided for @boardScreenArchiveItemsBody.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'They disappear from the board and can be restored from Archived items.'**
-  String get boardScreenArchiveItemsBody;
+  /// **'They disappear from the {board} and can be restored from Archived {items}.'**
+  String boardScreenArchiveItemsBody(
+    String board,
+    String boardCap,
+    String items,
+    String itemsCap,
+  );
 
-  /// No description provided for @boardScreenDeleteItemsTitle.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Delete 1 item?} other{Delete {count} items?}}'**
-  String boardScreenDeleteItemsTitle(int count);
+  /// **'{count, plural, =1{Delete 1 {item}?} other{Delete {count} {items}?}}'**
+  String boardScreenDeleteItemsTitle(int count, String item, String items);
 
   /// No description provided for @boardScreenTrashBody.
   ///
@@ -3830,11 +3942,11 @@ abstract class AppLocalizations {
   /// **'They move to the trash and are deleted for good after 30 days.'**
   String get boardScreenTrashBody;
 
-  /// No description provided for @boardScreenItemsUpdated.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 item updated} other{{count} items updated}}'**
-  String boardScreenItemsUpdated(int count);
+  /// **'{count, plural, =1{1 {item} updated} other{{count} {items} updated}}'**
+  String boardScreenItemsUpdated(int count, String item, String items);
 
   /// Nouns come from the organisation terminology (context.term).
   ///
@@ -3866,23 +3978,23 @@ abstract class AppLocalizations {
   /// **'Conditional colors'**
   String get boardMenuConditionalColors;
 
-  /// No description provided for @boardMenuSelectItems.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Select items'**
-  String get boardMenuSelectItems;
+  /// **'Select {items}'**
+  String boardMenuSelectItems(String items, String itemsCap);
 
-  /// No description provided for @boardMenuMembers.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Board members'**
-  String get boardMenuMembers;
+  /// **'{boardCap} members'**
+  String boardMenuMembers(String board, String boardCap);
 
-  /// No description provided for @boardMenuDiscussion.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Board discussion'**
-  String get boardMenuDiscussion;
+  /// **'{boardCap} discussion'**
+  String boardMenuDiscussion(String board, String boardCap);
 
   /// No description provided for @boardMenuActivity.
   ///
@@ -3890,29 +4002,29 @@ abstract class AppLocalizations {
   /// **'Activity log'**
   String get boardMenuActivity;
 
-  /// No description provided for @boardMenuArchived.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Archived items'**
-  String get boardMenuArchived;
+  /// **'Archived {items}'**
+  String boardMenuArchived(String items, String itemsCap);
 
-  /// No description provided for @boardMenuRename.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Rename board'**
-  String get boardMenuRename;
+  /// **'Rename {board}'**
+  String boardMenuRename(String board, String boardCap);
 
-  /// No description provided for @boardMenuChangeType.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Change board type'**
-  String get boardMenuChangeType;
+  /// **'Change {board} type'**
+  String boardMenuChangeType(String board, String boardCap);
 
-  /// No description provided for @boardMenuDuplicate.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Duplicate board'**
-  String get boardMenuDuplicate;
+  /// **'Duplicate {board}'**
+  String boardMenuDuplicate(String board, String boardCap);
 
   /// No description provided for @boardMenuSaveTemplate.
   ///
@@ -3920,11 +4032,11 @@ abstract class AppLocalizations {
   /// **'Save as template'**
   String get boardMenuSaveTemplate;
 
-  /// No description provided for @boardMenuInfo.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Board info'**
-  String get boardMenuInfo;
+  /// **'{boardCap} info'**
+  String boardMenuInfo(String board, String boardCap);
 
   /// No description provided for @boardMenuExport.
   ///
@@ -3932,17 +4044,17 @@ abstract class AppLocalizations {
   /// **'Export to CSV'**
   String get boardMenuExport;
 
-  /// No description provided for @boardMenuArchive.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Archive board'**
-  String get boardMenuArchive;
+  /// **'Archive {board}'**
+  String boardMenuArchive(String board, String boardCap);
 
-  /// No description provided for @boardMenuDelete.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Delete board'**
-  String get boardMenuDelete;
+  /// **'Delete {board}'**
+  String boardMenuDelete(String board, String boardCap);
 
   /// No description provided for @boardScreenInfoLine.
   ///
@@ -3950,11 +4062,11 @@ abstract class AppLocalizations {
   /// **'{workspace} · {type}'**
   String boardScreenInfoLine(String workspace, String type);
 
-  /// No description provided for @boardScreenGroupCount.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 group} other{{count} groups}}'**
-  String boardScreenGroupCount(int count);
+  /// **'{count, plural, =1{1 {group}} other{{count} {groups}}}'**
+  String boardScreenGroupCount(int count, String group, String groups);
 
   /// No description provided for @boardScreenItemCount.
   ///
@@ -3968,11 +4080,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 column} other{{count} columns}}'**
   String boardScreenColumnCount(int count);
 
-  /// No description provided for @boardScreenSubitemColumnCount.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 subitem column} other{{count} subitem columns}}'**
-  String boardScreenSubitemColumnCount(int count);
+  /// **'{count, plural, =1{1 {subitem} column} other{{count} {subitem} columns}}'**
+  String boardScreenSubitemColumnCount(int count, String subitem);
 
   /// No description provided for @boardScreenViewCount.
   ///
@@ -3998,41 +4110,46 @@ abstract class AppLocalizations {
   /// **'Delete \"{name}\"?'**
   String boardScreenDeleteNamed(String name);
 
-  /// No description provided for @boardScreenArchiveBoardBody.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'The board disappears from lists. Its data is kept and it can be restored any time.'**
-  String get boardScreenArchiveBoardBody;
+  /// **'The {board} disappears from lists. Its data is kept and it can be restored any time.'**
+  String boardScreenArchiveBoardBody(String board, String boardCap);
 
-  /// No description provided for @boardScreenDeleteBoardBody.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{The board moves to the trash and is deleted for good after 30 days.} =1{The board and its item move to the trash and are deleted for good after 30 days.} other{The board and its {count} items move to the trash and are deleted for good after 30 days.}}'**
-  String boardScreenDeleteBoardBody(int count);
+  /// **'{count, plural, =0{The {board} moves to the trash and is deleted for good after 30 days.} =1{The {board} and its {item} move to the trash and are deleted for good after 30 days.} other{The {board} and its {count} {items} move to the trash and are deleted for good after 30 days.}}'**
+  String boardScreenDeleteBoardBody(
+    int count,
+    String board,
+    String item,
+    String items,
+  );
 
-  /// No description provided for @boardScreenBoardType.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Board type'**
-  String get boardScreenBoardType;
+  /// **'{boardCap} type'**
+  String boardScreenBoardType(String board, String boardCap);
 
-  /// No description provided for @boardScreenNowMain.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Board is now visible to everyone in the account'**
-  String get boardScreenNowMain;
+  /// **'{boardCap} is now visible to everyone in the account'**
+  String boardScreenNowMain(String board, String boardCap);
 
-  /// No description provided for @boardScreenNowPrivate.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Board is now private — members only'**
-  String get boardScreenNowPrivate;
+  /// **'{boardCap} is now private — members only'**
+  String boardScreenNowPrivate(String board, String boardCap);
 
-  /// No description provided for @boardScreenNowShareable.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Board is now shareable — members only'**
-  String get boardScreenNowShareable;
+  /// **'{boardCap} is now shareable — members only'**
+  String boardScreenNowShareable(String board, String boardCap);
 
   /// Nouns come from the organisation terminology (context.term).
   ///
@@ -4052,29 +4169,29 @@ abstract class AppLocalizations {
   /// **'Which status column?'**
   String get boardScreenWhichStatus;
 
-  /// No description provided for @boardScreenExpandGroup.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Expand group'**
-  String get boardScreenExpandGroup;
+  /// **'Expand {group}'**
+  String boardScreenExpandGroup(String group, String groupCap);
 
-  /// No description provided for @boardScreenCollapseGroup.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Collapse group'**
-  String get boardScreenCollapseGroup;
+  /// **'Collapse {group}'**
+  String boardScreenCollapseGroup(String group, String groupCap);
 
-  /// No description provided for @boardScreenRenameGroup.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Rename group'**
-  String get boardScreenRenameGroup;
+  /// **'Rename {group}'**
+  String boardScreenRenameGroup(String group, String groupCap);
 
-  /// No description provided for @boardScreenGroupOptions.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Group options'**
-  String get boardScreenGroupOptions;
+  /// **'{groupCap} options'**
+  String boardScreenGroupOptions(String group, String groupCap);
 
   /// No description provided for @boardScreenChangeColor.
   ///
@@ -4082,23 +4199,28 @@ abstract class AppLocalizations {
   /// **'Change color'**
   String get boardScreenChangeColor;
 
-  /// No description provided for @boardScreenDeleteGroup.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Delete group'**
-  String get boardScreenDeleteGroup;
+  /// **'Delete {group}'**
+  String boardScreenDeleteGroup(String group, String groupCap);
 
-  /// No description provided for @boardScreenDeleteGroupEmpty.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'The group will be removed.'**
-  String get boardScreenDeleteGroupEmpty;
+  /// **'The {group} will be removed.'**
+  String boardScreenDeleteGroupEmpty(String group, String groupCap);
 
-  /// No description provided for @boardScreenDeleteGroupBody.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{This deletes the group and its item.} other{This deletes the group and its {count} items.}}'**
-  String boardScreenDeleteGroupBody(int count);
+  /// **'{count, plural, =1{This deletes the {group} and its {item}.} other{This deletes the {group} and its {count} {items}.}}'**
+  String boardScreenDeleteGroupBody(
+    int count,
+    String group,
+    String item,
+    String items,
+  );
 
   /// No description provided for @boardScreenGroupFiltered.
   ///
@@ -4106,23 +4228,23 @@ abstract class AppLocalizations {
   /// **'{visible} of {total}'**
   String boardScreenGroupFiltered(int visible, int total);
 
-  /// No description provided for @boardScreenGroupColor.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Group color'**
-  String get boardScreenGroupColor;
+  /// **'{groupCap} color'**
+  String boardScreenGroupColor(String group, String groupCap);
 
-  /// No description provided for @boardScreenUpdatesCount.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 update} other{{count} updates}}'**
-  String boardScreenUpdatesCount(int count);
+  /// **'{count, plural, =1{1 {update}} other{{count} {updates}}}'**
+  String boardScreenUpdatesCount(int count, String update, String updates);
 
-  /// No description provided for @boardScreenNewSubitem.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'New subitem'**
-  String get boardScreenNewSubitem;
+  /// **'New {subitem}'**
+  String boardScreenNewSubitem(String subitem, String subitemCap);
 
   /// Nouns come from the organisation terminology (context.term).
   ///
@@ -4136,65 +4258,65 @@ abstract class AppLocalizations {
   /// **'New {item}'**
   String boardScreenNewItem(String item);
 
-  /// No description provided for @boardScreenOpenItem.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Open item'**
-  String get boardScreenOpenItem;
+  /// **'Open {item}'**
+  String boardScreenOpenItem(String item, String itemCap);
 
-  /// No description provided for @boardScreenItemOptions.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Item options'**
-  String get boardScreenItemOptions;
+  /// **'{itemCap} options'**
+  String boardScreenItemOptions(String item, String itemCap);
 
-  /// No description provided for @boardScreenRenameItem.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Rename item'**
-  String get boardScreenRenameItem;
+  /// **'Rename {item}'**
+  String boardScreenRenameItem(String item, String itemCap);
 
-  /// No description provided for @boardScreenRenameSubitem.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Rename subitem'**
-  String get boardScreenRenameSubitem;
+  /// **'Rename {subitem}'**
+  String boardScreenRenameSubitem(String subitem, String subitemCap);
 
-  /// No description provided for @boardScreenAddSubitem.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Add subitem'**
-  String get boardScreenAddSubitem;
+  /// **'Add {subitem}'**
+  String boardScreenAddSubitem(String subitem, String subitemCap);
 
-  /// No description provided for @boardScreenMoveToGroup.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Move to group'**
-  String get boardScreenMoveToGroup;
+  /// **'Move to {group}'**
+  String boardScreenMoveToGroup(String group, String groupCap);
 
-  /// No description provided for @boardScreenMoveToBoard.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Move to board'**
-  String get boardScreenMoveToBoard;
+  /// **'Move to {board}'**
+  String boardScreenMoveToBoard(String board, String boardCap);
 
-  /// No description provided for @boardScreenArchiveSubtitle.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Hidden from the board, restorable any time'**
-  String get boardScreenArchiveSubtitle;
+  /// **'Hidden from the {board}, restorable any time'**
+  String boardScreenArchiveSubtitle(String board, String boardCap);
 
-  /// No description provided for @boardScreenDeleteItemBody.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{It moves to the trash and is deleted for good after 30 days.} =1{It moves to the trash and is deleted for good after 30 days. Its subitem goes with it.} other{It moves to the trash and is deleted for good after 30 days. Its {count} subitems go with it.}}'**
-  String boardScreenDeleteItemBody(int count);
+  /// **'{count, plural, =0{It moves to the trash and is deleted for good after 30 days.} =1{It moves to the trash and is deleted for good after 30 days. Its {subitem} goes with it.} other{It moves to the trash and is deleted for good after 30 days. Its {count} {subitems} go with it.}}'**
+  String boardScreenDeleteItemBody(int count, String subitem, String subitems);
 
-  /// No description provided for @boardScreenNoOtherGroup.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'There is no other group to move to'**
-  String get boardScreenNoOtherGroup;
+  /// **'There is no other {group} to move to'**
+  String boardScreenNoOtherGroup(String group, String groupCap);
 
   /// No description provided for @boardScreenMoveTo.
   ///
@@ -4214,11 +4336,11 @@ abstract class AppLocalizations {
   /// **'{itemCap} name'**
   String boardScreenItemName(String item, String itemCap);
 
-  /// No description provided for @gridItemColumn.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Item'**
-  String get gridItemColumn;
+  /// **'{itemCap}'**
+  String gridItemColumn(String item, String itemCap);
 
   /// No description provided for @gridResizeColumn.
   ///
@@ -4232,11 +4354,17 @@ abstract class AppLocalizations {
   /// **'Select {name}'**
   String gridSelectRow(String name);
 
-  /// No description provided for @gridLabel.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Board table, {rows, plural, =1{1 item} other{{rows} items}}'**
-  String gridLabel(int rows);
+  /// **'{boardCap} table, {rows, plural, =1{1 {item}} other{{rows} {items}}}'**
+  String gridLabel(
+    int rows,
+    String board,
+    String boardCap,
+    String item,
+    String items,
+  );
 
   /// Timestamp of an edited update, e.g. "5m · edited".
   ///
@@ -4259,26 +4387,26 @@ abstract class AppLocalizations {
   /// Tooltip of the ⋯ menu on an update.
   ///
   /// In en, this message translates to:
-  /// **'Update actions'**
-  String get itemUpdateActions;
+  /// **'{updateCap} actions'**
+  String itemUpdateActions(String update, String updateCap);
 
-  /// No description provided for @itemUpdateEditTitle.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Edit update'**
-  String get itemUpdateEditTitle;
+  /// **'Edit {update}'**
+  String itemUpdateEditTitle(String update, String updateCap);
 
-  /// No description provided for @itemUpdateEditHint.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Edit your update…'**
-  String get itemUpdateEditHint;
+  /// **'Edit your {update}…'**
+  String itemUpdateEditHint(String update, String updateCap);
 
-  /// No description provided for @itemUpdateDeleteTitle.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Delete this update?'**
-  String get itemUpdateDeleteTitle;
+  /// **'Delete this {update}?'**
+  String itemUpdateDeleteTitle(String update, String updateCap);
 
   /// Body of the delete-update dialog; count is the number of replies.
   ///
@@ -4373,14 +4501,14 @@ abstract class AppLocalizations {
   /// Mention suggestion that notifies the whole board; also inserted as the mention label.
   ///
   /// In en, this message translates to:
-  /// **'Everyone on this board'**
-  String get itemComposerMentionEveryone;
+  /// **'Everyone on this {board}'**
+  String itemComposerMentionEveryone(String board, String boardCap);
 
-  /// No description provided for @itemComposerMentionEveryoneHint.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Notifies every member of this board'**
-  String get itemComposerMentionEveryoneHint;
+  /// **'Notifies every member of this {board}'**
+  String itemComposerMentionEveryoneHint(String board, String boardCap);
 
   /// No description provided for @homeSwitchAccount.
   ///
@@ -4493,26 +4621,26 @@ abstract class AppLocalizations {
   /// Filter chip; active while completed items are hidden.
   ///
   /// In en, this message translates to:
-  /// **'Hide done items'**
-  String get myWorkHideDone;
+  /// **'Hide done {items}'**
+  String myWorkHideDone(String items, String itemsCap);
 
-  /// No description provided for @myWorkShowingDone.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Showing done items'**
-  String get myWorkShowingDone;
+  /// **'Showing done {items}'**
+  String myWorkShowingDone(String items, String itemsCap);
 
   /// Filter chip that opens the visible-boards picker.
   ///
   /// In en, this message translates to:
-  /// **'Boards'**
-  String get myWorkBoards;
+  /// **'{boardsCap}'**
+  String myWorkBoards(String boards, String boardsCap);
 
-  /// No description provided for @myWorkBoardsFiltered.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Boards (filtered)'**
-  String get myWorkBoardsFiltered;
+  /// **'{boardsCap} (filtered)'**
+  String myWorkBoardsFiltered(String boards, String boardsCap);
 
   /// My Work date bucket.
   ///
@@ -4550,41 +4678,51 @@ abstract class AppLocalizations {
   /// **'Done'**
   String get myWorkDone;
 
-  /// No description provided for @myWorkVisibleBoards.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Visible boards'**
-  String get myWorkVisibleBoards;
+  /// **'Visible {boards}'**
+  String myWorkVisibleBoards(String boards, String boardsCap);
 
-  /// No description provided for @myWorkEmptyFilteredTitle.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Nothing on the visible boards'**
-  String get myWorkEmptyFilteredTitle;
+  /// **'Nothing on the visible {boards}'**
+  String myWorkEmptyFilteredTitle(String boards, String boardsCap);
 
-  /// No description provided for @myWorkEmptyFilteredBody.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Adjust the boards filter to see more.'**
-  String get myWorkEmptyFilteredBody;
+  /// **'Adjust the {boards} filter to see more.'**
+  String myWorkEmptyFilteredBody(String boards, String boardsCap);
 
-  /// No description provided for @myWorkEmptyTitle.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Well done!\nYou don\'t have any items here.'**
-  String get myWorkEmptyTitle;
+  /// **'Well done!\nYou don\'t have any {items} here.'**
+  String myWorkEmptyTitle(String items, String itemsCap);
 
-  /// No description provided for @myWorkEmptyBody.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'For items to appear in My Work, you need a People\ncolumn in the relevant boards.'**
-  String get myWorkEmptyBody;
+  /// **'For {items} to appear in My Work, you need a People\ncolumn in the relevant {boards}.'**
+  String myWorkEmptyBody(
+    String items,
+    String itemsCap,
+    String boards,
+    String boardsCap,
+  );
 
-  /// No description provided for @myWorkEmptyCompletedBody.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{You\'ve completed 1 item.\nFor items to appear here, you need a People column\nin the relevant boards.} other{You\'ve completed {count} items.\nFor items to appear here, you need a People column\nin the relevant boards.}}'**
-  String myWorkEmptyCompletedBody(int count);
+  /// **'{count, plural, =1{You\'ve completed 1 {item}.\nFor {items} to appear here, you need a People column\nin the relevant {boards}.} other{You\'ve completed {count} {items}.\nFor {items} to appear here, you need a People column\nin the relevant {boards}.}}'**
+  String myWorkEmptyCompletedBody(
+    int count,
+    String item,
+    String items,
+    String boards,
+  );
 
   /// No description provided for @notificationsAssigned.
   ///
@@ -4598,17 +4736,17 @@ abstract class AppLocalizations {
   /// **'{actor} mentioned you in \"{item}\"'**
   String notificationsMentioned(String actor, String item);
 
-  /// No description provided for @notificationsReplied.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{actor} replied to your update'**
-  String notificationsReplied(String actor);
+  /// **'{actor} replied to your {update}'**
+  String notificationsReplied(String actor, String update, String updateCap);
 
-  /// No description provided for @notificationsNewUpdate.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'New update on \"{item}\"'**
-  String notificationsNewUpdate(String item);
+  /// **'New {update} on \"{item}\"'**
+  String notificationsNewUpdate(String item, String update, String updateCap);
 
   /// No description provided for @notificationsBoardInvite.
   ///
@@ -4688,11 +4826,16 @@ abstract class AppLocalizations {
   /// **'Here\'s where you\'ll get notified every time\nsomething important happens.'**
   String get notificationsEmptyBody;
 
-  /// No description provided for @searchHint.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Search boards and items'**
-  String get searchHint;
+  /// **'Search {boards} and {items}'**
+  String searchHint(
+    String boards,
+    String boardsCap,
+    String items,
+    String itemsCap,
+  );
 
   /// No description provided for @searchMinChars.
   ///
@@ -4709,26 +4852,26 @@ abstract class AppLocalizations {
   /// Search results section header.
   ///
   /// In en, this message translates to:
-  /// **'Boards'**
-  String get searchBoards;
+  /// **'{boardsCap}'**
+  String searchBoards(String boards, String boardsCap);
 
   /// Search results section header.
   ///
   /// In en, this message translates to:
-  /// **'Items'**
-  String get searchItems;
+  /// **'{itemsCap}'**
+  String searchItems(String items, String itemsCap);
 
-  /// No description provided for @feedTitle.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Update Feed'**
-  String get feedTitle;
+  /// **'{updateCap} feed'**
+  String feedTitle(String update, String updateCap);
 
-  /// No description provided for @feedTitleWithCount.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Update Feed ({count})'**
-  String feedTitleWithCount(int count);
+  /// **'{updateCap} feed ({count})'**
+  String feedTitleWithCount(int count, String update, String updateCap);
 
   /// No description provided for @feedShowEverything.
   ///
@@ -4742,11 +4885,11 @@ abstract class AppLocalizations {
   /// **'Bookmarks only'**
   String get feedBookmarksOnly;
 
-  /// No description provided for @feedFilterByBoard.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Filter by board'**
-  String get feedFilterByBoard;
+  /// **'Filter by {board}'**
+  String feedFilterByBoard(String board, String boardCap);
 
   /// No description provided for @feedNoBookmarks.
   ///
@@ -4754,29 +4897,34 @@ abstract class AppLocalizations {
   /// **'No bookmarks yet'**
   String get feedNoBookmarks;
 
-  /// No description provided for @feedNoUpdates.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'No updates yet'**
-  String get feedNoUpdates;
+  /// **'No {updates} yet'**
+  String feedNoUpdates(String updates, String updatesCap);
 
-  /// No description provided for @feedNoBookmarksBody.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Bookmark an update to find it here later.'**
-  String get feedNoBookmarksBody;
+  /// **'Bookmark an {update} to find it here later.'**
+  String feedNoBookmarksBody(String update, String updateCap);
 
-  /// No description provided for @feedNoUpdatesBody.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Updates from every board land here.'**
-  String get feedNoUpdatesBody;
+  /// **'{updatesCap} from every {board} land here.'**
+  String feedNoUpdatesBody(
+    String updates,
+    String updatesCap,
+    String board,
+    String boardCap,
+  );
 
-  /// No description provided for @feedAllBoards.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'All boards'**
-  String get feedAllBoards;
+  /// **'All {boards}'**
+  String feedAllBoards(String boards, String boardsCap);
 
   /// No description provided for @membersTitle.
   ///
@@ -4892,11 +5040,16 @@ abstract class AppLocalizations {
   /// **'Deactivate {name}?'**
   String membersDeactivateTitle(String name);
 
-  /// No description provided for @membersDeactivateBody.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'They won\'t be able to sign in to this account until reactivated. Their items and updates stay.'**
-  String get membersDeactivateBody;
+  /// **'They won\'t be able to sign in to this account until reactivated. Their {items} and {updates} stay.'**
+  String membersDeactivateBody(
+    String items,
+    String itemsCap,
+    String updates,
+    String updatesCap,
+  );
 
   /// No description provided for @membersDeactivated.
   ///
@@ -4916,11 +5069,16 @@ abstract class AppLocalizations {
   /// **'Remove {name}?'**
   String membersRemoveTitle(String name);
 
-  /// No description provided for @membersRemoveBody.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'They lose access to this account. Their items and updates stay.'**
-  String get membersRemoveBody;
+  /// **'They lose access to this account. Their {items} and {updates} stay.'**
+  String membersRemoveBody(
+    String items,
+    String itemsCap,
+    String updates,
+    String updatesCap,
+  );
 
   /// No description provided for @membersRemoved.
   ///
@@ -4982,11 +5140,11 @@ abstract class AppLocalizations {
   /// **'Full access, can manage members'**
   String get membersRoleAdminBlurb;
 
-  /// No description provided for @membersRoleMemberBlurb.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Can create and edit boards'**
-  String get membersRoleMemberBlurb;
+  /// **'Can create and edit {boards}'**
+  String membersRoleMemberBlurb(String boards, String boardsCap);
 
   /// No description provided for @membersRoleViewerBlurb.
   ///
@@ -4994,11 +5152,11 @@ abstract class AppLocalizations {
   /// **'Read-only access'**
   String get membersRoleViewerBlurb;
 
-  /// No description provided for @membersRoleGuestBlurb.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Only sees shareable boards they\'re added to'**
-  String get membersRoleGuestBlurb;
+  /// **'Only sees shareable {boards} they\'re added to'**
+  String membersRoleGuestBlurb(String boards, String boardsCap);
 
   /// No description provided for @archiveTitle.
   ///
@@ -5048,17 +5206,17 @@ abstract class AppLocalizations {
   /// **'Deleted \"{name}\" permanently'**
   String archiveDeleted(String name);
 
-  /// No description provided for @archiveBoards.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Boards'**
-  String get archiveBoards;
+  /// **'{boardsCap}'**
+  String archiveBoards(String boards, String boardsCap);
 
-  /// No description provided for @archiveItems.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Items'**
-  String get archiveItems;
+  /// **'{itemsCap}'**
+  String archiveItems(String items, String itemsCap);
 
   /// No description provided for @archiveStampArchived.
   ///
@@ -5132,23 +5290,28 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{purged in 1 day} other{purged in {count} days}}'**
   String archivePurgedIn(int count);
 
-  /// No description provided for @archivePrivateBoard.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Private board'**
-  String get archivePrivateBoard;
+  /// **'Private {board}'**
+  String archivePrivateBoard(String board, String boardCap);
 
-  /// No description provided for @archiveShareableBoard.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Shareable board'**
-  String get archiveShareableBoard;
+  /// **'Shareable {board}'**
+  String archiveShareableBoard(String board, String boardCap);
 
   /// Workspace name and item count of an archived board.
   ///
   /// In en, this message translates to:
-  /// **'{workspace} · {count, plural, =1{1 item} other{{count} items}}'**
-  String archiveBoardMeta(String workspace, int count);
+  /// **'{workspace} · {count, plural, =1{1 {item}} other{{count} {items}}}'**
+  String archiveBoardMeta(
+    String workspace,
+    int count,
+    String item,
+    String items,
+  );
 
   /// Parent item of an archived subitem.
   ///
@@ -5168,17 +5331,27 @@ abstract class AppLocalizations {
   /// **'Nothing in the archive'**
   String get archiveEmptyTitle;
 
-  /// No description provided for @archiveTrashEmptyBody.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Deleted boards and items stay here for 30 days\nbefore they are purged for good.'**
-  String get archiveTrashEmptyBody;
+  /// **'Deleted {boards} and {items} stay here for 30 days\nbefore they are purged for good.'**
+  String archiveTrashEmptyBody(
+    String boards,
+    String boardsCap,
+    String items,
+    String itemsCap,
+  );
 
-  /// No description provided for @archiveEmptyBody.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Archived boards and items show up here,\nready to restore whenever you need them.'**
-  String get archiveEmptyBody;
+  /// **'Archived {boards} and {items} show up here,\nready to restore whenever you need them.'**
+  String archiveEmptyBody(
+    String boards,
+    String boardsCap,
+    String items,
+    String itemsCap,
+  );
 
   /// No description provided for @activityTitle.
   ///
@@ -5195,8 +5368,8 @@ abstract class AppLocalizations {
   /// Activity filter chip: item events.
   ///
   /// In en, this message translates to:
-  /// **'Items'**
-  String get activityGroupItems;
+  /// **'{itemsCap}'**
+  String activityGroupItems(String items, String itemsCap);
 
   /// Activity filter chip: cell value changes.
   ///
@@ -5213,8 +5386,8 @@ abstract class AppLocalizations {
   /// Activity filter chip: board-level events.
   ///
   /// In en, this message translates to:
-  /// **'Board'**
-  String get activityGroupBoard;
+  /// **'{boardCap}'**
+  String activityGroupBoard(String board, String boardCap);
 
   /// Activity filter chip to pick one person.
   ///
@@ -5300,11 +5473,11 @@ abstract class AppLocalizations {
   /// **'Try another group or person.'**
   String get activityEmptyFilteredBody;
 
-  /// No description provided for @activityEmptyBody.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Every change on this board is recorded here,\nand recent ones can be undone.'**
-  String get activityEmptyBody;
+  /// **'Every change on this {board} is recorded here,\nand recent ones can be undone.'**
+  String activityEmptyBody(String board, String boardCap);
 
   /// No description provided for @activityLoadOlder.
   ///
@@ -5360,17 +5533,17 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 file} other{{count} files}}'**
   String activityValueFiles(int count);
 
-  /// No description provided for @activityItemCreated.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{actor} created this item'**
-  String activityItemCreated(String actor);
+  /// **'{actor} created this {item}'**
+  String activityItemCreated(String actor, String item, String itemCap);
 
-  /// No description provided for @activitySubitemAdded.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{actor} added a subitem'**
-  String activitySubitemAdded(String actor);
+  /// **'{actor} added a {subitem}'**
+  String activitySubitemAdded(String actor, String subitem, String subitemCap);
 
   /// No description provided for @activityItemRenamedTo.
   ///
@@ -5378,23 +5551,23 @@ abstract class AppLocalizations {
   /// **'{actor} renamed it to \"{name}\"'**
   String activityItemRenamedTo(String actor, String name);
 
-  /// No description provided for @activityItemMoved.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{actor} moved it to another group'**
-  String activityItemMoved(String actor);
+  /// **'{actor} moved it to another {group}'**
+  String activityItemMoved(String actor, String group, String groupCap);
 
-  /// No description provided for @activityItemMovedToBoard.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{actor} moved it to another board'**
-  String activityItemMovedToBoard(String actor);
+  /// **'{actor} moved it to another {board}'**
+  String activityItemMovedToBoard(String actor, String board, String boardCap);
 
-  /// No description provided for @activityItemDuplicated.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{actor} duplicated an item'**
-  String activityItemDuplicated(String actor);
+  /// **'{actor} duplicated an {item}'**
+  String activityItemDuplicated(String actor, String item, String itemCap);
 
   /// No description provided for @activityItemArchived.
   ///
@@ -5426,53 +5599,63 @@ abstract class AppLocalizations {
   /// **'{actor} changed a column value'**
   String activityValueChanged(String actor);
 
-  /// No description provided for @activityBoardCreated.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{actor} created the board'**
-  String activityBoardCreated(String actor);
+  /// **'{actor} created the {board}'**
+  String activityBoardCreated(String actor, String board, String boardCap);
 
-  /// No description provided for @activityBoardRenamed.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{actor} renamed the board to \"{name}\"'**
-  String activityBoardRenamed(String actor, String name);
+  /// **'{actor} renamed the {board} to \"{name}\"'**
+  String activityBoardRenamed(
+    String actor,
+    String name,
+    String board,
+    String boardCap,
+  );
 
-  /// No description provided for @activityBoardArchived.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{actor} archived the board'**
-  String activityBoardArchived(String actor);
+  /// **'{actor} archived the {board}'**
+  String activityBoardArchived(String actor, String board, String boardCap);
 
-  /// No description provided for @activityBoardTrashed.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{actor} deleted the board'**
-  String activityBoardTrashed(String actor);
+  /// **'{actor} deleted the {board}'**
+  String activityBoardTrashed(String actor, String board, String boardCap);
 
-  /// No description provided for @activityBoardRestored.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{actor} restored the board'**
-  String activityBoardRestored(String actor);
+  /// **'{actor} restored the {board}'**
+  String activityBoardRestored(String actor, String board, String boardCap);
 
-  /// No description provided for @activityGroupCreated.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{actor} added a group'**
-  String activityGroupCreated(String actor);
+  /// **'{actor} added a {group}'**
+  String activityGroupCreated(String actor, String group, String groupCap);
 
-  /// No description provided for @activityGroupRenamed.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{actor} renamed a group to \"{name}\"'**
-  String activityGroupRenamed(String actor, String name);
+  /// **'{actor} renamed a {group} to \"{name}\"'**
+  String activityGroupRenamed(
+    String actor,
+    String name,
+    String group,
+    String groupCap,
+  );
 
-  /// No description provided for @activityGroupDeleted.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{actor} deleted a group'**
-  String activityGroupDeleted(String actor);
+  /// **'{actor} deleted a {group}'**
+  String activityGroupDeleted(String actor, String group, String groupCap);
 
   /// No description provided for @activityColumnCreated.
   ///
@@ -5528,11 +5711,16 @@ abstract class AppLocalizations {
   /// **'{actor} created \"{item}\"'**
   String activityFeedItemCreated(String actor, String item);
 
-  /// No description provided for @activityFeedSubitemAdded.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{actor} added subitem \"{item}\"'**
-  String activityFeedSubitemAdded(String actor, String item);
+  /// **'{actor} added {subitem} \"{item}\"'**
+  String activityFeedSubitemAdded(
+    String actor,
+    String item,
+    String subitem,
+    String subitemCap,
+  );
 
   /// No description provided for @activityFeedItemRenamed.
   ///
@@ -5540,11 +5728,16 @@ abstract class AppLocalizations {
   /// **'{actor} renamed \"{from}\" to \"{to}\"'**
   String activityFeedItemRenamed(String actor, String from, String to);
 
-  /// No description provided for @activityFeedItemMoved.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{actor} moved \"{item}\" to another group'**
-  String activityFeedItemMoved(String actor, String item);
+  /// **'{actor} moved \"{item}\" to another {group}'**
+  String activityFeedItemMoved(
+    String actor,
+    String item,
+    String group,
+    String groupCap,
+  );
 
   /// No description provided for @activityFeedItemArchived.
   ///
@@ -5586,11 +5779,11 @@ abstract class AppLocalizations {
   /// **'{actor} changed a value on \"{item}\"'**
   String activityFeedValueChanged(String actor, String item);
 
-  /// No description provided for @itemRenameTitle.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Rename item'**
-  String get itemRenameTitle;
+  /// **'Rename {item}'**
+  String itemRenameTitle(String item, String itemCap);
 
   /// No description provided for @itemArchivedToast.
   ///
@@ -5613,8 +5806,8 @@ abstract class AppLocalizations {
   /// Delete-item dialog body; count is the number of subitems.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =0{It moves to the trash and is deleted for good after 30 days unless you restore it.} =1{It and its 1 subitem move to the trash and are deleted for good after 30 days unless you restore them.} other{It and its {count} subitems move to the trash and are deleted for good after 30 days unless you restore them.}}'**
-  String itemDeleteBody(int count);
+  /// **'{count, plural, =0{It moves to the trash and is deleted for good after 30 days unless you restore it.} =1{It and its 1 {subitem} move to the trash and are deleted for good after 30 days unless you restore them.} other{It and its {count} {subitems} move to the trash and are deleted for good after 30 days unless you restore them.}}'**
+  String itemDeleteBody(int count, String subitem, String subitems);
 
   /// Item meta line; time is a compact relative time such as "5m" or "yesterday".
   ///
@@ -5625,14 +5818,14 @@ abstract class AppLocalizations {
   /// App bar title while the item loads.
   ///
   /// In en, this message translates to:
-  /// **'Item'**
-  String get itemTitleFallback;
+  /// **'{itemCap}'**
+  String itemTitleFallback(String item, String itemCap);
 
-  /// No description provided for @itemOpenBoard.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Open board'**
-  String get itemOpenBoard;
+  /// **'Open {board}'**
+  String itemOpenBoard(String board, String boardCap);
 
   /// No description provided for @itemTabColumns.
   ///
@@ -5670,11 +5863,11 @@ abstract class AppLocalizations {
   /// **'in {name}'**
   String itemInParent(String name);
 
-  /// No description provided for @itemParentFallback.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'parent item'**
-  String get itemParentFallback;
+  /// **'parent {item}'**
+  String itemParentFallback(String item, String itemCap);
 
   /// Placeholder for an empty editable cell; column is the lower-cased column title.
   ///
@@ -5688,11 +5881,16 @@ abstract class AppLocalizations {
   /// **'undone'**
   String get itemActivityUndone;
 
-  /// No description provided for @itemUpdatesEmptyTitle.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Write the first update in this item'**
-  String get itemUpdatesEmptyTitle;
+  /// **'Write the first {update} in this {item}'**
+  String itemUpdatesEmptyTitle(
+    String update,
+    String updateCap,
+    String item,
+    String itemCap,
+  );
 
   /// No description provided for @itemUpdatesEmptyBody.
   ///
@@ -5700,11 +5898,11 @@ abstract class AppLocalizations {
   /// **'Mention someone or upload files to share\nwith your team'**
   String get itemUpdatesEmptyBody;
 
-  /// No description provided for @itemWriteUpdateHint.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Write an update… (@name to mention)'**
-  String get itemWriteUpdateHint;
+  /// **'Write an {update}… (@name to mention)'**
+  String itemWriteUpdateHint(String update, String updateCap);
 
   /// No description provided for @itemWriteReplyHint.
   ///
@@ -5712,17 +5910,17 @@ abstract class AppLocalizations {
   /// **'Write a reply…'**
   String get itemWriteReplyHint;
 
-  /// No description provided for @itemFilesEmptyTitle.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'There are no files in this item'**
-  String get itemFilesEmptyTitle;
+  /// **'There are no files in this {item}'**
+  String itemFilesEmptyTitle(String item, String itemCap);
 
-  /// No description provided for @itemFilesEmptyBody.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Upload files to keep everything for this\nitem in one place.'**
-  String get itemFilesEmptyBody;
+  /// **'Upload files to keep everything for this\n{item} in one place.'**
+  String itemFilesEmptyBody(String item, String itemCap);
 
   /// No description provided for @itemUploadFile.
   ///
@@ -5736,35 +5934,35 @@ abstract class AppLocalizations {
   /// **'Delete file'**
   String get itemDeleteFile;
 
-  /// No description provided for @itemSubitemsEmptyTitle.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'No subitems yet'**
-  String get itemSubitemsEmptyTitle;
+  /// **'No {subitems} yet'**
+  String itemSubitemsEmptyTitle(String subitems, String subitemsCap);
 
-  /// No description provided for @itemSubitemsEmptyBody.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Break this item into smaller steps\nyou can track one by one.'**
-  String get itemSubitemsEmptyBody;
+  /// **'Break this {item} into smaller steps\nyou can track one by one.'**
+  String itemSubitemsEmptyBody(String item, String itemCap);
 
-  /// No description provided for @itemSubitemsEmptyReadOnly.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'This item has not been broken into steps.'**
-  String get itemSubitemsEmptyReadOnly;
+  /// **'This {item} has not been broken into steps.'**
+  String itemSubitemsEmptyReadOnly(String item, String itemCap);
 
-  /// No description provided for @itemSubitemActions.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Subitem actions'**
-  String get itemSubitemActions;
+  /// **'{subitemCap} actions'**
+  String itemSubitemActions(String subitem, String subitemCap);
 
-  /// No description provided for @itemAddSubitem.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Add subitem'**
-  String get itemAddSubitem;
+  /// **'Add {subitem}'**
+  String itemAddSubitem(String subitem, String subitemCap);
 
   /// Chip on an empty, editable subitem cell.
   ///
@@ -6743,11 +6941,11 @@ abstract class AppLocalizations {
   /// **'currency'**
   String get boardColumnTypeCurrency;
 
-  /// No description provided for @colSettingsFooterHintCurrency.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Total per currency under each group'**
-  String get colSettingsFooterHintCurrency;
+  /// **'Total per currency under each {group}'**
+  String colSettingsFooterHintCurrency(String group, String groupCap);
 
   /// No description provided for @approvalStateNotStarted.
   ///
@@ -6959,23 +7157,23 @@ abstract class AppLocalizations {
   /// **'People columns of the {item}'**
   String approvalSettingsPeopleColumns(String item);
 
-  /// No description provided for @approvalSettingsRoles.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Board roles'**
-  String get approvalSettingsRoles;
+  /// **'{boardCap} roles'**
+  String approvalSettingsRoles(String board, String boardCap);
 
-  /// No description provided for @approvalSettingsRoleOwners.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Board owners'**
-  String get approvalSettingsRoleOwners;
+  /// **'{boardCap} owners'**
+  String approvalSettingsRoleOwners(String board, String boardCap);
 
-  /// No description provided for @approvalSettingsRoleMembers.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Board members'**
-  String get approvalSettingsRoleMembers;
+  /// **'{boardCap} members'**
+  String approvalSettingsRoleMembers(String board, String boardCap);
 
   /// No description provided for @approvalSettingsRule.
   ///
@@ -7199,17 +7397,17 @@ abstract class AppLocalizations {
   /// **'sprint'**
   String get boardColumnTypeSprint;
 
-  /// No description provided for @colTypeItemType.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Item type'**
-  String get colTypeItemType;
+  /// **'{itemCap} type'**
+  String colTypeItemType(String item, String itemCap);
 
-  /// No description provided for @boardColumnTypeItemType.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'item type'**
-  String get boardColumnTypeItemType;
+  /// **'{item} type'**
+  String boardColumnTypeItemType(String item, String itemCap);
 
   /// No description provided for @agileTitle.
   ///
@@ -7307,11 +7505,11 @@ abstract class AppLocalizations {
   /// **'First status column'**
   String get agileFirstStatusColumn;
 
-  /// No description provided for @agileItemTypes.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Item types'**
-  String get agileItemTypes;
+  /// **'{itemCap} types'**
+  String agileItemTypes(String item, String itemCap);
 
   /// No description provided for @agileItemTypesHint.
   ///
@@ -7319,11 +7517,11 @@ abstract class AppLocalizations {
   /// **'Types such as Story or Bug. Required columns must be filled before {items} can take the type.'**
   String agileItemTypesHint(String items);
 
-  /// No description provided for @agileNoItemTypes.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'No item types yet.'**
-  String get agileNoItemTypes;
+  /// **'No {item} types yet.'**
+  String agileNoItemTypes(String item, String itemCap);
 
   /// No description provided for @agileAddItemType.
   ///
@@ -7379,17 +7577,17 @@ abstract class AppLocalizations {
   /// **'Requires: {columns}'**
   String agileRequires(String columns);
 
-  /// No description provided for @agileDefaultType.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Default type for new items'**
-  String get agileDefaultType;
+  /// **'Default type for new {items}'**
+  String agileDefaultType(String items, String itemsCap);
 
-  /// No description provided for @agileFlaggedTitle.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 grandfathered item} other{{count} grandfathered items}}'**
-  String agileFlaggedTitle(int count);
+  /// **'{count, plural, =1{1 grandfathered {item}} other{{count} grandfathered {items}}}'**
+  String agileFlaggedTitle(int count, String item, String items);
 
   /// No description provided for @agileFlaggedHint.
   ///
@@ -7433,11 +7631,11 @@ abstract class AppLocalizations {
   /// **'No {items} here. Drag {items} in to plan them.'**
   String agileBacklogEmpty(String items);
 
-  /// No description provided for @agileSprintEmpty.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Drag items here to plan this sprint.'**
-  String get agileSprintEmpty;
+  /// **'Drag {items} here to plan this sprint.'**
+  String agileSprintEmpty(String items, String itemsCap);
 
   /// No description provided for @agileCountAndPoints.
   ///
@@ -7480,11 +7678,11 @@ abstract class AppLocalizations {
   /// **'Drag to rank'**
   String get agileDragToRank;
 
-  /// No description provided for @agileItemOptions.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Item options'**
-  String get agileItemOptions;
+  /// **'{itemCap} options'**
+  String agileItemOptions(String item, String itemCap);
 
   /// No description provided for @agileNotEstimated.
   ///
@@ -7642,11 +7840,11 @@ abstract class AppLocalizations {
   /// **'Can\'t start this sprint'**
   String get agileCannotStartSprint;
 
-  /// No description provided for @agileSprintAlreadyActive.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Another sprint is already active on this board. Complete it before starting a new one.'**
-  String get agileSprintAlreadyActive;
+  /// **'Another sprint is already active on this {board}. Complete it before starting a new one.'**
+  String agileSprintAlreadyActive(String board, String boardCap);
 
   /// No description provided for @agileSprintAlreadyActiveNamed.
   ///
@@ -7672,11 +7870,11 @@ abstract class AppLocalizations {
   /// **'Delete {name}?'**
   String agileDeleteSprintTitle(String name);
 
-  /// No description provided for @agileDeleteSprintBody.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Its items go back to the backlog.'**
-  String get agileDeleteSprintBody;
+  /// **'Its {items} go back to the backlog.'**
+  String agileDeleteSprintBody(String items, String itemsCap);
 
   /// No description provided for @agileCompleteSprintTitle.
   ///
@@ -7869,23 +8067,23 @@ abstract class AppLocalizations {
   /// **'Delete {name}?'**
   String agileDeleteReleaseTitle(String name);
 
-  /// No description provided for @agileDeleteReleaseBody.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Items keep their other fix versions.'**
-  String get agileDeleteReleaseBody;
+  /// **'{itemsCap} keep their other fix versions.'**
+  String agileDeleteReleaseBody(String items, String itemsCap);
 
-  /// No description provided for @agileUnresolvedTitle.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 unresolved item} other{{count} unresolved items}}'**
-  String agileUnresolvedTitle(int count);
+  /// **'{count, plural, =1{1 unresolved {item}} other{{count} unresolved {items}}}'**
+  String agileUnresolvedTitle(int count, String item, String items);
 
-  /// No description provided for @agileUnresolvedBody.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'These items in {name} are not done. What should happen to them?'**
-  String agileUnresolvedBody(String name);
+  /// **'These {items} in {name} are not done. What should happen to them?'**
+  String agileUnresolvedBody(String name, String items, String itemsCap);
 
   /// No description provided for @agileUnresolvedMove.
   ///
@@ -8127,11 +8325,11 @@ abstract class AppLocalizations {
   /// **'Resolved'**
   String get agileSeriesResolved;
 
-  /// No description provided for @agileSeriesItemsByDays.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Items by days to done'**
-  String get agileSeriesItemsByDays;
+  /// **'{itemsCap} by days to done'**
+  String agileSeriesItemsByDays(String items, String itemsCap);
 
   /// No description provided for @agileSeriesAboveP85.
   ///
@@ -8139,11 +8337,11 @@ abstract class AppLocalizations {
   /// **'Slower than p85'**
   String get agileSeriesAboveP85;
 
-  /// No description provided for @agileStatItems.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'items'**
-  String get agileStatItems;
+  /// **'{items}'**
+  String agileStatItems(String items, String itemsCap);
 
   /// No description provided for @agileNoStatus.
   ///
@@ -8187,16 +8385,18 @@ abstract class AppLocalizations {
   /// **'Cumulative flow chart. Now: {counts}.'**
   String agileFlowSummary(String counts);
 
-  /// No description provided for @agileCycleSummary.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{kind} of {count} items: median {p50}, 85th percentile {p85}, 95th percentile {p95}.'**
+  /// **'{kind} of {count} {items}: median {p50}, 85th percentile {p85}, 95th percentile {p95}.'**
   String agileCycleSummary(
     String kind,
     int count,
     String p50,
     String p85,
     String p95,
+    String items,
+    String itemsCap,
   );
 
   /// No description provided for @agileCreatedResolvedSummary.
@@ -8295,23 +8495,23 @@ abstract class AppLocalizations {
   /// **'Your account role can only view'**
   String get errAccountReadOnly;
 
-  /// No description provided for @errBoardViewer.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'You can only view this board'**
-  String get errBoardViewer;
+  /// **'You can only view this {board}'**
+  String errBoardViewer(String board, String boardCap);
 
-  /// No description provided for @errBoardViewOnly.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Only owners can edit this board right now'**
-  String get errBoardViewOnly;
+  /// **'Only owners can edit this {board} right now'**
+  String errBoardViewOnly(String board, String boardCap);
 
-  /// No description provided for @errBoardStructureLocked.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Only owners can change columns, groups and views here'**
-  String get errBoardStructureLocked;
+  /// **'Only owners can change columns, {groups} and views here'**
+  String errBoardStructureLocked(String groups, String groupsCap);
 
   /// No description provided for @errBoardAssignedRowsOnly.
   ///
@@ -8319,11 +8519,11 @@ abstract class AppLocalizations {
   /// **'You can only edit rows assigned to you or your team'**
   String get errBoardAssignedRowsOnly;
 
-  /// No description provided for @errBoardOwnerRequired.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Only board owners can do that'**
-  String get errBoardOwnerRequired;
+  /// **'Only {board} owners can do that'**
+  String errBoardOwnerRequired(String board, String boardCap);
 
   /// No description provided for @errColumnEditRestricted.
   ///
@@ -8337,17 +8537,17 @@ abstract class AppLocalizations {
   /// **'You don\'t have permission to see this column'**
   String get errColumnViewRestricted;
 
-  /// No description provided for @errWorkspaceClosed.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'This workspace is closed to non-members'**
-  String get errWorkspaceClosed;
+  /// **'This {workspace} is closed to non-members'**
+  String errWorkspaceClosed(String workspace, String workspaceCap);
 
-  /// No description provided for @errWorkspaceOwnerRequired.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Only workspace owners can do that'**
-  String get errWorkspaceOwnerRequired;
+  /// **'Only {workspace} owners can do that'**
+  String errWorkspaceOwnerRequired(String workspace, String workspaceCap);
 
   /// No description provided for @errTeamManagerRequired.
   ///
@@ -8361,11 +8561,11 @@ abstract class AppLocalizations {
   /// **'Only admins can do that'**
   String get errAdminRequired;
 
-  /// No description provided for @errAutomationCreatorLostAccess.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'The automation\'s owner can no longer edit this board'**
-  String get errAutomationCreatorLostAccess;
+  /// **'The automation\'s owner can no longer edit this {board}'**
+  String errAutomationCreatorLostAccess(String board, String boardCap);
 
   /// No description provided for @errRateLimited.
   ///
@@ -8379,11 +8579,11 @@ abstract class AppLocalizations {
   /// **'Only the assignees can make this change.'**
   String get errWorkflowOnlyAssignees;
 
-  /// No description provided for @errWorkflowOnlyOwners.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Only board owners can make this change.'**
-  String get errWorkflowOnlyOwners;
+  /// **'Only {board} owners can make this change.'**
+  String errWorkflowOnlyOwners(String board, String boardCap);
 
   /// No description provided for @errWorkflowBlocked.
   ///
@@ -8439,11 +8639,11 @@ abstract class AppLocalizations {
   /// **'a deleted label'**
   String get autoMissingLabel;
 
-  /// No description provided for @autoMissingGroup.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'a deleted group'**
-  String get autoMissingGroup;
+  /// **'a deleted {group}'**
+  String autoMissingGroup(String group, String groupCap);
 
   /// No description provided for @autoValueEmpty.
   ///
@@ -8847,11 +9047,11 @@ abstract class AppLocalizations {
   /// **'This approval has no such step'**
   String get autoErrStep;
 
-  /// No description provided for @autoErrNoConditions.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Scheduled rules without an item can\'t have conditions'**
-  String get autoErrNoConditions;
+  /// **'Scheduled rules without an {item} can\'t have conditions'**
+  String autoErrNoConditions(String item, String itemCap);
 
   /// No description provided for @autoErrTooMany.
   ///
@@ -8865,11 +9065,11 @@ abstract class AppLocalizations {
   /// **'Add at least one action'**
   String get autoErrNoActions;
 
-  /// No description provided for @autoErrAfterTerminal.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Nothing can follow the previous action — the {item} has left the board'**
-  String autoErrAfterTerminal(String item);
+  /// **'Nothing can follow the previous action — the {item} has left the {board}'**
+  String autoErrAfterTerminal(String item, String board, String boardCap);
 
   /// No description provided for @autoErrNeedsItem.
   ///
@@ -9138,11 +9338,11 @@ abstract class AppLocalizations {
   /// **'Choose a column'**
   String get autoPickColumn;
 
-  /// No description provided for @autoPickColumnNone.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'This board has no column of the right type yet'**
-  String get autoPickColumnNone;
+  /// **'This {board} has no column of the right type yet'**
+  String autoPickColumnNone(String board, String boardCap);
 
   /// No description provided for @autoPickLabel.
   ///
@@ -9234,11 +9434,11 @@ abstract class AppLocalizations {
   /// **'Status'**
   String get autoCatStatus;
 
-  /// No description provided for @autoCatItems.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Items'**
-  String get autoCatItems;
+  /// **'{itemsCap}'**
+  String autoCatItems(String items, String itemsCap);
 
   /// No description provided for @autoCatDates.
   ///
@@ -9906,11 +10106,11 @@ abstract class AppLocalizations {
   /// **'conditions not met'**
   String get autoReasonCondition;
 
-  /// No description provided for @autoReasonItemGone.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'the item was gone'**
-  String get autoReasonItemGone;
+  /// **'the {item} was gone'**
+  String autoReasonItemGone(String item, String itemCap);
 
   /// No description provided for @autoReasonLoop.
   ///
@@ -9930,17 +10130,17 @@ abstract class AppLocalizations {
   /// **'the owner lost access, so it was turned off'**
   String get autoReasonCreatorLost;
 
-  /// No description provided for @autoReasonInvalidConfig.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'the rule no longer fits the board, so it was turned off'**
-  String get autoReasonInvalidConfig;
+  /// **'the rule no longer fits the {board}, so it was turned off'**
+  String autoReasonInvalidConfig(String board, String boardCap);
 
-  /// No description provided for @autoReasonBoardInactive.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'the board is archived or deleted'**
-  String get autoReasonBoardInactive;
+  /// **'the {board} is archived or deleted'**
+  String autoReasonBoardInactive(String board, String boardCap);
 
   /// No description provided for @autoReasonActionFailed.
   ///
@@ -10068,11 +10268,11 @@ abstract class AppLocalizations {
   /// **'next {when}'**
   String autoNextRun(String when);
 
-  /// No description provided for @autoDisabledCreator.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Turned off: its owner can no longer edit this board. Turning it on makes you the owner.'**
-  String get autoDisabledCreator;
+  /// **'Turned off: its owner can no longer edit this {board}. Turning it on makes you the owner.'**
+  String autoDisabledCreator(String board, String boardCap);
 
   /// No description provided for @autoDisabledInvalid.
   ///
@@ -10236,11 +10436,11 @@ abstract class AppLocalizations {
   /// **'Only people in {columns}'**
   String wfOnlyAssigneesIn(String columns);
 
-  /// No description provided for @wfOnlyOwners.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Only board owners'**
-  String get wfOnlyOwners;
+  /// **'Only {board} owners'**
+  String wfOnlyOwners(String board, String boardCap);
 
   /// No description provided for @wfRequiredFilled.
   ///
@@ -11094,11 +11294,11 @@ abstract class AppLocalizations {
   /// **'Delete {name}?'**
   String admTeamDeleteTitle(String name);
 
-  /// No description provided for @admTeamDeleteBody.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'The team and its board access are removed. Its members stay in the organisation.'**
-  String get admTeamDeleteBody;
+  /// **'The team and its {board} access are removed. Its members stay in the organisation.'**
+  String admTeamDeleteBody(String board, String boardCap);
 
   /// No description provided for @admNobodyToAdd.
   ///
@@ -12162,11 +12362,11 @@ abstract class AppLocalizations {
   /// **'{board} name'**
   String admImportBoardName(String board);
 
-  /// No description provided for @admImportDefaultWorkspace.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Default workspace'**
-  String get admImportDefaultWorkspace;
+  /// **'Default {workspace}'**
+  String admImportDefaultWorkspace(String workspace, String workspaceCap);
 
   /// No description provided for @admImportNameColumn.
   ///
@@ -12258,11 +12458,11 @@ abstract class AppLocalizations {
   /// **'Point names at members\' emails; unmatched names become row errors.'**
   String get admImportPeopleHint;
 
-  /// No description provided for @admImportIntoNew.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Into a new board: {name}'**
-  String admImportIntoNew(String name);
+  /// **'Into a new {board}: {name}'**
+  String admImportIntoNew(String name, String board, String boardCap);
 
   /// No description provided for @admImportIntoExisting.
   ///
@@ -12300,11 +12500,18 @@ abstract class AppLocalizations {
   /// **'{done} of {total} rows'**
   String admImportProgress(int done, int total);
 
-  /// No description provided for @admImportDone.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Imported {items} items and {subitems} subitems'**
-  String admImportDone(int items, int subitems);
+  /// **'Imported {itemCount} {items} and {subitemCount} {subitems}'**
+  String admImportDone(
+    int itemCount,
+    int subitemCount,
+    String items,
+    String itemsCap,
+    String subitems,
+    String subitemsCap,
+  );
 
   /// No description provided for @admImportFailed.
   ///
@@ -12636,11 +12843,11 @@ abstract class AppLocalizations {
   /// **'Move'**
   String get outboxKindItemMove;
 
-  /// No description provided for @outboxKindUpdate.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Update'**
-  String get outboxKindUpdate;
+  /// **'{updateCap}'**
+  String outboxKindUpdate(String update, String updateCap);
 
   /// No description provided for @outboxKindApproval.
   ///
@@ -12996,17 +13203,17 @@ abstract class AppLocalizations {
   /// **'dependency'**
   String get boardColumnTypeDependency;
 
-  /// No description provided for @colTypeConnectBoards.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Connect boards'**
-  String get colTypeConnectBoards;
+  /// **'Connect {boards}'**
+  String colTypeConnectBoards(String boards, String boardsCap);
 
-  /// No description provided for @boardColumnTypeConnectBoards.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'connect boards'**
-  String get boardColumnTypeConnectBoards;
+  /// **'connect {boards}'**
+  String boardColumnTypeConnectBoards(String boards, String boardsCap);
 
   /// No description provided for @colTypeMirror.
   ///
@@ -13056,29 +13263,29 @@ abstract class AppLocalizations {
   /// **'progress'**
   String get boardColumnTypeProgress;
 
-  /// No description provided for @colSettingsFooterHintTimeTracking.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Total time under each group'**
-  String get colSettingsFooterHintTimeTracking;
+  /// **'Total time under each {group}'**
+  String colSettingsFooterHintTimeTracking(String group, String groupCap);
 
-  /// No description provided for @colSettingsFooterHintProgress.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Average progress under each group'**
-  String get colSettingsFooterHintProgress;
+  /// **'Average progress under each {group}'**
+  String colSettingsFooterHintProgress(String group, String groupCap);
 
-  /// No description provided for @colSettingsFooterHintFormula.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Sum of numeric results under each group'**
-  String get colSettingsFooterHintFormula;
+  /// **'Sum of numeric results under each {group}'**
+  String colSettingsFooterHintFormula(String group, String groupCap);
 
-  /// No description provided for @colSettingsFooterHintMirror.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Sum of mirrored numbers under each group'**
-  String get colSettingsFooterHintMirror;
+  /// **'Sum of mirrored numbers under each {group}'**
+  String colSettingsFooterHintMirror(String group, String groupCap);
 
   /// No description provided for @dependencyColBlockedBy.
   ///
@@ -13086,11 +13293,11 @@ abstract class AppLocalizations {
   /// **'Blocked by'**
   String get dependencyColBlockedBy;
 
-  /// No description provided for @dependencyColConflicts.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 blocker ends after this item starts} other{{count} blockers end after this item starts}}'**
-  String dependencyColConflicts(int count);
+  /// **'{count, plural, =1{1 blocker ends after this {item} starts} other{{count} blockers end after this {item} starts}}'**
+  String dependencyColConflicts(int count, String item);
 
   /// No description provided for @dependencyColMode.
   ///
@@ -13128,11 +13335,11 @@ abstract class AppLocalizations {
   /// **'Strict'**
   String get dependencyColModeStrict;
 
-  /// No description provided for @dependencyColModeStrictHint.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Items can\'t start before their blockers end, and shift when a blocker moves.'**
-  String get dependencyColModeStrictHint;
+  /// **'{itemsCap} can\'t start before their blockers end, and shift when a blocker moves.'**
+  String dependencyColModeStrictHint(String items, String itemsCap);
 
   /// No description provided for @dependencyColDateColumn.
   ///
@@ -13152,17 +13359,22 @@ abstract class AppLocalizations {
   /// **'Blockers of {item}'**
   String dependencyColPickTitle(String item);
 
-  /// No description provided for @connectColBoards.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Connected boards'**
-  String get connectColBoards;
+  /// **'Connected {boards}'**
+  String connectColBoards(String boards, String boardsCap);
 
-  /// No description provided for @connectColBoardsHint.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Pick up to 10 boards whose items can be linked.'**
-  String get connectColBoardsHint;
+  /// **'Pick up to 10 {boards} whose {items} can be linked.'**
+  String connectColBoardsHint(
+    String boards,
+    String boardsCap,
+    String items,
+    String itemsCap,
+  );
 
   /// No description provided for @connectColTwoWay.
   ///
@@ -13170,23 +13382,23 @@ abstract class AppLocalizations {
   /// **'Two-way connection'**
   String get connectColTwoWay;
 
-  /// No description provided for @connectColTwoWayHint.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Adds a matching column on the connected board so links show on both sides.'**
-  String get connectColTwoWayHint;
+  /// **'Adds a matching column on the connected {board} so links show on both sides.'**
+  String connectColTwoWayHint(String board, String boardCap);
 
-  /// No description provided for @connectColPaired.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Paired with a column on the connected board'**
-  String get connectColPaired;
+  /// **'Paired with a column on the connected {board}'**
+  String connectColPaired(String board, String boardCap);
 
-  /// No description provided for @connectColAllowMultiple.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Allow linking several items'**
-  String get connectColAllowMultiple;
+  /// **'Allow linking several {items}'**
+  String connectColAllowMultiple(String items, String itemsCap);
 
   /// No description provided for @connectColRestricted.
   ///
@@ -13194,29 +13406,29 @@ abstract class AppLocalizations {
   /// **'{count} restricted'**
   String connectColRestricted(int count);
 
-  /// No description provided for @connectColNoBoards.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Pick the connected boards in the column settings first.'**
-  String get connectColNoBoards;
+  /// **'Pick the connected {boards} in the column settings first.'**
+  String connectColNoBoards(String boards, String boardsCap);
 
-  /// No description provided for @connectColSearchHint.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Search items'**
-  String get connectColSearchHint;
+  /// **'Search {items}'**
+  String connectColSearchHint(String items, String itemsCap);
 
-  /// No description provided for @connectColNoResults.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'No matching items'**
-  String get connectColNoResults;
+  /// **'No matching {items}'**
+  String connectColNoResults(String items, String itemsCap);
 
-  /// No description provided for @connectColItems.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 item} other{{count} items}}'**
-  String connectColItems(int count);
+  /// **'{count, plural, =1{1 {item}} other{{count} {items}}}'**
+  String connectColItems(int count, String item, String items);
 
   /// No description provided for @mirrorColConnectColumn.
   ///
@@ -13224,11 +13436,16 @@ abstract class AppLocalizations {
   /// **'Connect column'**
   String get mirrorColConnectColumn;
 
-  /// No description provided for @mirrorColNoConnect.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Add a Connect boards column to this board first.'**
-  String get mirrorColNoConnect;
+  /// **'Add a Connect {boards} column to this {board} first.'**
+  String mirrorColNoConnect(
+    String boards,
+    String boardsCap,
+    String board,
+    String boardCap,
+  );
 
   /// No description provided for @mirrorColTarget.
   ///
@@ -13602,17 +13819,17 @@ abstract class AppLocalizations {
   /// **'Children'**
   String get linksTypeChildren;
 
-  /// No description provided for @linksRestricted.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Restricted item'**
-  String get linksRestricted;
+  /// **'Restricted {item}'**
+  String linksRestricted(String item, String itemCap);
 
-  /// No description provided for @linksRestrictedHint.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'On a board you can\'t see'**
-  String get linksRestrictedHint;
+  /// **'On a {board} you can\'t see'**
+  String linksRestrictedHint(String board, String boardCap);
 
   /// No description provided for @linksChildProgress.
   ///
@@ -13644,17 +13861,17 @@ abstract class AppLocalizations {
   /// **'Link type'**
   String get linksType;
 
-  /// No description provided for @linksSearchHint.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Search boards you can see'**
-  String get linksSearchHint;
+  /// **'Search {boards} you can see'**
+  String linksSearchHint(String boards, String boardsCap);
 
-  /// No description provided for @linksNoResults.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'No matching items'**
-  String get linksNoResults;
+  /// **'No matching {items}'**
+  String linksNoResults(String items, String itemsCap);
 
   /// No description provided for @linksLoadFailed.
   ///
@@ -13674,17 +13891,17 @@ abstract class AppLocalizations {
   /// **'A hierarchy can be at most {max} levels deep'**
   String errLinkMaxDepth(int max);
 
-  /// No description provided for @errLinkHasParent.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'That item already has a parent. Remove it first.'**
-  String get errLinkHasParent;
+  /// **'That {item} already has a parent. Remove it first.'**
+  String errLinkHasParent(String item, String itemCap);
 
-  /// No description provided for @errLinkDuplicate.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'These items are already linked that way'**
-  String get errLinkDuplicate;
+  /// **'These {items} are already linked that way'**
+  String errLinkDuplicate(String items, String itemsCap);
 
   /// No description provided for @permMenu.
   ///
@@ -13692,11 +13909,11 @@ abstract class AppLocalizations {
   /// **'Permissions'**
   String get permMenu;
 
-  /// No description provided for @permTitle.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Board permissions'**
-  String get permTitle;
+  /// **'{boardCap} permissions'**
+  String permTitle(String board, String boardCap);
 
   /// No description provided for @permIntro.
   ///
@@ -13710,11 +13927,18 @@ abstract class AppLocalizations {
   /// **'Edit everything'**
   String get permModeEditEverything;
 
-  /// No description provided for @permModeEditEverythingBody.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Members edit items, columns, groups, views and board settings.'**
-  String get permModeEditEverythingBody;
+  /// **'Members edit {items}, columns, {groups}, views and {board} settings.'**
+  String permModeEditEverythingBody(
+    String items,
+    String itemsCap,
+    String groups,
+    String groupsCap,
+    String board,
+    String boardCap,
+  );
 
   /// No description provided for @permModeEditContent.
   ///
@@ -13722,11 +13946,18 @@ abstract class AppLocalizations {
   /// **'Edit content'**
   String get permModeEditContent;
 
-  /// No description provided for @permModeEditContentBody.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Members add and edit items. Only owners change columns, groups, views and board settings.'**
-  String get permModeEditContentBody;
+  /// **'Members add and edit {items}. Only owners change columns, {groups}, views and {board} settings.'**
+  String permModeEditContentBody(
+    String items,
+    String itemsCap,
+    String groups,
+    String groupsCap,
+    String board,
+    String boardCap,
+  );
 
   /// No description provided for @permModeAssigned.
   ///
@@ -13746,11 +13977,11 @@ abstract class AppLocalizations {
   /// **'View only'**
   String get permModeViewOnly;
 
-  /// No description provided for @permModeViewOnlyBody.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Only owners edit. Members can still read and post updates.'**
-  String get permModeViewOnlyBody;
+  /// **'Only owners edit. Members can still read and post {updates}.'**
+  String permModeViewOnlyBody(String updates, String updatesCap);
 
   /// No description provided for @permAssignedColumn.
   ///
@@ -13776,17 +14007,22 @@ abstract class AppLocalizations {
   /// **'Permissions updated'**
   String get permSaved;
 
-  /// No description provided for @permBannerViewOnly.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'This board is view-only. Only owners can make changes.'**
-  String get permBannerViewOnly;
+  /// **'This {board} is view-only. Only owners can make changes.'**
+  String permBannerViewOnly(String board, String boardCap);
 
-  /// No description provided for @permBannerContent.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'You can edit items. Only owners change columns, groups and views.'**
-  String get permBannerContent;
+  /// **'You can edit {items}. Only owners change columns, {groups} and views.'**
+  String permBannerContent(
+    String items,
+    String itemsCap,
+    String groups,
+    String groupsCap,
+  );
 
   /// No description provided for @permBannerAssigned.
   ///
@@ -13818,11 +14054,11 @@ abstract class AppLocalizations {
   /// **'Who can see'**
   String get permColumnView;
 
-  /// No description provided for @permEveryone.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Everyone on the board'**
-  String get permEveryone;
+  /// **'Everyone on the {board}'**
+  String permEveryone(String board, String boardCap);
 
   /// No description provided for @permOnlySelected.
   ///
@@ -13830,17 +14066,17 @@ abstract class AppLocalizations {
   /// **'Only selected people and teams'**
   String get permOnlySelected;
 
-  /// No description provided for @permColumnHint.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Board owners and admins are never restricted.'**
-  String get permColumnHint;
+  /// **'{boardCap} owners and admins are never restricted.'**
+  String permColumnHint(String board, String boardCap);
 
-  /// No description provided for @permColumnViewHint.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'People who can\'t see this column don\'t get its values anywhere: board, search, exports or notifications.'**
-  String get permColumnViewHint;
+  /// **'People who can\'t see this column don\'t get its values anywhere: {board}, search, exports or notifications.'**
+  String permColumnViewHint(String board, String boardCap);
 
   /// No description provided for @permTeams.
   ///
@@ -13890,11 +14126,11 @@ abstract class AppLocalizations {
   /// **'Add team'**
   String get boardTeamsAdd;
 
-  /// No description provided for @boardTeamsAddTitle.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Add a team to this board'**
-  String get boardTeamsAddTitle;
+  /// **'Add a team to this {board}'**
+  String boardTeamsAddTitle(String board, String boardCap);
 
   /// No description provided for @boardTeamsRoleHint.
   ///
@@ -13914,11 +14150,11 @@ abstract class AppLocalizations {
   /// **'Remove team'**
   String get boardTeamsRemove;
 
-  /// No description provided for @boardTeamsAllAdded.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Every team is already on this board'**
-  String get boardTeamsAllAdded;
+  /// **'Every team is already on this {board}'**
+  String boardTeamsAllAdded(String board, String boardCap);
 
   /// No description provided for @colTypeGeo.
   ///
@@ -14028,11 +14264,11 @@ abstract class AppLocalizations {
   /// **'Form'**
   String get boardViewTypeForm;
 
-  /// No description provided for @mapNoGeoColumns.
+  /// Nouns come from the organisation terminology (context.term).
   ///
   /// In en, this message translates to:
-  /// **'Add a Geography column (or a Location with coordinates) to show this board on a map.'**
-  String get mapNoGeoColumns;
+  /// **'Add a Geography column (or a Location with coordinates) to show this {board} on a map.'**
+  String mapNoGeoColumns(String board, String boardCap);
 
   /// No description provided for @mapAddGeoColumn.
   ///
@@ -14406,7 +14642,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['en', 'es', 'zh'].contains(locale.languageCode);
+      <String>['am', 'en', 'es', 'zh'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -14415,6 +14651,8 @@ class _AppLocalizationsDelegate
 AppLocalizations lookupAppLocalizations(Locale locale) {
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'am':
+      return AppLocalizationsAm();
     case 'en':
       return AppLocalizationsEn();
     case 'es':

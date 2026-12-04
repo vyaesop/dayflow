@@ -276,7 +276,7 @@ class _EntryTile extends StatelessWidget {
       OutboxKind.itemCreate => l10n.outboxKindItemCreate(context.term.item.one),
       OutboxKind.itemRename => l10n.outboxKindItemRename,
       OutboxKind.itemMove => l10n.outboxKindItemMove,
-      OutboxKind.update => l10n.outboxKindUpdate,
+      OutboxKind.update => l10n.outboxKindUpdate(context.term.update.one, context.term.update.oneCap),
       OutboxKind.approval => l10n.outboxKindApproval,
       OutboxKind.upload => l10n.outboxKindUpload,
       OutboxKind.other => l10n.outboxKindOther,

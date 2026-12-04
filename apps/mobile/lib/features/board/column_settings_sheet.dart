@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
 import '../../ui/widgets/df_text_field.dart';
@@ -260,7 +261,7 @@ class _ColumnSettingsSheetState extends State<_ColumnSettingsSheet> {
                   if (isStatus)
                     Padding(
                       padding: const EdgeInsets.only(bottom: DfSpacing.xs),
-                      child: Text(l10n.colSettingsDoneHint, style: text.bodySmall),
+                      child: Text(l10n.colSettingsDoneHint(context.term.item.many, context.term.item.manyCap), style: text.bodySmall),
                     ),
                   for (final choice in _choices) _choiceRow(choice, text, l10n),
                   const SizedBox(height: DfSpacing.xs),
@@ -374,7 +375,7 @@ class _ColumnSettingsSheetState extends State<_ColumnSettingsSheet> {
           SwitchListTile.adaptive(
             contentPadding: EdgeInsets.zero,
             title: Text(l10n.colSettingsShowFooterSummary),
-            subtitle: Text(l10n.colSettingsFooterHintCurrency, style: text.bodySmall),
+            subtitle: Text(l10n.colSettingsFooterHintCurrency(context.term.group.one, context.term.group.oneCap), style: text.bodySmall),
             value: _showFooterSummary,
             onChanged: (v) => setState(() => _showFooterSummary = v),
           ),

@@ -370,7 +370,7 @@ class _BoardGridState extends ConsumerState<_BoardGrid> {
       onKeyEvent: _onKey,
       child: Semantics(
         container: true,
-        label: l10n.gridLabel(itemCount),
+        label: l10n.gridLabel(itemCount, context.term.board.one, context.term.board.oneCap, context.term.item.one, context.term.item.many),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           header,
           Divider(height: 1, color: border),
@@ -917,13 +917,13 @@ class _GridHeader extends StatelessWidget {
           child: Semantics(
             header: true,
             child: Stack(children: [
-              Positioned.fill(child: Align(alignment: Alignment.centerLeft, child: title(l10n.gridItemColumn))),
+              Positioned.fill(child: Align(alignment: Alignment.centerLeft, child: title(l10n.gridItemColumn(context.term.item.one, context.term.item.oneCap)))),
               Positioned(
                 right: 0,
                 top: 0,
                 bottom: 0,
                 child: _ResizeHandle(
-                  label: l10n.gridResizeColumn(l10n.gridItemColumn),
+                  label: l10n.gridResizeColumn(l10n.gridItemColumn(context.term.item.one, context.term.item.oneCap)),
                   width: nameWidth,
                   border: border,
                   onResize: onResizeName,

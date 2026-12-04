@@ -29,7 +29,7 @@ export type Feature = (typeof FEATURES)[number];
 export const NOUNS = ['workspace', 'board', 'group', 'item', 'subitem', 'update'] as const;
 export type Noun = (typeof NOUNS)[number];
 
-/** Locales terminology may be given for (`am` is accepted ahead of the Amharic translation). */
+/** Locales terminology may be given for — the languages the app ships. */
 export const TERM_LOCALES = ['en', 'es', 'zh', 'am'] as const;
 export const LANGUAGES = ['en', 'es', 'zh', 'am'] as const;
 export const CALENDARS = ['gregorian', 'ethiopian', 'both'] as const;

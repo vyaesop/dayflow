@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY_SETTINGS, mergeSettings, parseSettingsPatch, resolveSettings } from '../settings/settings.schema';
-import { escapeHtml, pickLanguage, renderFormPage } from './forms.html';
+import { escapeHtml, pickLanguage, renderFormPage, stringsFor } from './forms.html';
 import {
   acceptingSubmissions,
   checkTiming,
@@ -97,8 +97,12 @@ describe('public page', () => {
   it('picks the language: ?lang, Accept-Language, org default, English', () => {
     expect(pickLanguage('zh', 'es', 'en')).toBe('zh');
     expect(pickLanguage(undefined, 'fr-FR, es;q=0.8, en;q=0.5', 'en')).toBe('es');
-    expect(pickLanguage(undefined, 'am', 'zh')).toBe('zh');
-    expect(pickLanguage(undefined, undefined, 'am')).toBe('en');
+    expect(pickLanguage(undefined, 'am-ET', 'zh')).toBe('am');
+    expect(pickLanguage(undefined, 'fr', 'am')).toBe('am');
+    expect(pickLanguage(undefined, 'fr', 'zh')).toBe('zh');
+    expect(pickLanguage(undefined, undefined, 'am')).toBe('am');
+    expect(pickLanguage(undefined, undefined, 'fr')).toBe('en');
+    expect(Object.keys(stringsFor('am'))).toEqual(Object.keys(stringsFor('en')));
   });
 
   it('renders escaped, script-free HTML with the honeypot and timing token', () => {

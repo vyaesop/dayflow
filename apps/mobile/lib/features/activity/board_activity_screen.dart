@@ -8,6 +8,7 @@ import '../../core/models/models.dart';
 import '../../core/theme/motion.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/widgets/df_avatar.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
@@ -43,10 +44,10 @@ enum ActivityGroup {
 
   String localizedLabel(AppLocalizations l10n) => switch (this) {
         ActivityGroup.all => l10n.activityGroupAll,
-        ActivityGroup.items => l10n.activityGroupItems,
+        ActivityGroup.items => l10n.activityGroupItems(l10n.term.item.many, l10n.term.item.manyCap),
         ActivityGroup.cells => l10n.activityGroupValues,
         ActivityGroup.structure => l10n.activityGroupStructure,
-        ActivityGroup.board => l10n.activityGroupBoard,
+        ActivityGroup.board => l10n.activityGroupBoard(l10n.term.board.one, l10n.term.board.oneCap),
       };
 
   bool matches(ActivityEntry entry) {
@@ -640,7 +641,7 @@ class _EmptyActivity extends StatelessWidget {
               ),
               const SizedBox(height: DfSpacing.xxs),
               Text(
-                filtered ? l10n.activityEmptyFilteredBody : l10n.activityEmptyBody,
+                filtered ? l10n.activityEmptyFilteredBody : l10n.activityEmptyBody(context.term.board.one, context.term.board.oneCap),
                 textAlign: TextAlign.center,
                 style: text.bodySmall,
               ),

@@ -9,6 +9,7 @@ import '../../core/models/models.dart';
 import '../../core/theme/motion.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
 import '../board/board_controller.dart';
@@ -202,7 +203,7 @@ class _ArchiveTabState extends ConsumerState<_ArchiveTab> {
                   padding: const EdgeInsets.fromLTRB(DfSpacing.md, DfSpacing.sm, DfSpacing.md, DfSpacing.xxl),
                   children: [
                     if (showBoards) ...[
-                      _SectionHeader(title: l10n.archiveBoards, count: listing.boards.length),
+                      _SectionHeader(title: l10n.archiveBoards(context.term.board.many, context.term.board.manyCap), count: listing.boards.length),
                       for (final (index, board) in listing.boards.indexed)
                         _BoardTile(
                           board: board,
@@ -217,7 +218,7 @@ class _ArchiveTabState extends ConsumerState<_ArchiveTab> {
                       const SizedBox(height: DfSpacing.sm),
                     ],
                     if (listing.items.isNotEmpty) ...[
-                      _SectionHeader(title: l10n.archiveItems, count: listing.items.length),
+                      _SectionHeader(title: l10n.archiveItems(context.term.item.many, context.term.item.manyCap), count: listing.items.length),
                       for (final (index, item) in listing.items.indexed)
                         _ItemTile(
                           item: item,
@@ -358,13 +359,13 @@ class _BoardTile extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(left: DfSpacing.xxs),
                       child: Tooltip(
-                        message: board.type == 'private' ? context.l10n.archivePrivateBoard : context.l10n.archiveShareableBoard,
+                        message: board.type == 'private' ? context.l10n.archivePrivateBoard(context.term.board.one, context.term.board.oneCap) : context.l10n.archiveShareableBoard(context.term.board.one, context.term.board.oneCap),
                         child: Icon(typeIcon, size: 16, color: DfColors.textTertiary),
                       ),
                     ),
                 ]),
                 Text(
-                  context.l10n.archiveBoardMeta(board.workspaceName, board.itemCount),
+                  context.l10n.archiveBoardMeta(board.workspaceName, board.itemCount, context.term.item.one, context.term.item.many),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: text.bodySmall,
@@ -550,7 +551,7 @@ class _EmptyArchive extends StatelessWidget {
               ),
               const SizedBox(height: DfSpacing.xxs),
               Text(
-                isTrash ? l10n.archiveTrashEmptyBody : l10n.archiveEmptyBody,
+                isTrash ? l10n.archiveTrashEmptyBody(context.term.board.many, context.term.board.manyCap, context.term.item.many, context.term.item.manyCap) : l10n.archiveEmptyBody(context.term.board.many, context.term.board.manyCap, context.term.item.many, context.term.item.manyCap),
                 textAlign: TextAlign.center,
                 style: text.bodySmall,
               ),

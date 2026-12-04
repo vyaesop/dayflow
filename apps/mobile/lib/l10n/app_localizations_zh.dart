@@ -330,7 +330,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingDoneTitle => '完成！';
 
   @override
-  String get onboardingDoneSubtitle => '您的工作区已准备就绪。\n让工作顺畅运转起来吧。';
+  String onboardingDoneSubtitle(String workspace, String workspaceCap) {
+    return '您的$workspace已准备就绪。\n让工作顺畅运转起来吧。';
+  }
 
   @override
   String get onboardingStartExploring => '开始探索';
@@ -440,7 +442,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get inviteAllSet => '一切就绪，团队的版面正等着您。';
+  String inviteAllSet(String boards, String boardsCap) {
+    return '一切就绪，团队的$boards正等着您。';
+  }
 
   @override
   String get inviteTakeMeThere => '带我前往';
@@ -459,39 +463,70 @@ class AppLocalizationsZh extends AppLocalizations {
       '打开“更多”→“成员与邀请”，然后输入对方的邮箱。对方会通过邮件收到邀请链接；在安装了 Dayflow 的手机上打开该链接，即可直接加入您的账户。';
 
   @override
-  String get supportFaqBoardTypesQuestion => '各类版面有什么区别？';
+  String supportFaqBoardTypesQuestion(String board, String boardCap) {
+    return '各类$board有什么区别？';
+  }
 
   @override
-  String get supportFaqBoardTypesAnswer =>
-      '主版面对账户中的所有人可见。私人版面和可共享版面仅对其版面成员和账户管理员可见。';
+  String supportFaqBoardTypesAnswer(
+    String boards,
+    String boardsCap,
+    String board,
+    String boardCap,
+  ) {
+    return '主$boards对账户中的所有人可见。私人$boards和可共享$boards仅对其$board成员和账户管理员可见。';
+  }
 
   @override
   String get supportFaqNotificationsQuestion => '我的通知来自哪里？';
 
   @override
-  String get supportFaqNotificationsAnswer =>
-      '当有人 @提及您、回复您的更新或将您分配到某个项目时，您会收到通知。可以在“设置”→“通知”中关闭这些通知的邮件推送。';
+  String supportFaqNotificationsAnswer(
+    String update,
+    String updateCap,
+    String item,
+    String itemCap,
+  ) {
+    return '当有人 @提及您、回复您的$update或将您分配到某个$item时，您会收到通知。可以在“设置”→“通知”中关闭这些通知的邮件推送。';
+  }
 
   @override
   String get supportFaqMyWorkQuestion => '“我的工作”如何划分分组？';
 
   @override
-  String get supportFaqMyWorkAnswer =>
-      '“我的工作”会汇总您可见的所有版面中通过“人员”栏分配给您的每个项目，并按项目日期分组：已逾期、今天、本周、稍后或没有日期。';
+  String supportFaqMyWorkAnswer(
+    String item,
+    String itemCap,
+    String boards,
+    String boardsCap,
+  ) {
+    return '“我的工作”会汇总您可见的所有$boards中通过“人员”栏分配给您的每个$item，并按$item日期分组：已逾期、今天、本周、稍后或没有日期。';
+  }
 
   @override
   String get supportFaqOfflineQuestion => '我可以离线使用 Dayflow 吗？';
 
   @override
-  String get supportFaqOfflineAnswer =>
-      'Dayflow 需要网络连接才能加载和保存工作。如果实时更新连接中断，版面会每半分钟自动刷新一次，直到连接恢复。';
+  String supportFaqOfflineAnswer(String boards, String boardsCap) {
+    return 'Dayflow 需要网络连接才能加载和保存工作。如果实时更新连接中断，$boards会每半分钟自动刷新一次，直到连接恢复。';
+  }
 
   @override
-  String get supportFaqExportQuestion => '如何导出版面？';
+  String supportFaqExportQuestion(String board, String boardCap) {
+    return '如何导出$board？';
+  }
 
   @override
-  String get supportFaqExportAnswer =>
-      '打开版面，点按 ⋮ 菜单，然后选择“导出为 CSV”。文件包含所有群组、项目和栏。';
+  String supportFaqExportAnswer(
+    String board,
+    String boardCap,
+    String group,
+    String groupCap,
+    String item,
+    String itemCap,
+  ) {
+    return '打开$board，点按 ⋮ 菜单，然后选择“导出为 CSV”。文件包含所有$group、$item和栏。';
+  }
 
   @override
   String get supportStillStuck => '仍有疑问？';
@@ -514,7 +549,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get moreUpdateFeed => '更新反馈';
+  String moreUpdateFeed(String update, String updateCap) {
+    return '$update动态';
+  }
 
   @override
   String moreNewBoard(String board) {
@@ -589,13 +626,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String settingsDeleteAccountBody(int days) {
+  String settingsDeleteAccountBody(int days, String boards, String items) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
       other: '$days 天',
     );
-    return '此账户中的所有内容（版面、项目、文件和成员）将在 $_temp0后被永久删除。在此之前，任何管理员都可以在此页面取消。';
+    return '此账户中的所有内容（$boards、$items、文件和成员）将在 $_temp0后被永久删除。在此之前，任何管理员都可以在此页面取消。';
   }
 
   @override
@@ -776,7 +813,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get boardViewOnlyToast => '您只能查看此版面';
+  String boardViewOnlyToast(String board, String boardCap) {
+    return '您只能查看此$board';
+  }
 
   @override
   String get boardFieldName => '名称';
@@ -788,7 +827,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardNewView => '新视图';
 
   @override
-  String get boardNoSavedViews => '还没有已保存的视图。表格会显示所有项目。';
+  String boardNoSavedViews(String item, String itemCap) {
+    return '还没有已保存的视图。表格会显示所有$item。';
+  }
 
   @override
   String get boardViewOptions => '视图选项';
@@ -797,7 +838,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardViewSetDefault => '设为默认';
 
   @override
-  String get boardViewKeepOne => '版面至少保留一个视图';
+  String boardViewKeepOne(String board, String boardCap) {
+    return '$board至少保留一个视图';
+  }
 
   @override
   String get boardRenameView => '重命名视图';
@@ -808,7 +851,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get boardDeleteViewBody => '其筛选、排序和栏设置将丢失。项目不受影响。';
+  String boardDeleteViewBody(String items, String itemsCap) {
+    return '其筛选、排序和栏设置将丢失。$items不受影响。';
+  }
 
   @override
   String get boardCreateView => '创建视图';
@@ -817,19 +862,44 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardDuplicateModeStructure => '仅结构';
 
   @override
-  String get boardDuplicateModeStructureBlurb => '栏、群组和视图——不含项目';
+  String boardDuplicateModeStructureBlurb(
+    String groups,
+    String groupsCap,
+    String items,
+    String itemsCap,
+  ) {
+    return '栏、$groups和视图——不含$items';
+  }
 
   @override
-  String get boardDuplicateModeItems => '结构和项目';
+  String boardDuplicateModeItems(String items, String itemsCap) {
+    return '结构和$items';
+  }
 
   @override
-  String get boardDuplicateModeItemsBlurb => '以上全部内容，外加所有项目和子项目';
+  String boardDuplicateModeItemsBlurb(
+    String item,
+    String itemCap,
+    String subitem,
+    String subitemCap,
+  ) {
+    return '以上全部内容，外加所有$item和$subitem';
+  }
 
   @override
-  String get boardDuplicateModeItemsAndUpdates => '结构、项目和更新';
+  String boardDuplicateModeItemsAndUpdates(
+    String items,
+    String itemsCap,
+    String updates,
+    String updatesCap,
+  ) {
+    return '结构、$items和$updates';
+  }
 
   @override
-  String get boardDuplicateModeItemsAndUpdatesBlurb => '同时复制每个项目的对话';
+  String boardDuplicateModeItemsAndUpdatesBlurb(String item, String itemCap) {
+    return '同时复制每个$item的对话';
+  }
 
   @override
   String boardDuplicatedAs(String name) {
@@ -842,7 +912,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get boardDuplicateTitle => '复制版面';
+  String boardDuplicateTitle(String board, String boardCap) {
+    return '复制$board';
+  }
 
   @override
   String get boardDuplicateWhatToCopy => '复制内容';
@@ -854,7 +926,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardSaveAsTemplateTitle => '另存为模板';
 
   @override
-  String get boardSaveAsTemplateSubtitle => '您账户中的任何人都可以用它创建版面';
+  String boardSaveAsTemplateSubtitle(String board, String boardCap) {
+    return '您账户中的任何人都可以用它创建$board';
+  }
 
   @override
   String get boardTemplateNameLabel => '模板名称';
@@ -863,17 +937,32 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardTemplateDescriptionLabel => '描述（可选）';
 
   @override
-  String get boardTemplateIncludeItems => '包含项目';
+  String boardTemplateIncludeItems(String items, String itemsCap) {
+    return '包含$items';
+  }
 
   @override
-  String get boardTemplateNoItems => '此版面还没有项目';
+  String boardTemplateNoItems(
+    String board,
+    String boardCap,
+    String items,
+    String itemsCap,
+  ) {
+    return '此$board还没有$items';
+  }
 
   @override
-  String boardTemplateCopiesItems(int count) {
+  String boardTemplateCopiesItems(
+    int count,
+    String item,
+    String subitems,
+    String updates,
+    String items,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '将 $count 个项目复制为示例行（不含子项目和更新）',
+      other: '将 $count 个$items复制为示例行（不含$subitems和$updates）',
     );
     return '$_temp0';
   }
@@ -887,7 +976,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get boardMoveToAnotherBoard => '移至另一个版面';
+  String boardMoveToAnotherBoard(String board, String boardCap) {
+    return '移至另一个$board';
+  }
 
   @override
   String boardQuotedName(String name) {
@@ -895,14 +986,23 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get boardSearchBoards => '搜索版面';
+  String boardSearchBoards(String boards, String boardsCap) {
+    return '搜索$boards';
+  }
 
   @override
-  String get boardMoveNoOtherBoard => '没有其他版面可以移动此项目。';
+  String boardMoveNoOtherBoard(
+    String board,
+    String boardCap,
+    String item,
+    String itemCap,
+  ) {
+    return '没有其他$board可以移动此$item。';
+  }
 
   @override
-  String boardMoveNoBoardsMatch(String query) {
-    return '没有与“$query”匹配的版面。';
+  String boardMoveNoBoardsMatch(String query, String boards, String boardsCap) {
+    return '没有与“$query”匹配的$boards。';
   }
 
   @override
@@ -911,16 +1011,27 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get boardMoveGroup => '群组';
+  String boardMoveGroup(String group, String groupCap) {
+    return '$group';
+  }
 
   @override
-  String get boardMoveTargetNoGroups => '该版面还没有群组。';
+  String boardMoveTargetNoGroups(
+    String board,
+    String boardCap,
+    String groups,
+    String groupsCap,
+  ) {
+    return '该$board还没有$groups。';
+  }
 
   @override
   String get boardMoveWhatMoves => '移动内容';
 
   @override
-  String get boardMoveNoValues => '只会移动项目名称；它没有可带过去的栏值。';
+  String boardMoveNoValues(String item, String itemCap) {
+    return '只会移动$item名称；它没有可带过去的栏值。';
+  }
 
   @override
   String boardMoveColumnLost(String column) {
@@ -933,17 +1044,29 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String boardMoveSubitems(int count) {
+  String boardMoveSubitems(
+    int count,
+    String subitem,
+    String board,
+    String subitems,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 个子项目会一起移动，并对应到目标版面的子项目栏。',
+      other: '$count 个$subitems会一起移动，并对应到目标$board的$subitem栏。',
     );
     return '$_temp0';
   }
 
   @override
-  String get boardMoveTravels => '更新、文件和活动会随项目一起移动。';
+  String boardMoveTravels(
+    String updates,
+    String updatesCap,
+    String item,
+    String itemCap,
+  ) {
+    return '$updates、文件和活动会随$item一起移动。';
+  }
 
   @override
   String get boardMove => '移动';
@@ -1000,7 +1123,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardColumnTypeVote => '投票';
 
   @override
-  String get boardColumnTypeItemId => '项目 ID';
+  String boardColumnTypeItemId(String item, String itemCap) {
+    return '$item ID';
+  }
 
   @override
   String get boardColumnTypeCreationLog => '创建日志';
@@ -1038,7 +1163,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardCalendarDatesFrom => '日期来源';
 
   @override
-  String get boardCalendarSelectDay => '选择一天以查看其项目';
+  String boardCalendarSelectDay(String items, String itemsCap) {
+    return '选择一天以查看其$items';
+  }
 
   @override
   String boardCalendarNothingDue(String date) {
@@ -1055,16 +1182,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardCalendarNoDateTitle => '没有日期栏';
 
   @override
-  String get boardCalendarNoDateBody => '日历会按日期栏放置项目。\n请在表格视图中添加一个后再使用。';
+  String boardCalendarNoDateBody(String items, String itemsCap) {
+    return '日历会按日期栏放置$items。\n请在表格视图中添加一个后再使用。';
+  }
 
   @override
   String get boardDashboardEmptyTitle => '还没有可绘制图表的内容';
 
   @override
-  String get boardDashboardEmptyBody => '向版面添加项目，此仪表板就会自动填充。';
+  String boardDashboardEmptyBody(
+    String items,
+    String itemsCap,
+    String board,
+    String boardCap,
+  ) {
+    return '向$board添加$items，此仪表板就会自动填充。';
+  }
 
   @override
-  String get boardDashboardItems => '项目';
+  String boardDashboardItems(String items, String itemsCap) {
+    return '$items';
+  }
 
   @override
   String get boardDashboardDone => '已完成';
@@ -1081,7 +1219,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardDashboardStatus => '状态';
 
   @override
-  String get boardDashboardItemsPerGroup => '每个群组的项目';
+  String boardDashboardItemsPerGroup(
+    String items,
+    String itemsCap,
+    String group,
+    String groupCap,
+  ) {
+    return '每个$group的$items';
+  }
 
   @override
   String get boardDashboardNumbers => '数字';
@@ -1100,7 +1245,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardDashboardComingUp => '即将到来';
 
   @override
-  String get boardDashboardNothingScheduled => '没有已安排的内容——有日期的项目会显示在这里。';
+  String boardDashboardNothingScheduled(String items, String itemsCap) {
+    return '没有已安排的内容——有日期的$items会显示在这里。';
+  }
 
   @override
   String get boardTypeMain => '主要';
@@ -1118,7 +1265,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardTypeShareable => '可共享';
 
   @override
-  String get boardTypeShareableDescription => '仅限受邀者——访客可以加入的版面类型';
+  String boardTypeShareableDescription(String board, String boardCap) {
+    return '仅限受邀者——访客可以加入的$board类型';
+  }
 
   @override
   String boardDeleteTemplateTitle(String name) {
@@ -1126,7 +1275,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get boardDeleteTemplateBody => '已用它创建的版面不受影响。';
+  String boardDeleteTemplateBody(String boards, String boardsCap) {
+    return '已用它创建的$boards不受影响。';
+  }
 
   @override
   String get boardTemplateDeleted => '模板已删除';
@@ -1159,7 +1310,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardYourTemplates => '您的模板';
 
   @override
-  String get boardYourTemplatesSubtitle => '从此账户中的版面保存';
+  String boardYourTemplatesSubtitle(String boards, String boardsCap) {
+    return '从此账户中的$boards保存';
+  }
 
   @override
   String boardCreateBoard(String board) {
@@ -1177,21 +1330,21 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String boardTemplateGroupCount(int count) {
+  String boardTemplateGroupCount(int count, String group, String groups) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 个群组',
+      other: '$count 个$groups',
     );
     return '$_temp0';
   }
 
   @override
-  String boardTemplateItemCount(int count) {
+  String boardTemplateItemCount(int count, String item, String items) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 个项目',
+      other: '$count 个$items',
     );
     return '$_temp0';
   }
@@ -1226,14 +1379,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardPeoplePickerMeSubtitle => '正在查看此视图的人';
 
   @override
-  String get boardPeoplePickerEmpty => '还没有人被添加到此版面。';
+  String boardPeoplePickerEmpty(String board, String boardCap) {
+    return '还没有人被添加到此$board。';
+  }
 
   @override
-  String boardSubitemToggle(int count, int done) {
+  String boardSubitemToggle(
+    int count,
+    int done,
+    String subitem,
+    String subitems,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 个子项目',
+      other: '$count 个$subitems',
     );
     return '$_temp0 · $done 个已完成';
   }
@@ -1244,25 +1404,33 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get boardSubitemOptions => '子项目选项';
+  String boardSubitemOptions(String subitem, String subitemCap) {
+    return '$subitem选项';
+  }
 
   @override
   String get boardRoleOwner => '所有者';
 
   @override
-  String get boardRoleOwnerDescription => '管理成员、设置和版面类型';
+  String boardRoleOwnerDescription(String board, String boardCap) {
+    return '管理成员、设置和$board类型';
+  }
 
   @override
   String get boardRoleMember => '成员';
 
   @override
-  String get boardRoleMemberDescription => '可编辑版面上的所有内容';
+  String boardRoleMemberDescription(String board, String boardCap) {
+    return '可编辑$board上的所有内容';
+  }
 
   @override
   String get boardRoleViewer => '查看者';
 
   @override
-  String get boardRoleViewerDescription => '在此版面上只读';
+  String boardRoleViewerDescription(String board, String boardCap) {
+    return '在此$board上只读';
+  }
 
   @override
   String get boardRolePillOwner => '所有者';
@@ -1274,31 +1442,47 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardRolePillViewer => '查看者';
 
   @override
-  String get boardMembersEveryoneAdded => '账户中的所有人都已在此版面上';
+  String boardMembersEveryoneAdded(String board, String boardCap) {
+    return '账户中的所有人都已在此$board上';
+  }
 
   @override
-  String get boardMembersAddToBoard => '添加到版面';
+  String boardMembersAddToBoard(String board, String boardCap) {
+    return '添加到$board';
+  }
 
   @override
-  String get boardMembersCannotOwn => '账户查看者和访客不能拥有版面';
+  String boardMembersCannotOwn(String boards, String boardsCap) {
+    return '账户查看者和访客不能拥有$boards';
+  }
 
   @override
-  String get boardMembersLeave => '离开版面';
+  String boardMembersLeave(String board, String boardCap) {
+    return '离开$board';
+  }
 
   @override
-  String get boardMembersRemove => '从版面中移除';
+  String boardMembersRemove(String board, String boardCap) {
+    return '从$board中移除';
+  }
 
   @override
-  String get boardMembersYouLeft => '您已离开此版面';
+  String boardMembersYouLeft(String board, String boardCap) {
+    return '您已离开此$board';
+  }
 
   @override
-  String get boardMembersTitle => '版面成员';
+  String boardMembersTitle(String board, String boardCap) {
+    return '$board成员';
+  }
 
   @override
   String get boardMembersAddSomeone => '添加成员';
 
   @override
-  String get boardMembersManageHint => '只有版面所有者和账户管理员可以更改此列表。';
+  String boardMembersManageHint(String board, String boardCap) {
+    return '只有$board所有者和账户管理员可以更改此列表。';
+  }
 
   @override
   String boardMembersYou(String name) {
@@ -1306,16 +1490,31 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get boardDiscussionTitle => '版面讨论';
+  String boardDiscussionTitle(String board, String boardCap) {
+    return '$board讨论';
+  }
 
   @override
-  String get boardDiscussionEmptyTitle => '开始讨论此版面';
+  String boardDiscussionEmptyTitle(String board, String boardCap) {
+    return '开始讨论此$board';
+  }
 
   @override
-  String get boardDiscussionEmptyBody => '这里的更新针对整个版面，\n而非单个项目。';
+  String boardDiscussionEmptyBody(
+    String updates,
+    String updatesCap,
+    String board,
+    String boardCap,
+    String item,
+    String itemCap,
+  ) {
+    return '这里的$updates针对整个$board，\n而非单个$item。';
+  }
 
   @override
-  String get boardDiscussionHint => '在版面上发言…（@姓名 可提及）';
+  String boardDiscussionHint(String board, String boardCap) {
+    return '在$board上发言…（@姓名 可提及）';
+  }
 
   @override
   String get boardDiscussionReplyHint => '撰写回复…';
@@ -1361,7 +1560,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cellSignInToVote => '登录后即可投票';
 
   @override
-  String get cellOpenItemForFiles => '打开项目以管理其文件';
+  String cellOpenItemForFiles(String item, String itemCap) {
+    return '打开$item以管理其文件';
+  }
 
   @override
   String cellNotEditable(String column) {
@@ -1369,7 +1570,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get cellNoBoardMembers => '此版面还没有添加任何人。';
+  String cellNoBoardMembers(String board, String boardCap) {
+    return '此$board还没有添加任何人。';
+  }
 
   @override
   String get cellAddTime => '添加时间';
@@ -1547,7 +1750,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get colTypeVote => '投票';
 
   @override
-  String get colTypeItemId => '项目 ID';
+  String colTypeItemId(String item, String itemCap) {
+    return '$item ID';
+  }
 
   @override
   String get colTypeCreationLog => '创建记录';
@@ -1559,7 +1764,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get colTypeAutoNumber => '自动编号';
 
   @override
-  String get colTypeSectionBoardInfo => '版面信息';
+  String colTypeSectionBoardInfo(String board, String boardCap) {
+    return '$board信息';
+  }
 
   @override
   String get colTypeReadOnlyHint => '只读，自动填写';
@@ -1568,7 +1775,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get colTypePickerTitle => '添加栏';
 
   @override
-  String get colTypePickerTitleSubitem => '添加子项目栏';
+  String colTypePickerTitleSubitem(String subitem, String subitemCap) {
+    return '添加$subitem栏';
+  }
 
   @override
   String get colTypeColumnName => '栏名称';
@@ -1580,22 +1789,32 @@ class AppLocalizationsZh extends AppLocalizations {
   String get columnsSheetAddColumn => '添加栏';
 
   @override
-  String get columnsSheetAddSubitemColumn => '添加子项目栏';
+  String columnsSheetAddSubitemColumn(String subitem, String subitemCap) {
+    return '添加$subitem栏';
+  }
 
   @override
-  String get columnsSheetItemColumns => '项目栏';
+  String columnsSheetItemColumns(String item, String itemCap) {
+    return '$item栏';
+  }
 
   @override
-  String get columnsSheetSubitemColumns => '子项目栏';
+  String columnsSheetSubitemColumns(String subitem, String subitemCap) {
+    return '$subitem栏';
+  }
 
   @override
-  String get columnsSheetHintEditable => '拖动可重新排列版面。眼睛图标只会更改此视图。';
+  String columnsSheetHintEditable(String board, String boardCap) {
+    return '拖动可重新排列$board。眼睛图标只会更改此视图。';
+  }
 
   @override
   String get columnsSheetHintReadOnly => '眼睛图标只会更改此视图。';
 
   @override
-  String get columnsSheetEmptySubitems => '还没有子项目栏——添加第一个子项目后就会出现。';
+  String columnsSheetEmptySubitems(String subitem, String subitemCap) {
+    return '还没有$subitem栏——添加第一个$subitem后就会出现。';
+  }
 
   @override
   String get columnsSheetEmpty => '还没有栏。';
@@ -1618,10 +1837,24 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get columnsSheetDeleteBodyItems => '此栏的值将从此版面上的所有项目中移除。';
+  String columnsSheetDeleteBodyItems(
+    String item,
+    String itemCap,
+    String board,
+    String boardCap,
+  ) {
+    return '此栏的值将从此$board上的所有$item中移除。';
+  }
 
   @override
-  String get columnsSheetDeleteBodySubitems => '此栏的值将从此版面上的所有子项目中移除。';
+  String columnsSheetDeleteBodySubitems(
+    String subitem,
+    String subitemCap,
+    String board,
+    String boardCap,
+  ) {
+    return '此栏的值将从此$board上的所有$subitem中移除。';
+  }
 
   @override
   String get colSettingsNewLabel => '新标签';
@@ -1666,7 +1899,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get colSettingsOptions => '选项';
 
   @override
-  String get colSettingsDoneHint => '带有“完成”标签的项目将计为已完成。';
+  String colSettingsDoneHint(String items, String itemsCap) {
+    return '带有“完成”标签的$items将计为已完成。';
+  }
 
   @override
   String get colSettingsAddLabel => '添加标签';
@@ -1714,7 +1949,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get colSettingsShowFooterSummary => '在底部显示汇总';
 
   @override
-  String get colSettingsFooterHintStatus => '每个群组下的标签分布';
+  String colSettingsFooterHintStatus(String group, String groupCap) {
+    return '每个$group下的标签分布';
+  }
 
   @override
   String get colSettingsFooterHintCheckbox => '已勾选数/总数，例如 3/8';
@@ -1735,7 +1972,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ruleFieldName => '名称';
 
   @override
-  String get ruleFieldGroup => '群组';
+  String ruleFieldGroup(String group, String groupCap) {
+    return '$group';
+  }
 
   @override
   String get ruleFieldDeleted => '已删除的栏';
@@ -1825,7 +2064,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filterSheetTitle => '筛选';
 
   @override
-  String get filterSheetMatchLabel => '显示符合以下条件的项目';
+  String filterSheetMatchLabel(String items, String itemsCap) {
+    return '显示符合以下条件的$items';
+  }
 
   @override
   String get filterSheetMatchAll => '全部';
@@ -1861,7 +2102,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get filterSheetValue => '值';
 
   @override
-  String get filterSheetGroups => '群组';
+  String filterSheetGroups(String groups, String groupsCap) {
+    return '$groups';
+  }
 
   @override
   String get filterSheetNothingToChoose => '暂时没有可选择的内容。';
@@ -1897,10 +2140,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sortSheetTitle => '排序';
 
   @override
-  String get sortSheetTieHint => '项目先按第一条规则排序，相同时再按下一条规则排序。';
+  String sortSheetTieHint(String items, String itemsCap) {
+    return '$items先按第一条规则排序，相同时再按下一条规则排序。';
+  }
 
   @override
-  String get sortSheetEmpty => '项目按版面顺序排列。添加规则即可排序。';
+  String sortSheetEmpty(
+    String items,
+    String itemsCap,
+    String board,
+    String boardCap,
+  ) {
+    return '$items按$board顺序排列。添加规则即可排序。';
+  }
 
   @override
   String get sortSheetDesc => '降序';
@@ -1921,7 +2173,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get condColorsTitle => '条件颜色';
 
   @override
-  String get condColorsHint => '以第一条匹配的规则为准。行规则会为整个项目着色。';
+  String condColorsHint(String item, String itemCap) {
+    return '以第一条匹配的规则为准。行规则会为整个$item着色。';
+  }
 
   @override
   String get condColorsEmpty => '还没有颜色规则。突出显示符合条件的单元格或行。';
@@ -2018,7 +2272,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shortcutsSectionGeneral => '通用';
 
   @override
-  String get shortcutsSectionTable => '版面表格';
+  String shortcutsSectionTable(String board, String boardCap) {
+    return '$board表格';
+  }
 
   @override
   String get shortcutsSearch => '搜索';
@@ -2036,10 +2292,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shortcutsEditCell => '编辑当前单元格';
 
   @override
-  String get shortcutsOpenItem => '打开当前项目';
+  String shortcutsOpenItem(String item, String itemCap) {
+    return '打开当前$item';
+  }
 
   @override
-  String get shortcutsAddBelow => '在下方添加项目';
+  String shortcutsAddBelow(String item, String itemCap) {
+    return '在下方添加$item';
+  }
 
   @override
   String get appMisconfiguredTitle => '此版本配置有误';
@@ -2049,7 +2309,9 @@ class AppLocalizationsZh extends AppLocalizations {
       '编译时未提供 API 地址。请使用以下参数重新编译：\n--dart-define=API_BASE_URL=https://…';
 
   @override
-  String get boardScreenTitleFallback => '版面';
+  String boardScreenTitleFallback(String board, String boardCap) {
+    return '$board';
+  }
 
   @override
   String get boardScreenCancelSelection => '取消选择';
@@ -2084,7 +2346,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardScreenViews => '视图';
 
   @override
-  String get boardScreenOptions => '版面选项';
+  String boardScreenOptions(String board, String boardCap) {
+    return '$board选项';
+  }
 
   @override
   String boardScreenLiveSyncOffline(int seconds) {
@@ -2119,24 +2383,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardScreenDiscard => '放弃';
 
   @override
-  String boardScreenArchiveItemsTitle(int count) {
+  String boardScreenArchiveItemsTitle(int count, String item, String items) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '归档 $count 个项目？',
+      other: '归档 $count 个$items？',
     );
     return '$_temp0';
   }
 
   @override
-  String get boardScreenArchiveItemsBody => '它们将从版面中消失，可以从“已归档的项目”中恢复。';
+  String boardScreenArchiveItemsBody(
+    String board,
+    String boardCap,
+    String items,
+    String itemsCap,
+  ) {
+    return '它们将从$board中消失，可以从“已归档的$items”中恢复。';
+  }
 
   @override
-  String boardScreenDeleteItemsTitle(int count) {
+  String boardScreenDeleteItemsTitle(int count, String item, String items) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '删除 $count 个项目？',
+      other: '删除 $count 个$items？',
     );
     return '$_temp0';
   }
@@ -2145,11 +2416,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardScreenTrashBody => '它们将移至回收站，30 天后永久删除。';
 
   @override
-  String boardScreenItemsUpdated(int count) {
+  String boardScreenItemsUpdated(int count, String item, String items) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '已更新 $count 个项目',
+      other: '已更新 $count 个$items',
     );
     return '$_temp0';
   }
@@ -2172,43 +2443,63 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardMenuConditionalColors => '条件颜色';
 
   @override
-  String get boardMenuSelectItems => '选择项目';
+  String boardMenuSelectItems(String items, String itemsCap) {
+    return '选择$items';
+  }
 
   @override
-  String get boardMenuMembers => '版面成员';
+  String boardMenuMembers(String board, String boardCap) {
+    return '$board成员';
+  }
 
   @override
-  String get boardMenuDiscussion => '版面讨论';
+  String boardMenuDiscussion(String board, String boardCap) {
+    return '$board讨论';
+  }
 
   @override
   String get boardMenuActivity => '活动日志';
 
   @override
-  String get boardMenuArchived => '已归档的项目';
+  String boardMenuArchived(String items, String itemsCap) {
+    return '已归档的$items';
+  }
 
   @override
-  String get boardMenuRename => '重命名版面';
+  String boardMenuRename(String board, String boardCap) {
+    return '重命名$board';
+  }
 
   @override
-  String get boardMenuChangeType => '更改版面类型';
+  String boardMenuChangeType(String board, String boardCap) {
+    return '更改$board类型';
+  }
 
   @override
-  String get boardMenuDuplicate => '复制版面';
+  String boardMenuDuplicate(String board, String boardCap) {
+    return '复制$board';
+  }
 
   @override
   String get boardMenuSaveTemplate => '另存为模板';
 
   @override
-  String get boardMenuInfo => '版面信息';
+  String boardMenuInfo(String board, String boardCap) {
+    return '$board信息';
+  }
 
   @override
   String get boardMenuExport => '导出为 CSV';
 
   @override
-  String get boardMenuArchive => '归档版面';
+  String boardMenuArchive(String board, String boardCap) {
+    return '归档$board';
+  }
 
   @override
-  String get boardMenuDelete => '删除版面';
+  String boardMenuDelete(String board, String boardCap) {
+    return '删除$board';
+  }
 
   @override
   String boardScreenInfoLine(String workspace, String type) {
@@ -2216,11 +2507,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String boardScreenGroupCount(int count) {
+  String boardScreenGroupCount(int count, String group, String groups) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 个群组',
+      other: '$count 个$groups',
     );
     return '$_temp0';
   }
@@ -2246,11 +2537,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String boardScreenSubitemColumnCount(int count) {
+  String boardScreenSubitemColumnCount(int count, String subitem) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 个子项目栏',
+      other: '$count 个$subitem栏',
     );
     return '$_temp0';
   }
@@ -2286,30 +2577,45 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get boardScreenArchiveBoardBody => '该版面将从列表中消失。其数据会被保留，可随时恢复。';
+  String boardScreenArchiveBoardBody(String board, String boardCap) {
+    return '该$board将从列表中消失。其数据会被保留，可随时恢复。';
+  }
 
   @override
-  String boardScreenDeleteBoardBody(int count) {
+  String boardScreenDeleteBoardBody(
+    int count,
+    String board,
+    String item,
+    String items,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '该版面及其 $count 个项目将移至回收站，30 天后永久删除。',
-      zero: '该版面将移至回收站，30 天后永久删除。',
+      other: '该$board及其 $count 个$items将移至回收站，30 天后永久删除。',
+      zero: '该$board将移至回收站，30 天后永久删除。',
     );
     return '$_temp0';
   }
 
   @override
-  String get boardScreenBoardType => '版面类型';
+  String boardScreenBoardType(String board, String boardCap) {
+    return '$board类型';
+  }
 
   @override
-  String get boardScreenNowMain => '该版面现在对账户中的所有人可见';
+  String boardScreenNowMain(String board, String boardCap) {
+    return '该$board现在对账户中的所有人可见';
+  }
 
   @override
-  String get boardScreenNowPrivate => '该版面现在为私有 — 仅限成员';
+  String boardScreenNowPrivate(String board, String boardCap) {
+    return '该$board现在为私有 — 仅限成员';
+  }
 
   @override
-  String get boardScreenNowShareable => '该版面现在可共享 — 仅限成员';
+  String boardScreenNowShareable(String board, String boardCap) {
+    return '该$board现在可共享 — 仅限成员';
+  }
 
   @override
   String boardScreenNewGroup(String group) {
@@ -2325,32 +2631,49 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardScreenWhichStatus => '哪个状态栏？';
 
   @override
-  String get boardScreenExpandGroup => '展开群组';
+  String boardScreenExpandGroup(String group, String groupCap) {
+    return '展开$group';
+  }
 
   @override
-  String get boardScreenCollapseGroup => '收起群组';
+  String boardScreenCollapseGroup(String group, String groupCap) {
+    return '收起$group';
+  }
 
   @override
-  String get boardScreenRenameGroup => '重命名群组';
+  String boardScreenRenameGroup(String group, String groupCap) {
+    return '重命名$group';
+  }
 
   @override
-  String get boardScreenGroupOptions => '群组选项';
+  String boardScreenGroupOptions(String group, String groupCap) {
+    return '$group选项';
+  }
 
   @override
   String get boardScreenChangeColor => '更改颜色';
 
   @override
-  String get boardScreenDeleteGroup => '删除群组';
+  String boardScreenDeleteGroup(String group, String groupCap) {
+    return '删除$group';
+  }
 
   @override
-  String get boardScreenDeleteGroupEmpty => '该群组将被移除。';
+  String boardScreenDeleteGroupEmpty(String group, String groupCap) {
+    return '该$group将被移除。';
+  }
 
   @override
-  String boardScreenDeleteGroupBody(int count) {
+  String boardScreenDeleteGroupBody(
+    int count,
+    String group,
+    String item,
+    String items,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '这将删除该群组及其 $count 个项目。',
+      other: '这将删除该$group及其 $count 个$items。',
     );
     return '$_temp0';
   }
@@ -2361,20 +2684,24 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get boardScreenGroupColor => '群组颜色';
+  String boardScreenGroupColor(String group, String groupCap) {
+    return '$group颜色';
+  }
 
   @override
-  String boardScreenUpdatesCount(int count) {
+  String boardScreenUpdatesCount(int count, String update, String updates) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 条更新',
+      other: '$count 条$updates',
     );
     return '$_temp0';
   }
 
   @override
-  String get boardScreenNewSubitem => '新建子项目';
+  String boardScreenNewSubitem(String subitem, String subitemCap) {
+    return '新建$subitem';
+  }
 
   @override
   String boardScreenSubitemName(String subitem, String subitemCap) {
@@ -2387,42 +2714,60 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get boardScreenOpenItem => '打开项目';
+  String boardScreenOpenItem(String item, String itemCap) {
+    return '打开$item';
+  }
 
   @override
-  String get boardScreenItemOptions => '项目选项';
+  String boardScreenItemOptions(String item, String itemCap) {
+    return '$item选项';
+  }
 
   @override
-  String get boardScreenRenameItem => '重命名项目';
+  String boardScreenRenameItem(String item, String itemCap) {
+    return '重命名$item';
+  }
 
   @override
-  String get boardScreenRenameSubitem => '重命名子项目';
+  String boardScreenRenameSubitem(String subitem, String subitemCap) {
+    return '重命名$subitem';
+  }
 
   @override
-  String get boardScreenAddSubitem => '添加子项目';
+  String boardScreenAddSubitem(String subitem, String subitemCap) {
+    return '添加$subitem';
+  }
 
   @override
-  String get boardScreenMoveToGroup => '移至群组';
+  String boardScreenMoveToGroup(String group, String groupCap) {
+    return '移至$group';
+  }
 
   @override
-  String get boardScreenMoveToBoard => '移至版面';
+  String boardScreenMoveToBoard(String board, String boardCap) {
+    return '移至$board';
+  }
 
   @override
-  String get boardScreenArchiveSubtitle => '从版面中隐藏，可随时恢复';
+  String boardScreenArchiveSubtitle(String board, String boardCap) {
+    return '从$board中隐藏，可随时恢复';
+  }
 
   @override
-  String boardScreenDeleteItemBody(int count) {
+  String boardScreenDeleteItemBody(int count, String subitem, String subitems) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '它将移至回收站，30 天后永久删除。其 $count 个子项目也会一并删除。',
+      other: '它将移至回收站，30 天后永久删除。其 $count 个$subitems也会一并删除。',
       zero: '它将移至回收站，30 天后永久删除。',
     );
     return '$_temp0';
   }
 
   @override
-  String get boardScreenNoOtherGroup => '没有可移至的其他群组';
+  String boardScreenNoOtherGroup(String group, String groupCap) {
+    return '没有可移至的其他$group';
+  }
 
   @override
   String get boardScreenMoveTo => '移至';
@@ -2438,7 +2783,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get gridItemColumn => '项目';
+  String gridItemColumn(String item, String itemCap) {
+    return '$item';
+  }
 
   @override
   String gridResizeColumn(String column) {
@@ -2451,13 +2798,19 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String gridLabel(int rows) {
+  String gridLabel(
+    int rows,
+    String board,
+    String boardCap,
+    String item,
+    String items,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       rows,
       locale: localeName,
-      other: '$rows 个项目',
+      other: '$rows 个$items',
     );
-    return '版面表格，$_temp0';
+    return '$board表格，$_temp0';
   }
 
   @override
@@ -2472,16 +2825,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get itemUpdateRemoveBookmark => '取消收藏';
 
   @override
-  String get itemUpdateActions => '更新操作';
+  String itemUpdateActions(String update, String updateCap) {
+    return '$update操作';
+  }
 
   @override
-  String get itemUpdateEditTitle => '编辑更新';
+  String itemUpdateEditTitle(String update, String updateCap) {
+    return '编辑$update';
+  }
 
   @override
-  String get itemUpdateEditHint => '编辑您的更新…';
+  String itemUpdateEditHint(String update, String updateCap) {
+    return '编辑您的$update…';
+  }
 
   @override
-  String get itemUpdateDeleteTitle => '删除此更新？';
+  String itemUpdateDeleteTitle(String update, String updateCap) {
+    return '删除此$update？';
+  }
 
   @override
   String itemUpdateDeleteBody(int count) {
@@ -2539,10 +2900,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get itemComposerNumberedList => '编号列表';
 
   @override
-  String get itemComposerMentionEveryone => '此版面上的所有人';
+  String itemComposerMentionEveryone(String board, String boardCap) {
+    return '此$board上的所有人';
+  }
 
   @override
-  String get itemComposerMentionEveryoneHint => '通知此版面的每位成员';
+  String itemComposerMentionEveryoneHint(String board, String boardCap) {
+    return '通知此$board的每位成员';
+  }
 
   @override
   String get homeSwitchAccount => '切换账户';
@@ -2603,16 +2968,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get homeRemoveFromFavorites => '从收藏中移除';
 
   @override
-  String get myWorkHideDone => '隐藏已完成项目';
+  String myWorkHideDone(String items, String itemsCap) {
+    return '隐藏已完成$items';
+  }
 
   @override
-  String get myWorkShowingDone => '正在显示已完成项目';
+  String myWorkShowingDone(String items, String itemsCap) {
+    return '正在显示已完成$items';
+  }
 
   @override
-  String get myWorkBoards => '版面';
+  String myWorkBoards(String boards, String boardsCap) {
+    return '$boards';
+  }
 
   @override
-  String get myWorkBoardsFiltered => '版面（已筛选）';
+  String myWorkBoardsFiltered(String boards, String boardsCap) {
+    return '$boards（已筛选）';
+  }
 
   @override
   String get myWorkOverdue => '逾期';
@@ -2633,26 +3006,46 @@ class AppLocalizationsZh extends AppLocalizations {
   String get myWorkDone => '已完成';
 
   @override
-  String get myWorkVisibleBoards => '可见版面';
+  String myWorkVisibleBoards(String boards, String boardsCap) {
+    return '可见$boards';
+  }
 
   @override
-  String get myWorkEmptyFilteredTitle => '可见版面上没有任何内容';
+  String myWorkEmptyFilteredTitle(String boards, String boardsCap) {
+    return '可见$boards上没有任何内容';
+  }
 
   @override
-  String get myWorkEmptyFilteredBody => '调整版面筛选以查看更多内容。';
+  String myWorkEmptyFilteredBody(String boards, String boardsCap) {
+    return '调整$boards筛选以查看更多内容。';
+  }
 
   @override
-  String get myWorkEmptyTitle => '做得很好！\n这里没有您的任何项目。';
+  String myWorkEmptyTitle(String items, String itemsCap) {
+    return '做得很好！\n这里没有您的任何$items。';
+  }
 
   @override
-  String get myWorkEmptyBody => '对于要显示于“我的工作”的项目，\n您需要相关版面的“人员”栏。';
+  String myWorkEmptyBody(
+    String items,
+    String itemsCap,
+    String boards,
+    String boardsCap,
+  ) {
+    return '对于要显示于“我的工作”的$items，\n您需要相关$boards的“人员”栏。';
+  }
 
   @override
-  String myWorkEmptyCompletedBody(int count) {
+  String myWorkEmptyCompletedBody(
+    int count,
+    String item,
+    String items,
+    String boards,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '您已完成 $count 个项目。\n对于要显示于此处的项目，\n您需要相关版面的“人员”栏。',
+      other: '您已完成 $count 个$items。\n对于要显示于此处的$items，\n您需要相关$boards的“人员”栏。',
     );
     return '$_temp0';
   }
@@ -2668,13 +3061,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String notificationsReplied(String actor) {
-    return '$actor 回复了您的更新';
+  String notificationsReplied(String actor, String update, String updateCap) {
+    return '$actor 回复了您的$update';
   }
 
   @override
-  String notificationsNewUpdate(String item) {
-    return '“$item”有新更新';
+  String notificationsNewUpdate(String item, String update, String updateCap) {
+    return '“$item”有新$update';
   }
 
   @override
@@ -2721,7 +3114,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notificationsEmptyBody => '每当发生重要事情时，\n您都会在这里收到通知。';
 
   @override
-  String get searchHint => '搜索版面和项目';
+  String searchHint(
+    String boards,
+    String boardsCap,
+    String items,
+    String itemsCap,
+  ) {
+    return '搜索$boards和$items';
+  }
 
   @override
   String get searchMinChars => '请至少输入两个字符';
@@ -2732,17 +3132,23 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get searchBoards => '版面';
+  String searchBoards(String boards, String boardsCap) {
+    return '$boards';
+  }
 
   @override
-  String get searchItems => '项目';
+  String searchItems(String items, String itemsCap) {
+    return '$items';
+  }
 
   @override
-  String get feedTitle => '更新反馈';
+  String feedTitle(String update, String updateCap) {
+    return '$update动态';
+  }
 
   @override
-  String feedTitleWithCount(int count) {
-    return '更新反馈 ($count)';
+  String feedTitleWithCount(int count, String update, String updateCap) {
+    return '$update动态 ($count)';
   }
 
   @override
@@ -2752,22 +3158,37 @@ class AppLocalizationsZh extends AppLocalizations {
   String get feedBookmarksOnly => '仅显示收藏';
 
   @override
-  String get feedFilterByBoard => '按版面筛选';
+  String feedFilterByBoard(String board, String boardCap) {
+    return '按$board筛选';
+  }
 
   @override
   String get feedNoBookmarks => '暂无收藏';
 
   @override
-  String get feedNoUpdates => '暂无更新';
+  String feedNoUpdates(String updates, String updatesCap) {
+    return '暂无$updates';
+  }
 
   @override
-  String get feedNoBookmarksBody => '收藏更新后，稍后即可在此处找到。';
+  String feedNoBookmarksBody(String update, String updateCap) {
+    return '收藏$update后，稍后即可在此处找到。';
+  }
 
   @override
-  String get feedNoUpdatesBody => '所有版面的更新都会显示在这里。';
+  String feedNoUpdatesBody(
+    String updates,
+    String updatesCap,
+    String board,
+    String boardCap,
+  ) {
+    return '所有$board的$updates都会显示在这里。';
+  }
 
   @override
-  String get feedAllBoards => '所有版面';
+  String feedAllBoards(String boards, String boardsCap) {
+    return '所有$boards';
+  }
 
   @override
   String get membersTitle => '成员';
@@ -2842,7 +3263,14 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get membersDeactivateBody => '在重新激活之前，此人将无法登录此账户。其项目和更新将保留。';
+  String membersDeactivateBody(
+    String items,
+    String itemsCap,
+    String updates,
+    String updatesCap,
+  ) {
+    return '在重新激活之前，此人将无法登录此账户。其$items和$updates将保留。';
+  }
 
   @override
   String membersDeactivated(String name) {
@@ -2860,7 +3288,14 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get membersRemoveBody => '此人将失去对此账户的访问权限。其项目和更新将保留。';
+  String membersRemoveBody(
+    String items,
+    String itemsCap,
+    String updates,
+    String updatesCap,
+  ) {
+    return '此人将失去对此账户的访问权限。其$items和$updates将保留。';
+  }
 
   @override
   String membersRemoved(String name) {
@@ -2897,13 +3332,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get membersRoleAdminBlurb => '完全访问权限，可管理成员';
 
   @override
-  String get membersRoleMemberBlurb => '可创建和编辑版面';
+  String membersRoleMemberBlurb(String boards, String boardsCap) {
+    return '可创建和编辑$boards';
+  }
 
   @override
   String get membersRoleViewerBlurb => '只读访问权限';
 
   @override
-  String get membersRoleGuestBlurb => '只能查看已添加其为成员的可共享版面';
+  String membersRoleGuestBlurb(String boards, String boardsCap) {
+    return '只能查看已添加其为成员的可共享$boards';
+  }
 
   @override
   String get archiveTitle => '归档和回收站';
@@ -2936,10 +3375,14 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get archiveBoards => '版面';
+  String archiveBoards(String boards, String boardsCap) {
+    return '$boards';
+  }
 
   @override
-  String get archiveItems => '项目';
+  String archiveItems(String items, String itemsCap) {
+    return '$items';
+  }
 
   @override
   String get archiveStampArchived => '已归档';
@@ -2993,17 +3436,26 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get archivePrivateBoard => '私人版面';
+  String archivePrivateBoard(String board, String boardCap) {
+    return '私人$board';
+  }
 
   @override
-  String get archiveShareableBoard => '可共享版面';
+  String archiveShareableBoard(String board, String boardCap) {
+    return '可共享$board';
+  }
 
   @override
-  String archiveBoardMeta(String workspace, int count) {
+  String archiveBoardMeta(
+    String workspace,
+    int count,
+    String item,
+    String items,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 个项目',
+      other: '$count 个$items',
     );
     return '$workspace · $_temp0';
   }
@@ -3020,10 +3472,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get archiveEmptyTitle => '归档中没有任何内容';
 
   @override
-  String get archiveTrashEmptyBody => '已删除的版面和项目会在此保留 30 天，\n之后将被永久清除。';
+  String archiveTrashEmptyBody(
+    String boards,
+    String boardsCap,
+    String items,
+    String itemsCap,
+  ) {
+    return '已删除的$boards和$items会在此保留 30 天，\n之后将被永久清除。';
+  }
 
   @override
-  String get archiveEmptyBody => '已归档的版面和项目会显示在这里，\n可随时恢复。';
+  String archiveEmptyBody(
+    String boards,
+    String boardsCap,
+    String items,
+    String itemsCap,
+  ) {
+    return '已归档的$boards和$items会显示在这里，\n可随时恢复。';
+  }
 
   @override
   String get activityTitle => '活动';
@@ -3032,7 +3498,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get activityGroupAll => '全部';
 
   @override
-  String get activityGroupItems => '项目';
+  String activityGroupItems(String items, String itemsCap) {
+    return '$items';
+  }
 
   @override
   String get activityGroupValues => '值';
@@ -3041,7 +3509,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get activityGroupStructure => '结构';
 
   @override
-  String get activityGroupBoard => '版面';
+  String activityGroupBoard(String board, String boardCap) {
+    return '$board';
+  }
 
   @override
   String get activityPerson => '人员';
@@ -3088,7 +3558,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get activityEmptyFilteredBody => '请尝试其他分组或人员。';
 
   @override
-  String get activityEmptyBody => '此版面上的每项更改都会记录在这里，\n最近的更改可以撤消。';
+  String activityEmptyBody(String board, String boardCap) {
+    return '此$board上的每项更改都会记录在这里，\n最近的更改可以撤消。';
+  }
 
   @override
   String get activityLoadOlder => '加载更早的活动';
@@ -3146,13 +3618,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String activityItemCreated(String actor) {
-    return '$actor 创建了此项目';
+  String activityItemCreated(String actor, String item, String itemCap) {
+    return '$actor 创建了此$item';
   }
 
   @override
-  String activitySubitemAdded(String actor) {
-    return '$actor 添加了一个子项目';
+  String activitySubitemAdded(String actor, String subitem, String subitemCap) {
+    return '$actor 添加了一个$subitem';
   }
 
   @override
@@ -3161,18 +3633,18 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String activityItemMoved(String actor) {
-    return '$actor 将其移至另一个群组';
+  String activityItemMoved(String actor, String group, String groupCap) {
+    return '$actor 将其移至另一个$group';
   }
 
   @override
-  String activityItemMovedToBoard(String actor) {
-    return '$actor 将其移至另一个版面';
+  String activityItemMovedToBoard(String actor, String board, String boardCap) {
+    return '$actor 将其移至另一个$board';
   }
 
   @override
-  String activityItemDuplicated(String actor) {
-    return '$actor 复制了一个项目';
+  String activityItemDuplicated(String actor, String item, String itemCap) {
+    return '$actor 复制了一个$item';
   }
 
   @override
@@ -3201,43 +3673,53 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String activityBoardCreated(String actor) {
-    return '$actor 创建了版面';
+  String activityBoardCreated(String actor, String board, String boardCap) {
+    return '$actor 创建了$board';
   }
 
   @override
-  String activityBoardRenamed(String actor, String name) {
-    return '$actor 将版面重命名为“$name”';
+  String activityBoardRenamed(
+    String actor,
+    String name,
+    String board,
+    String boardCap,
+  ) {
+    return '$actor 将$board重命名为“$name”';
   }
 
   @override
-  String activityBoardArchived(String actor) {
-    return '$actor 归档了版面';
+  String activityBoardArchived(String actor, String board, String boardCap) {
+    return '$actor 归档了$board';
   }
 
   @override
-  String activityBoardTrashed(String actor) {
-    return '$actor 删除了版面';
+  String activityBoardTrashed(String actor, String board, String boardCap) {
+    return '$actor 删除了$board';
   }
 
   @override
-  String activityBoardRestored(String actor) {
-    return '$actor 恢复了版面';
+  String activityBoardRestored(String actor, String board, String boardCap) {
+    return '$actor 恢复了$board';
   }
 
   @override
-  String activityGroupCreated(String actor) {
-    return '$actor 添加了一个群组';
+  String activityGroupCreated(String actor, String group, String groupCap) {
+    return '$actor 添加了一个$group';
   }
 
   @override
-  String activityGroupRenamed(String actor, String name) {
-    return '$actor 将一个群组重命名为“$name”';
+  String activityGroupRenamed(
+    String actor,
+    String name,
+    String group,
+    String groupCap,
+  ) {
+    return '$actor 将一个$group重命名为“$name”';
   }
 
   @override
-  String activityGroupDeleted(String actor) {
-    return '$actor 删除了一个群组';
+  String activityGroupDeleted(String actor, String group, String groupCap) {
+    return '$actor 删除了一个$group';
   }
 
   @override
@@ -3286,8 +3768,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String activityFeedSubitemAdded(String actor, String item) {
-    return '$actor 添加了子项目“$item”';
+  String activityFeedSubitemAdded(
+    String actor,
+    String item,
+    String subitem,
+    String subitemCap,
+  ) {
+    return '$actor 添加了$subitem“$item”';
   }
 
   @override
@@ -3296,8 +3783,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String activityFeedItemMoved(String actor, String item) {
-    return '$actor 将“$item”移至另一个群组';
+  String activityFeedItemMoved(
+    String actor,
+    String item,
+    String group,
+    String groupCap,
+  ) {
+    return '$actor 将“$item”移至另一个$group';
   }
 
   @override
@@ -3335,7 +3827,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get itemRenameTitle => '重命名项目';
+  String itemRenameTitle(String item, String itemCap) {
+    return '重命名$item';
+  }
 
   @override
   String itemArchivedToast(String name) {
@@ -3353,11 +3847,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String itemDeleteBody(int count) {
+  String itemDeleteBody(int count, String subitem, String subitems) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '它及其 $count 个子项目将被移至回收站，除非您将其恢复，否则将在 30 天后被永久删除。',
+      other: '它及其 $count 个$subitems将被移至回收站，除非您将其恢复，否则将在 30 天后被永久删除。',
       zero: '它将被移至回收站，除非您将其恢复，否则将在 30 天后被永久删除。',
     );
     return '$_temp0';
@@ -3369,10 +3863,14 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get itemTitleFallback => '项目';
+  String itemTitleFallback(String item, String itemCap) {
+    return '$item';
+  }
 
   @override
-  String get itemOpenBoard => '打开版面';
+  String itemOpenBoard(String board, String boardCap) {
+    return '打开$board';
+  }
 
   @override
   String get itemTabColumns => '栏';
@@ -3401,7 +3899,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get itemParentFallback => '父项目';
+  String itemParentFallback(String item, String itemCap) {
+    return '父$item';
+  }
 
   @override
   String itemSetColumn(String column) {
@@ -3412,22 +3912,35 @@ class AppLocalizationsZh extends AppLocalizations {
   String get itemActivityUndone => '已撤消';
 
   @override
-  String get itemUpdatesEmptyTitle => '在此项目中撰写第一条更新';
+  String itemUpdatesEmptyTitle(
+    String update,
+    String updateCap,
+    String item,
+    String itemCap,
+  ) {
+    return '在此$item中撰写第一条$update';
+  }
 
   @override
   String get itemUpdatesEmptyBody => '提及某人或上传文件，\n与您的团队共享';
 
   @override
-  String get itemWriteUpdateHint => '撰写更新…（输入 @姓名 来提及）';
+  String itemWriteUpdateHint(String update, String updateCap) {
+    return '撰写$update…（输入 @姓名 来提及）';
+  }
 
   @override
   String get itemWriteReplyHint => '撰写回复…';
 
   @override
-  String get itemFilesEmptyTitle => '此项目中没有文件';
+  String itemFilesEmptyTitle(String item, String itemCap) {
+    return '此$item中没有文件';
+  }
 
   @override
-  String get itemFilesEmptyBody => '上传文件，\n将此项目的所有内容集中在一处。';
+  String itemFilesEmptyBody(String item, String itemCap) {
+    return '上传文件，\n将此$item的所有内容集中在一处。';
+  }
 
   @override
   String get itemUploadFile => '上传文件';
@@ -3436,19 +3949,29 @@ class AppLocalizationsZh extends AppLocalizations {
   String get itemDeleteFile => '删除文件';
 
   @override
-  String get itemSubitemsEmptyTitle => '暂无子项目';
+  String itemSubitemsEmptyTitle(String subitems, String subitemsCap) {
+    return '暂无$subitems';
+  }
 
   @override
-  String get itemSubitemsEmptyBody => '将此项目拆分为更小的步骤，\n以便逐一跟踪。';
+  String itemSubitemsEmptyBody(String item, String itemCap) {
+    return '将此$item拆分为更小的步骤，\n以便逐一跟踪。';
+  }
 
   @override
-  String get itemSubitemsEmptyReadOnly => '此项目尚未拆分为步骤。';
+  String itemSubitemsEmptyReadOnly(String item, String itemCap) {
+    return '此$item尚未拆分为步骤。';
+  }
 
   @override
-  String get itemSubitemActions => '子项目操作';
+  String itemSubitemActions(String subitem, String subitemCap) {
+    return '$subitem操作';
+  }
 
   @override
-  String get itemAddSubitem => '添加子项目';
+  String itemAddSubitem(String subitem, String subitemCap) {
+    return '添加$subitem';
+  }
 
   @override
   String get itemSetShort => '设置';
@@ -4053,7 +4576,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardColumnTypeCurrency => '货币';
 
   @override
-  String get colSettingsFooterHintCurrency => '每个分组按货币合计';
+  String colSettingsFooterHintCurrency(String group, String groupCap) {
+    return '每个$group按货币合计';
+  }
 
   @override
   String get approvalStateNotStarted => '未开始';
@@ -4181,13 +4706,19 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get approvalSettingsRoles => '看板角色';
+  String approvalSettingsRoles(String board, String boardCap) {
+    return '$board角色';
+  }
 
   @override
-  String get approvalSettingsRoleOwners => '看板所有者';
+  String approvalSettingsRoleOwners(String board, String boardCap) {
+    return '$board所有者';
+  }
 
   @override
-  String get approvalSettingsRoleMembers => '看板成员';
+  String approvalSettingsRoleMembers(String board, String boardCap) {
+    return '$board成员';
+  }
 
   @override
   String get approvalSettingsRule => '规则';
@@ -4323,10 +4854,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardColumnTypeSprint => '冲刺';
 
   @override
-  String get colTypeItemType => '事项类型';
+  String colTypeItemType(String item, String itemCap) {
+    return '$item类型';
+  }
 
   @override
-  String get boardColumnTypeItemType => '事项类型';
+  String boardColumnTypeItemType(String item, String itemCap) {
+    return '$item类型';
+  }
 
   @override
   String get agileTitle => '敏捷';
@@ -4379,7 +4914,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get agileFirstStatusColumn => '第一个状态列';
 
   @override
-  String get agileItemTypes => '事项类型';
+  String agileItemTypes(String item, String itemCap) {
+    return '$item类型';
+  }
 
   @override
   String agileItemTypesHint(String items) {
@@ -4387,7 +4924,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get agileNoItemTypes => '还没有事项类型。';
+  String agileNoItemTypes(String item, String itemCap) {
+    return '还没有$item类型。';
+  }
 
   @override
   String get agileAddItemType => '添加类型';
@@ -4419,14 +4958,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get agileDefaultType => '新事项的默认类型';
+  String agileDefaultType(String items, String itemsCap) {
+    return '新$items的默认类型';
+  }
 
   @override
-  String agileFlaggedTitle(int count) {
+  String agileFlaggedTitle(int count, String item, String items) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 个历史遗留事项',
+      other: '$count 个历史遗留$items',
     );
     return '$_temp0';
   }
@@ -4464,7 +5005,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get agileSprintEmpty => '将事项拖到此处以规划此冲刺。';
+  String agileSprintEmpty(String items, String itemsCap) {
+    return '将$items拖到此处以规划此冲刺。';
+  }
 
   @override
   String agileCountAndPoints(
@@ -4497,7 +5040,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get agileDragToRank => '拖动以排序';
 
   @override
-  String get agileItemOptions => '事项选项';
+  String agileItemOptions(String item, String itemCap) {
+    return '$item选项';
+  }
 
   @override
   String get agileNotEstimated => '未估算';
@@ -4582,7 +5127,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get agileCannotStartSprint => '无法开始此冲刺';
 
   @override
-  String get agileSprintAlreadyActive => '此看板上已有一个进行中的冲刺。请先完成它再开始新的冲刺。';
+  String agileSprintAlreadyActive(String board, String boardCap) {
+    return '此$board上已有一个进行中的冲刺。请先完成它再开始新的冲刺。';
+  }
 
   @override
   String agileSprintAlreadyActiveNamed(String name) {
@@ -4605,7 +5152,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get agileDeleteSprintBody => '其中的事项将回到待办列表。';
+  String agileDeleteSprintBody(String items, String itemsCap) {
+    return '其中的$items将回到待办列表。';
+  }
 
   @override
   String agileCompleteSprintTitle(String name) {
@@ -4756,21 +5305,23 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get agileDeleteReleaseBody => '事项会保留其他修复版本。';
+  String agileDeleteReleaseBody(String items, String itemsCap) {
+    return '$items会保留其他修复版本。';
+  }
 
   @override
-  String agileUnresolvedTitle(int count) {
+  String agileUnresolvedTitle(int count, String item, String items) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 个未解决的事项',
+      other: '$count 个未解决的$items',
     );
     return '$_temp0';
   }
 
   @override
-  String agileUnresolvedBody(String name) {
-    return '$name 中的这些事项尚未完成。要如何处理？';
+  String agileUnresolvedBody(String name, String items, String itemsCap) {
+    return '$name 中的这些$items尚未完成。要如何处理？';
   }
 
   @override
@@ -4902,13 +5453,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get agileSeriesResolved => '已解决';
 
   @override
-  String get agileSeriesItemsByDays => '按完成天数的事项';
+  String agileSeriesItemsByDays(String items, String itemsCap) {
+    return '按完成天数的$items';
+  }
 
   @override
   String get agileSeriesAboveP85 => '慢于 p85';
 
   @override
-  String get agileStatItems => '事项';
+  String agileStatItems(String items, String itemsCap) {
+    return '$items';
+  }
 
   @override
   String get agileNoStatus => '无状态';
@@ -4955,8 +5510,10 @@ class AppLocalizationsZh extends AppLocalizations {
     String p50,
     String p85,
     String p95,
+    String items,
+    String itemsCap,
   ) {
-    return '$count 个事项的$kind：中位数 $p50，第 85 百分位 $p85，第 95 百分位 $p95。';
+    return '$count 个$items的$kind：中位数 $p50，第 85 百分位 $p85，第 95 百分位 $p95。';
   }
 
   @override
@@ -5016,19 +5573,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errAccountReadOnly => '你的账户角色仅可查看';
 
   @override
-  String get errBoardViewer => '你只能查看此看板';
+  String errBoardViewer(String board, String boardCap) {
+    return '你只能查看此$board';
+  }
 
   @override
-  String get errBoardViewOnly => '目前只有所有者可以编辑此看板';
+  String errBoardViewOnly(String board, String boardCap) {
+    return '目前只有所有者可以编辑此$board';
+  }
 
   @override
-  String get errBoardStructureLocked => '只有所有者可以更改此处的列、分组和视图';
+  String errBoardStructureLocked(String groups, String groupsCap) {
+    return '只有所有者可以更改此处的列、$groups和视图';
+  }
 
   @override
   String get errBoardAssignedRowsOnly => '你只能编辑分配给你或你团队的行';
 
   @override
-  String get errBoardOwnerRequired => '只有看板所有者可以执行此操作';
+  String errBoardOwnerRequired(String board, String boardCap) {
+    return '只有$board所有者可以执行此操作';
+  }
 
   @override
   String get errColumnEditRestricted => '你无权编辑此列';
@@ -5037,10 +5602,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errColumnViewRestricted => '你无权查看此列';
 
   @override
-  String get errWorkspaceClosed => '此工作区不对非成员开放';
+  String errWorkspaceClosed(String workspace, String workspaceCap) {
+    return '此$workspace不对非成员开放';
+  }
 
   @override
-  String get errWorkspaceOwnerRequired => '只有工作区所有者可以执行此操作';
+  String errWorkspaceOwnerRequired(String workspace, String workspaceCap) {
+    return '只有$workspace所有者可以执行此操作';
+  }
 
   @override
   String get errTeamManagerRequired => '只有团队所有者可以执行此操作';
@@ -5049,7 +5618,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errAdminRequired => '只有管理员可以执行此操作';
 
   @override
-  String get errAutomationCreatorLostAccess => '该自动化的所有者已无法编辑此看板';
+  String errAutomationCreatorLostAccess(String board, String boardCap) {
+    return '该自动化的所有者已无法编辑此$board';
+  }
 
   @override
   String get errRateLimited => '请求过多，请稍后再试';
@@ -5058,7 +5629,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errWorkflowOnlyAssignees => '只有负责人可以进行此更改。';
 
   @override
-  String get errWorkflowOnlyOwners => '只有看板所有者可以进行此更改。';
+  String errWorkflowOnlyOwners(String board, String boardCap) {
+    return '只有$board所有者可以进行此更改。';
+  }
 
   @override
   String get errWorkflowBlocked => '此项被未完成的工作阻塞。';
@@ -5092,7 +5665,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get autoMissingLabel => '已删除的标签';
 
   @override
-  String get autoMissingGroup => '已删除的分组';
+  String autoMissingGroup(String group, String groupCap) {
+    return '已删除的$group';
+  }
 
   @override
   String get autoValueEmpty => '空';
@@ -5392,7 +5967,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get autoErrStep => '此审批没有该步骤';
 
   @override
-  String get autoErrNoConditions => '没有条目的定时规则不能设置条件';
+  String autoErrNoConditions(String item, String itemCap) {
+    return '没有$item的定时规则不能设置条件';
+  }
 
   @override
   String autoErrTooMany(int count) {
@@ -5403,8 +5980,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get autoErrNoActions => '请至少添加一个操作';
 
   @override
-  String autoErrAfterTerminal(String item) {
-    return '上一个操作之后不能再有操作——$item已离开看板';
+  String autoErrAfterTerminal(String item, String board, String boardCap) {
+    return '上一个操作之后不能再有操作——$item已离开$board';
   }
 
   @override
@@ -5631,7 +6208,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get autoPickColumn => '选择列';
 
   @override
-  String get autoPickColumnNone => '此看板尚无合适类型的列';
+  String autoPickColumnNone(String board, String boardCap) {
+    return '此$board尚无合适类型的列';
+  }
 
   @override
   String get autoPickLabel => '选择标签';
@@ -5685,7 +6264,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get autoCatStatus => '状态';
 
   @override
-  String get autoCatItems => '条目';
+  String autoCatItems(String items, String itemsCap) {
+    return '$items';
+  }
 
   @override
   String get autoCatDates => '日期';
@@ -6051,7 +6632,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get autoReasonCondition => '条件不满足';
 
   @override
-  String get autoReasonItemGone => '条目已不存在';
+  String autoReasonItemGone(String item, String itemCap) {
+    return '$item已不存在';
+  }
 
   @override
   String get autoReasonLoop => '已阻止自动化循环';
@@ -6063,10 +6646,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get autoReasonCreatorLost => '所有者失去访问权限，已停用';
 
   @override
-  String get autoReasonInvalidConfig => '规则已不适用于看板，已停用';
+  String autoReasonInvalidConfig(String board, String boardCap) {
+    return '规则已不适用于$board，已停用';
+  }
 
   @override
-  String get autoReasonBoardInactive => '看板已归档或删除';
+  String autoReasonBoardInactive(String board, String boardCap) {
+    return '$board已归档或删除';
+  }
 
   @override
   String get autoReasonActionFailed => '某个操作被拒绝';
@@ -6150,7 +6737,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get autoDisabledCreator => '已停用：其所有者已无法编辑此看板。重新启用后你将成为所有者。';
+  String autoDisabledCreator(String board, String boardCap) {
+    return '已停用：其所有者已无法编辑此$board。重新启用后你将成为所有者。';
+  }
 
   @override
   String autoDisabledInvalid(String message) {
@@ -6244,7 +6833,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get wfOnlyOwners => '仅看板所有者';
+  String wfOnlyOwners(String board, String boardCap) {
+    return '仅$board所有者';
+  }
 
   @override
   String wfRequiredFilled(String columns) {
@@ -6728,7 +7319,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get admTeamDeleteBody => '团队及其看板访问权限将被删除，成员仍保留在组织中。';
+  String admTeamDeleteBody(String board, String boardCap) {
+    return '团队及其$board访问权限将被删除，成员仍保留在组织中。';
+  }
 
   @override
   String get admNobodyToAdd => '所有人都已在该团队中。';
@@ -7337,7 +7930,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get admImportDefaultWorkspace => '默认工作区';
+  String admImportDefaultWorkspace(String workspace, String workspaceCap) {
+    return '默认$workspace';
+  }
 
   @override
   String admImportNameColumn(String item) {
@@ -7411,8 +8006,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get admImportPeopleHint => '将姓名对应到成员邮箱；未匹配的姓名会记为行错误。';
 
   @override
-  String admImportIntoNew(String name) {
-    return '导入新建的：$name';
+  String admImportIntoNew(String name, String board, String boardCap) {
+    return '导入新建$board：$name';
   }
 
   @override
@@ -7442,8 +8037,15 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String admImportDone(int items, int subitems) {
-    return '已导入 $items 个条目和 $subitems 个子条目';
+  String admImportDone(
+    int itemCount,
+    int subitemCount,
+    String items,
+    String itemsCap,
+    String subitems,
+    String subitemsCap,
+  ) {
+    return '已导入 $itemCount 个$items和 $subitemCount 个$subitems';
   }
 
   @override
@@ -7654,7 +8256,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get outboxKindItemMove => '移动';
 
   @override
-  String get outboxKindUpdate => '动态';
+  String outboxKindUpdate(String update, String updateCap) {
+    return '$update';
+  }
 
   @override
   String get outboxKindApproval => '审批';
@@ -7890,10 +8494,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardColumnTypeDependency => '依赖';
 
   @override
-  String get colTypeConnectBoards => '关联看板';
+  String colTypeConnectBoards(String boards, String boardsCap) {
+    return '关联$boards';
+  }
 
   @override
-  String get boardColumnTypeConnectBoards => '关联看板';
+  String boardColumnTypeConnectBoards(String boards, String boardsCap) {
+    return '关联$boards';
+  }
 
   @override
   String get colTypeMirror => '镜像';
@@ -7920,26 +8528,34 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardColumnTypeProgress => '进度';
 
   @override
-  String get colSettingsFooterHintTimeTracking => '每个分组下的总时间';
+  String colSettingsFooterHintTimeTracking(String group, String groupCap) {
+    return '每个$group下的总时间';
+  }
 
   @override
-  String get colSettingsFooterHintProgress => '每个分组下的平均进度';
+  String colSettingsFooterHintProgress(String group, String groupCap) {
+    return '每个$group下的平均进度';
+  }
 
   @override
-  String get colSettingsFooterHintFormula => '每个分组下数字结果的总和';
+  String colSettingsFooterHintFormula(String group, String groupCap) {
+    return '每个$group下数字结果的总和';
+  }
 
   @override
-  String get colSettingsFooterHintMirror => '每个分组下镜像数字的总和';
+  String colSettingsFooterHintMirror(String group, String groupCap) {
+    return '每个$group下镜像数字的总和';
+  }
 
   @override
   String get dependencyColBlockedBy => '被阻塞于';
 
   @override
-  String dependencyColConflicts(int count) {
+  String dependencyColConflicts(int count, String item) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '有 $count 个阻塞项在此项开始后才结束',
+      other: '有 $count 个阻塞项在此$item开始后才结束',
     );
     return '$_temp0';
   }
@@ -7963,7 +8579,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dependencyColModeStrict => '严格';
 
   @override
-  String get dependencyColModeStrictHint => '事项不能在其阻塞项结束前开始，阻塞项移动时会随之顺延。';
+  String dependencyColModeStrictHint(String items, String itemsCap) {
+    return '$items不能在其阻塞项结束前开始，阻塞项移动时会随之顺延。';
+  }
 
   @override
   String get dependencyColDateColumn => '日期列';
@@ -7977,22 +8595,37 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get connectColBoards => '关联的看板';
+  String connectColBoards(String boards, String boardsCap) {
+    return '关联的$boards';
+  }
 
   @override
-  String get connectColBoardsHint => '最多选择 10 个看板，可关联其中的事项。';
+  String connectColBoardsHint(
+    String boards,
+    String boardsCap,
+    String items,
+    String itemsCap,
+  ) {
+    return '最多选择 10 个$boards，可关联其中的$items。';
+  }
 
   @override
   String get connectColTwoWay => '双向关联';
 
   @override
-  String get connectColTwoWayHint => '在关联看板上添加对应的列，使关联在两边都可见。';
+  String connectColTwoWayHint(String board, String boardCap) {
+    return '在关联$board上添加对应的列，使关联在两边都可见。';
+  }
 
   @override
-  String get connectColPaired => '已与关联看板上的列配对';
+  String connectColPaired(String board, String boardCap) {
+    return '已与关联$board上的列配对';
+  }
 
   @override
-  String get connectColAllowMultiple => '允许关联多个事项';
+  String connectColAllowMultiple(String items, String itemsCap) {
+    return '允许关联多个$items';
+  }
 
   @override
   String connectColRestricted(int count) {
@@ -8000,20 +8633,26 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get connectColNoBoards => '请先在列设置中选择关联的看板。';
+  String connectColNoBoards(String boards, String boardsCap) {
+    return '请先在列设置中选择关联的$boards。';
+  }
 
   @override
-  String get connectColSearchHint => '搜索事项';
+  String connectColSearchHint(String items, String itemsCap) {
+    return '搜索$items';
+  }
 
   @override
-  String get connectColNoResults => '没有匹配的事项';
+  String connectColNoResults(String items, String itemsCap) {
+    return '没有匹配的$items';
+  }
 
   @override
-  String connectColItems(int count) {
+  String connectColItems(int count, String item, String items) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 个事项',
+      other: '$count 个$items',
     );
     return '$_temp0';
   }
@@ -8022,7 +8661,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mirrorColConnectColumn => '关联列';
 
   @override
-  String get mirrorColNoConnect => '请先在此看板上添加“关联看板”列。';
+  String mirrorColNoConnect(
+    String boards,
+    String boardsCap,
+    String board,
+    String boardCap,
+  ) {
+    return '请先在此$board上添加“关联$boards”列。';
+  }
 
   @override
   String mirrorColTarget(String board) {
@@ -8228,10 +8874,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get linksTypeChildren => '子项';
 
   @override
-  String get linksRestricted => '受限项目';
+  String linksRestricted(String item, String itemCap) {
+    return '受限$item';
+  }
 
   @override
-  String get linksRestrictedHint => '位于你无法查看的看板上';
+  String linksRestrictedHint(String board, String boardCap) {
+    return '位于你无法查看的$board上';
+  }
 
   @override
   String linksChildProgress(int done, int total) {
@@ -8251,10 +8901,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get linksType => '关联类型';
 
   @override
-  String get linksSearchHint => '搜索你可查看的看板';
+  String linksSearchHint(String boards, String boardsCap) {
+    return '搜索你可查看的$boards';
+  }
 
   @override
-  String get linksNoResults => '没有匹配的项目';
+  String linksNoResults(String items, String itemsCap) {
+    return '没有匹配的$items';
+  }
 
   @override
   String get linksLoadFailed => '无法加载关联';
@@ -8268,16 +8922,22 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get errLinkHasParent => '该项目已有父项，请先移除。';
+  String errLinkHasParent(String item, String itemCap) {
+    return '该$item已有父项，请先移除。';
+  }
 
   @override
-  String get errLinkDuplicate => '这些项目已按此方式关联';
+  String errLinkDuplicate(String items, String itemsCap) {
+    return '这些$items已按此方式关联';
+  }
 
   @override
   String get permMenu => '权限';
 
   @override
-  String get permTitle => '看板权限';
+  String permTitle(String board, String boardCap) {
+    return '$board权限';
+  }
 
   @override
   String get permIntro => '选择成员可以更改的内容。所有者和管理员始终可以编辑所有内容。';
@@ -8286,13 +8946,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get permModeEditEverything => '编辑全部';
 
   @override
-  String get permModeEditEverythingBody => '成员可以编辑项目、列、分组、视图和看板设置。';
+  String permModeEditEverythingBody(
+    String items,
+    String itemsCap,
+    String groups,
+    String groupsCap,
+    String board,
+    String boardCap,
+  ) {
+    return '成员可以编辑$items、列、$groups、视图和$board设置。';
+  }
 
   @override
   String get permModeEditContent => '编辑内容';
 
   @override
-  String get permModeEditContentBody => '成员可以添加和编辑项目。只有所有者可以更改列、分组、视图和看板设置。';
+  String permModeEditContentBody(
+    String items,
+    String itemsCap,
+    String groups,
+    String groupsCap,
+    String board,
+    String boardCap,
+  ) {
+    return '成员可以添加和编辑$items。只有所有者可以更改列、$groups、视图和$board设置。';
+  }
 
   @override
   String get permModeAssigned => '编辑分配的行';
@@ -8304,7 +8982,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get permModeViewOnly => '仅查看';
 
   @override
-  String get permModeViewOnlyBody => '只有所有者可以编辑。成员仍可查看并发布更新。';
+  String permModeViewOnlyBody(String updates, String updatesCap) {
+    return '只有所有者可以编辑。成员仍可查看并发布$updates。';
+  }
 
   @override
   String get permAssignedColumn => '分配依据';
@@ -8319,10 +8999,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get permSaved => '权限已更新';
 
   @override
-  String get permBannerViewOnly => '此看板为只读，只有所有者可以更改。';
+  String permBannerViewOnly(String board, String boardCap) {
+    return '此$board为只读，只有所有者可以更改。';
+  }
 
   @override
-  String get permBannerContent => '你可以编辑项目，只有所有者可以更改列、分组和视图。';
+  String permBannerContent(
+    String items,
+    String itemsCap,
+    String groups,
+    String groupsCap,
+  ) {
+    return '你可以编辑$items，只有所有者可以更改列、$groups和视图。';
+  }
 
   @override
   String get permBannerAssigned => '你可以编辑分配给你或你所在团队的行。';
@@ -8342,16 +9031,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get permColumnView => '谁可以查看';
 
   @override
-  String get permEveryone => '看板上的所有人';
+  String permEveryone(String board, String boardCap) {
+    return '$board上的所有人';
+  }
 
   @override
   String get permOnlySelected => '仅限选定的人员和团队';
 
   @override
-  String get permColumnHint => '看板所有者和管理员永远不受限制。';
+  String permColumnHint(String board, String boardCap) {
+    return '$board所有者和管理员永远不受限制。';
+  }
 
   @override
-  String get permColumnViewHint => '无法查看此列的人在任何地方都看不到其值：看板、搜索、导出或通知。';
+  String permColumnViewHint(String board, String boardCap) {
+    return '无法查看此列的人在任何地方都看不到其值：$board、搜索、导出或通知。';
+  }
 
   @override
   String get permTeams => '团队';
@@ -8378,7 +9073,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardTeamsAdd => '添加团队';
 
   @override
-  String get boardTeamsAddTitle => '将团队添加到此看板';
+  String boardTeamsAddTitle(String board, String boardCap) {
+    return '将团队添加到此$board';
+  }
 
   @override
   String get boardTeamsRoleHint => '团队中的每个人都会获得此角色；若本人角色更高则保留本人角色。';
@@ -8390,7 +9087,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardTeamsRemove => '移除团队';
 
   @override
-  String get boardTeamsAllAdded => '所有团队都已在此看板上';
+  String boardTeamsAllAdded(String board, String boardCap) {
+    return '所有团队都已在此$board上';
+  }
 
   @override
   String get colTypeGeo => '地理';
@@ -8489,7 +9188,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get boardViewTypeForm => '表单';
 
   @override
-  String get mapNoGeoColumns => '添加一个“地理”列（或带坐标的“位置”列），即可在地图上查看此看板。';
+  String mapNoGeoColumns(String board, String boardCap) {
+    return '添加一个“地理”列（或带坐标的“位置”列），即可在地图上查看此$board。';
+  }
 
   @override
   String get mapAddGeoColumn => '添加地理列';

@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import '../../../core/models/models.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../l10n/l10n.dart';
+import '../../../l10n/terminology.dart';
 import '../../../ui/widgets/df_avatar.dart';
 import '../../../ui/widgets/df_misc.dart';
 import 'relations_api.dart';
@@ -32,7 +33,7 @@ Widget? _linkChip(BuildContext context, Map<String, dynamic>? value, {Widget? tr
   final label = items.isNotEmpty
       ? items.first.name + (items.length > 1 ? ' +${items.length - 1}' : '')
       : ids.isNotEmpty
-          ? l10n.connectColItems(ids.length)
+          ? l10n.connectColItems(ids.length, context.term.item.one, context.term.item.many)
           : '';
   return Row(mainAxisSize: MainAxisSize.min, children: [
     const Icon(Icons.link_rounded, size: 14, color: DfColors.textSecondary),
@@ -65,7 +66,7 @@ Widget? dependencyChip(BuildContext context, Map<String, dynamic>? value) {
         : Padding(
             padding: const EdgeInsets.only(left: 4),
             child: Tooltip(
-              message: '${context.l10n.dependencyColConflicts(conflicts.length)}: '
+              message: '${context.l10n.dependencyColConflicts(conflicts.length, context.term.item.one)}: '
                   '${conflicts.map((id) => names[id] ?? '?').join(', ')}',
               child: const Icon(Icons.warning_amber_rounded, key: ValueKey('dependency-conflict'), size: 16, color: DfColors.statusAmber),
             ),

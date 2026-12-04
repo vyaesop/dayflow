@@ -384,7 +384,7 @@ class _BoardMapViewState extends State<BoardMapView> {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             const Icon(Icons.map_outlined, size: 48, color: DfColors.textTertiary),
             const SizedBox(height: DfSpacing.sm),
-            Text(l10n.mapNoGeoColumns, textAlign: TextAlign.center, style: text.bodyMedium),
+            Text(l10n.mapNoGeoColumns(context.term.board.one, context.term.board.oneCap), textAlign: TextAlign.center, style: text.bodyMedium),
             if (widget.onAddGeoColumn != null) ...[
               const SizedBox(height: DfSpacing.md),
               DfButton(

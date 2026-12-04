@@ -12,6 +12,7 @@ import '../../core/models/models.dart';
 import '../../core/theme/motion.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
 import 'board_controller.dart';
@@ -161,7 +162,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             const Divider(height: 1),
             Expanded(
               child: _selectedDay == null
-                  ? Center(child: Text(l10n.boardCalendarSelectDay, style: text.bodySmall))
+                  ? Center(child: Text(l10n.boardCalendarSelectDay(context.term.item.many, context.term.item.manyCap), style: text.bodySmall))
                   : dayItems.isEmpty
                       ? Center(
                           child: Text(
@@ -415,7 +416,7 @@ class _NoDateColumn extends StatelessWidget {
           Text(l10n.boardCalendarNoDateTitle, style: text.titleMedium),
           const SizedBox(height: DfSpacing.xxs),
           Text(
-            l10n.boardCalendarNoDateBody,
+            l10n.boardCalendarNoDateBody(context.term.item.many, context.term.item.manyCap),
             textAlign: TextAlign.center,
             style: text.bodySmall,
           ),

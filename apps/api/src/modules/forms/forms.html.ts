@@ -3,11 +3,11 @@ import { HONEYPOT_FIELD, NAME_FIELD, TIMING_FIELD, type FormColumn, type FormCon
 /**
  * Server-rendered public form pages: plain HTML + inline CSS, no scripts,
  * no third-party assets (fonts, CAPTCHAs, analytics), mobile-friendly.
- * Chrome strings in English, Spanish and Chinese; question texts are the
+ * Chrome strings in English, Spanish, Chinese and Amharic; question texts are the
  * organisation's own.
  */
 
-export const PAGE_LANGUAGES = ['en', 'es', 'zh'] as const;
+export const PAGE_LANGUAGES = ['en', 'es', 'zh', 'am'] as const;
 export type PageLanguage = (typeof PAGE_LANGUAGES)[number];
 
 const STRINGS = {
@@ -95,6 +95,34 @@ const STRINGS = {
     poweredBy: '由 Dayflow 提供支持',
     language: '语言',
   },
+  am: {
+    submit: 'አስገባ',
+    required: 'የግድ',
+    requiredError: 'ይህ ጥያቄ መመለስ አለበት።',
+    optional: 'አማራጭ',
+    choose: 'ይምረጡ…',
+    latitude: 'ኬክሮስ',
+    longitude: 'ኬንትሮስ',
+    geoHint: 'በአስርዮሽ ዲግሪ፣ ለምሳሌ 9.0301 እና 38.7469።',
+    thanksTitle: 'እናመሰግናለን',
+    thanksBody: 'ምላሽዎ ተመዝግቧል።',
+    another: 'ሌላ ምላሽ ያስገቡ',
+    closedTitle: 'ይህ ቅጽ ተዘግቷል',
+    closedBody: 'ከዚህ በኋላ ምላሾችን አይቀበልም።',
+    notFoundTitle: 'ቅጹ አልተገኘም',
+    notFoundBody: 'ይህ አገናኝ ትክክል አይደለም። በአዲስ አገናኝ ተተክቶ ሊሆን ይችላል።',
+    signInTitle: 'መግባት ያስፈልጋል',
+    signInBody: 'ይህ ቅጽ ለ{org} አባላት ብቻ ነው። ምላሽ ለመስጠት በDayflow መተግበሪያ ውስጥ ይክፈቱት።',
+    rateLimitedTitle: 'በጣም ብዙ ምላሾች',
+    rateLimitedBody: 'እንደገና ከማስገባትዎ በፊት እባክዎ ጥቂት ደቂቃዎች ይጠብቁ።',
+    tooFast: 'በጣም ፈጥነዋል! እባክዎ መልሶችዎን አረጋግጠው እንደገና ያስገቡ።',
+    expired: 'ይህ ገጽ ለረጅም ጊዜ ተከፍቶ ቆይቷል። እባክዎ እንደገና ያስገቡ።',
+    fixErrors: 'እባክዎ ምልክት የተደረገባቸውን መልሶች ያስተካክሉ።',
+    failed: 'ምላሽዎን ማስቀመጥ አልተቻለም። እባክዎ እንደገና ይሞክሩ።',
+    fileTooLarge: 'የፋይሎች መጠን ከ{mb} MB መብለጥ የለበትም።',
+    poweredBy: 'በDayflow የቀረበ',
+    language: 'ቋንቋ',
+  },
 } as const;
 
 export type PageStrings = Record<keyof (typeof STRINGS)['en'], string>;
@@ -159,7 +187,8 @@ function shell(lang: PageLanguage, title: string, brand: PageBrand, body: string
 <style>
   :root { --brand: ${color}; }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  body { margin: 0; font-family: -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'PingFang SC', 'Microsoft YaHei',
+    'Noto Sans Ethiopic', 'Abyssinica SIL', Nyala, Ebrima, sans-serif;
          background: #F7F8FA; color: #1B1D29; line-height: 1.5; }
   main { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; }
   .card { background: #fff; border: 1px solid #E9EAF0; border-radius: 14px; padding: 24px 20px; margin-bottom: 16px; }
@@ -200,7 +229,7 @@ function shell(lang: PageLanguage, title: string, brand: PageBrand, body: string
 }
 
 function switcherFor(lang: PageLanguage, basePath: string): string {
-  const names: Record<PageLanguage, string> = { en: 'English', es: 'Español', zh: '中文' };
+  const names: Record<PageLanguage, string> = { en: 'English', es: 'Español', zh: '中文', am: 'አማርኛ' };
   return `<div>${e(stringsFor(lang).language)}: ${PAGE_LANGUAGES.map((l) =>
     l === lang ? `<strong>${names[l]}</strong>` : `<a href="${e(basePath)}?lang=${l}">${names[l]}</a>`,
   ).join(' ')}</div>`;

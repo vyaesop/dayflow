@@ -374,7 +374,7 @@ Future<CellEditResult> editTimelineCell(CellEditRequest r) async {
 Future<CellEditResult> editFilesCell(CellEditRequest r) async {
   final files = r.files;
   if (files == null) {
-    showDfToast(r.context, r.context.l10n.cellOpenItemForFiles, icon: Icons.info_outline_rounded);
+    showDfToast(r.context, r.context.l10n.cellOpenItemForFiles(r.context.term.item.one, r.context.term.item.oneCap), icon: Icons.info_outline_rounded);
     return _dismissed;
   }
   final session = _FilesSession(
@@ -706,7 +706,7 @@ class _PeoplePickerState extends State<_PeoplePicker> {
             if (widget.members.isEmpty)
               Padding(
                 padding: const EdgeInsets.all(DfSpacing.md),
-                child: Text(context.l10n.cellNoBoardMembers),
+                child: Text(context.l10n.cellNoBoardMembers(context.term.board.one, context.term.board.oneCap)),
               ),
             for (final member in widget.members)
               CheckboxListTile(

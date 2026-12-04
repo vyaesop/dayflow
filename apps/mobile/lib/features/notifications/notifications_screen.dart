@@ -40,8 +40,8 @@ String notificationText(AppLocalizations l10n, AppNotification n) {
   return switch (n.type) {
     'assigned' => l10n.notificationsAssigned(actor, n.itemName),
     'mention' => l10n.notificationsMentioned(actor, n.itemName),
-    'reply' => l10n.notificationsReplied(actor),
-    'update_on_subscribed' => l10n.notificationsNewUpdate(n.itemName),
+    'reply' => l10n.notificationsReplied(actor, l10n.term.update.one, l10n.term.update.oneCap),
+    'update_on_subscribed' => l10n.notificationsNewUpdate(n.itemName, l10n.term.update.one, l10n.term.update.oneCap),
     'board_invite' => l10n.notificationsBoardInvite(actor, n.boardName),
     'account_invite' => l10n.notificationsAccountInvite(actor),
     'approval' => switch (n.payload['kind']) {

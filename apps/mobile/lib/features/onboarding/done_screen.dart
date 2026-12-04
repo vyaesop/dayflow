@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/widgets/df_button.dart';
 
 /// Confetti finale after signup, then into the app.
@@ -54,7 +55,7 @@ class _OnboardingDoneScreenState extends ConsumerState<OnboardingDoneScreen> {
               Text(l10n.onboardingDoneTitle, style: text.displaySmall),
               const SizedBox(height: DfSpacing.xs),
               Text(
-                l10n.onboardingDoneSubtitle,
+                l10n.onboardingDoneSubtitle(context.term.workspace.one, context.term.workspace.oneCap),
                 textAlign: TextAlign.center,
                 style: text.bodyMedium?.copyWith(color: DfColors.textSecondary),
               ),

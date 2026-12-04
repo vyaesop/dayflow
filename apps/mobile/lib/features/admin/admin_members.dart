@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/widgets/df_avatar.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
@@ -63,7 +64,7 @@ class _AdminMembersSectionState extends ConsumerState<AdminMembersSection> {
           await api.changeRole(member.userId, role);
           if (mounted) showDfToast(context, l10n.membersRoleChanged(member.fullName, memberRoleLabel(l10n, role)));
         case _MemberAction.deactivate:
-          if (!await confirmAdmin(context, title: l10n.membersDeactivateTitle(member.fullName), body: l10n.membersDeactivateBody, action: l10n.membersDeactivate)) {
+          if (!await confirmAdmin(context, title: l10n.membersDeactivateTitle(member.fullName), body: l10n.membersDeactivateBody(context.term.item.many, context.term.item.manyCap, context.term.update.many, context.term.update.manyCap), action: l10n.membersDeactivate)) {
             return;
           }
           await api.deactivate(member.userId);
@@ -79,7 +80,7 @@ class _AdminMembersSectionState extends ConsumerState<AdminMembersSection> {
           final n = await api.revokeMemberSessions(member.userId);
           if (mounted) showDfToast(context, l10n.admSessionsRevoked(n));
         case _MemberAction.remove:
-          if (!await confirmAdmin(context, title: l10n.membersRemoveTitle(member.fullName), body: l10n.membersRemoveBody, action: l10n.commonRemove)) {
+          if (!await confirmAdmin(context, title: l10n.membersRemoveTitle(member.fullName), body: l10n.membersRemoveBody(context.term.item.many, context.term.item.manyCap, context.term.update.many, context.term.update.manyCap), action: l10n.commonRemove)) {
             return;
           }
           await api.removeMember(member.userId);
@@ -397,7 +398,7 @@ class _TeamDialog extends ConsumerWidget {
             icon: const Icon(Icons.delete_outline_rounded, size: 20, color: DfColors.danger),
             onPressed: () async {
               final name = detail.value!.summary.name;
-              if (!await confirmAdmin(context, title: l10n.admTeamDeleteTitle(name), body: l10n.admTeamDeleteBody, action: l10n.commonDelete)) return;
+              if (!await confirmAdmin(context, title: l10n.admTeamDeleteTitle(name), body: l10n.admTeamDeleteBody(context.term.board.one, context.term.board.oneCap), action: l10n.commonDelete)) return;
               if (!context.mounted) return;
               await _run(context, ref, (api) => api.deleteTeam(teamId));
               if (context.mounted) Navigator.pop(context);
