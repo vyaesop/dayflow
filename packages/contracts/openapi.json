@@ -688,40 +688,6 @@
         ]
       }
     },
-    "/v1/auth/google": {
-      "post": {
-        "operationId": "AuthController_googleLogin",
-        "parameters": [
-          {
-            "name": "user-agent",
-            "required": true,
-            "in": "header",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/GoogleLoginDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "summary": "Log in / sign up with a Google ID token",
-        "tags": [
-          "auth"
-        ]
-      }
-    },
     "/v1/auth/refresh": {
       "post": {
         "operationId": "AuthController_refresh",
@@ -8488,6 +8454,86 @@
         "x-dayflow-feature": "sso"
       }
     },
+    "/v1/auth/providers": {
+      "get": {
+        "operationId": "TelegramLoginController_providers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Sign-in methods this server offers besides email",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/telegram/start": {
+      "post": {
+        "operationId": "TelegramLoginController_start",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelegramStartDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Begin \"Continue with Telegram\"; returns the Telegram URL to open",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/telegram/callback": {
+      "get": {
+        "operationId": "TelegramLoginController_callback",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Telegram redirect URI (browser). Redirects to the app return URL with ?code=… or ?error=…",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/telegram/exchange": {
+      "post": {
+        "operationId": "TelegramLoginController_exchange",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelegramExchangeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Trade the one-time code for the account picker payload, or a linkToken when the email is not known yet",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/v1/admin/scim/token": {
       "get": {
         "operationId": "ScimAdminController_status",
@@ -10493,6 +10539,10 @@
             "example": "421822",
             "minLength": 6,
             "maxLength": 6
+          },
+          "telegramToken": {
+            "type": "string",
+            "description": "linkToken from auth/telegram/exchange: links that Telegram account to this email"
           }
         },
         "required": [
@@ -10599,18 +10649,6 @@
         },
         "required": [
           "challengeToken"
-        ]
-      },
-      "GoogleLoginDto": {
-        "type": "object",
-        "properties": {
-          "idToken": {
-            "type": "string",
-            "description": "Google ID token from the native Google Sign-In SDK"
-          }
-        },
-        "required": [
-          "idToken"
         ]
       },
       "RefreshDto": {
@@ -12258,7 +12296,7 @@
           },
           "enforce": {
             "type": "boolean",
-            "description": "Refuse password/OTP/Google logins for members (admins keep OTP break-glass)"
+            "description": "Refuse password/OTP/Telegram logins for members (admins keep OTP break-glass)"
           },
           "jitProvisioning": {
             "type": "boolean"
@@ -12319,6 +12357,38 @@
         },
         "required": [
           "domain"
+        ]
+      },
+      "TelegramStartDto": {
+        "type": "object",
+        "properties": {
+          "clientChallenge": {
+            "type": "string",
+            "description": "base64url(SHA-256(codeVerifier)); exchange requires the verifier"
+          },
+          "returnTo": {
+            "type": "string",
+            "description": "Where the browser lands afterwards: dayflow:///telegram/callback (default) or <web app origin>/#/telegram/callback"
+          }
+        },
+        "required": [
+          "clientChallenge"
+        ]
+      },
+      "TelegramExchangeDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "The one-time code from the return URL"
+          },
+          "codeVerifier": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "codeVerifier"
         ]
       },
       "CreateApiTokenDto": {

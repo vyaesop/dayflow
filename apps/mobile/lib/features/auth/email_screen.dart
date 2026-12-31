@@ -11,8 +11,9 @@ import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_logo.dart';
 import '../../ui/widgets/df_text_field.dart';
 import 'signup_flow_state.dart';
+import 'telegram_login.dart';
 
-/// "Create new account" / "Log in" — Google/Apple buttons + email entry.
+/// "Create new account" / "Log in" — Telegram button + email entry.
 class EmailScreen extends ConsumerStatefulWidget {
   const EmailScreen({super.key, required this.isSignup});
 
@@ -84,32 +85,7 @@ class _EmailScreenState extends ConsumerState<EmailScreen> {
             if (!widget.isSignup) const _LoginBranding(),
             Text(title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: DfSpacing.xxl),
-            DfButton(
-              label: widget.isSignup ? l10n.authSignUpWithGoogle : l10n.authLogInWithGoogle,
-              icon: const _GoogleG(),
-              onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(l10n.authGoogleUnavailable)),
-              ),
-            ),
-            const SizedBox(height: DfSpacing.sm),
-            DfButton(
-              label: widget.isSignup ? l10n.authSignUpWithApple : l10n.authLogInWithApple,
-              variant: DfButtonVariant.outline,
-              icon: const Icon(Icons.apple_rounded, size: 22),
-              onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(l10n.authAppleComingSoon)),
-              ),
-            ),
-            const SizedBox(height: DfSpacing.xl),
-            Row(children: [
-              const Expanded(child: Divider()),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: DfSpacing.md),
-                child: Text(l10n.authOr, style: Theme.of(context).textTheme.bodySmall),
-              ),
-              const Expanded(child: Divider()),
-            ]),
-            const SizedBox(height: DfSpacing.xl),
+            const TelegramLoginSection(),
             DfTextField(
               controller: _email,
               label: l10n.authEmailLabel,
@@ -142,31 +118,6 @@ class _EmailScreenState extends ConsumerState<EmailScreen> {
               ),
             ],
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Minimal Google "G" in brand colors (no external asset needed).
-class _GoogleG extends StatelessWidget {
-  const _GoogleG();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 20,
-      height: 20,
-      decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-      alignment: Alignment.center,
-      child: const Text(
-        'G',
-        style: TextStyle(
-          fontFamily: 'Inter',
-          fontSize: 13,
-          fontWeight: FontWeight.w800,
-          fontVariations: [FontVariation('wght', 800)],
-          color: Color(0xFF4285F4),
         ),
       ),
     );

@@ -71,7 +71,7 @@ Every session payload now includes `sessionId`.
 
 | Method | Path | Notes |
 | --- | --- | --- |
-| GET | `/me/sessions` | `[{ id, current, accountId, authMethod, mfa, userAgent, ip, createdAt, lastUsedAt }]` (`authMethod`: password, otp, google, sso_oidc, sso_saml, signup, legacy) |
+| GET | `/me/sessions` | `[{ id, current, accountId, authMethod, mfa, userAgent, ip, createdAt, lastUsedAt }]` (`authMethod`: password, otp, telegram, google (legacy), sso_oidc, sso_saml, signup, legacy) |
 | DELETE | `/me/sessions/:id` | 204 |
 | POST | `/me/sessions/revoke-others` | `{ revoked }` |
 | GET | `/me/2fa` | `{ enabled, enabledAt, recoveryCodesRemaining, pendingEnrollment }` |
@@ -144,7 +144,7 @@ In the guard, after resolving a `dfp_` token set `request.auth = { …, actorTyp
 - `DELETE /admin/sso/domains/:id` — 400 `last_verified_domain` while SSO is enforced.
 
 Only emails on verified domains can sign in through the account's IdP. With enforcement on,
-password, OTP and Google logins into the account are refused (`sso_required`) except an OTP
+password, OTP and Telegram logins into the account are refused (`sso_required`) except an OTP
 login by an admin (break-glass, audited as `auth.login.break_glass`). Switching accounts inherits
 the original login method, so it cannot bypass enforcement or 2FA.
 

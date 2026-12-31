@@ -11,7 +11,6 @@ import { AuthService, type ClientMeta } from './auth.service';
 import {
   ChangePasswordDto,
   CompleteSignupDto,
-  GoogleLoginDto,
   MfaChallengeDto,
   MfaLoginDto,
   PasswordLoginDto,
@@ -47,7 +46,7 @@ export class AuthController {
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @ApiOperation({ summary: 'Verify an OTP code; returns a signup token or the account picker payload' })
   verifyOtp(@Body() dto: VerifyOtpDto, @Req() req: Request) {
-    return this.auth.verifyOtp(dto.email, dto.code, clientOf(req));
+    return this.auth.verifyOtp(dto.email, dto.code, clientOf(req), dto.telegramToken);
   }
 
   @Post('signup/complete')
@@ -93,15 +92,6 @@ export class AuthController {
   @ApiOperation({ summary: 'When an account requires 2FA and the user has none: start setup with the challenge token' })
   secondFactorSetup(@Body() dto: MfaChallengeDto) {
     return this.auth.startLoginEnrollment(dto.challengeToken);
-  }
-
-  @Post('google')
-  @RlsBypass('auth.login')
-  @HttpCode(200)
-  @Throttle({ default: { limit: 10, ttl: 60_000 } })
-  @ApiOperation({ summary: 'Log in / sign up with a Google ID token' })
-  googleLogin(@Body() dto: GoogleLoginDto, @Req() req: Request, @Headers('user-agent') userAgent?: string) {
-    return this.auth.googleLogin(dto.idToken, userAgent, clientOf(req));
   }
 
   @Post('refresh')

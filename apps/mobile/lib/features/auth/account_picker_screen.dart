@@ -47,18 +47,21 @@ class _AccountPickerScreenState extends ConsumerState<AccountPickerScreen> {
     final text = Theme.of(context).textTheme;
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(leading: BackButton(onPressed: () => context.pop())),
+      appBar: AppBar(leading: BackButton(onPressed: () => context.canPop() ? context.pop() : context.go('/welcome'))),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: DfSpacing.xl, vertical: DfSpacing.md),
           children: [
             Text(l10n.authAccountPickerTitle, textAlign: TextAlign.center, style: text.headlineSmall),
-            const SizedBox(height: DfSpacing.xs),
-            Text(
-              l10n.authAccountPickerSubtitle(flow.email),
-              textAlign: TextAlign.center,
-              style: text.bodySmall,
-            ),
+            // Unknown after a Telegram sign-in.
+            if (flow.email.isNotEmpty) ...[
+              const SizedBox(height: DfSpacing.xs),
+              Text(
+                l10n.authAccountPickerSubtitle(flow.email),
+                textAlign: TextAlign.center,
+                style: text.bodySmall,
+              ),
+            ],
             const SizedBox(height: DfSpacing.xl),
             for (final account in flow.accounts) ...[
               DfCard(

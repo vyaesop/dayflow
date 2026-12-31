@@ -340,6 +340,8 @@ class _SsoCallbackScreenState extends ConsumerState<SsoCallbackScreen> {
       return;
     }
     try {
+      await ref.read(authControllerProvider.notifier).restored();
+      if (!mounted) return;
       final verifier = await ref.read(ssoVerifierStoreProvider).take();
       final session = await ref.read(accountSecurityApiProvider).ssoExchange(code, verifier);
       final me = await ref.read(authRepositoryProvider).adoptSession(session);

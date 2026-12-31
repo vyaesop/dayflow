@@ -4,7 +4,7 @@ import { Database, DRIZZLE, type Executor } from '../../db/db.module';
 import { refreshTokens, userProfiles, userSessions, users } from '../../db/schema';
 import { EventStream } from '../events/event-stream.service';
 
-export type AuthMethod = 'password' | 'otp' | 'google' | 'sso_oidc' | 'sso_saml' | 'signup' | 'legacy';
+export type AuthMethod = 'password' | 'otp' | 'telegram' | 'google' | 'sso_oidc' | 'sso_saml' | 'signup' | 'legacy';
 
 export interface SessionMeta {
   method: AuthMethod;

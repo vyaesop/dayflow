@@ -100,7 +100,7 @@ production — see [DEPLOY.md](../../DEPLOY.md#database-roles-and-row-level-secu
 - `board_duplications` (migration 0020) has its own `account_id` and the
   standard policies; the `boards.duplicate` job runs in `runAsAccount`.
 - Not tenant-scoped (no RLS): global identity and auth infrastructure —
-  `users`, `user_profiles`, `otp_codes`, `otp_throttle`, `refresh_tokens`,
+  `users`, `user_profiles`, `otp_codes`, `otp_throttle`, `telegram_logins`, `refresh_tokens`,
   `user_sessions`, `user_mfa`, `mfa_recovery_codes`, `password_history`,
   `sso_handoff_codes`, `notification_prefs`, `device_tokens` — plus the
   `jobs` queue, ephemeral `board_presence` and `rate_limit_buckets`
@@ -147,7 +147,8 @@ Route-level `@RlsBypass(reason)` (the handler does its own checks, as before):
 
 | Reason | Routes | Why |
 |---|---|---|
-| `auth.otp`, `auth.signup`, `auth.login`, `auth.refresh`, `auth.logout` | `POST /v1/auth/otp/*`, `signup/complete`, `login/*`, `google`, `refresh`, `logout` | precede an account: resolve users and memberships across accounts, create accounts |
+| `auth.otp`, `auth.signup`, `auth.login`, `auth.refresh`, `auth.logout` | `POST /v1/auth/otp/*`, `signup/complete`, `login/*`, `refresh`, `logout` | precede an account: resolve users and memberships across accounts, create accounts |
+| `auth.telegram` | `/v1/auth/telegram/start`, `callback`, `exchange` | precede an account: resolve the user a Telegram identity is linked to |
 | `auth.switch-account` | `POST /v1/auth/switch` | reads the caller's membership in the *target* account |
 | `sso.login`, `sso.metadata` | `/v1/auth/sso/start`, `oidc/callback`, `saml/:accountId/acs`, `saml/:accountId/metadata`, `exchange` | domain-to-account discovery, IdP callbacks before a session exists |
 | `invite.page`, `invite.accept` | `GET /invite/:token`, `POST /v1/invitations/accept` | the invitation belongs to an account the user is not (yet) in |

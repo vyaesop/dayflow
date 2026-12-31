@@ -75,6 +75,8 @@ flutter run --dart-define=API_BASE_URL=https://api.example.com
 
 **Auth & accounts**
 - Email OTP sign-up and log in (6-digit code, 30s resend cooldown, rate limited)
+- Telegram log in (OpenID Connect): the first time, the user proves an email
+  address with a code, which links the two; afterwards Telegram alone is enough
 - Password log in, argon2id hashed, with a fallback to one-time codes
 - JWT access tokens (15 min) + rotating refresh tokens (30 days) with
   reuse detection — a replayed refresh token revokes the family
@@ -364,9 +366,9 @@ Also outstanding:
 - **List view.** The mobile table already renders as a list; a distinct
   condensed list view was skipped (a `list` view type is accepted and renders
   as the table).
-- **Google and Apple sign-in.** The mobile buttons show a "coming soon" toast
-  until OAuth client IDs exist; the API's `POST /v1/auth/google` verifies the
-  token audience and is ready once `GOOGLE_CLIENT_ID` is set.
+- **Telegram bot.** "Continue with Telegram" is built (see `DEPLOY.md`,
+  *Telegram login*); the button stays hidden until `TELEGRAM_CLIENT_ID` and
+  `TELEGRAM_CLIENT_SECRET` are set.
 - **Crash reporting.** Wired (API: `SENTRY_DSN`; client:
   `--dart-define=SENTRY_DSN=…`), but needs a Sentry project/DSN to turn on.
 - **Release packaging.** Android release signing reads

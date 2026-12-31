@@ -9,6 +9,7 @@ import '../features/auth/create_account_screen.dart';
 import '../features/auth/email_screen.dart';
 import '../features/auth/otp_screen.dart';
 import '../features/auth/password_login_screen.dart';
+import '../features/auth/telegram_login.dart';
 import '../features/account_security/login_steps.dart';
 import '../features/account_security/my_security_screen.dart';
 import '../features/activity/board_activity_screen.dart';
@@ -72,11 +73,12 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final auth = ref.read(authControllerProvider);
       final path = state.matchedLocation;
+      // A browser sign-in coming back; on the web and on a cold start this is the first route.
+      final loginCallback = path == '/sso/callback' || path == '/callback' || path == '/telegram/callback';
       final inAuthFlow = path.startsWith('/auth') ||
           path == '/welcome' ||
           path.startsWith('/onboarding') ||
-          path == '/sso/callback' ||
-          path == '/callback';
+          loginCallback;
 
       // An invite deep link can land before a session exists: stash the token
       // (it also survives restarts) so the accept screen runs after sign-in.
@@ -87,7 +89,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       final pendingInvite = ref.read(pendingInviteProvider);
 
       return switch (auth) {
-        // Session restore in flight — hold on the splash.
+        // Session restore in flight — hold on the splash, but keep a returning
+        // sign-in's one-time code (the callback screens wait for the restore).
+        AuthUnknown() when loginCallback => null,
         AuthUnknown() => path == '/splash' ? null : '/splash',
         // Signed out: allow the welcome + auth + onboarding screens only.
         SignedOut() => inAuthFlow ? null : '/welcome',
@@ -116,6 +120,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       // SSO hand-off: the web return URL, and dayflow://sso/callback (host "sso", path "/callback").
       GoRoute(path: '/sso/callback', builder: (context, state) => SsoCallbackScreen(params: state.uri.queryParameters)),
       GoRoute(path: '/callback', builder: (context, state) => SsoCallbackScreen(params: state.uri.queryParameters)),
+      GoRoute(path: '/auth/telegram-email', builder: (context, state) => const TelegramEmailScreen()),
+      GoRoute(
+        path: '/telegram/callback',
+        builder: (context, state) => TelegramCallbackScreen(params: state.uri.queryParameters),
+      ),
       GoRoute(path: '/onboarding', builder: (context, state) => const OnboardingWizardScreen()),
       GoRoute(
         path: '/onboarding/notifications',

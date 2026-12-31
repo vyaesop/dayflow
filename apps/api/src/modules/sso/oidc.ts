@@ -152,6 +152,8 @@ export interface IdTokenExpectations {
   skewSec: number;
   /** Refuse tokens issued longer ago than this (default 10 minutes). */
   maxAgeSec?: number;
+  /** Accept a token without a nonce (never a wrong one) from providers that do not document returning it. */
+  nonceOptional?: boolean;
 }
 
 /** OIDC Core §3.1.3.7 claim checks. */
@@ -179,7 +181,7 @@ export function validateIdTokenClaims(claims: IdTokenClaims, expect: IdTokenExpe
   if (typeof claims.nbf === 'number' && claims.nbf - expect.skewSec > expect.nowSec) {
     throw new OidcError('not_yet_valid', 'id_token is not valid yet');
   }
-  if (!claims.nonce || claims.nonce !== expect.nonce) {
+  if (claims.nonce === undefined ? !expect.nonceOptional : !claims.nonce || claims.nonce !== expect.nonce) {
     throw new OidcError('nonce_mismatch', 'id_token nonce does not match this login (replayed or forged)');
   }
   if (typeof claims.sub !== 'string' || !claims.sub) throw new OidcError('missing_claim', 'id_token has no subject');

@@ -259,24 +259,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get authHelp => 'Ayuda';
 
   @override
-  String get authSignUpWithGoogle => 'Registrarte con Google';
+  String get authContinueWithTelegram => 'Continuar con Telegram';
 
   @override
-  String get authLogInWithGoogle => 'Iniciar sesión con Google';
+  String get authTelegramEmailTitle => 'Ya casi está';
 
   @override
-  String get authGoogleUnavailable =>
-      'El inicio de sesión con Google se habilitará cuando se configure un ID de cliente.';
+  String get authTelegramEmailBlurb =>
+      'Telegram no comparte tu correo electrónico. Introdúcelo una vez y te enviaremos un código para confirmarlo; después bastará con Telegram para iniciar sesión.';
 
   @override
-  String get authSignUpWithApple => 'Registrarte con Apple';
-
-  @override
-  String get authLogInWithApple => 'Iniciar sesión con Apple';
-
-  @override
-  String get authAppleComingSoon =>
-      'El inicio de sesión con Apple llegará pronto.';
+  String get authTelegramOpened =>
+      'Termina de iniciar sesión con Telegram en el navegador. Volverás aquí automáticamente.';
 
   @override
   String get authOr => 'o';
@@ -7203,6 +7197,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get acctMethodGoogle => 'Google';
 
   @override
+  String get acctMethodTelegram => 'Telegram';
+
+  @override
   String get acctMethodSsoOidc => 'SSO (OIDC)';
 
   @override
@@ -7849,7 +7846,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get admSsoEnforceBlurb =>
-      'Se rechazan las contraseñas, los códigos por correo y Google para esta organización.';
+      'Se rechazan las contraseñas, los códigos por correo y Telegram para esta organización.';
 
   @override
   String get admSsoEnforceNeeds => 'Activa SSO y verifica un dominio primero.';

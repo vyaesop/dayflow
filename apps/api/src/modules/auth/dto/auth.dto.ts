@@ -20,6 +20,12 @@ export class VerifyOtpDto {
   @IsString()
   @Length(6, 6)
   code!: string;
+
+  @ApiPropertyOptional({ description: 'linkToken from auth/telegram/exchange: links that Telegram account to this email' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  telegramToken?: string;
 }
 
 export class CompleteSignupDto {
@@ -78,13 +84,6 @@ export class PasswordLoginDto {
   @IsString()
   @IsNotEmpty()
   password!: string;
-}
-
-export class GoogleLoginDto {
-  @ApiProperty({ description: 'Google ID token from the native Google Sign-In SDK' })
-  @IsString()
-  @IsNotEmpty()
-  idToken!: string;
 }
 
 export class RefreshDto {

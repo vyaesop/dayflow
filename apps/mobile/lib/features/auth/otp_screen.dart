@@ -63,7 +63,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
       _errorMessage = null;
     });
     try {
-      final result = await ref.read(authRepositoryProvider).verifyOtp(flow.email, code);
+      final result = await ref.read(authRepositoryProvider).verifyOtp(flow.email, code, telegramToken: flow.telegramToken);
       if (!mounted) return;
       switch (result) {
         case OtpNewUser(:final signupToken):

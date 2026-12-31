@@ -19,6 +19,24 @@ class OtpExistingUser extends OtpVerifyResult {
   final List<AccountSummary> accounts;
 }
 
+/// Result of "Continue with Telegram".
+sealed class TelegramResult {
+  const TelegramResult();
+}
+
+/// Telegram never shares an email address: prove one to finish (first time only).
+class TelegramNeedsEmail extends TelegramResult {
+  const TelegramNeedsEmail(this.linkToken, this.fullName);
+  final String linkToken;
+  final String? fullName;
+}
+
+class TelegramKnownUser extends TelegramResult {
+  const TelegramKnownUser(this.selectToken, this.accounts);
+  final String selectToken;
+  final List<AccountSummary> accounts;
+}
+
 /// Result of a password login: either straight in, or pick an account first.
 sealed class PasswordLoginResult {
   const PasswordLoginResult();
@@ -56,12 +74,49 @@ class AuthRepository {
     return (resendAfterSec: json['resendAfterSec'] as int? ?? 30, devCode: json['devCode'] as String?);
   }
 
-  Future<OtpVerifyResult> verifyOtp(String email, String code) async {
-    final json = await _api.post('/auth/otp/verify', body: {'email': email, 'code': code}, noAuth: true);
+  /// Verifies an email code. [telegramToken] (from [telegramExchange]) links
+  /// that Telegram account to the proven email.
+  Future<OtpVerifyResult> verifyOtp(String email, String code, {String? telegramToken}) async {
+    final json = await _api.post(
+      '/auth/otp/verify',
+      body: {'email': email, 'code': code, 'telegramToken': ?telegramToken},
+      noAuth: true,
+    );
     if (json['status'] == 'new_user') {
       return OtpNewUser(json['signupToken'] as String);
     }
     return OtpExistingUser(
+      json['selectToken'] as String,
+      (json['accounts'] as List<dynamic>? ?? const [])
+          .map((a) => AccountSummary.fromJson(a as Map<String, dynamic>))
+          .toList(),
+    );
+  }
+
+  /// Whether this server offers "Continue with Telegram".
+  Future<bool> telegramAvailable() async => (await _api.get('/auth/providers'))['telegram'] == true;
+
+  /// The Telegram page to open in the browser.
+  Future<Uri> telegramStart({required String returnTo, required String clientChallenge}) async {
+    final json = await _api.post(
+      '/auth/telegram/start',
+      body: {'returnTo': returnTo, 'clientChallenge': clientChallenge},
+      noAuth: true,
+    );
+    return Uri.parse(json['redirectUrl'] as String);
+  }
+
+  /// Trades the one-time code Telegram's redirect brought back.
+  Future<TelegramResult> telegramExchange(String code, String codeVerifier) async {
+    final json = await _api.post(
+      '/auth/telegram/exchange',
+      body: {'code': code, 'codeVerifier': codeVerifier},
+      noAuth: true,
+    );
+    if (json['status'] == 'email_required') {
+      return TelegramNeedsEmail(json['linkToken'] as String, json['fullName'] as String?);
+    }
+    return TelegramKnownUser(
       json['selectToken'] as String,
       (json['accounts'] as List<dynamic>? ?? const [])
           .map((a) => AccountSummary.fromJson(a as Map<String, dynamic>))

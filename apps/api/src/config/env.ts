@@ -27,7 +27,11 @@ const envSchema = z
     OTP_DEV_ECHO: flag,
     RESEND_API_KEY: z.string().optional(),
     MAIL_FROM: z.string().default('Dayflow <no-reply@dayflow.app>'),
-    GOOGLE_CLIENT_ID: z.string().optional(),
+    /** "Continue with Telegram": Client ID and secret from @BotFather → bot → Login Widget. Unset = button hidden. */
+    TELEGRAM_CLIENT_ID: unsetIfBlank(z.string().trim().optional()),
+    TELEGRAM_CLIENT_SECRET: unsetIfBlank(z.string().trim().optional()),
+    /** Only overridden by tests. */
+    TELEGRAM_ISSUER: unsetIfBlank(z.string().url().default('https://oauth.telegram.org')),
     CORS_ORIGINS: z.string().default(''),
     /** Where uploaded files live. Required on read-only checkouts (serverless → /tmp/uploads). */
     UPLOAD_DIR: unsetIfBlank(z.string().optional()),
@@ -141,6 +145,13 @@ const envSchema = z
         message: 'S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY must be set together',
       });
     }
+    if (!!env.TELEGRAM_CLIENT_ID !== !!env.TELEGRAM_CLIENT_SECRET) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['TELEGRAM_CLIENT_SECRET'],
+        message: 'TELEGRAM_CLIENT_ID and TELEGRAM_CLIENT_SECRET must be set together',
+      });
+    }
     if (env.NODE_ENV !== 'production') return;
     // Production must fail at boot rather than silently degrade.
     if (!env.RESEND_API_KEY) {
@@ -148,6 +159,13 @@ const envSchema = z
         code: z.ZodIssueCode.custom,
         path: ['RESEND_API_KEY'],
         message: 'required in production — without it OTP and invite emails are never delivered',
+      });
+    }
+    if (env.TELEGRAM_CLIENT_ID && !env.PUBLIC_BASE_URL) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['PUBLIC_BASE_URL'],
+        message: 'required for Telegram login — it forms the redirect URL registered with @BotFather',
       });
     }
     if (env.JWT_SECRET.length < 32) {

@@ -8,7 +8,7 @@
 #
 # The same image serves three roles:
 #   api      node apps/api/dist/main.js            (default CMD)
-#   worker   npm run worker -w @dayflow/api
+#   worker   node apps/api/dist/worker.js
 #   migrate  node apps/api/dist-scripts/migrate.js (one-shot, before rollout)
 
 ARG NODE_VERSION=22

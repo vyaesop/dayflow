@@ -16,6 +16,7 @@ final adminSessionsProvider = FutureProvider.autoDispose<List<SessionInfo>>((ref
 String authMethodLabel(AppLocalizations l10n, String method) => switch (method) {
       'password' => l10n.acctMethodPassword,
       'otp' => l10n.acctMethodOtp,
+      'telegram' => l10n.acctMethodTelegram,
       'google' => l10n.acctMethodGoogle,
       'sso_oidc' => l10n.acctMethodSsoOidc,
       'sso_saml' => l10n.acctMethodSsoSaml,

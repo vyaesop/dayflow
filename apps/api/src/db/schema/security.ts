@@ -67,7 +67,7 @@ export const userSessions = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
     accountId: uuid('account_id'),
-    /** password | otp | google | sso_oidc | sso_saml | signup | switch | legacy */
+    /** password | otp | telegram | google (legacy) | sso_oidc | sso_saml | signup | switch | legacy */
     authMethod: text('auth_method').notNull().default('legacy'),
     mfa: boolean('mfa').notNull().default(false),
     userAgent: text('user_agent'),

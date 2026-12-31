@@ -17,7 +17,7 @@ class CreateAccountScreen extends ConsumerStatefulWidget {
 }
 
 class _CreateAccountScreenState extends ConsumerState<CreateAccountScreen> {
-  final _name = TextEditingController();
+  late final _name = TextEditingController(text: ref.read(signupFlowProvider).fullName);
   final _password = TextEditingController();
 
   bool get _valid => _name.text.trim().isNotEmpty && _password.text.length >= 8;

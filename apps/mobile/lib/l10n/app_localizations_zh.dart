@@ -256,22 +256,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get authHelp => '帮助';
 
   @override
-  String get authSignUpWithGoogle => '使用 Google 注册';
+  String get authContinueWithTelegram => '使用 Telegram 继续';
 
   @override
-  String get authLogInWithGoogle => '使用 Google 登录';
+  String get authTelegramEmailTitle => '即将完成';
 
   @override
-  String get authGoogleUnavailable => '配置客户端 ID 后即可启用 Google 登录。';
+  String get authTelegramEmailBlurb =>
+      'Telegram 不会提供您的邮箱地址。只需输入一次，我们会发送验证码进行确认；之后仅用 Telegram 即可登录。';
 
   @override
-  String get authSignUpWithApple => '使用 Apple 注册';
-
-  @override
-  String get authLogInWithApple => '使用 Apple 登录';
-
-  @override
-  String get authAppleComingSoon => '“通过 Apple 登录”即将推出。';
+  String get authTelegramOpened => '请在浏览器中完成 Telegram 登录，之后会自动返回此处。';
 
   @override
   String get authOr => '或';
@@ -6993,6 +6988,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get acctMethodGoogle => 'Google';
 
   @override
+  String get acctMethodTelegram => 'Telegram';
+
+  @override
   String get acctMethodSsoOidc => 'SSO（OIDC）';
 
   @override
@@ -7586,7 +7584,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get admSsoEnforce => '强制单点登录';
 
   @override
-  String get admSsoEnforceBlurb => '本组织将拒绝密码、邮箱验证码和 Google 登录。';
+  String get admSsoEnforceBlurb => '本组织将拒绝密码、邮箱验证码和 Telegram 登录。';
 
   @override
   String get admSsoEnforceNeeds => '请先开启单点登录并验证域名。';

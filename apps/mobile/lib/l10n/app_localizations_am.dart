@@ -259,23 +259,18 @@ class AppLocalizationsAm extends AppLocalizations {
   String get authHelp => 'እገዛ';
 
   @override
-  String get authSignUpWithGoogle => 'በGoogle ተመዝገብ';
+  String get authContinueWithTelegram => 'በTelegram ቀጥል';
 
   @override
-  String get authLogInWithGoogle => 'በGoogle ግባ';
+  String get authTelegramEmailTitle => 'ሊጨርሱ ነው';
 
   @override
-  String get authGoogleUnavailable =>
-      'የደንበኛ መታወቂያ (client ID) ሲዋቀር በGoogle መግባት ይነቃል።';
+  String get authTelegramEmailBlurb =>
+      'Telegram የኢሜይል አድራሻዎን አያጋራም። አንድ ጊዜ ያስገቡት፤ ለማረጋገጥ ኮድ እንልካለን። ከዚያ በኋላ በTelegram ብቻ ይገባሉ።';
 
   @override
-  String get authSignUpWithApple => 'በApple ተመዝገብ';
-
-  @override
-  String get authLogInWithApple => 'በApple ግባ';
-
-  @override
-  String get authAppleComingSoon => 'በApple መግባት በቅርቡ ይጀምራል።';
+  String get authTelegramOpened =>
+      'በአሳሽዎ ውስጥ በTelegram መግባቱን ይጨርሱ። ወደዚህ በራስ-ሰር ይመለሳሉ።';
 
   @override
   String get authOr => 'ወይም';
@@ -7129,6 +7124,9 @@ class AppLocalizationsAm extends AppLocalizations {
   String get acctMethodGoogle => 'Google';
 
   @override
+  String get acctMethodTelegram => 'Telegram';
+
+  @override
   String get acctMethodSsoOidc => 'SSO (OIDC)';
 
   @override
@@ -7752,7 +7750,7 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get admSsoEnforceBlurb =>
-      'ለዚህ ተቋም የይለፍ ቃሎች፣ የኢሜይል ኮዶች እና በGoogle መግባት ውድቅ ይደረጋሉ።';
+      'ለዚህ ተቋም የይለፍ ቃሎች፣ የኢሜይል ኮዶች እና በTelegram መግባት ውድቅ ይደረጋሉ።';
 
   @override
   String get admSsoEnforceNeeds => 'መጀመሪያ SSO ያብሩ እና ዶሜይን ያረጋግጡ።';

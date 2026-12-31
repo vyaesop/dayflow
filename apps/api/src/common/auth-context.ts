@@ -40,12 +40,20 @@ export interface AccessTokenPayload {
 export interface SignupTokenPayload {
   email: string;
   typ: 'signup';
+  /** Telegram identity to link to the new user. */
+  tg?: string;
+}
+
+/** A verified Telegram identity that has no Dayflow user yet; `otp/verify` links it to the proven email. */
+export interface TelegramLinkPayload {
+  typ: 'telegram_link';
+  tg: string;
 }
 
 export interface SelectTokenPayload {
   sub: string;
   typ: 'select';
-  /** How the user authenticated (`password`, `otp`); sessions opened from this token record it. */
+  /** How the user authenticated (`password`, `otp`, `telegram`); sessions opened from this token record it. */
   amr?: string;
   /** Whether a second factor was verified. */
   mfa?: boolean;

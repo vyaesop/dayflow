@@ -8,7 +8,6 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import { OAuth2Client } from 'google-auth-library';
 import { eq } from 'drizzle-orm';
 import * as argon2 from 'argon2';
 import { randomBytes } from 'node:crypto';
@@ -21,7 +20,7 @@ import {
   users,
   workspaces,
 } from '../../db/schema';
-import type { AuthContext, MfaChallengePayload, SelectTokenPayload, SignupTokenPayload } from '../../common/auth-context';
+import type { AuthContext, MfaChallengePayload, SelectTokenPayload, SignupTokenPayload, TelegramLinkPayload } from '../../common/auth-context';
 import type { Env } from '../../config/env';
 import { MailService } from '../mail/mail.service';
 import { BoardSeederService } from '../boards/board-seeder.service';
@@ -54,8 +53,6 @@ export interface ClientMeta {
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
   private readonly devEcho: boolean;
-  private readonly googleClient: OAuth2Client | null;
-  private readonly googleClientId: string | null;
 
   constructor(
     @Inject(DRIZZLE) private readonly db: Database,
@@ -73,9 +70,6 @@ export class AuthService {
     private readonly registry: SessionRegistry,
   ) {
     this.devEcho = config.get('NODE_ENV', { infer: true }) !== 'production' && !!config.get('OTP_DEV_ECHO', { infer: true });
-    const googleClientId = config.get('GOOGLE_CLIENT_ID', { infer: true });
-    this.googleClientId = googleClientId ?? null;
-    this.googleClient = googleClientId ? new OAuth2Client(googleClientId) : null;
   }
 
   async requestOtp(email: string, purpose: 'signup' | 'login'): Promise<{ ok: true; resendAfterSec: number; devCode?: string }> {
@@ -89,8 +83,10 @@ export class AuthService {
     return { ok: true, resendAfterSec: 30 };
   }
 
-  async verifyOtp(email: string, code: string, client: ClientMeta = {}): Promise<OtpVerifyResult> {
+  async verifyOtp(email: string, code: string, client: ClientMeta = {}, telegramToken?: string): Promise<OtpVerifyResult> {
     const normalized = normalizeEmail(email);
+    // Checked before the code is spent, so a stale link can be restarted without a new email.
+    const telegramSub = telegramToken ? await this.linkableTelegram(telegramToken, normalized) : undefined;
     try {
       await this.otp.verifyAndConsume(normalized, code);
     } catch (err) {
@@ -100,7 +96,7 @@ export class AuthService {
 
     const [user] = await this.db.select().from(users).where(eq(users.email, normalized)).limit(1);
     if (!user) {
-      const payload: SignupTokenPayload = { email: normalized, typ: 'signup' };
+      const payload: SignupTokenPayload = { email: normalized, typ: 'signup', ...(telegramSub ? { tg: telegramSub } : {}) };
       const signupToken = await this.jwt.signAsync(payload, { expiresIn: '30m' });
       return { status: 'new_user', signupToken };
     }
@@ -108,10 +104,40 @@ export class AuthService {
     if (!user.emailVerifiedAt) {
       await this.db.update(users).set({ emailVerifiedAt: new Date() }).where(eq(users.id, user.id));
     }
+    if (telegramSub && user.telegramSub !== telegramSub) await this.linkTelegram(user.id, telegramSub, client);
     const payload: SelectTokenPayload = { sub: user.id, typ: 'select', amr: 'otp' };
     const selectToken = await this.jwt.signAsync(payload, { expiresIn: '10m' });
     const accountList = await this.sessions.accountsForUser(user.id);
     return { status: 'existing', selectToken, accounts: accountList };
+  }
+
+  /** The Telegram identity in a link token, unless another user already owns it. */
+  private async linkableTelegram(token: string, email: string): Promise<string> {
+    let payload: TelegramLinkPayload;
+    try {
+      payload = await this.jwt.verifyAsync<TelegramLinkPayload>(token);
+      if (payload.typ !== 'telegram_link' || !payload.tg) throw new Error();
+    } catch {
+      throw new UnauthorizedException({ code: 'telegram_link_expired', message: 'Your Telegram sign-in expired. Please continue with Telegram again.' });
+    }
+    const [owner] = await this.db.select({ email: users.email }).from(users).where(eq(users.telegramSub, payload.tg)).limit(1);
+    if (owner && owner.email !== email) throw telegramInUse();
+    return payload.tg;
+  }
+
+  /** Links (or replaces) the user's Telegram. The caller has just proved the user's email address. */
+  private async linkTelegram(userId: string, telegramSub: string, client: ClientMeta): Promise<void> {
+    await this.db
+      .update(users)
+      .set({ telegramSub, updatedAt: new Date() })
+      .where(eq(users.id, userId))
+      .catch(rethrowTelegramConflict);
+    const accountIds = (await this.sessions.accountsForUser(userId)).map((a) => a.id);
+    await this.audit.recordForAccounts(
+      { userId, ip: client.ip, userAgent: client.userAgent },
+      accountIds,
+      { action: 'auth.telegram.linked', targetType: 'user', targetId: userId },
+    );
   }
 
   async completeSignup(dto: CompleteSignupDto, userAgent?: string, client: ClientMeta = {}): Promise<AuthSession> {
@@ -134,7 +160,7 @@ export class AuthService {
     const { userId, accountId } = await this.db.transaction(async (tx) => {
       const [user] = await tx
         .insert(users)
-        .values({ email, passwordHash, emailVerifiedAt: new Date() })
+        .values({ email, passwordHash, telegramSub: payload.tg, emailVerifiedAt: new Date() })
         .returning({ id: users.id });
 
       await tx.insert(userProfiles).values({
@@ -161,7 +187,7 @@ export class AuthService {
       });
 
       return { userId: user.id, accountId: account.id };
-    });
+    }).catch(rethrowTelegramConflict);
 
     // Seed workspace + first board outside the user transaction to keep it small.
     const [workspace] = await this.db
@@ -316,64 +342,6 @@ export class AuthService {
     );
   }
 
-  async googleLogin(idToken: string, userAgent?: string, client: ClientMeta = {}): Promise<AuthSession> {
-    if (!this.googleClient || !this.googleClientId) {
-      throw new BadRequestException('Google sign-in is not configured on this server.');
-    }
-    // `audience` is mandatory: without it any Google OAuth client's tokens
-    // would be accepted, letting a third-party app log in as its users here.
-    let info;
-    try {
-      const ticket = await this.googleClient.verifyIdToken({ idToken, audience: this.googleClientId });
-      info = ticket.getPayload();
-    } catch {
-      throw new UnauthorizedException('Google token could not be verified.');
-    }
-    if (!info?.email || !info.sub) {
-      throw new UnauthorizedException('Google token could not be verified.');
-    }
-    const email = normalizeEmail(info.email);
-
-    const [existing] = await this.db.select().from(users).where(eq(users.email, email)).limit(1);
-    if (existing) {
-      if (!existing.googleSub) {
-        await this.db.update(users).set({ googleSub: info.sub, emailVerifiedAt: existing.emailVerifiedAt ?? new Date() }).where(eq(users.id, existing.id));
-      }
-      const accountList = await this.sessions.accountsForUser(existing.id);
-      if (accountList.length === 0) throw new UnauthorizedException('This user has no active accounts.');
-      return this.sessions.createSession(existing.id, accountList[0].id, userAgent, { method: 'google', ip: client.ip });
-    }
-
-    // First-time Google user: provision like a signup, onboarding still pending.
-    const fullName = info.name ?? email.split('@')[0];
-    const { userId, accountId } = await this.db.transaction(async (tx) => {
-      const [user] = await tx
-        .insert(users)
-        .values({ email, googleSub: info.sub, emailVerifiedAt: new Date() })
-        .returning({ id: users.id });
-      await tx.insert(userProfiles).values({
-        userId: user.id,
-        fullName,
-        avatarUrl: info.picture,
-        setupChecklist: ['create_first_board'],
-      });
-      await tx.insert(notificationPrefs).values({ userId: user.id });
-      const accountName = `${firstNameOf(fullName)}'s team`;
-      const [account] = await tx
-        .insert(accounts)
-        .values({ name: accountName, slug: slugify(accountName) })
-        .returning({ id: accounts.id });
-      await tx.insert(accountMembers).values({ accountId: account.id, userId: user.id, role: 'admin', lastUsedAt: new Date() });
-      return { userId: user.id, accountId: account.id };
-    });
-    const [workspace] = await this.db
-      .insert(workspaces)
-      .values({ accountId, name: 'Main workspace', createdByUserId: userId })
-      .returning({ id: workspaces.id });
-    await this.seeder.seedFirstBoard({ accountId, workspaceId: workspace.id, userId });
-    return this.sessions.createSession(userId, accountId, userAgent, { method: 'google', ip: client.ip });
-  }
-
   async refresh(rawToken: string, userAgent?: string, client: ClientMeta = {}): Promise<AuthSession> {
     const { ctx, refreshToken, sessionId } = await this.tokens.rotate(rawToken, userAgent, client.ip);
     if (!ctx.accountId) throw new UnauthorizedException('Session expired. Please log in again.');
@@ -432,6 +400,17 @@ export class AuthService {
     await this.tokens.revokeAllForUser(auth.userId, auth.sessionId);
     await this.audit.record(auth, { action: 'auth.password.changed', targetType: 'user', targetId: auth.userId });
   }
+}
+
+function telegramInUse(): ConflictException {
+  return new ConflictException({ code: 'telegram_in_use', message: 'This Telegram account is already linked to another Dayflow user.' });
+}
+
+/** Two people racing to link one Telegram account: the unique index decides. */
+function rethrowTelegramConflict(err: unknown): never {
+  const e = err as { constraint?: string; cause?: { constraint?: string } };
+  if ((e.constraint ?? e.cause?.constraint) === 'users_telegram_sub_uq') throw telegramInUse();
+  throw err;
 }
 
 function normalizeEmail(email: string): string {

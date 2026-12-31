@@ -41,7 +41,6 @@
     "class-validator": "^0.14.1",
     "drizzle-orm": "^0.38.3",
     "exceljs": "^4.4.0",
-    "google-auth-library": "^9.15.0",
     "helmet": "^8.0.0",
     "pg": "^8.13.1",
     "prom-client": "^15.1.3",

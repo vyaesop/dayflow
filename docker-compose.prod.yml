@@ -21,6 +21,9 @@ x-api-image: &api-image
     DIRECT_DATABASE_URL: postgres://dayflow:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/dayflow
     DB_LIVE_URL: ''
     LOG_FORMAT: json
+    # One TLS proxy (Caddy, Traefik, a cloud LB) in front of the API. Set the real
+    # hop count in .env.prod, or `false` when clients connect to it directly.
+    TRUST_PROXY: ${TRUST_PROXY:-1}
 
 services:
   postgres:
@@ -70,8 +73,8 @@ services:
 
   worker:
     <<: *api-image
-    # The worker entrypoint (src/worker.ts) owns the job queue and outbox relay.
-    command: ['npm', 'run', 'worker', '-w', '@dayflow/api']
+    # The compiled worker entrypoint (src/worker.ts) owns the job queue and outbox relay.
+    command: ['node', 'apps/api/dist/worker.js']
     restart: unless-stopped
     stop_grace_period: 35s
     healthcheck:

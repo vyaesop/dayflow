@@ -34,6 +34,11 @@ kill_timeout = "35s" # > SHUTDOWN_DRAIN_DELAY_MS + SHUTDOWN_TIMEOUT_MS
   LOG_FORMAT = "json"
   STORAGE_DRIVER = "s3"
   S3_REGION = "auto"
+  # Express must skip two addresses to reach the client: the fly-proxy socket and
+  # the app's own Fly IP, which Fly puts last in X-Forwarded-For. Without this
+  # every user looks like the proxy: one shared rate limit, useless IP allowlists.
+  # Behind another proxy or CDN, add one per extra hop.
+  TRUST_PROXY = "2"
   SHUTDOWN_DRAIN_DELAY_MS = "5000"
   SHUTDOWN_TIMEOUT_MS = "25000"
   # DB_LIVE_URL stays unset: on a long-running host use DATABASE_URL (pooled,
@@ -42,7 +47,7 @@ kill_timeout = "35s" # > SHUTDOWN_DRAIN_DELAY_MS + SHUTDOWN_TIMEOUT_MS
 
 [processes]
   api = "node apps/api/dist/main.js"
-  worker = "npm run worker -w @dayflow/api"
+  worker = "node apps/api/dist/worker.js"
 
 [http_service]
   internal_port = 8080

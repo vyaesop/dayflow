@@ -132,9 +132,9 @@ String pkceChallenge(String verifier) => base64Url.encode(sha256.convert(ascii.e
 
 /// Keeps the PKCE verifier across the browser round trip (the web app reloads).
 class SsoVerifierStore {
-  const SsoVerifierStore();
+  const SsoVerifierStore([this._key = 'sso_code_verifier']);
 
-  static const _key = 'sso_code_verifier';
+  final String _key;
 
   Future<void> save(String verifier) async {
     try {

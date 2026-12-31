@@ -76,7 +76,7 @@ export class UpsertSsoDto {
   protocol!: 'oidc' | 'saml';
 
   @ApiPropertyOptional() @IsOptional() @IsBoolean() enabled?: boolean;
-  @ApiPropertyOptional({ description: 'Refuse password/OTP/Google logins for members (admins keep OTP break-glass)' })
+  @ApiPropertyOptional({ description: 'Refuse password/OTP/Telegram logins for members (admins keep OTP break-glass)' })
   @IsOptional()
   @IsBoolean()
   enforce?: boolean;
@@ -142,6 +142,25 @@ function errorPage(res: Response, message: string): void {
     );
 }
 
+/** Ends a browser leg: redirects to the app with a code or an error, or shows a page when there is nowhere to go. */
+export async function finishBrowserLogin(res: Response, run: () => Promise<string>): Promise<void> {
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  try {
+    res.redirect(302, await run());
+  } catch (err) {
+    if (err instanceof SsoLoginError) {
+      if (err.returnTo) {
+        res.redirect(302, appendParams(err.returnTo, { error: err.code, error_description: err.message.slice(0, 300) }));
+      } else {
+        errorPage(res, err.message);
+      }
+      return;
+    }
+    throw err;
+  }
+}
+
 /** Browser-facing ends of the SSO flow: redirects only, never tokens in URLs. */
 @ApiTags('sso')
 @Controller('auth/sso')
@@ -162,7 +181,7 @@ export class SsoLoginController {
   @Throttle({ default: { limit: 30, ttl: 60_000 } })
   @ApiOperation({ summary: 'OIDC redirect URI (browser). Redirects to the app return URL with ?code=… or ?error=…' })
   async oidcCallback(@Query() query: Record<string, string>, @Res() res: Response): Promise<void> {
-    await this.finish(res, () => this.login.oidcCallback(query));
+    await finishBrowserLogin(res, () => this.login.oidcCallback(query));
   }
 
   @Post('saml/:accountId/acs')
@@ -175,7 +194,7 @@ export class SsoLoginController {
     @Body() body: { SAMLResponse?: string; RelayState?: string },
     @Res() res: Response,
   ): Promise<void> {
-    await this.finish(res, () => this.login.samlAcs(accountId, body));
+    await finishBrowserLogin(res, () => this.login.samlAcs(accountId, body));
   }
 
   @Get('saml/:accountId/metadata')
@@ -195,23 +214,6 @@ export class SsoLoginController {
     return this.login.exchange(dto, clientMeta(req));
   }
 
-  private async finish(res: Response, run: () => Promise<string>): Promise<void> {
-    res.setHeader('Cache-Control', 'no-store');
-    res.setHeader('Referrer-Policy', 'no-referrer');
-    try {
-      res.redirect(302, await run());
-    } catch (err) {
-      if (err instanceof SsoLoginError) {
-        if (err.returnTo) {
-          res.redirect(302, appendParams(err.returnTo, { error: err.code, error_description: err.message.slice(0, 300) }));
-        } else {
-          errorPage(res, err.message);
-        }
-        return;
-      }
-      throw err;
-    }
-  }
 }
 
 @ApiTags('sso')

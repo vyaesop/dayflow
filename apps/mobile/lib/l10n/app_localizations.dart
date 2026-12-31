@@ -522,41 +522,29 @@ abstract class AppLocalizations {
   /// **'Help'**
   String get authHelp;
 
-  /// No description provided for @authSignUpWithGoogle.
+  /// No description provided for @authContinueWithTelegram.
   ///
   /// In en, this message translates to:
-  /// **'Sign up with Google'**
-  String get authSignUpWithGoogle;
+  /// **'Continue with Telegram'**
+  String get authContinueWithTelegram;
 
-  /// No description provided for @authLogInWithGoogle.
+  /// No description provided for @authTelegramEmailTitle.
   ///
   /// In en, this message translates to:
-  /// **'Log in with Google'**
-  String get authLogInWithGoogle;
+  /// **'Almost there'**
+  String get authTelegramEmailTitle;
 
-  /// No description provided for @authGoogleUnavailable.
+  /// No description provided for @authTelegramEmailBlurb.
   ///
   /// In en, this message translates to:
-  /// **'Google sign-in will be enabled once a client ID is configured.'**
-  String get authGoogleUnavailable;
+  /// **'Telegram does not share your email address. Enter it once and we\'ll send a code to confirm it; after that, Telegram alone signs you in.'**
+  String get authTelegramEmailBlurb;
 
-  /// No description provided for @authSignUpWithApple.
+  /// No description provided for @authTelegramOpened.
   ///
   /// In en, this message translates to:
-  /// **'Sign up with Apple'**
-  String get authSignUpWithApple;
-
-  /// No description provided for @authLogInWithApple.
-  ///
-  /// In en, this message translates to:
-  /// **'Log in with Apple'**
-  String get authLogInWithApple;
-
-  /// No description provided for @authAppleComingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in with Apple is coming soon.'**
-  String get authAppleComingSoon;
+  /// **'Finish signing in with Telegram in your browser. You will come back here automatically.'**
+  String get authTelegramOpened;
 
   /// Divider between social sign-in buttons and the email field.
   ///
@@ -10724,6 +10712,12 @@ abstract class AppLocalizations {
   /// **'Google'**
   String get acctMethodGoogle;
 
+  /// No description provided for @acctMethodTelegram.
+  ///
+  /// In en, this message translates to:
+  /// **'Telegram'**
+  String get acctMethodTelegram;
+
   /// No description provided for @acctMethodSsoOidc.
   ///
   /// In en, this message translates to:
@@ -11777,7 +11771,7 @@ abstract class AppLocalizations {
   /// No description provided for @admSsoEnforceBlurb.
   ///
   /// In en, this message translates to:
-  /// **'Passwords, email codes and Google sign-in are refused for this organisation.'**
+  /// **'Passwords, email codes and Telegram sign-in are refused for this organisation.'**
   String get admSsoEnforceBlurb;
 
   /// No description provided for @admSsoEnforceNeeds.

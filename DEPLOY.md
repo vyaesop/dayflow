@@ -4,7 +4,7 @@ The API ships two ways from the same code:
 
 | | **Serverless** (Vercel, today) | **Long-running** (Docker: Fly.io, Compose, any VM) |
 |---|---|---|
-| Entry point | `apps/api/api/index.js` → `dist/serverless.js` | `apps/api/dist/main.js` (+ `npm run worker -w @dayflow/api`) |
+| Entry point | `apps/api/api/index.js` → `dist/serverless.js` | `apps/api/dist/main.js` (+ `apps/api/dist/worker.js`) |
 | WebSockets (`/v1/realtime`) | **No** — functions cannot hold an upgraded socket; clients fall back to 25s polling with a banner | Yes |
 | Background worker, `@Cron` jobs | **No** — no process outlives a request; housekeeping needs platform crons | Yes — `worker` process + in-process schedules |
 | Postgres `LISTEN/NOTIFY` | **No** — nothing stays connected to listen | Yes, over a **direct, non-pooled** connection (see below) |
@@ -111,7 +111,7 @@ docker build -f apps/api/Dockerfile -t dayflow-api .
 - Runs as the unprivileged `node` user. `HEALTHCHECK` hits `/healthz`.
 - One image, three commands:
   - `node apps/api/dist/main.js` — API (default)
-  - `npm run worker -w @dayflow/api` — background worker
+  - `node apps/api/dist/worker.js` — background worker
   - `node apps/api/dist-scripts/migrate.js` — migrations (one-shot)
 
 ### Docker Compose (single host)
@@ -139,7 +139,7 @@ building the same image, and its managed Postgres would replace Neon.)
 
 ```bash
 fly launch --no-deploy --copy-config
-fly secrets set JWT_SECRET=$(openssl rand -base64 48) RESEND_API_KEY=… \
+fly secrets set JWT_SECRET=$(openssl rand -base64 48) APP_ENCRYPTION_KEY=$(openssl rand -base64 32) RESEND_API_KEY=… \
   DATABASE_URL='postgresql://…-pooler…/neondb?sslmode=require' \
   DIRECT_DATABASE_URL='postgresql://…/neondb?sslmode=require' \
   S3_BUCKET=dayflow-files S3_ENDPOINT=https://<account>.r2.cloudflarestorage.com \
@@ -234,6 +234,34 @@ aws s3 sync ./.uploads s3://dayflow-files/prod/ --endpoint-url "$S3_ENDPOINT"
 keys; those only matter if you migrate dev data.)
 
 ---
+
+## Telegram login
+
+1. In Telegram, open the **@BotFather** mini app, create or pick your bot, and
+   open **Login Widget**. It shows a **Client ID** and **Client Secret**.
+2. Under **Allowed URLs** add `<PUBLIC_BASE_URL>/v1/auth/telegram/callback`.
+3. Set `TELEGRAM_CLIENT_ID` and `TELEGRAM_CLIENT_SECRET` on the API. The button
+   appears once both are set (`GET /v1/auth/providers`).
+4. Web app only: its origin must be in `CORS_ORIGINS`; the browser returns to
+   `<origin>/#/telegram/callback`.
+
+Keep the bot: Telegram identities are tied to it, so with a different bot people
+may have to confirm their email again.
+
+## Client addresses behind a proxy (`TRUST_PROXY`)
+
+Rate limits, IP allowlists and the audit log use the client's address. Behind a
+proxy the API must be told how many hops to skip, or every user appears to be
+the proxy and shares one rate limit.
+
+| Setup | `TRUST_PROXY` |
+|---|---|
+| Fly.io (`fly.toml` sets it; Fly appends the app's own IP to `X-Forwarded-For`) | `2` |
+| Compose behind one TLS proxy (the default there) | `1` |
+| No proxy, clients connect directly | `false` |
+
+Too high a number lets clients forge their address. After the first deploy,
+check that *Your address* under Admin → Security shows your real IP.
 
 ## Observability
 
@@ -373,6 +401,8 @@ survive the loss of the Neon project, and move data between providers.
 | `S3_KEY_PREFIX` | — | Key namespace inside the bucket |
 | `S3_PRESIGN_TTL_SEC` | `300` | Presigned URL lifetime (30–3600) |
 | `S3_DIRECT_UPLOADS` | `false` | Enable presigned PUT uploads + finalize |
+| `TRUST_PROXY` | unset | Proxy hops to skip when reading the client address (see above) |
+| `TELEGRAM_CLIENT_ID` / `TELEGRAM_CLIENT_SECRET` | — | Telegram login (both or neither) |
 | `LOG_FORMAT` | `json` in production, else `text` | Log line format |
 | `METRICS_TOKEN` | — | Bearer token required by `/metrics` |
 | `SENTRY_DSN` / `SENTRY_ENVIRONMENT` | — / `NODE_ENV` | Server error reporting |

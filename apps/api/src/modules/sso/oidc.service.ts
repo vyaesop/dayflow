@@ -25,6 +25,10 @@ export interface OidcClientConfig {
   clientSecret: string;
   scopes: string;
   redirectUri: string;
+  /** See IdTokenExpectations.nonceOptional. State and PKCE still bind the login. */
+  nonceOptional?: boolean;
+  /** Also send `client_id` in the token request body (Telegram documents both). */
+  clientIdInBody?: boolean;
 }
 
 /** Discovery/JWKS caching, the authorization URL, and the code exchange with id_token validation. */
@@ -81,6 +85,12 @@ export class OidcService {
     client: OidcClientConfig,
     params: { code: string; codeVerifier: string; nonce: string },
   ): Promise<{ claims: IdTokenClaims; email: string }> {
+    const claims = await this.redeem(client, params);
+    return { claims, email: emailFromClaims(claims) };
+  }
+
+  /** Redeems the authorization code and returns the validated id_token claims. */
+  async redeem(client: OidcClientConfig, params: { code: string; codeVerifier: string; nonce: string }): Promise<IdTokenClaims> {
     const meta = await this.discover(client.issuer);
     await assertFetchableUrl(meta.token_endpoint, this.strict);
     const body = new URLSearchParams({
@@ -89,6 +99,7 @@ export class OidcService {
       redirect_uri: client.redirectUri,
       code_verifier: params.codeVerifier,
     });
+    if (client.clientIdInBody) body.set('client_id', client.clientId);
     const headers: Record<string, string> = { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json' };
     const methods = meta.token_endpoint_auth_methods_supported ?? ['client_secret_basic'];
     if (methods.includes('client_secret_basic') || !methods.includes('client_secret_post')) {
@@ -109,8 +120,7 @@ export class OidcService {
     }
     if (!tokenResponse.id_token) throw new OidcError('token_error', 'The token response has no id_token');
 
-    const claims = await this.verifyIdToken(meta, tokenResponse.id_token, client, params.nonce);
-    return { claims, email: emailFromClaims(claims) };
+    return this.verifyIdToken(meta, tokenResponse.id_token, client, params.nonce);
   }
 
   async verifyIdToken(meta: OidcProviderMetadata, idToken: string, client: OidcClientConfig, nonce: string): Promise<IdTokenClaims> {
@@ -127,6 +137,7 @@ export class OidcService {
       issuer: meta.issuer,
       clientId: client.clientId,
       nonce,
+      nonceOptional: client.nonceOptional,
       nowSec: Math.floor(Date.now() / 1000),
       skewSec: this.skewSec,
     });

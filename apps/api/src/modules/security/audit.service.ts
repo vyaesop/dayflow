@@ -20,6 +20,7 @@ export const AUDIT_ACTIONS = [
   'auth.logout',
   'auth.refresh_reuse_detected',
   'auth.password.changed',
+  'auth.telegram.linked',
   'auth.2fa.enabled',
   'auth.2fa.disabled',
   'auth.2fa.recovery_codes_regenerated',

@@ -26,7 +26,7 @@ export interface SsoEnforcement {
 }
 
 /** Methods that do not go through the account's IdP. */
-const NON_SSO_METHODS: ReadonlySet<string> = new Set(['password', 'otp', 'google']);
+const NON_SSO_METHODS: ReadonlySet<string> = new Set(['password', 'otp', 'telegram', 'google']);
 
 /**
  * Account-level security policy: require-2FA for password logins, the IP

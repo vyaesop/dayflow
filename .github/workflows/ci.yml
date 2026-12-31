@@ -57,6 +57,7 @@ jobs:
           test "$(docker run --rm --entrypoint id dayflow-api:ci -u)" != "0"
           docker run --rm --entrypoint node dayflow-api:ci -e "
             require.resolve('/app/apps/api/dist/main.js');
+            require.resolve('/app/apps/api/dist/worker.js');
             require('@aws-sdk/client-s3'); require('@aws-sdk/s3-request-presigner');
             require('prom-client'); require('argon2'); require('pg');
             for (const dev of ['vitest', 's3rver', 'typescript']) {
