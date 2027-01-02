@@ -2,15 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/models/models.dart';
+import '../../core/offline/offline_providers.dart';
 import '../../core/theme/motion.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
+import '../approvals/approvals.dart';
 import '../home/home_providers.dart';
+import '../../ui/layout/adaptive.dart';
 
 /// Whether completed items are shown ("Hide done items" chip toggles this).
 final myWorkShowDoneProvider = StateProvider<bool>((ref) => false);
@@ -20,6 +24,7 @@ final myWorkHiddenBoardsProvider = StateProvider<Set<String>>((ref) => {});
 
 final myWorkProvider = FutureProvider.autoDispose<MyWork>((ref) async {
   final includeDone = ref.watch(myWorkShowDoneProvider);
+  refreshWhenRevalidated(ref, '/my-work');
   return MyWork.fromJson(
     await ApiClient.instance.get('/my-work', query: {'includeDone': '$includeDone'}),
   );
@@ -36,13 +41,14 @@ class MyWorkScreen extends ConsumerWidget {
     final showDone = ref.watch(myWorkShowDoneProvider);
     final hiddenBoards = ref.watch(myWorkHiddenBoardsProvider);
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     List<MyWorkItem> visible(List<MyWorkItem> bucket) =>
         bucket.where((i) => !hiddenBoards.contains(i.boardId)).toList();
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My work'),
+        title: Text(l10n.navMyWork),
         centerTitle: false,
         titleSpacing: DfSpacing.md,
         bottom: PreferredSize(
@@ -56,7 +62,7 @@ class MyWorkScreen extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.only(right: DfSpacing.xs, bottom: DfSpacing.xs),
                   child: _ToggleChip(
-                    label: showDone ? 'Showing done items' : 'Hide done items',
+                    label: showDone ? l10n.myWorkShowingDone(context.term.item.many, context.term.item.manyCap) : l10n.myWorkHideDone(context.term.item.many, context.term.item.manyCap),
                     selected: !showDone,
                     onTap: () => ref.read(myWorkShowDoneProvider.notifier).state = !showDone,
                   ),
@@ -64,7 +70,7 @@ class MyWorkScreen extends ConsumerWidget {
                 Padding(
                   padding: const EdgeInsets.only(right: DfSpacing.xs, bottom: DfSpacing.xs),
                   child: _ToggleChip(
-                    label: hiddenBoards.isEmpty ? 'Boards' : 'Boards (filtered)',
+                    label: hiddenBoards.isEmpty ? l10n.myWorkBoards(context.term.board.many, context.term.board.manyCap) : l10n.myWorkBoardsFiltered(context.term.board.many, context.term.board.manyCap),
                     selected: hiddenBoards.isNotEmpty,
                     icon: Icons.grid_view_rounded,
                     onTap: () => _pickVisibleBoards(context, ref),
@@ -75,7 +81,7 @@ class MyWorkScreen extends ConsumerWidget {
           ),
         ),
       ),
-      body: state.when(
+      body: DfMaxWidth(child: state.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(
           child: Padding(
@@ -86,7 +92,7 @@ class MyWorkScreen extends ConsumerWidget {
               Text('$error', textAlign: TextAlign.center, style: text.bodySmall),
               const SizedBox(height: DfSpacing.md),
               DfButton(
-                label: 'Try again',
+                label: l10n.commonTryAgain,
                 variant: DfButtonVariant.tonal,
                 expand: false,
                 onPressed: () => ref.invalidate(myWorkProvider),
@@ -96,14 +102,17 @@ class MyWorkScreen extends ConsumerWidget {
         ),
         data: (work) {
           final buckets = [
-            (title: 'Overdue', items: visible(work.overdue), accent: DfColors.danger),
-            (title: 'Today', items: visible(work.today), accent: DfColors.primary),
-            (title: 'This week', items: visible(work.thisWeek), accent: DfColors.accentBlue),
-            (title: 'Later', items: visible(work.later), accent: DfColors.textSecondary),
-            (title: 'No date', items: visible(work.noDate), accent: DfColors.textTertiary),
-            if (showDone) (title: 'Done', items: visible(work.done), accent: DfColors.success),
+            (title: l10n.myWorkOverdue, items: visible(work.overdue), accent: DfColors.danger),
+            (title: l10n.myWorkToday, items: visible(work.today), accent: DfColors.primary),
+            (title: l10n.myWorkThisWeek, items: visible(work.thisWeek), accent: DfColors.accentBlue),
+            (title: l10n.myWorkLater, items: visible(work.later), accent: DfColors.textSecondary),
+            (title: l10n.myWorkNoDate, items: visible(work.noDate), accent: DfColors.textTertiary),
+            if (showDone) (title: l10n.myWorkDone, items: visible(work.done), accent: DfColors.success),
           ];
-          final isEmpty = buckets.every((b) => b.items.isEmpty);
+          final approvals = [
+            for (final a in work.awaitingApproval) AwaitingApproval.fromJson(a),
+          ].where((a) => !hiddenBoards.contains(a.boardId)).toList();
+          final isEmpty = buckets.every((b) => b.items.isEmpty) && approvals.isEmpty;
 
           return RefreshIndicator(
             onRefresh: () async {
@@ -115,13 +124,14 @@ class MyWorkScreen extends ConsumerWidget {
                 : ListView(
                     padding: const EdgeInsets.only(bottom: DfSpacing.xxl),
                     children: [
+                      AwaitingApprovalSection(items: approvals),
                       for (final bucket in buckets)
                         _Bucket(title: bucket.title, items: bucket.items, accent: bucket.accent),
                     ],
                   ),
           );
         },
-      ),
+      )),
     );
   }
 
@@ -139,14 +149,14 @@ class MyWorkScreen extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.all(DfSpacing.md),
               child: Row(children: [
-                Text('Visible boards', style: Theme.of(sheetContext).textTheme.titleMedium),
+                Text(context.l10n.myWorkVisibleBoards(context.term.board.many, context.term.board.manyCap), style: Theme.of(sheetContext).textTheme.titleMedium),
                 const Spacer(),
                 TextButton(
                   onPressed: () {
                     ref.read(myWorkHiddenBoardsProvider.notifier).state = hidden;
                     Navigator.pop(sheetContext);
                   },
-                  child: const Text('Save'),
+                  child: Text(context.l10n.commonSave),
                 ),
               ]),
             ),
@@ -293,7 +303,7 @@ class _MyWorkTile extends StatelessWidget {
             if (item.date != null)
               Padding(
                 padding: const EdgeInsets.only(top: 3),
-                child: Text(DateFormat.MMMd().format(item.date!), style: text.labelSmall),
+                child: Text(DfFormat.monthDay(context, item.date!), style: text.labelSmall),
               ),
           ]),
         ]),
@@ -312,6 +322,7 @@ class _EmptyMyWork extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = context.l10n;
     return ListView(
       children: [
         const SizedBox(height: 80),
@@ -334,17 +345,17 @@ class _EmptyMyWork extends StatelessWidget {
               ),
               const SizedBox(height: DfSpacing.md),
               Text(
-                filtered ? 'Nothing on the visible boards' : 'Well done!\nYou don\'t have any items here.',
+                filtered ? l10n.myWorkEmptyFilteredTitle(context.term.board.many, context.term.board.manyCap) : l10n.myWorkEmptyTitle(context.term.item.many, context.term.item.manyCap),
                 textAlign: TextAlign.center,
                 style: text.titleLarge,
               ),
               const SizedBox(height: DfSpacing.xxs),
               Text(
                 filtered
-                    ? 'Adjust the boards filter to see more.'
+                    ? l10n.myWorkEmptyFilteredBody(context.term.board.many, context.term.board.manyCap)
                     : doneCount > 0
-                        ? "You've completed $doneCount item(s).\nFor items to appear here, you need a People column\nin the relevant boards."
-                        : 'For items to appear in My Work, you need a People\ncolumn in the relevant boards.',
+                        ? l10n.myWorkEmptyCompletedBody(doneCount, context.term.item.one, context.term.item.many, context.term.board.many)
+                        : l10n.myWorkEmptyBody(context.term.item.many, context.term.item.manyCap, context.term.board.many, context.term.board.manyCap),
                 textAlign: TextAlign.center,
                 style: text.bodySmall,
               ),

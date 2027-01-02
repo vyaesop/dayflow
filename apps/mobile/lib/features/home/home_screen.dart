@@ -7,9 +7,15 @@ import '../../core/auth/auth_controller.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/motion.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/widgets/df_avatar.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
+import '../members/members_screen.dart' show memberRoleLabel;
+import '../../ui/layout/adaptive.dart';
+import '../workspaces/workspace_api.dart' show WorkspaceTree;
+import '../workspaces/workspace_sheets.dart';
 import 'home_providers.dart';
 
 /// Home tab: greeting, setup progress, favorites, recently visited, workspaces.
@@ -22,6 +28,7 @@ class HomeScreen extends ConsumerWidget {
     final me = auth is SignedIn ? auth.me : null;
     final overview = ref.watch(homeOverviewProvider);
     final workspaces = ref.watch(workspacesProvider);
+    final l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(
@@ -29,9 +36,13 @@ class HomeScreen extends ConsumerWidget {
         centerTitle: false,
         title: Row(children: [
           if (me != null)
-            GestureDetector(
-              onTap: () => _showAccountSwitcher(context, ref, me),
-              child: DfAvatar(name: me.account.name, seed: me.account.id, size: 32),
+            Semantics(
+              button: true,
+              label: l10n.homeSwitchAccount,
+              child: GestureDetector(
+                onTap: () => _showAccountSwitcher(context, ref, me),
+                child: DfAvatar(name: me.account.name, seed: me.account.id, size: 32),
+              ),
             ),
           const SizedBox(width: DfSpacing.sm),
           Expanded(
@@ -39,7 +50,7 @@ class HomeScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(_greeting(), style: Theme.of(context).textTheme.labelMedium),
+                Text(_greeting(l10n), style: Theme.of(context).textTheme.labelMedium),
                 Text(
                   me?.firstName ?? '',
                   maxLines: 1,
@@ -53,17 +64,17 @@ class HomeScreen extends ConsumerWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.search_rounded),
-            tooltip: 'Search',
+            tooltip: l10n.commonSearch,
             onPressed: () => context.push('/search'),
           ),
           IconButton(
             icon: const Icon(Icons.settings_outlined),
-            tooltip: 'Settings',
+            tooltip: l10n.navSettings,
             onPressed: () => context.push('/settings'),
           ),
         ],
       ),
-      body: RefreshIndicator(
+      body: DfMaxWidth(child: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(homeOverviewProvider);
           ref.invalidate(workspacesProvider);
@@ -107,15 +118,15 @@ class HomeScreen extends ConsumerWidget {
             ),
           ],
         ),
-      ),
+      )),
     );
   }
 
-  String _greeting() {
+  String _greeting(AppLocalizations l10n) {
     final hour = DateTime.now().hour;
-    if (hour < 12) return 'Good morning,';
-    if (hour < 18) return 'Good afternoon,';
-    return 'Good evening,';
+    if (hour < 12) return l10n.homeGoodMorning;
+    if (hour < 18) return l10n.homeGoodAfternoon;
+    return l10n.homeGoodEvening;
   }
 
   void _showAccountSwitcher(BuildContext context, WidgetRef ref, Me me) {
@@ -134,7 +145,7 @@ class HomeScreen extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: DfSpacing.md),
             child: Align(
               alignment: Alignment.centerLeft,
-              child: Text('Your accounts', style: Theme.of(context).textTheme.titleMedium),
+              child: Text(context.l10n.homeYourAccounts, style: Theme.of(context).textTheme.titleMedium),
             ),
           ),
           const SizedBox(height: DfSpacing.xs),
@@ -142,7 +153,7 @@ class HomeScreen extends ConsumerWidget {
             ListTile(
               leading: DfAvatar(name: account.name, seed: account.id, size: 36),
               title: Text(account.name),
-              subtitle: Text(account.role),
+              subtitle: Text(memberRoleLabel(context.l10n, account.role)),
               trailing: account.id == me.account.id
                   ? const Icon(Icons.check_circle_rounded, color: DfColors.primary)
                   : null,
@@ -162,6 +173,22 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
+/// Localized title of an onboarding step (`SetupStep.label` is English-only).
+String setupStepLabel(AppLocalizations l10n, String step, Terms terms) => switch (step) {
+      'create_first_board' => l10n.homeSetupCreateFirstBoard(terms.board.one),
+      'get_started_basics' => l10n.homeSetupGetStartedBasics,
+      'unlock_full_experience' => l10n.homeSetupUnlockFullExperience,
+      _ => step,
+    };
+
+/// Localized subtitle of an onboarding step (`SetupStep.sublabel` is English-only).
+String setupStepSublabel(AppLocalizations l10n, String step) => switch (step) {
+      'create_first_board' => l10n.homeSetupCreateFirstBoardHint,
+      'get_started_basics' => l10n.homeSetupGetStartedBasicsHint,
+      'unlock_full_experience' => l10n.homeSetupUnlockFullExperienceHint,
+      _ => '',
+    };
+
 class _SetupCard extends ConsumerWidget {
   const _SetupCard({required this.overview});
 
@@ -170,6 +197,7 @@ class _SetupCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.fromLTRB(DfSpacing.md, DfSpacing.xs, DfSpacing.md, DfSpacing.md),
       child: DfCard(
@@ -179,8 +207,8 @@ class _SetupCard extends ConsumerWidget {
             const SizedBox(width: DfSpacing.md),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Finish setting up', style: text.titleMedium),
-                Text('A few steps to get the most out of Dayflow', style: text.bodySmall),
+                Text(l10n.homeSetupTitle, style: text.titleMedium),
+                Text(l10n.homeSetupSubtitle, style: text.bodySmall),
               ]),
             ),
           ]),
@@ -197,7 +225,7 @@ class _SetupCard extends ConsumerWidget {
                 const SizedBox(width: DfSpacing.xs),
                 Expanded(
                   child: Text(
-                    step.label,
+                    setupStepLabel(l10n, step.step, context.term),
                     style: step.done
                         ? text.bodyMedium?.copyWith(
                             color: DfColors.textTertiary,
@@ -222,13 +250,14 @@ class _FavoritesSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.fromLTRB(DfSpacing.md, 0, DfSpacing.md, DfSpacing.md),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           const Icon(Icons.star_rounded, size: 20, color: DfColors.accentAmber),
           const SizedBox(width: DfSpacing.xxs),
-          Text('Favorites', style: text.titleMedium),
+          Text(l10n.navFavorites, style: text.titleMedium),
         ]),
         const SizedBox(height: DfSpacing.xs),
         if (favorites.isEmpty)
@@ -247,12 +276,12 @@ class _FavoritesSection extends ConsumerWidget {
               const Icon(Icons.star_border_rounded, color: Colors.white, size: 30),
               const SizedBox(height: DfSpacing.xs),
               Text(
-                'Star the boards you use most',
+                l10n.homeFavoritesEmptyTitle(context.term.board.many),
                 style: text.titleMedium?.copyWith(color: Colors.white),
               ),
               const SizedBox(height: DfSpacing.xxs),
               Text(
-                'They will show up right here for quick access',
+                l10n.homeFavoritesEmptyBody,
                 textAlign: TextAlign.center,
                 style: text.bodySmall?.copyWith(color: Colors.white70),
               ),
@@ -278,7 +307,7 @@ class _RecentSection extends StatelessWidget {
         Row(children: [
           const Icon(Icons.history_rounded, size: 20, color: DfColors.textSecondary),
           const SizedBox(width: DfSpacing.xxs),
-          Text('Recently visited', style: Theme.of(context).textTheme.titleMedium),
+          Text(context.l10n.homeRecentlyVisited, style: Theme.of(context).textTheme.titleMedium),
         ]),
         const SizedBox(height: DfSpacing.xs),
         for (final board in boards) _BoardTile(board: board),
@@ -300,16 +329,59 @@ class _WorkspacesSection extends StatelessWidget {
         Row(children: [
           const Icon(Icons.workspaces_outlined, size: 20, color: DfColors.textSecondary),
           const SizedBox(width: DfSpacing.xxs),
-          Text('Workspaces', style: Theme.of(context).textTheme.titleMedium),
+          Expanded(
+            child: Text(context.l10n.navWorkspaces(context.term.workspace.manyCap), style: Theme.of(context).textTheme.titleMedium),
+          ),
+          const CreateWorkspaceButton(key: ValueKey('home-ws-create'), iconSize: 20),
         ]),
         const SizedBox(height: DfSpacing.xs),
         for (final workspace in workspaces) ...[
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: DfSpacing.xxs),
-            child: Text(workspace.name, style: Theme.of(context).textTheme.labelMedium),
-          ),
-          for (final board in workspace.boards) _BoardTile(board: board),
+          Row(children: [
+            Flexible(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: DfSpacing.xxs),
+                child: Text(workspace.name, style: Theme.of(context).textTheme.labelMedium, overflow: TextOverflow.ellipsis),
+              ),
+            ),
+            const SizedBox(width: DfSpacing.xxs),
+            ClosedWorkspaceBadge(workspace: workspace),
+            const Spacer(),
+            WorkspaceMenuButton(key: ValueKey('home-ws-menu-${workspace.id}'), workspace: workspace),
+          ]),
+          for (final folder in workspace.topFolders) ...[
+            _FolderHeader(workspace: workspace, folder: folder),
+            for (final sub in workspace.subfolders(folder.id)) ...[
+              _FolderHeader(workspace: workspace, folder: sub, indent: DfSpacing.md),
+              for (final board in workspace.boardsIn(sub.id))
+                Padding(padding: const EdgeInsets.only(left: DfSpacing.md * 2), child: _BoardTile(board: board)),
+            ],
+            for (final board in workspace.boardsIn(folder.id))
+              Padding(padding: const EdgeInsets.only(left: DfSpacing.md), child: _BoardTile(board: board)),
+          ],
+          for (final board in workspace.boardsIn(null)) _BoardTile(board: board),
         ],
+      ]),
+    );
+  }
+}
+
+class _FolderHeader extends StatelessWidget {
+  const _FolderHeader({required this.workspace, required this.folder, this.indent = 0});
+
+  final WorkspaceSummary workspace;
+  final WorkspaceFolder folder;
+  final double indent;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      key: ValueKey('home-folder-${folder.id}'),
+      padding: EdgeInsets.only(left: indent, bottom: DfSpacing.xxs),
+      child: Row(children: [
+        const Icon(Icons.folder_outlined, size: 18, color: DfColors.textSecondary),
+        const SizedBox(width: DfSpacing.xxs),
+        Expanded(child: Text(folder.name, style: Theme.of(context).textTheme.labelMedium, overflow: TextOverflow.ellipsis)),
+        FolderMenuButton(workspace: workspace, folder: folder),
       ]),
     );
   }
@@ -388,7 +460,7 @@ class _BoardTileState extends ConsumerState<_BoardTile> {
               color: _favorite ? DfColors.accentAmber : DfColors.textTertiary,
               size: 22,
             ),
-            tooltip: _favorite ? 'Remove from favorites' : 'Add to favorites',
+            tooltip: _favorite ? context.l10n.homeRemoveFromFavorites : context.l10n.homeAddToFavorites,
             onPressed: _toggle,
           ),
         ]),
@@ -438,7 +510,7 @@ class _ErrorTile extends StatelessWidget {
           const SizedBox(height: DfSpacing.xs),
           Text(message, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: DfSpacing.sm),
-          DfButton(label: 'Try again', variant: DfButtonVariant.tonal, expand: false, onPressed: onRetry),
+          DfButton(label: context.l10n.commonTryAgain, variant: DfButtonVariant.tonal, expand: false, onPressed: onRetry),
         ]),
       ),
     );

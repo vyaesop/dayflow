@@ -1,10 +1,12 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
   Get,
   Header,
   Param,
+  ParseIntPipe,
   ParseUUIDPipe,
   Patch,
   Post,
@@ -16,11 +18,14 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { CurrentAuth } from '../../common/current-auth.decorator';
+import { ApiTokenScope } from '../../common/api-scopes';
 import { JwtAuthGuard } from '../../common/jwt-auth.guard';
 import type { AuthContext } from '../../common/auth-context';
+import { AuditService } from '../security/audit.service';
+import { BoardDuplicateService } from './board-duplicate.service';
 import { BoardExportService } from './board-export.service';
 import { BoardMembersService } from './board-members.service';
-import { BoardsService } from './boards.service';
+import { BoardsService, type GetBoardOptions } from './boards.service';
 import { BoardWritesService } from './board-writes.service';
 import { ItemWritesService } from './item-writes.service';
 import {
@@ -32,7 +37,6 @@ import {
   CreateGroupDto,
   CreateItemDto,
   CreateSubitemDto,
-  CreateWorkspaceDto,
   DuplicateBoardDto,
   MoveColumnDto,
   MoveGroupDto,
@@ -41,6 +45,8 @@ import {
   RenameItemDto,
   SaveAsTemplateDto,
   SetCellValueDto,
+  SetColumnPermissionsDto,
+  AddBoardTeamDto,
   UpdateBoardDto,
   UpdateColumnDto,
   UpdateGroupDto,
@@ -49,23 +55,20 @@ import {
 @ApiTags('boards')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
+@ApiTokenScope({ read: 'boards:read', write: 'boards:write' })
 @Controller()
 export class BoardsController {
   constructor(
     private readonly boards: BoardsService,
     private readonly writes: BoardWritesService,
+    private readonly duplicates: BoardDuplicateService,
     private readonly itemWrites: ItemWritesService,
     private readonly exporter: BoardExportService,
     private readonly members: BoardMembersService,
+    private readonly audit: AuditService,
   ) {}
 
   // --------------------------------------------------------------------- read
-
-  @Get('workspaces')
-  @ApiOperation({ summary: 'Workspaces with their boards' })
-  listWorkspaces(@CurrentAuth() auth: AuthContext) {
-    return this.boards.listWorkspaces(auth);
-  }
 
   @Get('templates')
   @ApiOperation({ summary: 'Board template gallery: built-in templates followed by this account\'s own' })
@@ -80,9 +83,25 @@ export class BoardsController {
   }
 
   @Get('boards/:id')
-  @ApiOperation({ summary: 'Full board payload: columns, groups, items (with subitems), values, members, views' })
-  getBoard(@CurrentAuth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string) {
-    return this.boards.getBoard(auth, id);
+  @ApiOperation({
+    summary: 'Board payload: columns, groups, items (with subitems), values, members, views, item counts',
+    description:
+      'items=all (default) returns every item; items=none returns structure only (groups with empty item lists, ' +
+      'plus itemCount/groupItemCounts); items=auto returns items only when itemCount <= maxItems (default 1000). ' +
+      'itemsIncluded says which happened; page the rest with GET /boards/:id/items.',
+  })
+  @ApiQuery({ name: 'items', required: false, enum: ['all', 'none', 'auto'] })
+  @ApiQuery({ name: 'maxItems', required: false, description: 'Threshold for items=auto (default 1000)' })
+  getBoard(
+    @CurrentAuth() auth: AuthContext,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query('items') itemsMode?: string,
+    @Query('maxItems', new ParseIntPipe({ optional: true })) maxItems?: number,
+  ) {
+    if (itemsMode !== undefined && !['all', 'none', 'auto'].includes(itemsMode)) {
+      throw new BadRequestException('items must be all, none or auto');
+    }
+    return this.boards.getBoard(auth, id, { items: itemsMode as GetBoardOptions['items'], maxItems });
   }
 
   @Get('boards/:id/export.csv')
@@ -96,6 +115,7 @@ export class BoardsController {
     @Query('viewId', new ParseUUIDPipe({ optional: true })) viewId?: string,
   ) {
     const { fileName, csv } = await this.exporter.toCsv(auth, id, viewId);
+    await this.audit.record(auth, { action: 'export.board_csv', targetType: 'board', targetId: id, metadata: { viewId: viewId ?? null, fileName } });
     res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
     res.send(csv);
   }
@@ -115,12 +135,6 @@ export class BoardsController {
 
   // --------------------------------------------------------- workspaces/boards
 
-  @Post('workspaces')
-  @ApiOperation({ summary: 'Create a workspace' })
-  createWorkspace(@CurrentAuth() auth: AuthContext, @Body() dto: CreateWorkspaceDto) {
-    return this.writes.createWorkspace(auth, dto.name);
-  }
-
   @Post('boards')
   @ApiOperation({ summary: 'Create a board, optionally from a template' })
   createBoard(@CurrentAuth() auth: AuthContext, @Body() dto: CreateBoardDto) {
@@ -128,7 +142,9 @@ export class BoardsController {
   }
 
   @Patch('boards/:id')
-  @ApiOperation({ summary: 'Rename a board, change its description or its type' })
+  @ApiOperation({
+    summary: 'Rename a board or change its description; owners/admins also its type, permissionMode and assignedColumnId',
+  })
   updateBoard(@CurrentAuth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateBoardDto) {
     return this.writes.updateBoard(auth, id, dto);
   }
@@ -158,9 +174,29 @@ export class BoardsController {
   }
 
   @Post('boards/:id/duplicate')
-  @ApiOperation({ summary: 'Duplicate a board: structure, items and subitems, or everything incl. updates' })
-  duplicateBoard(@CurrentAuth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Body() dto: DuplicateBoardDto) {
-    return this.writes.duplicateBoard(auth, id, dto);
+  @ApiOperation({
+    summary: 'Duplicate a board: structure, items and subitems, or everything incl. updates',
+    description:
+      'Boards with up to BOARD_DUPLICATE_SYNC_MAX_ITEMS live items (default 2,000) are copied in the request: 201 {id, name, workspaceId}. ' +
+      'Bigger boards are copied by a background job: 202 {jobId, boardId, status, totalItems, copiedItems, …}; follow GET /boards/duplications/:jobId. ' +
+      'The new board does not exist until the copy completes; the requester gets a board_duplicated notification either way.',
+  })
+  async duplicateBoard(
+    @CurrentAuth() auth: AuthContext,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: DuplicateBoardDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const result = await this.duplicates.duplicate(auth, id, dto);
+    const { async: queued, ...body } = result;
+    if (queued) res.status(202);
+    return body;
+  }
+
+  @Get('boards/duplications/:jobId')
+  @ApiOperation({ summary: 'Status of a background board duplication: queued | running | completed | failed, with progress' })
+  duplicationStatus(@CurrentAuth() auth: AuthContext, @Param('jobId', ParseUUIDPipe) jobId: string) {
+    return this.duplicates.status(auth, jobId);
   }
 
   @Post('boards/:id/save-as-template')
@@ -172,7 +208,7 @@ export class BoardsController {
   // ------------------------------------------------------------ board members
 
   @Get('boards/:id/members')
-  @ApiOperation({ summary: 'Board members with roles, plus whether the caller can manage them' })
+  @ApiOperation({ summary: 'Board members and teams with roles, plus whether the caller can manage them' })
   listBoardMembers(@CurrentAuth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string) {
     return this.members.list(auth, id);
   }
@@ -202,6 +238,33 @@ export class BoardsController {
     @Param('userId', ParseUUIDPipe) userId: string,
   ) {
     return this.members.remove(auth, id, userId);
+  }
+
+  @Post('boards/:id/teams')
+  @ApiOperation({ summary: 'Add a team to a board with a role, or change its role (board owners and admins)' })
+  addBoardTeam(@CurrentAuth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Body() dto: AddBoardTeamDto) {
+    return this.members.addTeam(auth, id, dto.teamId, dto.role ?? 'member');
+  }
+
+  @Patch('boards/:id/teams/:teamId')
+  @ApiOperation({ summary: "Change a team's role on a board (board owners and admins)" })
+  changeBoardTeamRole(
+    @CurrentAuth() auth: AuthContext,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('teamId', ParseUUIDPipe) teamId: string,
+    @Body() dto: ChangeBoardMemberRoleDto,
+  ) {
+    return this.members.addTeam(auth, id, teamId, dto.role, { mustExist: true });
+  }
+
+  @Delete('boards/:id/teams/:teamId')
+  @ApiOperation({ summary: 'Remove a team from a board (board owners and admins)' })
+  removeBoardTeam(
+    @CurrentAuth() auth: AuthContext,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('teamId', ParseUUIDPipe) teamId: string,
+  ) {
+    return this.members.removeTeam(auth, id, teamId);
   }
 
   // ------------------------------------------------------------------- groups
@@ -251,9 +314,9 @@ export class BoardsController {
   }
 
   @Patch('items/:id')
-  @ApiOperation({ summary: 'Rename an item' })
+  @ApiOperation({ summary: 'Rename an item (409 with the current item when `expectedVersion` is stale)' })
   renameItem(@CurrentAuth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Body() dto: RenameItemDto) {
-    return this.itemWrites.renameItem(auth, id, dto.name);
+    return this.itemWrites.renameItem(auth, id, dto.name, dto.expectedVersion);
   }
 
   @Post('items/:id/move')
@@ -310,14 +373,14 @@ export class BoardsController {
   }
 
   @Put('items/:itemId/columns/:columnId')
-  @ApiOperation({ summary: 'Set or clear one cell value' })
+  @ApiOperation({ summary: 'Set or clear one cell value (409 with the current item when `expectedVersion` is stale)' })
   setCellValue(
     @CurrentAuth() auth: AuthContext,
     @Param('itemId', ParseUUIDPipe) itemId: string,
     @Param('columnId', ParseUUIDPipe) columnId: string,
     @Body() dto: SetCellValueDto,
   ) {
-    return this.itemWrites.setCellValue(auth, itemId, columnId, dto.value ?? null);
+    return this.itemWrites.setCellValue(auth, itemId, columnId, dto.value ?? null, dto.expectedVersion);
   }
 
   // ------------------------------------------------------------------ columns
@@ -332,6 +395,18 @@ export class BoardsController {
   @ApiOperation({ summary: 'Rename a column or change its settings/width' })
   updateColumn(@CurrentAuth() auth: AuthContext, @Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateColumnDto) {
     return this.writes.updateColumn(auth, id, dto);
+  }
+
+  @Put('columns/:id/permissions')
+  @ApiOperation({
+    summary: 'Restrict who can edit / see a column (board owners and admins); null lifts every restriction',
+  })
+  setColumnPermissions(
+    @CurrentAuth() auth: AuthContext,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: SetColumnPermissionsDto,
+  ) {
+    return this.writes.setColumnPermissions(auth, id, dto.permissions ?? null);
   }
 
   @Post('columns/:id/move')

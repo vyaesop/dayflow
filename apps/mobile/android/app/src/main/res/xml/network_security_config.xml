@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Release (and profile) builds: HTTPS only, system CAs only. The debug build
+  replaces this file with src/debug/res/xml/network_security_config.xml, which
+  additionally allows cleartext to the emulator/loopback dev server.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

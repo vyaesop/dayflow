@@ -4,6 +4,8 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/motion.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import 'cell_editors.dart' show cellChip;
 
 /// "N subitems · M done" toggle shown on a parent row.
@@ -21,8 +23,11 @@ class SubitemToggleChip extends StatelessWidget {
   final bool expanded;
   final VoidCallback onTap;
 
-  /// Label text, shared with tests.
-  static String label(int count, int done) => '$count ${count == 1 ? 'subitem' : 'subitems'} · $done done';
+  /// Label text, shared with tests. English unless [l10n] is given.
+  static String label(int count, int done, [AppLocalizations? l10n]) {
+    final strings = l10n ?? lookupAppLocalizations(const Locale('en'));
+    return strings.boardSubitemToggle(count, done, strings.term.subitem.one, strings.term.subitem.many);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +56,7 @@ class SubitemToggleChip extends StatelessWidget {
           ),
           const SizedBox(width: 2),
           Text(
-            label(count, done),
+            label(count, done, context.l10n),
             style: Theme.of(context).textTheme.labelSmall?.copyWith(color: expanded ? DfColors.primary : null),
           ),
         ]),
@@ -143,7 +148,14 @@ class DfCellChip extends StatelessWidget {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               const Icon(Icons.add_rounded, size: 12, color: DfColors.textTertiary),
               const SizedBox(width: 2),
-              Text(column.title, style: Theme.of(context).textTheme.labelSmall),
+              Flexible(
+                child: Text(
+                  column.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
+              ),
             ]),
           ),
     );
@@ -227,6 +239,7 @@ class SubitemRows extends StatelessWidget {
                 if (canEdit)
                   IconButton(
                     visualDensity: VisualDensity.compact,
+                    tooltip: context.l10n.boardSubitemOptions(context.term.subitem.one, context.term.subitem.oneCap),
                     icon: const Icon(Icons.more_horiz_rounded, size: 18, color: DfColors.textTertiary),
                     onPressed: () => onMenu(sub),
                   ),
@@ -243,7 +256,7 @@ class SubitemRows extends StatelessWidget {
               child: Row(children: [
                 const Icon(Icons.add_rounded, size: 16, color: DfColors.textTertiary),
                 const SizedBox(width: DfSpacing.xs),
-                Text('Add subitem', style: text.bodySmall),
+                Text(context.l10n.boardAddSubitem(context.term.subitem.one), style: text.bodySmall),
               ]),
             ),
           ),

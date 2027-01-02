@@ -3,6 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'tokens.dart';
 
+/// Fonts tried after Inter for glyphs it lacks: bundled Noto Sans Ethiopic
+/// renders Ge'ez (Amharic) the same on Android, iOS and web, where the
+/// system may have no Ethiopic font at all.
+const dfFontFallback = ['NotoSansEthiopic'];
+
 /// Inter is bundled as a variable font, so every style must carry the wght
 /// axis explicitly — [FontWeight] alone does not move variable axes.
 TextStyle _inter(double size, FontWeight weight, Color color, {double? height, double letterSpacing = 0}) {
@@ -16,6 +21,7 @@ TextStyle _inter(double size, FontWeight weight, Color color, {double? height, d
   };
   return TextStyle(
     fontFamily: 'Inter',
+    fontFamilyFallback: dfFontFallback,
     fontSize: size,
     fontWeight: weight,
     fontVariations: [FontVariation('wght', wght)],
@@ -40,12 +46,15 @@ TextTheme _textTheme(Color primary, Color secondary) => TextTheme(
       labelSmall: _inter(11, FontWeight.w500, secondary, height: 1.2, letterSpacing: 0.2),
     );
 
-ThemeData dayflowLightTheme() {
+/// [primary] / [accent] are an organisation's brand colours (Settings →
+/// Branding); null keeps the Dayflow indigo.
+ThemeData dayflowLightTheme({Color? primary, Color? accent}) {
   final text = _textTheme(DfColors.textPrimary, DfColors.textSecondary);
   final scheme = ColorScheme.fromSeed(
-    seedColor: DfColors.primary,
+    seedColor: primary ?? DfColors.primary,
     brightness: Brightness.light,
-    primary: DfColors.primary,
+    primary: primary ?? DfColors.primary,
+    secondary: accent,
     surface: DfColors.surface,
     error: DfColors.danger,
   );
@@ -64,12 +73,13 @@ ThemeData dayflowLightTheme() {
   );
 }
 
-ThemeData dayflowDarkTheme() {
+ThemeData dayflowDarkTheme({Color? primary, Color? accent}) {
   final text = _textTheme(DfColors.textPrimaryDark, DfColors.textSecondaryDark);
   final scheme = ColorScheme.fromSeed(
-    seedColor: DfColors.primary,
+    seedColor: primary ?? DfColors.primary,
     brightness: Brightness.dark,
-    primary: DfColors.primary,
+    primary: primary ?? DfColors.primary,
+    secondary: accent,
     surface: DfColors.surfaceDark,
     error: DfColors.danger,
   );
@@ -104,6 +114,7 @@ ThemeData _base(ColorScheme scheme, TextTheme text) {
     colorScheme: scheme,
     textTheme: text,
     fontFamily: 'Inter',
+    fontFamilyFallback: dfFontFallback,
     splashFactory: InkSparkle.splashFactory,
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
@@ -111,10 +122,10 @@ ThemeData _base(ColorScheme scheme, TextTheme text) {
       contentPadding: const EdgeInsets.symmetric(horizontal: DfSpacing.md, vertical: 14),
       hintStyle: text.bodyLarge?.copyWith(color: hint),
       labelStyle: text.labelMedium,
-      floatingLabelStyle: text.labelMedium?.copyWith(color: DfColors.primary),
+      floatingLabelStyle: text.labelMedium?.copyWith(color: scheme.primary),
       border: inputBorder(border),
       enabledBorder: inputBorder(border),
-      focusedBorder: inputBorder(DfColors.primary, width: 1.5),
+      focusedBorder: inputBorder(scheme.primary, width: 1.5),
       errorBorder: inputBorder(DfColors.danger),
       focusedErrorBorder: inputBorder(DfColors.danger, width: 1.5),
     ),

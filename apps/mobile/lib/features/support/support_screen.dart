@@ -5,45 +5,19 @@ import 'package:go_router/go_router.dart';
 import '../../core/api/api_client.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_misc.dart';
 import '../board/cell_editors.dart';
+import '../../ui/layout/adaptive.dart';
 
-const _faqs = <({String question, String answer})>[
-  (
-    question: 'How do I invite my team?',
-    answer:
-        'Open More → Members & invitations and enter their email. They get an invite link by email; '
-        'opening it on a phone with Dayflow installed joins them straight into your account.',
-  ),
-  (
-    question: 'What is the difference between board types?',
-    answer:
-        'Main boards are visible to everyone in the account. Private and shareable boards are visible '
-        'only to their board members and account admins.',
-  ),
-  (
-    question: 'Where do my notifications come from?',
-    answer:
-        'You are notified when someone @mentions you, replies to your update, or assigns you to an item. '
-        'Email delivery for these can be turned off under Settings → Notifications.',
-  ),
-  (
-    question: 'How does My Work decide its buckets?',
-    answer:
-        'My Work gathers every item assigned to you through a People column across all boards you can see, '
-        'grouped by the item\'s date: overdue, today, this week, later, or without a date.',
-  ),
-  (
-    question: 'Can I use Dayflow offline?',
-    answer:
-        'Dayflow needs a connection to load and save work. If the live-updates link drops, boards fall back '
-        'to refreshing automatically every half minute until it recovers.',
-  ),
-  (
-    question: 'How do I export a board?',
-    answer: 'Open the board, tap the ⋮ menu, and choose “Export to CSV”. The file includes every group, item, and column.',
-  ),
-];
+List<({String question, String answer})> _faqs(AppLocalizations l10n) => [
+      (question: l10n.supportFaqInviteQuestion, answer: l10n.supportFaqInviteAnswer),
+      (question: l10n.supportFaqBoardTypesQuestion(l10n.term.board.one, l10n.term.board.oneCap), answer: l10n.supportFaqBoardTypesAnswer(l10n.term.board.many, l10n.term.board.manyCap, l10n.term.board.one, l10n.term.board.oneCap)),
+      (question: l10n.supportFaqNotificationsQuestion, answer: l10n.supportFaqNotificationsAnswer(l10n.term.update.one, l10n.term.update.oneCap, l10n.term.item.one, l10n.term.item.oneCap)),
+      (question: l10n.supportFaqMyWorkQuestion, answer: l10n.supportFaqMyWorkAnswer(l10n.term.item.one, l10n.term.item.oneCap, l10n.term.board.many, l10n.term.board.manyCap)),
+      (question: l10n.supportFaqOfflineQuestion, answer: l10n.supportFaqOfflineAnswer(l10n.term.board.many, l10n.term.board.manyCap)),
+      (question: l10n.supportFaqExportQuestion(l10n.term.board.one, l10n.term.board.oneCap), answer: l10n.supportFaqExportAnswer(l10n.term.board.one, l10n.term.board.oneCap, l10n.term.group.one, l10n.term.group.oneCap, l10n.term.item.one, l10n.term.item.oneCap)),
+    ];
 
 /// Support center: answers to the questions people actually hit, plus a
 /// direct line to send feedback (delivered to the product team).
@@ -51,11 +25,12 @@ class SupportScreen extends ConsumerWidget {
   const SupportScreen({super.key});
 
   Future<void> _sendFeedback(BuildContext context) async {
-    final message = await promptForText(context, title: 'Contact us', hint: 'Tell us what happened or what you need');
+    final l10n = context.l10n;
+    final message = await promptForText(context, title: l10n.supportContactUs, hint: l10n.supportContactHint);
     if (message == null || message.isEmpty) return;
     try {
       await ApiClient.instance.post('/me/feedback', body: {'message': message});
-      if (context.mounted) showDfToast(context, 'Thanks — your message was sent');
+      if (context.mounted) showDfToast(context, l10n.supportMessageSent);
     } on ApiException catch (e) {
       if (context.mounted) showDfToast(context, e.message, icon: Icons.error_outline_rounded);
     }
@@ -64,21 +39,22 @@ class SupportScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Help & support'),
+        title: Text(l10n.supportTitle),
         leading: BackButton(onPressed: () => context.pop()),
       ),
-      body: ListView(
+      body: DfMaxWidth(child: ListView(
         padding: const EdgeInsets.all(DfSpacing.md),
         children: [
-          Text('Frequently asked', style: text.labelMedium),
+          Text(l10n.supportFaqHeader, style: text.labelMedium),
           const SizedBox(height: DfSpacing.xs),
           DfCard(
             padding: EdgeInsets.zero,
             child: Column(children: [
-              for (final (index, faq) in _faqs.indexed) ...[
+              for (final (index, faq) in _faqs(l10n).indexed) ...[
                 if (index > 0) const Divider(height: 1),
                 ExpansionTile(
                   title: Text(faq.question, style: text.titleSmall),
@@ -93,7 +69,7 @@ class SupportScreen extends ConsumerWidget {
             ]),
           ),
           const SizedBox(height: DfSpacing.md),
-          Text('Still stuck?', style: text.labelMedium),
+          Text(l10n.supportStillStuck, style: text.labelMedium),
           const SizedBox(height: DfSpacing.xs),
           DfCard(
             onTap: () => _sendFeedback(context),
@@ -102,15 +78,15 @@ class SupportScreen extends ConsumerWidget {
               const SizedBox(width: DfSpacing.sm),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Contact us', style: text.titleMedium),
-                  Text('Report a problem or ask a question — it lands with the team.', style: text.bodySmall),
+                  Text(l10n.supportContactUs, style: text.titleMedium),
+                  Text(l10n.supportContactSubtitle, style: text.bodySmall),
                 ]),
               ),
               const Icon(Icons.chevron_right_rounded, color: DfColors.textTertiary),
             ]),
           ),
         ],
-      ),
+      )),
     );
   }
 }

@@ -160,6 +160,19 @@ describe('resolveDateRange', () => {
       this_month: ['2026-09-01', '2026-09-30'],
       last_month: ['2026-08-01', '2026-08-31'],
       next_month: ['2026-10-01', '2026-10-31'],
+      this_quarter: ['2026-07-01', '2026-09-30'],
+      last_quarter: ['2026-04-01', '2026-06-30'],
+      next_quarter: ['2026-10-01', '2026-12-31'],
+      this_year: ['2026-01-01', '2026-12-31'],
+      last_year: ['2025-01-01', '2025-12-31'],
+      next_year: ['2027-01-01', '2027-12-31'],
+      // 2026-09-12 = Meskerem 2, 2019 EC → 2019 EFY (Hamle 1, 2018 – Sene 30, 2019).
+      this_efy: ['2026-07-08', '2027-07-07'],
+      last_efy: ['2025-07-08', '2026-07-07'],
+      next_efy: ['2027-07-08', '2028-07-07'],
+      this_efy_quarter: ['2026-07-08', '2026-10-10'],
+      last_efy_quarter: ['2026-04-09', '2026-07-07'],
+      next_efy_quarter: ['2026-10-11', '2027-01-08'],
       past: ['0001-01-01', '2026-09-11'],
       future: ['2026-09-13', '9999-12-31'],
     };
@@ -190,6 +203,50 @@ describe('resolveDateRange', () => {
 
   it('throws on an unknown preset', () => {
     expect(() => resolveDateRange('someday', SATURDAY)).toThrow(/Unknown date preset/);
+  });
+
+  it('honours the week start setting', () => {
+    expect(resolveDateRange('this_week', SATURDAY, { weekStart: 'sunday' })).toEqual({ from: '2026-09-06', to: '2026-09-12' });
+    expect(resolveDateRange('this_week', SATURDAY, { weekStart: 'saturday' })).toEqual({ from: '2026-09-12', to: '2026-09-18' });
+    expect(resolveDateRange('last_week', SATURDAY, { weekStart: 'saturday' })).toEqual({ from: '2026-09-05', to: '2026-09-11' });
+  });
+
+  it('decides "today" in the requested time zone', () => {
+    const late = new Date(Date.UTC(2026, 8, 12, 22, 30)); // 01:30 on the 13th in Addis Ababa
+    expect(resolveDateRange('today', late, { timeZone: 'Africa/Addis_Ababa' })).toEqual({ from: '2026-09-13', to: '2026-09-13' });
+    expect(resolveDateRange('today', late, { timeZone: 'UTC' })).toEqual({ from: '2026-09-12', to: '2026-09-12' });
+  });
+});
+
+describe('resolveDateRange — Ethiopian calendar', () => {
+  const ec = { calendar: 'ethiopian' as const };
+
+  it('uses EC months, quarters and years (Meskerem 2, 2019)', () => {
+    expect(resolveDateRange('this_month', SATURDAY, ec)).toEqual({ from: '2026-09-11', to: '2026-10-10' });
+    expect(resolveDateRange('last_month', SATURDAY, ec)).toEqual({ from: '2026-09-06', to: '2026-09-10' }); // Pagume 2018: 5 days
+    expect(resolveDateRange('next_month', SATURDAY, ec)).toEqual({ from: '2026-10-11', to: '2026-11-09' });
+    expect(resolveDateRange('this_quarter', SATURDAY, ec)).toEqual({ from: '2026-09-11', to: '2026-12-09' });
+    expect(resolveDateRange('last_quarter', SATURDAY, ec)).toEqual({ from: '2026-06-08', to: '2026-09-10' }); // Sene–Pagume
+    expect(resolveDateRange('this_year', SATURDAY, ec)).toEqual({ from: '2026-09-11', to: '2027-09-11' }); // 2019 is a leap year
+    expect(resolveDateRange('last_year', SATURDAY, ec)).toEqual({ from: '2025-09-11', to: '2026-09-10' });
+  });
+
+  it('treats a 6-day leap Pagume as its own month', () => {
+    const pagume6 = new Date(2027, 8, 11); // Pagume 6, 2019
+    expect(resolveDateRange('this_month', pagume6, ec)).toEqual({ from: '2027-09-06', to: '2027-09-11' });
+    expect(resolveDateRange('next_month', pagume6, ec)).toEqual({ from: '2027-09-12', to: '2027-10-11' });
+    expect(resolveDateRange('this_quarter', pagume6, ec)).toEqual({ from: '2027-06-08', to: '2027-09-11' });
+  });
+
+  it('leaves days, weeks and EFY presets unchanged', () => {
+    for (const preset of ['today', 'this_week', 'past', 'future', 'this_efy', 'this_efy_quarter', 'last_efy']) {
+      expect(resolveDateRange(preset, SATURDAY, ec), preset).toEqual(resolveDateRange(preset, SATURDAY));
+    }
+  });
+
+  it('switches EFY at Hamle 1', () => {
+    expect(resolveDateRange('this_efy', new Date(2025, 6, 7), ec)).toEqual({ from: '2024-07-08', to: '2025-07-07' });
+    expect(resolveDateRange('this_efy', new Date(2025, 6, 8), ec)).toEqual({ from: '2025-07-08', to: '2026-07-07' });
   });
 });
 
@@ -314,6 +371,18 @@ describe('matchesRule — people', () => {
     const anon: QueryContext = { userId: null, now: SATURDAY };
     expect(matchesRule(mine, rule('owner', 'is_any_of', ['me']), columns, anon)).toBe(false);
     expect(matchesRule(mine, rule('owner', 'is_none_of', ['me']), columns, anon)).toBe(true);
+  });
+
+  it('counts team assignment: "me" covers my teams, team ids match directly, teams make a cell non-empty', () => {
+    const TEAM = '44444444-4444-4444-8444-444444444444';
+    const teamOnly = item({ owner: { userIds: [], teamIds: [TEAM] } });
+    const inTeam: QueryContext = { ...ctx, teamIds: [TEAM] };
+    expect(matchesRule(teamOnly, rule('owner', 'is_any_of', ['me']), columns, inTeam)).toBe(true);
+    expect(matchesRule(teamOnly, rule('owner', 'is_none_of', ['me']), columns, inTeam)).toBe(false);
+    expect(matchesRule(teamOnly, rule('owner', 'is_any_of', ['me']), columns, ctx)).toBe(false);
+    expect(matchesRule(teamOnly, rule('owner', 'is_any_of', [TEAM]), columns, ctx)).toBe(true);
+    expect(matchesRule(teamOnly, rule('owner', 'is_empty'), columns, ctx)).toBe(false);
+    expect(displayValue(columns.find((c) => c.id === 'owner')!, teamOnly, { ...ctx, memberNames: { [TEAM]: 'Design' } })).toBe('Design');
   });
 
   it('treats an empty list as empty', () => {
@@ -827,6 +896,11 @@ describe('validateViewConfig', () => {
   });
 
   it('accepts a dropdown lane and a timeline date column', () => {
+    const workload = { peopleColumnId: 'owner', effortColumnId: 'amount', capacity: 40, zoom: 'week' };
+    expect(validateViewConfig(workload, columns, groupIds)).toEqual(workload);
+    for (const bad of [{ peopleColumnId: 'amount' }, { effortColumnId: 'owner' }, { capacity: 0 }, { zoom: 'year' }]) {
+      expect(() => validateViewConfig(bad, columns, groupIds)).toThrow(BadRequestException);
+    }
     expect(validateViewConfig({ laneColumnId: 'cat', dateColumnId: 'span' }, columns, groupIds)).toEqual({
       laneColumnId: 'cat',
       dateColumnId: 'span',

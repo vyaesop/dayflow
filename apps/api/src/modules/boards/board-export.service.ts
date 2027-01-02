@@ -3,6 +3,7 @@ import type { AuthContext } from '../../common/auth-context';
 import { ViewsService } from '../views/views.service';
 import { BoardsService } from './boards.service';
 import { applyView, displayValue, visibleColumns, type QueryColumn, type QueryContext, type ViewConfig } from './view-query';
+import { SettingsService } from '../settings/settings.service';
 
 /**
  * Board → CSV. One row per item (subitems indented under their parent), one
@@ -15,10 +16,12 @@ export class BoardExportService {
   constructor(
     private readonly boards: BoardsService,
     private readonly views: ViewsService,
+    private readonly settings: SettingsService,
   ) {}
 
   async toCsv(auth: AuthContext, boardId: string, viewId?: string): Promise<{ fileName: string; csv: string }> {
-    const board = await this.boards.getBoard(auth, boardId);
+    // getBoard applies column view permissions: hidden columns and their cells never reach the CSV.
+    const [board, teamNames] = await Promise.all([this.boards.getBoard(auth, boardId), this.boards.teamNames(auth)]);
     const config: ViewConfig = viewId ? await this.views.configFor(boardId, viewId) : {};
 
     const columns: QueryColumn[] = board.columns.map((c) => ({
@@ -32,7 +35,9 @@ export class BoardExportService {
     const ctx: QueryContext = {
       userId: auth.userId,
       now: new Date(),
-      memberNames: Object.fromEntries(board.members.map((m) => [m.userId, m.fullName])),
+      ...(await this.settings.presetOptionsFor(auth.accountId, auth.userId)),
+      memberNames: { ...teamNames, ...Object.fromEntries(board.members.map((m) => [m.userId, m.fullName])) },
+      teamIds: board.me.teamIds,
     };
 
     const itemColumns = visibleColumns(columns, config, 'items');

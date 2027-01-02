@@ -2,11 +2,12 @@ import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, UseGu
 import { ApiBearerAuth, ApiOperation, ApiProperty, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
 import { IsBoolean, IsIn, IsObject, IsOptional, IsString, IsUUID, MaxLength, MinLength, ValidateIf } from 'class-validator';
 import { CurrentAuth } from '../../common/current-auth.decorator';
+import { ApiTokenScope } from '../../common/api-scopes';
 import { JwtAuthGuard } from '../../common/jwt-auth.guard';
 import type { AuthContext } from '../../common/auth-context';
 import { ViewsService, type ViewType } from './views.service';
 
-const VIEW_TYPES = ['table', 'list', 'kanban', 'calendar', 'dashboard'] as const;
+const VIEW_TYPES = ['table', 'list', 'kanban', 'calendar', 'dashboard', 'map', 'form', 'timeline', 'workload'] as const;
 
 export class CreateViewDto {
   @ApiProperty({ enum: VIEW_TYPES })
@@ -19,7 +20,7 @@ export class CreateViewDto {
   @MaxLength(120)
   name!: string;
 
-  @ApiPropertyOptional({ description: 'ViewConfig: filters, sort, hiddenColumnIds, columnOrder, conditionalColors, laneColumnId, dateColumnId' })
+  @ApiPropertyOptional({ description: 'ViewConfig: filters, sort, hiddenColumnIds, columnOrder, conditionalColors, laneColumnId, dateColumnId, peopleColumnId, effortColumnId, capacity, zoom' })
   @IsOptional()
   @IsObject()
   config?: Record<string, unknown>;
@@ -60,6 +61,7 @@ export class MoveViewDto {
 @ApiTags('views')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
+@ApiTokenScope({ read: 'boards:read', write: 'boards:write' })
 @Controller()
 export class ViewsController {
   constructor(private readonly views: ViewsService) {}

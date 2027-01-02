@@ -1,5 +1,8 @@
 import type { columns, groups, items } from '../../db/schema';
 
+/** An `items` row as presenters need it; the search vector is never required. */
+export type ItemRecord = Omit<typeof items.$inferSelect, 'searchVector'>;
+
 /** Shape of one item in board payloads and realtime events. */
 export interface ItemPayload {
   id: string;
@@ -9,6 +12,8 @@ export interface ItemPayload {
   updatesCount: number;
   values: Record<string, unknown>;
   serial: number;
+  /** Optimistic-concurrency token: send it back as `expectedVersion` on renames and cell writes. */
+  version: number;
   createdAt: string;
   createdByUserId: string | null;
   updatedAt: string;
@@ -16,6 +21,11 @@ export interface ItemPayload {
   parentItemId: string | null;
   /** Only populated on top-level items. */
   subitems: ItemPayload[];
+  /**
+   * Done/total of the item's children through `parent` links (cross-board
+   * hierarchy); present only on items that have children.
+   */
+  childProgress?: { done: number; total: number };
 }
 
 export interface ColumnPayload {
@@ -38,7 +48,7 @@ export interface GroupPayload {
 }
 
 export function presentItem(
-  row: typeof items.$inferSelect,
+  row: ItemRecord,
   values: Record<string, unknown>,
   updatesCount: number,
   subitems: ItemPayload[] = [],
@@ -51,6 +61,7 @@ export function presentItem(
     updatesCount,
     values,
     serial: row.serial,
+    version: row.version,
     createdAt: row.createdAt.toISOString(),
     createdByUserId: row.createdByUserId,
     updatedAt: row.updatedAt.toISOString(),

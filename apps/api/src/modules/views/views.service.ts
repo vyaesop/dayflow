@@ -1,6 +1,6 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { and, asc, eq, ne } from 'drizzle-orm';
-import { Database, DRIZZLE } from '../../db/db.module';
+import { Database, DRIZZLE, type Executor } from '../../db/db.module';
 import { boardIsLive } from '../../db/live';
 import { boards, boardViews, columns, groups } from '../../db/schema';
 import type { AuthContext } from '../../common/auth-context';
@@ -8,9 +8,11 @@ import { BoardContextService } from '../access/board-context.service';
 import { neighboursFor, needsRebalance, positionAtEnd, positionBetween, rebalanced } from '../boards/positioning';
 import { presentView, type ViewPayload } from '../boards/boards.service';
 import { validateViewConfig, type ViewConfig } from '../boards/view-query';
-import { RealtimeGateway } from '../realtime/realtime.gateway';
+import { EventsService } from '../events/events.service';
+import type { DomainEventPayloads } from '../events/event-types';
+import { SettingsService } from '../settings/settings.service';
 
-export type ViewType = 'table' | 'list' | 'kanban' | 'calendar' | 'dashboard';
+export type ViewType = 'table' | 'list' | 'kanban' | 'calendar' | 'dashboard' | 'map' | 'form' | 'timeline' | 'workload';
 
 /**
  * Saved views: named, per-board, shared by everyone on the board. Each view
@@ -22,7 +24,8 @@ export class ViewsService {
   constructor(
     @Inject(DRIZZLE) private readonly db: Database,
     private readonly ctx: BoardContextService,
-    private readonly realtime: RealtimeGateway,
+    private readonly events: EventsService,
+    private readonly settings: SettingsService,
   ) {}
 
   async list(auth: AuthContext, boardId: string): Promise<ViewPayload[]> {
@@ -41,13 +44,16 @@ export class ViewsService {
     dto: { type: ViewType; name: string; config?: unknown; isDefault?: boolean },
   ): Promise<ViewPayload> {
     await this.ctx.writableBoard(auth, boardId);
+    // Map and form views belong to feature-flagged modules.
+    if (dto.type === 'map') await this.settings.assertEnabled(auth.accountId, 'maps');
+    if (dto.type === 'form') await this.settings.assertEnabled(auth.accountId, 'forms');
     const config = await this.validated(boardId, dto.config ?? {});
     const existing = await this.db
       .select({ position: boardViews.position })
       .from(boardViews)
       .where(eq(boardViews.boardId, boardId));
 
-    const view = await this.db.transaction(async (tx) => {
+    const view = await this.events.transaction(async (tx) => {
       if (dto.isDefault) {
         await tx.update(boardViews).set({ isDefault: false }).where(eq(boardViews.boardId, boardId));
       }
@@ -63,9 +69,9 @@ export class ViewsService {
           createdByUserId: auth.userId,
         })
         .returning();
+      await this.changed(tx, auth, boardId, row.id, 'created');
       return row;
     });
-    this.changed(auth, boardId);
     return presentView(view);
   }
 
@@ -82,15 +88,15 @@ export class ViewsService {
       throw new BadRequestException('Pick another view as the default instead of unsetting this one');
     }
 
-    const updated = await this.db.transaction(async (tx) => {
+    const updated = await this.events.transaction(async (tx) => {
       if (dto.isDefault === true) {
         await tx.update(boardViews).set({ isDefault: false }).where(and(eq(boardViews.boardId, view.boardId), ne(boardViews.id, viewId)));
         patch.isDefault = true;
       }
       const [row] = await tx.update(boardViews).set(patch).where(eq(boardViews.id, viewId)).returning();
+      await this.changed(tx, auth, view.boardId, viewId, 'updated');
       return row;
     });
-    this.changed(auth, view.boardId);
     return presentView(updated);
   }
 
@@ -105,19 +111,19 @@ export class ViewsService {
       throw new NotFoundException('afterViewId is not a view of this board');
     }
     const { before, after } = neighboursFor(ordered, afterViewId, viewId);
-    if (needsRebalance(before, after)) {
-      const ids = ordered.map((v) => v.id).filter((id) => id !== viewId);
-      ids.splice(afterViewId === null ? 0 : ids.indexOf(afterViewId) + 1, 0, viewId);
-      const positions = rebalanced(ids.length);
-      await this.db.transaction(async (tx) => {
+    await this.events.transaction(async (tx) => {
+      if (needsRebalance(before, after)) {
+        const ids = ordered.map((v) => v.id).filter((id) => id !== viewId);
+        ids.splice(afterViewId === null ? 0 : ids.indexOf(afterViewId) + 1, 0, viewId);
+        const positions = rebalanced(ids.length);
         for (const [index, id] of ids.entries()) {
           await tx.update(boardViews).set({ position: positions[index] }).where(eq(boardViews.id, id));
         }
-      });
-    } else {
-      await this.db.update(boardViews).set({ position: positionBetween(before, after) }).where(eq(boardViews.id, viewId));
-    }
-    this.changed(auth, view.boardId);
+      } else {
+        await tx.update(boardViews).set({ position: positionBetween(before, after) }).where(eq(boardViews.id, viewId));
+      }
+      await this.changed(tx, auth, view.boardId, viewId, 'moved');
+    });
     return { ok: true };
   }
 
@@ -129,19 +135,22 @@ export class ViewsService {
       .where(eq(boardViews.boardId, view.boardId))
       .orderBy(asc(boardViews.position));
     const { before, after } = neighboursFor(ordered, viewId);
-    const [copy] = await this.db
-      .insert(boardViews)
-      .values({
-        boardId: view.boardId,
-        type: view.type,
-        name: `${view.name} (copy)`.slice(0, 120),
-        config: view.config,
-        isDefault: false,
-        position: positionBetween(before, after),
-        createdByUserId: auth.userId,
-      })
-      .returning();
-    this.changed(auth, view.boardId);
+    const copy = await this.events.transaction(async (tx) => {
+      const [row] = await tx
+        .insert(boardViews)
+        .values({
+          boardId: view.boardId,
+          type: view.type,
+          name: `${view.name} (copy)`.slice(0, 120),
+          config: view.config,
+          isDefault: false,
+          position: positionBetween(before, after),
+          createdByUserId: auth.userId,
+        })
+        .returning();
+      await this.changed(tx, auth, view.boardId, row.id, 'duplicated');
+      return row;
+    });
     return presentView(copy);
   }
 
@@ -155,14 +164,14 @@ export class ViewsService {
       .orderBy(asc(boardViews.position));
     if (siblings.length <= 1) throw new BadRequestException('A board must keep at least one view');
 
-    await this.db.transaction(async (tx) => {
+    await this.events.transaction(async (tx) => {
       await tx.delete(boardViews).where(eq(boardViews.id, viewId));
       if (view.isDefault) {
         const next = siblings.find((v) => v.id !== viewId)!;
         await tx.update(boardViews).set({ isDefault: true }).where(eq(boardViews.id, next.id));
       }
+      await this.changed(tx, auth, view.boardId, viewId, 'deleted');
     });
-    this.changed(auth, view.boardId);
     return { ok: true };
   }
 
@@ -201,7 +210,14 @@ export class ViewsService {
     return row.view;
   }
 
-  private changed(auth: AuthContext, boardId: string): void {
-    this.realtime.publish({ type: 'views.changed', boardId }, { accountId: auth.accountId, exceptUserId: auth.userId });
+  /** One `views.changed` event per write; clients re-read the views. */
+  private async changed(
+    tx: Executor,
+    auth: AuthContext,
+    boardId: string,
+    viewId: string,
+    change: DomainEventPayloads['views.changed']['change'],
+  ): Promise<void> {
+    await this.events.record(tx, auth, { type: 'views.changed', boardId, payload: { viewId, change } });
   }
 }

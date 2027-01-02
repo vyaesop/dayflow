@@ -6,10 +6,13 @@ import '../../core/api/api_exception.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
 import '../../ui/widgets/df_text_field.dart';
 import '../home/home_providers.dart';
+import '../../ui/layout/adaptive.dart';
 import 'board_controller.dart';
 
 const _templateIcons = <String, IconData>{
@@ -22,26 +25,26 @@ const _templateIcons = <String, IconData>{
 };
 
 /// The three board privacy levels (matching the monday.com model).
-const boardTypeOptions = <({String key, String label, String description, IconData icon})>[
-  (
-    key: 'main',
-    label: 'Main',
-    description: 'Visible to everyone in your account',
-    icon: Icons.public_rounded,
-  ),
-  (
-    key: 'private',
-    label: 'Private',
-    description: 'Only people you invite can see it',
-    icon: Icons.lock_outline_rounded,
-  ),
-  (
-    key: 'shareable',
-    label: 'Shareable',
-    description: 'Invite-only — the board type guests can join',
-    icon: Icons.link_rounded,
-  ),
-];
+List<({String key, String label, String description, IconData icon})> boardTypeOptions(AppLocalizations l10n) => [
+      (
+        key: 'main',
+        label: l10n.boardTypeMain,
+        description: l10n.boardTypeMainDescription,
+        icon: Icons.public_rounded,
+      ),
+      (
+        key: 'private',
+        label: l10n.boardTypePrivate,
+        description: l10n.boardTypePrivateDescription,
+        icon: Icons.lock_outline_rounded,
+      ),
+      (
+        key: 'shareable',
+        label: l10n.boardTypeShareable,
+        description: l10n.boardTypeShareableDescription(l10n.term.board.one, l10n.term.board.oneCap),
+        icon: Icons.link_rounded,
+      ),
+    ];
 
 /// Template gallery + name entry, then creates the board and opens it.
 class CreateBoardScreen extends ConsumerStatefulWidget {
@@ -94,19 +97,20 @@ class _CreateBoardScreenState extends ConsumerState<CreateBoardScreen> {
   Future<void> _deleteTemplate(BoardTemplate template) async {
     final id = template.id;
     if (id == null) return;
+    final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Delete template "${template.name}"?', style: Theme.of(dialogContext).textTheme.titleMedium),
+        title: Text(l10n.boardDeleteTemplateTitle(template.name), style: Theme.of(dialogContext).textTheme.titleMedium),
         content: Text(
-          'Boards already created from it are not affected.',
+          l10n.boardDeleteTemplateBody(context.term.board.many, context.term.board.manyCap),
           style: Theme.of(dialogContext).textTheme.bodyMedium,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(l10n.commonCancel)),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Delete', style: TextStyle(color: DfColors.danger)),
+            child: Text(l10n.commonDelete, style: const TextStyle(color: DfColors.danger)),
           ),
         ],
       ),
@@ -117,7 +121,7 @@ class _CreateBoardScreenState extends ConsumerState<CreateBoardScreen> {
       ref.invalidate(templatesProvider);
       if (!mounted) return;
       if (_selectedTemplate == template.key) setState(() => _selectedTemplate = 'blank');
-      showDfToast(context, 'Template deleted');
+      showDfToast(context, l10n.boardTemplateDeleted);
     } on ApiException catch (e) {
       if (mounted) showDfToast(context, e.message, icon: Icons.error_outline_rounded);
     }
@@ -128,20 +132,21 @@ class _CreateBoardScreenState extends ConsumerState<CreateBoardScreen> {
     final templates = ref.watch(templatesProvider);
     final workspaces = ref.watch(workspacesProvider);
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('New board'),
+        title: Text(l10n.boardNewBoardTitle(context.term.board.one)),
         leading: BackButton(onPressed: () => context.pop()),
       ),
-      body: SafeArea(
+      body: DfMaxWidth(child: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(DfSpacing.md),
           children: [
             DfTextField(
               controller: _name,
-              label: 'Board name',
-              hint: 'e.g. Campaign tracker',
+              label: l10n.boardNameLabel(context.term.board.one, context.term.board.oneCap),
+              hint: l10n.boardNameHint,
               autofocus: true,
               textInputAction: TextInputAction.done,
               onChanged: (_) => setState(() {}),
@@ -155,7 +160,7 @@ class _CreateBoardScreenState extends ConsumerState<CreateBoardScreen> {
                       padding: const EdgeInsets.only(bottom: DfSpacing.md),
                       child: DropdownButtonFormField<String>(
                         initialValue: _workspaceId ?? list.first.id,
-                        decoration: const InputDecoration(labelText: 'Workspace'),
+                        decoration: InputDecoration(labelText: l10n.boardWorkspaceLabel(context.term.workspace.oneCap)),
                         items: [
                           for (final workspace in list)
                             DropdownMenuItem(value: workspace.id, child: Text(workspace.name)),
@@ -165,9 +170,9 @@ class _CreateBoardScreenState extends ConsumerState<CreateBoardScreen> {
                     ),
               orElse: () => const SizedBox.shrink(),
             ),
-            Text('Privacy', style: text.titleMedium),
+            Text(l10n.boardPrivacy, style: text.titleMedium),
             const SizedBox(height: DfSpacing.xs),
-            for (final option in boardTypeOptions)
+            for (final option in boardTypeOptions(l10n))
               Padding(
                 padding: const EdgeInsets.only(bottom: DfSpacing.xs),
                 child: _TypeCard(
@@ -177,7 +182,7 @@ class _CreateBoardScreenState extends ConsumerState<CreateBoardScreen> {
                 ),
               ),
             const SizedBox(height: DfSpacing.sm),
-            Text('Start from a template', style: text.titleMedium),
+            Text(l10n.boardStartFromTemplate, style: text.titleMedium),
             const SizedBox(height: DfSpacing.xs),
             templates.when(
               loading: () => const Padding(
@@ -190,7 +195,7 @@ class _CreateBoardScreenState extends ConsumerState<CreateBoardScreen> {
                   Text('$error', textAlign: TextAlign.center, style: text.bodySmall),
                   const SizedBox(height: DfSpacing.sm),
                   DfButton(
-                    label: 'Try again',
+                    label: l10n.commonTryAgain,
                     variant: DfButtonVariant.tonal,
                     expand: false,
                     onPressed: () => ref.invalidate(templatesProvider),
@@ -209,8 +214,8 @@ class _CreateBoardScreenState extends ConsumerState<CreateBoardScreen> {
                     ),
                   if (custom.isNotEmpty) ...[
                     const SizedBox(height: DfSpacing.sm),
-                    Text('Your templates', style: text.titleMedium),
-                    Text('Saved from boards in this account', style: text.bodySmall),
+                    Text(l10n.boardYourTemplates, style: text.titleMedium),
+                    Text(l10n.boardYourTemplatesSubtitle(context.term.board.many, context.term.board.manyCap), style: text.bodySmall),
                     const SizedBox(height: DfSpacing.xs),
                     for (final template in custom)
                       _TemplateCard(
@@ -225,12 +230,12 @@ class _CreateBoardScreenState extends ConsumerState<CreateBoardScreen> {
             ),
           ],
         ),
-      ),
+      )),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(DfSpacing.md),
           child: DfButton(
-            label: 'Create board',
+            label: l10n.boardCreateBoard(context.term.board.one),
             loading: _creating,
             onPressed: _name.text.trim().isEmpty ? null : _create,
           ),
@@ -301,13 +306,16 @@ class _TemplateCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final accent = DfColors.token(template.accentColor);
-    final meta = StringBuffer('${template.columnCount} columns · ${template.groupCount} groups');
-    if (template.isCustom) {
-      meta.write(' · ${template.itemCount} item${template.itemCount == 1 ? '' : 's'}');
-      if (template.createdByName != null && template.createdByName!.isNotEmpty) {
-        meta.write(' · by ${template.createdByName}');
-      }
-    }
+    final l10n = context.l10n;
+    final meta = [
+      l10n.boardTemplateColumnCount(template.columnCount),
+      l10n.boardTemplateGroupCount(template.groupCount, context.term.group.one, context.term.group.many),
+      if (template.isCustom) ...[
+        l10n.boardTemplateItemCount(template.itemCount, context.term.item.one, context.term.item.many),
+        if (template.createdByName != null && template.createdByName!.isNotEmpty)
+          l10n.boardTemplateBy(template.createdByName!),
+      ],
+    ].join(' · ');
 
     return Padding(
       padding: const EdgeInsets.only(bottom: DfSpacing.xs),
@@ -356,7 +364,7 @@ class _TemplateCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
-                            'Custom',
+                            l10n.boardTemplateCustom,
                             style: text.labelSmall?.copyWith(color: accent, fontWeight: FontWeight.w600),
                           ),
                         ),
@@ -365,19 +373,19 @@ class _TemplateCard extends StatelessWidget {
                   if (template.description.isNotEmpty)
                     Text(template.description, maxLines: 2, overflow: TextOverflow.ellipsis, style: text.bodySmall),
                   const SizedBox(height: 2),
-                  Text(meta.toString(), style: text.labelSmall),
+                  Text(meta, style: text.labelSmall),
                 ]),
               ),
               if (selected) const Icon(Icons.check_circle_rounded, color: DfColors.primary),
               if (onDelete != null)
                 PopupMenuButton<String>(
                   icon: const Icon(Icons.more_vert_rounded, size: 20),
-                  tooltip: 'Template options',
+                  tooltip: l10n.boardTemplateOptions,
                   onSelected: (_) => onDelete!(),
-                  itemBuilder: (context) => const [
+                  itemBuilder: (context) => [
                     PopupMenuItem(
                       value: 'delete',
-                      child: Text('Delete template', style: TextStyle(color: DfColors.danger)),
+                      child: Text(l10n.boardDeleteTemplate, style: const TextStyle(color: DfColors.danger)),
                     ),
                   ],
                 ),

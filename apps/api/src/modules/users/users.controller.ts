@@ -5,10 +5,13 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { IsBoolean, IsIn, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 import { CurrentAuth } from '../../common/current-auth.decorator';
+import { ApiTokenScope } from '../../common/api-scopes';
 import { JwtAuthGuard } from '../../common/jwt-auth.guard';
 import type { AuthContext } from '../../common/auth-context';
 import { SessionService } from '../auth/session.service';
 import { FilesService, MAX_UPLOAD_BYTES } from '../files/files.service';
+import { LANGUAGES } from '../settings/settings.schema';
+import { SettingsService } from '../settings/settings.service';
 import { UsersService } from './users.service';
 
 const PERSONAL_STATUSES = [
@@ -29,11 +32,21 @@ class UpdateMeDto {
   @MaxLength(120)
   fullName?: string;
 
-  @ApiPropertyOptional({ example: 'en' })
+  @ApiPropertyOptional({ enum: LANGUAGES, example: 'am', description: 'UI language: en, es, zh or am (Amharic)' })
+  @IsOptional()
+  @IsIn(LANGUAGES)
+  language?: string;
+
+  @ApiPropertyOptional({ example: 'Africa/Addis_Ababa', nullable: true, description: "IANA time zone; null follows the organisation's" })
   @IsOptional()
   @IsString()
-  @MaxLength(10)
-  language?: string;
+  @MaxLength(64)
+  timezone?: string | null;
+
+  @ApiPropertyOptional({ enum: ['gregorian', 'ethiopian', 'both'], nullable: true, description: "null follows the organisation's calendar" })
+  @IsOptional()
+  @IsIn(['gregorian', 'ethiopian', 'both', null])
+  calendarDisplay?: string | null;
 
   @ApiPropertyOptional({ enum: PERSONAL_STATUSES, nullable: true })
   @IsOptional()
@@ -77,9 +90,11 @@ export class UsersController {
     private readonly users: UsersService,
     private readonly sessions: SessionService,
     private readonly files: FilesService,
+    private readonly settings: SettingsService,
   ) {}
 
   @Get()
+  @ApiTokenScope('account:read')
   @ApiOperation({ summary: 'Current user, profile, and account memberships' })
   me(@CurrentAuth() auth: AuthContext) {
     return this.sessions.buildMe(auth.userId, auth.accountId);
@@ -88,7 +103,9 @@ export class UsersController {
   @Patch()
   @ApiOperation({ summary: 'Update profile fields' })
   async update(@CurrentAuth() auth: AuthContext, @Body() dto: UpdateMeDto) {
-    await this.users.updateProfile(auth.userId, dto);
+    const { timezone, calendarDisplay, ...profile } = dto;
+    await this.settings.updateUserPrefs(auth.userId, { timezone, calendarDisplay });
+    await this.users.updateProfile(auth.userId, profile);
     return this.sessions.buildMe(auth.userId, auth.accountId);
   }
 

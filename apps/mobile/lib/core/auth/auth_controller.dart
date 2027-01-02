@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api_client.dart';
 import '../models/models.dart';
+import '../push/push_controller.dart';
 import '../realtime/realtime_client.dart';
 import 'auth_repository.dart';
 
@@ -32,8 +35,11 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) => AuthRepository(
 final authControllerProvider = NotifierProvider<AuthController, AuthState>(AuthController.new);
 
 class AuthController extends Notifier<AuthState> {
+  var _restored = Completer<void>();
+
   @override
   AuthState build() {
+    _restored = Completer<void>();
     ApiClient.instance.onSessionExpired = () => state = const SignedOut();
     _restore();
     return const AuthUnknown();
@@ -42,7 +48,12 @@ class AuthController extends Notifier<AuthState> {
   Future<void> _restore() async {
     final me = await ref.read(authRepositoryProvider).restoreSession();
     state = me != null ? SignedIn(me) : const SignedOut();
+    _restored.complete();
   }
+
+  /// Completes once the launch-time session restore has settled. A login that
+  /// resumes from a deep link waits for it, so the restore cannot overwrite it.
+  Future<void> restored() => _restored.future;
 
   void signedIn(Me me, {bool isFirstRun = false}) {
     state = SignedIn(me, isFirstRun: isFirstRun);
@@ -67,6 +78,7 @@ class AuthController extends Notifier<AuthState> {
   }
 
   Future<void> logout() async {
+    await ref.read(pushControllerProvider).stop();
     await ref.read(authRepositoryProvider).logout();
     RealtimeClient.instance.reset();
     state = const SignedOut();

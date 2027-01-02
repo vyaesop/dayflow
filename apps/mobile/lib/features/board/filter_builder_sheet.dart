@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/widgets/df_button.dart';
+import '../../ui/widgets/df_date_picker.dart';
 import 'batch_bar.dart' show showPeoplePicker;
 import 'cell_editors.dart' show promptForText;
+import 'column_types/column_type_registry.dart';
 import 'columns_sheet.dart' show columnTypeIcon;
 import 'view_engine.dart';
 
@@ -21,14 +24,18 @@ class RuleField {
   final FieldKind kind;
 }
 
-/// Name, Group, then the board's item columns that have a filter kind.
-List<RuleField> filterableFields(BoardDetail board) => [
-      const RuleField(id: 'name', label: 'Name', icon: Icons.title_rounded, kind: FieldKind.text),
-      const RuleField(id: 'group', label: 'Group', icon: Icons.folder_outlined, kind: FieldKind.group),
-      for (final column in board.itemColumns)
-        if (fieldKindForType(column.type) case final kind?)
-          RuleField(id: column.id, label: column.title, icon: columnTypeIcon(column.type), kind: kind),
-    ];
+/// Name, Group, then the board's item columns that have a filter kind. The
+/// built-in labels come from [l10n] (English when omitted).
+List<RuleField> filterableFields(BoardDetail board, {AppLocalizations? l10n}) {
+  final t = l10nOrEnglish(l10n);
+  return [
+    RuleField(id: 'name', label: t.ruleFieldName, icon: Icons.title_rounded, kind: FieldKind.text),
+    RuleField(id: 'group', label: t.ruleFieldGroup(t.term.group.one, t.term.group.oneCap), icon: Icons.folder_outlined, kind: FieldKind.group),
+    for (final column in board.itemColumns)
+      if (fieldKindForType(column.type) case final kind?)
+        RuleField(id: column.id, label: column.title, icon: columnTypeIcon(column.type), kind: kind),
+  ];
+}
 
 RuleField? fieldById(List<RuleField> fields, String id) => fields.where((f) => f.id == id).firstOrNull;
 
@@ -41,38 +48,49 @@ FilterRule newFilterRule(List<RuleField> fields) {
 String _newId() => 'r${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}';
 
 /// Human label of a rule's value for the chip; "value" when it is still unset.
-String ruleValueLabel(BoardDetail board, List<BoardMember> members, FilterRule rule) {
+/// Fixed words and dates follow [l10n] (English when omitted).
+String ruleValueLabel(BoardDetail board, List<BoardMember> members, FilterRule rule, {AppLocalizations? l10n}) {
   if (!operatorNeedsValue(rule.operator)) return '';
+  final t = l10nOrEnglish(l10n);
+  final locale = t.localeName;
   final kind = fieldKindFor(rule.field, board.columns);
   final value = rule.value;
-  if (value == null || (value is List && value.isEmpty) || (value is String && value.isEmpty)) return 'value';
+  if (value == null || (value is List && value.isEmpty) || (value is String && value.isEmpty)) {
+    return t.filterSheetValuePlaceholder;
+  }
   final column = board.columns.where((c) => c.id == rule.field).firstOrNull;
   switch (kind) {
     case FieldKind.choice:
       final ids = _asList(value);
-      final names = ids.map((id) => _choiceLabel(column, id)).toList();
-      return _joinNames(names);
+      final typeOptions = column == null ? null : ColumnTypes.of(column.type).filterOptions(column, t);
+      final names = ids
+          .map((id) => typeOptions?.where((o) => o.id == id).firstOrNull?.label ??
+              (id == 'me' ? t.filterSheetMe : _choiceLabel(column, id)))
+          .toList();
+      return _joinNames(names, t);
     case FieldKind.people:
       final names = _asList(value)
-          .map((id) => id == 'me' ? 'Me' : members.where((m) => m.userId == id).firstOrNull?.fullName ?? 'Someone')
+          .map((id) => id == 'me'
+              ? t.filterSheetMe
+              : members.where((m) => m.userId == id).firstOrNull?.fullName ?? t.commonSomeone)
           .toList();
-      return _joinNames(names);
+      return _joinNames(names, t);
     case FieldKind.group:
       final names = _asList(value).map((id) => board.groups.where((g) => g.id == id).firstOrNull?.title ?? '?').toList();
-      return _joinNames(names);
+      return _joinNames(names, t);
     case FieldKind.date:
       if (rule.operator == 'is_between' && value is List && value.length >= 2) {
-        return '${_dateLabel(value[0].toString())} – ${_dateLabel(value[1].toString())}';
+        return '${_dateLabel(value[0].toString(), locale)} – ${_dateLabel(value[1].toString(), locale)}';
       }
       final text = value.toString();
-      return datePresets.contains(text) ? datePresetLabel(text) : _dateLabel(text);
+      return datePresets.contains(text) ? datePresetLabel(text, l10n: t) : _dateLabel(text, locale);
     default:
       return value.toString();
   }
 }
 
-String _joinNames(List<String> names) {
-  if (names.isEmpty) return 'value';
+String _joinNames(List<String> names, AppLocalizations l10n) {
+  if (names.isEmpty) return l10n.filterSheetValuePlaceholder;
   if (names.length <= 2) return names.join(', ');
   return '${names.take(2).join(', ')} +${names.length - 2}';
 }
@@ -83,9 +101,9 @@ String _choiceLabel(BoardColumn? column, String id) {
   return column.options.where((o) => o['id'] == id).firstOrNull?['label']?.toString() ?? id;
 }
 
-String _dateLabel(String ymd) {
+String _dateLabel(String ymd, String? locale) {
   final parsed = DateTime.tryParse(ymd);
-  return parsed == null ? ymd : DateFormat.MMMd().format(parsed);
+  return parsed == null ? ymd : formatCompactDay(parsed, locale: locale);
 }
 
 List<String> _asList(Object? value) {
@@ -142,7 +160,7 @@ class _FilterBuilderSheet extends StatefulWidget {
 
 class _FilterBuilderSheetState extends State<_FilterBuilderSheet> {
   late FilterGroup _group = widget.initial;
-  late final List<RuleField> _fields = filterableFields(widget.board);
+  late final List<RuleField> _fields = filterableFields(widget.board, l10n: context.l10n);
 
   void _update(int index, FilterRule rule) => setState(() {
         final rules = [..._group.rules];
@@ -160,17 +178,18 @@ class _FilterBuilderSheetState extends State<_FilterBuilderSheet> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     final rules = _group.rules;
 
     return Column(children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(DfSpacing.md, DfSpacing.md, DfSpacing.md, DfSpacing.xs),
         child: Row(children: [
-          Expanded(child: Text('Filters', style: text.titleLarge)),
+          Expanded(child: Text(l10n.filterSheetTitle, style: text.titleLarge)),
           if (rules.isNotEmpty)
             TextButton(
               onPressed: () => setState(() => _group = _group.copyWith(rules: const [])),
-              child: const Text('Clear all'),
+              child: Text(l10n.ruleClearAll),
             ),
         ]),
       ),
@@ -178,14 +197,14 @@ class _FilterBuilderSheetState extends State<_FilterBuilderSheet> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: DfSpacing.md),
           child: Row(children: [
-            Text('Show items that match', style: text.bodySmall),
+            Flexible(child: Text(l10n.filterSheetMatchLabel(context.term.item.many, context.term.item.manyCap), style: text.bodySmall)),
             const SizedBox(width: DfSpacing.xs),
             SegmentedButton<String>(
               showSelectedIcon: false,
               style: const ButtonStyle(visualDensity: VisualDensity.compact),
-              segments: const [
-                ButtonSegment(value: 'and', label: Text('All')),
-                ButtonSegment(value: 'or', label: Text('Any')),
+              segments: [
+                ButtonSegment(value: 'and', label: Text(l10n.filterSheetMatchAll)),
+                ButtonSegment(value: 'or', label: Text(l10n.filterSheetMatchAny)),
               ],
               selected: {_group.conjunction},
               onSelectionChanged: (selection) =>
@@ -202,7 +221,7 @@ class _FilterBuilderSheetState extends State<_FilterBuilderSheet> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: DfSpacing.lg),
                 child: Text(
-                  'No filters yet. Add one to narrow down what this view shows.',
+                  l10n.filterSheetEmpty,
                   style: text.bodySmall,
                   textAlign: TextAlign.center,
                 ),
@@ -211,7 +230,9 @@ class _FilterBuilderSheetState extends State<_FilterBuilderSheet> {
               Padding(
                 padding: const EdgeInsets.only(bottom: DfSpacing.xs),
                 child: RuleEditorRow(
-                  prefix: index == 0 ? 'Where' : (_group.conjunction == 'or' ? 'Or' : 'And'),
+                  prefix: index == 0
+                      ? l10n.filterSheetWhere
+                      : (_group.conjunction == 'or' ? l10n.filterSheetOr : l10n.filterSheetAnd),
                   rule: rule,
                   board: widget.board,
                   members: widget.members,
@@ -223,14 +244,14 @@ class _FilterBuilderSheetState extends State<_FilterBuilderSheet> {
             TextButton.icon(
               onPressed: _add,
               icon: const Icon(Icons.add_rounded, size: 18),
-              label: Text(rules.isEmpty ? 'Add filter' : 'Add another filter'),
+              label: Text(rules.isEmpty ? l10n.filterSheetAddFilter : l10n.filterSheetAddAnother),
             ),
           ],
         ),
       ),
       Padding(
         padding: const EdgeInsets.all(DfSpacing.md),
-        child: DfButton(label: 'Apply', onPressed: () => Navigator.pop(context, _group)),
+        child: DfButton(label: l10n.commonApply, onPressed: () => Navigator.pop(context, _group)),
       ),
     ]);
   }
@@ -267,6 +288,7 @@ class RuleEditorRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final field = fieldById(fields, rule.field);
     final kind = field?.kind;
@@ -288,7 +310,7 @@ class RuleEditorRow extends StatelessWidget {
           child: Wrap(spacing: DfSpacing.xxs, runSpacing: DfSpacing.xxs, children: [
             RulePill(
               icon: field?.icon,
-              label: field?.label ?? 'Deleted column',
+              label: field?.label ?? l10n.ruleFieldDeleted,
               onTap: () async {
                 final picked = await pickRuleField(context, fields, current: rule.field);
                 if (picked == null || picked.id == rule.field) return;
@@ -300,7 +322,7 @@ class RuleEditorRow extends StatelessWidget {
               },
             ),
             RulePill(
-              label: operatorLabel(rule.operator),
+              label: operatorLabel(rule.operator, l10n: l10n),
               onTap: kind == null
                   ? null
                   : () async {
@@ -313,7 +335,7 @@ class RuleEditorRow extends StatelessWidget {
             ),
             if (needsValue && kind != null)
               RulePill(
-                label: ruleValueLabel(board, members, rule),
+                label: ruleValueLabel(board, members, rule, l10n: l10n),
                 emphasized: rule.value != null,
                 onTap: () async {
                   final result = await editRuleValue(
@@ -334,7 +356,7 @@ class RuleEditorRow extends StatelessWidget {
         IconButton(
           visualDensity: VisualDensity.compact,
           icon: const Icon(Icons.close_rounded, size: 18, color: DfColors.textTertiary),
-          tooltip: 'Remove',
+          tooltip: l10n.commonRemove,
           onPressed: onDelete,
         ),
       ]),
@@ -406,7 +428,7 @@ Future<RuleField?> pickRuleField(BuildContext context, List<RuleField> fields, {
         children: [
           Padding(
             padding: const EdgeInsets.all(DfSpacing.md),
-            child: Text('Field', style: Theme.of(sheetContext).textTheme.titleMedium),
+            child: Text(context.l10n.filterSheetField, style: Theme.of(sheetContext).textTheme.titleMedium),
           ),
           for (final field in fields)
             ListTile(
@@ -428,11 +450,11 @@ Future<String?> pickOperator(BuildContext context, FieldKind kind, {String? curr
       child: ListView(shrinkWrap: true, children: [
         Padding(
           padding: const EdgeInsets.all(DfSpacing.md),
-          child: Text('Condition', style: Theme.of(sheetContext).textTheme.titleMedium),
+          child: Text(context.l10n.filterSheetCondition, style: Theme.of(sheetContext).textTheme.titleMedium),
         ),
         for (final op in operatorsFor(kind))
           ListTile(
-            title: Text(operatorLabel(op)),
+            title: Text(operatorLabel(op, l10n: context.l10n)),
             trailing: op == current ? const Icon(Icons.check_rounded, color: DfColors.primary) : null,
             onTap: () => Navigator.pop(sheetContext, op),
           ),
@@ -453,31 +475,32 @@ Future<({Object? value})?> editRuleValue(
 }) async {
   final kind = fieldKindFor(field, board.columns);
   final column = board.columns.where((c) => c.id == field).firstOrNull;
+  final l10n = context.l10n;
   switch (kind) {
     case FieldKind.text:
-      final value = await promptForText(context, title: 'Value', initial: current?.toString() ?? '');
+      final value = await promptForText(context, title: l10n.filterSheetValue, initial: current?.toString() ?? '');
       if (value == null) return null;
       return (value: value.isEmpty ? null : value);
 
     case FieldKind.number:
       final value = await promptForText(
         context,
-        title: 'Value',
+        title: l10n.filterSheetValue,
         initial: current?.toString() ?? '',
         keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
-        validator: (raw) => raw.isEmpty || num.tryParse(raw) != null ? null : 'Enter a number',
+        validator: (raw) => raw.isEmpty || num.tryParse(raw) != null ? null : l10n.cellEnterNumber,
       );
       if (value == null) return null;
       return (value: value.isEmpty ? null : num.parse(value));
 
     case FieldKind.choice:
       if (column == null) return null;
-      final options = column.type == 'status'
+      final options = ColumnTypes.of(column.type).filterOptions(column, l10n) ?? (column.type == 'status'
           ? [for (final l in column.statusLabels) (id: l.id, label: l.label, color: l.color)]
           : [
               for (final o in column.options)
                 (id: o['id'] as String, label: o['label']?.toString() ?? '', color: o['color']?.toString()),
-            ];
+            ]);
       final picked = await _pickMany(
         context,
         title: column.title,
@@ -493,7 +516,7 @@ Future<({Object? value})?> editRuleValue(
         members: members,
         selected: _asList(current),
         includeMe: true,
-        title: column?.title ?? 'People',
+        title: column?.title ?? l10n.colTypePeople,
       );
       if (picked == null) return null;
       return (value: picked.isEmpty ? null : picked);
@@ -501,7 +524,7 @@ Future<({Object? value})?> editRuleValue(
     case FieldKind.group:
       final picked = await _pickMany(
         context,
-        title: 'Groups',
+        title: l10n.filterSheetGroups(context.term.group.many, context.term.group.manyCap),
         options: [for (final g in board.groups) (id: g.id, label: g.title, color: g.color)],
         selected: _asList(current),
       );
@@ -575,7 +598,10 @@ class _MultiPickSheetState extends State<_MultiPickSheet> {
       Flexible(
         child: ListView(shrinkWrap: true, children: [
           if (widget.options.isEmpty)
-            const Padding(padding: EdgeInsets.all(DfSpacing.md), child: Text('Nothing to choose from yet.')),
+            Padding(
+              padding: const EdgeInsets.all(DfSpacing.md),
+              child: Text(context.l10n.filterSheetNothingToChoose),
+            ),
           for (final option in widget.options)
             CheckboxListTile(
               value: _selected.contains(option.id),
@@ -603,7 +629,7 @@ class _MultiPickSheetState extends State<_MultiPickSheet> {
       ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: DfSpacing.md, vertical: DfSpacing.sm),
-        child: DfButton(label: 'Done', onPressed: () => Navigator.pop(context, _selected.toList())),
+        child: DfButton(label: context.l10n.commonDone, onPressed: () => Navigator.pop(context, _selected.toList())),
       ),
     ]);
   }
@@ -620,16 +646,18 @@ class _DateValueEditor extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isSpecific = current != null && !datePresets.contains(current);
+    final l10n = context.l10n;
+    final locale = context.localeTag;
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(DfSpacing.md),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Date', style: text.titleMedium),
+          Text(l10n.filterSheetDate, style: text.titleMedium),
           const SizedBox(height: DfSpacing.sm),
           Wrap(spacing: DfSpacing.xs, runSpacing: DfSpacing.xs, children: [
             for (final preset in datePresets)
               ChoiceChip(
-                label: Text(datePresetLabel(preset)),
+                label: Text(datePresetLabel(preset, l10n: l10n)),
                 selected: current == preset,
                 showCheckmark: false,
                 shape: const StadiumBorder(),
@@ -641,10 +669,10 @@ class _DateValueEditor extends StatelessWidget {
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.event_rounded, color: DfColors.primary),
-            title: Text(isSpecific ? _dateLabel(current!) : 'Pick a specific day'),
+            title: Text(isSpecific ? _dateLabel(current!, locale) : l10n.filterSheetPickSpecificDay),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () async {
-              final picked = await showDatePicker(
+              final picked = await showDfDatePicker(
                 context: context,
                 initialDate: (isSpecific ? DateTime.tryParse(current!) : null) ?? DateTime.now(),
                 firstDate: DateTime(2000),
@@ -655,7 +683,7 @@ class _DateValueEditor extends StatelessWidget {
             },
           ),
           if (current != null)
-            TextButton(onPressed: () => Navigator.pop(context, (value: null)), child: const Text('Clear')),
+            TextButton(onPressed: () => Navigator.pop(context, (value: null)), child: Text(l10n.commonClear)),
         ]),
       ),
     );
@@ -679,7 +707,7 @@ class _BetweenEditorState extends State<_BetweenEditor> {
 
   Future<void> _pick(bool isFrom) async {
     final existing = isFrom ? _from : _to;
-    final picked = await showDatePicker(
+    final picked = await showDfDatePicker(
       context: context,
       initialDate: (existing == null ? null : DateTime.tryParse(existing)) ?? DateTime.now(),
       firstDate: DateTime(2000),
@@ -699,27 +727,29 @@ class _BetweenEditorState extends State<_BetweenEditor> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final valid = _from != null && _to != null && _from!.compareTo(_to!) <= 0;
+    final l10n = context.l10n;
+    final locale = context.localeTag;
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(DfSpacing.md),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Between', style: text.titleMedium),
+          Text(l10n.filterSheetBetween, style: text.titleMedium),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.first_page_rounded, color: DfColors.primary),
-            title: Text(_from == null ? 'From' : _dateLabel(_from!)),
+            title: Text(_from == null ? l10n.filterSheetFrom : _dateLabel(_from!, locale)),
             onTap: () => _pick(true),
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.last_page_rounded, color: DfColors.primary),
-            title: Text(_to == null ? 'To' : _dateLabel(_to!)),
+            title: Text(_to == null ? l10n.filterSheetTo : _dateLabel(_to!, locale)),
             onTap: () => _pick(false),
           ),
           if (_from != null && _to != null && !valid)
-            Text('The end must not be before the start.', style: text.labelSmall?.copyWith(color: DfColors.danger)),
+            Text(l10n.filterSheetEndBeforeStart, style: text.labelSmall?.copyWith(color: DfColors.danger)),
           const SizedBox(height: DfSpacing.sm),
-          DfButton(label: 'Done', onPressed: valid ? () => Navigator.pop(context, [_from!, _to!]) : null),
+          DfButton(label: l10n.commonDone, onPressed: valid ? () => Navigator.pop(context, [_from!, _to!]) : null),
         ]),
       ),
     );

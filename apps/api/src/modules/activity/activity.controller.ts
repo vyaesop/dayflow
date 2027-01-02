@@ -1,6 +1,7 @@
 import { Controller, Get, Param, ParseIntPipe, ParseUUIDPipe, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { CurrentAuth } from '../../common/current-auth.decorator';
+import { ApiTokenScope } from '../../common/api-scopes';
 import { JwtAuthGuard } from '../../common/jwt-auth.guard';
 import type { AuthContext } from '../../common/auth-context';
 import { ActivityService } from './activity.service';
@@ -8,6 +9,7 @@ import { ActivityService } from './activity.service';
 @ApiTags('activity')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
+@ApiTokenScope({ read: 'boards:read', write: 'boards:write' })
 @Controller()
 export class ActivityController {
   constructor(private readonly activity: ActivityService) {}

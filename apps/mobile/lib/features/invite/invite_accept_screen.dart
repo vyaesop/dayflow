@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_logo.dart';
 import '../members/members_providers.dart';
@@ -61,6 +63,7 @@ class _InviteAcceptScreenState extends ConsumerState<InviteAcceptScreen> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     return Scaffold(
       body: SafeArea(
@@ -75,30 +78,30 @@ class _InviteAcceptScreenState extends ConsumerState<InviteAcceptScreen> {
                 if (_busy) ...[
                   const CircularProgressIndicator(),
                   const SizedBox(height: DfSpacing.md),
-                  Text('Joining the team…', style: text.titleMedium),
+                  Text(l10n.inviteJoining, style: text.titleMedium),
                 ] else if (_error != null) ...[
                   const Icon(Icons.error_outline_rounded, size: 40, color: DfColors.danger),
                   const SizedBox(height: DfSpacing.sm),
-                  Text('This invitation could not be used', style: text.titleMedium, textAlign: TextAlign.center),
+                  Text(l10n.inviteFailedTitle, style: text.titleMedium, textAlign: TextAlign.center),
                   const SizedBox(height: DfSpacing.xxs),
                   Text(_error!, style: text.bodySmall, textAlign: TextAlign.center),
                   const SizedBox(height: DfSpacing.lg),
-                  DfButton(label: 'Go to Home', onPressed: () => context.go('/home')),
+                  DfButton(label: l10n.inviteGoHome, onPressed: () => context.go('/home')),
                 ] else ...[
                   const Icon(Icons.check_circle_rounded, size: 40, color: DfColors.primary),
                   const SizedBox(height: DfSpacing.sm),
                   Text(
                     _joinedAccountName == null || _joinedAccountName!.isEmpty
-                        ? 'You joined the team!'
-                        : 'Welcome to $_joinedAccountName!',
+                        ? l10n.inviteJoinedTeam
+                        : l10n.inviteWelcomeTo(_joinedAccountName!),
                     style: text.titleLarge,
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: DfSpacing.xxs),
-                  Text('You are all set — the team\'s boards are waiting.',
+                  Text(l10n.inviteAllSet(context.term.board.many, context.term.board.manyCap),
                       style: text.bodySmall, textAlign: TextAlign.center),
                   const SizedBox(height: DfSpacing.lg),
-                  DfButton(label: 'Take me there', onPressed: () => context.go('/home')),
+                  DfButton(label: l10n.inviteTakeMeThere, onPressed: () => context.go('/home')),
                 ],
               ],
             ),

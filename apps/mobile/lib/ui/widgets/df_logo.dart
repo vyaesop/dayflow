@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/models/models.dart' show resolveMediaUrl;
 import '../../core/theme/tokens.dart';
 
 /// The Dayflow mark: three flowing capsules suggesting a sunrise over a
@@ -51,36 +52,65 @@ class DfWordmark extends StatelessWidget {
       children: [
         DfLogoMark(size: markSize),
         const SizedBox(width: DfSpacing.xs),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'dayflow',
-              style: TextStyle(
-                fontFamily: 'Inter',
-                fontSize: fontSize,
-                fontWeight: FontWeight.w800,
-                fontVariations: const [FontVariation('wght', 800)],
-                letterSpacing: -0.6,
-                height: 1.05,
-                color: isDark ? DfColors.textPrimaryDark : DfColors.textPrimary,
-              ),
-            ),
-            if (subtitle != null)
+        // Flexible so a long (or large-text) subtitle wraps instead of overflowing.
+        Flexible(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
               Text(
-                subtitle!,
+                'dayflow',
                 style: TextStyle(
                   fontFamily: 'Inter',
-                  fontSize: fontSize * 0.44,
-                  fontWeight: FontWeight.w500,
-                  fontVariations: const [FontVariation('wght', 500)],
-                  color: isDark ? DfColors.textSecondaryDark : DfColors.textSecondary,
+                  fontSize: fontSize,
+                  fontWeight: FontWeight.w800,
+                  fontVariations: const [FontVariation('wght', 800)],
+                  letterSpacing: -0.6,
+                  height: 1.05,
+                  color: isDark ? DfColors.textPrimaryDark : DfColors.textPrimary,
                 ),
               ),
-          ],
+              if (subtitle != null)
+                Text(
+                  subtitle!,
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: fontSize * 0.44,
+                    fontWeight: FontWeight.w500,
+                    fontVariations: const [FontVariation('wght', 500)],
+                    color: isDark ? DfColors.textSecondaryDark : DfColors.textSecondary,
+                  ),
+                ),
+            ],
+          ),
         ),
       ],
+    );
+  }
+}
+
+/// The organisation's logo (Settings → Branding) when it has one, else the
+/// Dayflow mark. [logoUrl] may be host-relative (`/v1/files/…`).
+class DfOrgLogo extends StatelessWidget {
+  const DfOrgLogo({super.key, required this.logoUrl, this.size = 48});
+
+  final String? logoUrl;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final url = resolveMediaUrl(logoUrl);
+    if (url == null) return DfLogoMark(size: size);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(size / 6),
+      child: Image.network(
+        url,
+        key: const ValueKey('org-logo'),
+        width: size,
+        height: size,
+        fit: BoxFit.contain,
+        errorBuilder: (_, _, _) => DfLogoMark(size: size),
+      ),
     );
   }
 }

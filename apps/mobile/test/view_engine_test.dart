@@ -294,7 +294,7 @@ void main() {
     });
 
     test('date presets all have labels', () {
-      expect(datePresets, hasLength(11));
+      expect(datePresets, hasLength(23));
       for (final preset in datePresets) {
         expect(datePresetLabel(preset), isNot(preset), reason: preset);
       }

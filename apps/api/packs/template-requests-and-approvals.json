@@ -1,0 +1,115 @@
+{
+  "format": "dayflow.pack",
+  "formatVersion": 1,
+  "manifest": {
+    "id": "dayflow.template.requests_and_approvals",
+    "name": "Requests & approvals",
+    "version": "1.0.0",
+    "description": "Intake queue with an approval stage and requester notes.",
+    "author": "Dayflow",
+    "requiredFeatures": [],
+    "locales": [
+      "en"
+    ],
+    "kind": "template",
+    "icon": "inbox",
+    "accentColor": "purple",
+    "sortOrder": 60
+  },
+  "boards": [
+    {
+      "key": "requests_and_approvals",
+      "name": "Requests & approvals",
+      "description": "Intake queue with an approval stage and requester notes.",
+      "columns": [
+        {
+          "key": "approval",
+          "type": "status",
+          "title": "Approval",
+          "settings": {
+            "labels": [
+              {
+                "id": "pending",
+                "label": "Pending review",
+                "color": "amber",
+                "isDone": false
+              },
+              {
+                "id": "approved",
+                "label": "Approved",
+                "color": "green",
+                "isDone": true
+              },
+              {
+                "id": "rejected",
+                "label": "Rejected",
+                "color": "red",
+                "isDone": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "requester",
+          "type": "people",
+          "title": "Requester"
+        },
+        {
+          "key": "approver",
+          "type": "people",
+          "title": "Approver"
+        },
+        {
+          "key": "needed_by",
+          "type": "date",
+          "title": "Needed by"
+        },
+        {
+          "key": "notes",
+          "type": "text",
+          "title": "Notes"
+        }
+      ],
+      "groups": [
+        {
+          "key": "new_requests",
+          "title": "New requests",
+          "color": "amber"
+        },
+        {
+          "key": "in_review",
+          "title": "In review",
+          "color": "blue"
+        },
+        {
+          "key": "decided",
+          "title": "Decided",
+          "color": "green"
+        }
+      ],
+      "items": [
+        {
+          "name": "New laptop for design team",
+          "group": "new_requests",
+          "cells": {
+            "approval": {
+              "labelId": "pending"
+            }
+          }
+        },
+        {
+          "name": "Conference travel budget",
+          "group": "in_review",
+          "cells": {
+            "approval": {
+              "labelId": "pending"
+            },
+            "notes": {
+              "text": "Two attendees"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

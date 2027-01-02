@@ -20,6 +20,12 @@ export class VerifyOtpDto {
   @IsString()
   @Length(6, 6)
   code!: string;
+
+  @ApiPropertyOptional({ description: 'linkToken from auth/telegram/exchange: links that Telegram account to this email' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  telegramToken?: string;
 }
 
 export class CompleteSignupDto {
@@ -80,13 +86,6 @@ export class PasswordLoginDto {
   password!: string;
 }
 
-export class GoogleLoginDto {
-  @ApiProperty({ description: 'Google ID token from the native Google Sign-In SDK' })
-  @IsString()
-  @IsNotEmpty()
-  idToken!: string;
-}
-
 export class RefreshDto {
   @ApiProperty()
   @IsString()
@@ -98,6 +97,20 @@ export class SwitchAccountDto {
   @ApiProperty({ format: 'uuid' })
   @IsUUID()
   accountId!: string;
+}
+
+export class MfaChallengeDto {
+  @ApiProperty({ description: 'challengeToken from a 2fa_required / 2fa_setup_required answer' })
+  @IsString()
+  @IsNotEmpty()
+  challengeToken!: string;
+}
+
+export class MfaLoginDto extends MfaChallengeDto {
+  @ApiProperty({ description: '6-digit TOTP code, or a recovery code (xxxxx-xxxxx)', example: '123456' })
+  @IsString()
+  @Length(6, 32)
+  code!: string;
 }
 
 export class ChangePasswordDto {

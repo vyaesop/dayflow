@@ -1,5 +1,23 @@
 import { BadRequestException } from '@nestjs/common';
 import { z } from 'zod';
+import type { FieldKind, FilterCell, QueryColumn, QueryContext, QueryItem } from '../columns/column-type';
+import { bboxWithin, parseBBox, type BBox } from '../columns/geo';
+import { num, rec as record, strArray } from '../columns/helpers';
+import { columnTypes } from '../columns/registry';
+import {
+  ecMonthRange,
+  ecQuarterRange,
+  ecYearRange,
+  efyOfJdn,
+  efyQuarterRangeOf,
+  efyRange,
+  gcToJdn,
+  isoToJdn,
+  type JdnRange,
+  jdnToGc,
+  jdnToIso,
+  weekRange,
+} from '../../common/ethiopian-calendar';
 
 /**
  * The saved-view query engine: filters, sorting, column visibility and
@@ -24,9 +42,22 @@ import { z } from 'zod';
  *   not make every saved view on the board unsaveable.
  * - Group filter values are checked against the board's group ids; label,
  *   option and user ids are not (they simply never match once removed).
+ * - Relation and computed columns (see docs/api/relations.md) filter on the
+ *   value the board payload carries: formula by its result type (number,
+ *   date, checkbox for booleans, text otherwise — errors count as empty),
+ *   mirror by its aggregated value (number, date range start, people, or
+ *   the display text for status/text), connect boards and dependency by the
+ *   linked items' names (`relation` kind; restricted links count towards
+ *   "not empty" but never match a name), time tracking by total seconds,
+ *   progress by percent.
+ *
+ * Per-type behaviour (filter kind, the comparable value, sort overrides,
+ * display) comes from the column type registry (modules/columns); this file
+ * owns only the kind-generic operator semantics.
  */
 
-export type FieldKind = 'text' | 'choice' | 'people' | 'date' | 'number' | 'checkbox' | 'group' | 'files';
+export type { FieldKind, QueryColumn, QueryContext, QueryItem } from '../columns/column-type';
+export { formatDuration, formatLocalDay } from '../columns/helpers';
 
 export interface FilterRule {
   id: string;
@@ -62,28 +93,17 @@ export interface ViewConfig {
   conditionalColors?: ConditionalColor[];
   laneColumnId?: string;
   dateColumnId?: string;
-}
-
-export interface QueryColumn {
-  id: string;
-  type: string;
-  title: string;
-  settings: unknown;
-  position: number;
-  scope?: string;
-}
-
-export interface QueryItem {
-  id: string;
-  name: string;
-  position: number;
-  values: Record<string, unknown>;
-  serial?: number;
-  createdAt?: string;
-  updatedAt?: string;
-  groupId?: string;
-  /** 1-based index in board order; stamped by `applyView`. */
-  autoNumber?: number;
+  /** Map views: geo/location columns shown as layers (absent = all). */
+  geoColumnIds?: string[];
+  /** Map views: status/dropdown column whose label colours the shapes. */
+  colorColumnId?: string;
+  /** Workload views: whose load is counted, and the number column that weighs an item (absent = 1 each). */
+  peopleColumnId?: string;
+  effortColumnId?: string;
+  /** Workload views: what one person can carry per week, in effort units. */
+  capacity?: number;
+  /** Timeline views: the scale. */
+  zoom?: 'day' | 'week' | 'month';
 }
 
 export interface QueryGroup {
@@ -91,12 +111,6 @@ export interface QueryGroup {
   title: string;
   position: number;
   items: QueryItem[];
-}
-
-export interface QueryContext {
-  userId: string | null;
-  now: Date;
-  memberNames?: Record<string, string>;
 }
 
 export const COLOR_PALETTE = ['blue', 'purple', 'green', 'pink', 'amber', 'red', 'teal', 'indigo', 'grey'] as const;
@@ -111,6 +125,18 @@ export const DATE_PRESETS = [
   'this_month',
   'last_month',
   'next_month',
+  'this_quarter',
+  'last_quarter',
+  'next_quarter',
+  'this_year',
+  'last_year',
+  'next_year',
+  'this_efy',
+  'last_efy',
+  'next_efy',
+  'this_efy_quarter',
+  'last_efy_quarter',
+  'next_efy_quarter',
   'past',
   'future',
 ] as const;
@@ -118,29 +144,9 @@ export type DatePreset = (typeof DATE_PRESETS)[number];
 
 export const SORT_META_FIELDS = ['name', 'created_at', 'updated_at', 'serial'] as const;
 
-const KIND_BY_TYPE: Record<string, FieldKind> = {
-  text: 'text',
-  long_text: 'text',
-  email: 'text',
-  phone: 'text',
-  link: 'text',
-  location: 'text',
-  status: 'choice',
-  dropdown: 'choice',
-  tags: 'choice',
-  people: 'people',
-  vote: 'people',
-  date: 'date',
-  timeline: 'date',
-  creation_log: 'date',
-  last_updated: 'date',
-  number: 'number',
-  rating: 'number',
-  item_id: 'number',
-  auto_number: 'number',
-  checkbox: 'checkbox',
-  files: 'files',
-};
+function kindOfColumn(column: QueryColumn): FieldKind | null {
+  return columnTypes.find(column.type)?.filter?.kind(column) ?? null;
+}
 
 const OPERATORS: Record<FieldKind, string[]> = {
   text: ['contains', 'not_contains', 'is', 'is_not', 'is_empty', 'is_not_empty'],
@@ -151,6 +157,8 @@ const OPERATORS: Record<FieldKind, string[]> = {
   checkbox: ['is_checked', 'is_not_checked'],
   group: ['is_any_of', 'is_none_of'],
   files: ['is_empty', 'is_not_empty'],
+  relation: ['contains', 'not_contains', 'is_empty', 'is_not_empty'],
+  geo: ['is_empty', 'is_not_empty', 'within_bbox'],
 };
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -165,7 +173,7 @@ export function fieldKind(field: string, columns: QueryColumn[]): FieldKind | nu
   if (field === 'group') return 'group';
   const column = columnById(field, columns);
   if (!column) return null;
-  return KIND_BY_TYPE[column.type] ?? null;
+  return kindOfColumn(column);
 }
 
 export function operatorsFor(kind: FieldKind): string[] {
@@ -180,105 +188,118 @@ export function isDatePreset(value: unknown): value is DatePreset {
 // Dates
 // ---------------------------------------------------------------------------
 
-function pad2(n: number): string {
-  return n < 10 ? `0${n}` : String(n);
+/** How presets resolve: the requester's calendar, week start and time zone. */
+export type PresetOptions = Pick<QueryContext, 'calendar' | 'weekStart' | 'timeZone'>;
+
+/** Today's Julian Day Number in `timeZone` (or the process's local day). */
+function todayJdn(now: Date, timeZone?: string): number {
+  if (timeZone) {
+    try {
+      const parts = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+      const jdn = isoToJdn(parts);
+      if (jdn !== null) return jdn;
+    } catch {
+      // Unknown zone: fall back to the local day.
+    }
+  }
+  return gcToJdn({ year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() });
 }
 
-/** `YYYY-MM-DD` of a Date in the local calendar. */
-export function formatLocalDay(d: Date): string {
-  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+function gcMonthRange(jdn: number, delta: number, months = 1): JdnRange {
+  const gc = jdnToGc(jdn);
+  const index = gc.year * 12 + Math.floor((gc.month - 1) / months) * months + delta * months;
+  const year = Math.floor(index / 12);
+  const month = index - year * 12 + 1;
+  const from = gcToJdn({ year, month, day: 1 });
+  const nextIndex = index + months;
+  const nextYear = Math.floor(nextIndex / 12);
+  return { from, to: gcToJdn({ year: nextYear, month: nextIndex - nextYear * 12 + 1, day: 1 }) - 1 };
 }
 
-function localMidnight(d: Date): Date {
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
-}
-
-function addDays(d: Date, days: number): Date {
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + days);
-}
-
-/** The Monday on or before `d`. */
-function startOfWeek(d: Date): Date {
-  const offset = (d.getDay() + 6) % 7; // Sunday=0 → 6, Monday=1 → 0
-  return addDays(d, -offset);
-}
-
-/** Inclusive `YYYY-MM-DD` bounds for a preset, in the local calendar; weeks start Monday. */
-export function resolveDateRange(preset: string, now: Date): { from: string; to: string } {
-  const today = localMidnight(now);
-  const year = today.getFullYear();
-  const month = today.getMonth();
-  const span = (from: Date, to: Date) => ({ from: formatLocalDay(from), to: formatLocalDay(to) });
+/**
+ * Inclusive `YYYY-MM-DD` bounds for a preset. Weeks follow `weekStart`
+ * (default Monday). With `calendar: 'ethiopian'` months, quarters and years
+ * are Ethiopian ones (Pagume is its own month; Q4 = Sene–Pagume). The
+ * `*_efy*` presets are Ethiopian fiscal years/quarters for every calendar.
+ * Either way the result is a Gregorian range: storage stays Gregorian.
+ */
+export function resolveDateRange(preset: string, now: Date, options: PresetOptions = {}): { from: string; to: string } {
+  const today = todayJdn(now, options.timeZone);
+  const ec = options.calendar === 'ethiopian';
+  const week = (delta: number) => {
+    const w = weekRange(today, options.weekStart ?? 'monday');
+    return { from: w.from + 7 * delta, to: w.to + 7 * delta };
+  };
+  const month = (delta: number) => (ec ? ecMonthRange(today, delta) : gcMonthRange(today, delta));
+  const quarter = (delta: number) => (ec ? ecQuarterRange(today, delta) : gcMonthRange(today, delta, 3));
+  const year = (delta: number) => (ec ? ecYearRange(today, delta) : gcMonthRange(today, delta, 12));
+  const efy = (delta: number) => efyRange(efyOfJdn(today) + delta);
+  const r = (range: JdnRange) => ({ from: jdnToIso(range.from), to: jdnToIso(range.to) });
 
   switch (preset) {
     case 'today':
-      return span(today, today);
+      return r({ from: today, to: today });
     case 'yesterday':
-      return span(addDays(today, -1), addDays(today, -1));
+      return r({ from: today - 1, to: today - 1 });
     case 'tomorrow':
-      return span(addDays(today, 1), addDays(today, 1));
-    case 'this_week': {
-      const monday = startOfWeek(today);
-      return span(monday, addDays(monday, 6));
-    }
-    case 'last_week': {
-      const monday = addDays(startOfWeek(today), -7);
-      return span(monday, addDays(monday, 6));
-    }
-    case 'next_week': {
-      const monday = addDays(startOfWeek(today), 7);
-      return span(monday, addDays(monday, 6));
-    }
+      return r({ from: today + 1, to: today + 1 });
+    case 'this_week':
+      return r(week(0));
+    case 'last_week':
+      return r(week(-1));
+    case 'next_week':
+      return r(week(1));
     case 'this_month':
-      return span(new Date(year, month, 1), new Date(year, month + 1, 0));
+      return r(month(0));
     case 'last_month':
-      return span(new Date(year, month - 1, 1), new Date(year, month, 0));
+      return r(month(-1));
     case 'next_month':
-      return span(new Date(year, month + 1, 1), new Date(year, month + 2, 0));
+      return r(month(1));
+    case 'this_quarter':
+      return r(quarter(0));
+    case 'last_quarter':
+      return r(quarter(-1));
+    case 'next_quarter':
+      return r(quarter(1));
+    case 'this_year':
+      return r(year(0));
+    case 'last_year':
+      return r(year(-1));
+    case 'next_year':
+      return r(year(1));
+    case 'this_efy':
+      return r(efy(0));
+    case 'last_efy':
+      return r(efy(-1));
+    case 'next_efy':
+      return r(efy(1));
+    case 'this_efy_quarter':
+      return r(efyQuarterRangeOf(today, 0));
+    case 'last_efy_quarter':
+      return r(efyQuarterRangeOf(today, -1));
+    case 'next_efy_quarter':
+      return r(efyQuarterRangeOf(today, 1));
     case 'past':
-      return { from: '0001-01-01', to: formatLocalDay(addDays(today, -1)) };
+      return { from: '0001-01-01', to: jdnToIso(today - 1) };
     case 'future':
-      return { from: formatLocalDay(addDays(today, 1)), to: '9999-12-31' };
+      return { from: jdnToIso(today + 1), to: '9999-12-31' };
     default:
       throw new Error(`Unknown date preset "${preset}"`);
   }
 }
 
 /** A preset or a literal `YYYY-MM-DD` as an inclusive range; null for anything else. */
-function dateTarget(value: unknown, now: Date): { from: string; to: string } | null {
-  if (isDatePreset(value)) return resolveDateRange(value, now);
+function dateTarget(value: unknown, ctx: QueryContext): { from: string; to: string } | null {
+  if (isDatePreset(value)) return resolveDateRange(value, ctx.now, ctx);
   if (typeof value === 'string' && ISO_DATE.test(value)) return { from: value, to: value };
   return null;
-}
-
-/** Local calendar day of an ISO timestamp; null when absent or unparsable. */
-function localDayOf(iso: string | undefined): string | null {
-  if (!iso) return null;
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? null : formatLocalDay(d);
 }
 
 // ---------------------------------------------------------------------------
 // Cell reading
 // ---------------------------------------------------------------------------
 
-type Cell = string | number | boolean | string[] | null;
-
-function record(raw: unknown): Record<string, unknown> | null {
-  return typeof raw === 'object' && raw !== null && !Array.isArray(raw) ? (raw as Record<string, unknown>) : null;
-}
-
-function str(v: unknown): string | null {
-  return typeof v === 'string' ? v : null;
-}
-
-function num(v: unknown): number | null {
-  return typeof v === 'number' && Number.isFinite(v) ? v : null;
-}
-
-function strArray(v: unknown): string[] {
-  return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
-}
+type Cell = FilterCell;
 
 /** The comparable value of a field on an item, normalised per kind. */
 function cellValue(field: string, columns: QueryColumn[], item: QueryItem): Cell {
@@ -287,51 +308,10 @@ function cellValue(field: string, columns: QueryColumn[], item: QueryItem): Cell
 
   const column = columnById(field, columns);
   if (!column) return null;
-  const cell = record(item.values[column.id]);
-
-  switch (column.type) {
-    case 'text':
-    case 'long_text':
-      return str(cell?.text);
-    case 'email':
-      return str(cell?.email);
-    case 'phone':
-      return str(cell?.phone);
-    case 'link':
-      return str(cell?.url);
-    case 'location':
-      return str(cell?.address);
-    case 'status':
-      return typeof cell?.labelId === 'string' ? [cell.labelId] : [];
-    case 'dropdown':
-    case 'tags':
-      return strArray(cell?.optionIds);
-    case 'people':
-    case 'vote':
-      return strArray(cell?.userIds);
-    case 'files':
-      return strArray(cell?.fileIds);
-    case 'date':
-      return str(cell?.date);
-    case 'timeline':
-      return str(cell?.from);
-    case 'creation_log':
-      return localDayOf(item.createdAt);
-    case 'last_updated':
-      return localDayOf(item.updatedAt);
-    case 'number':
-      return num(cell?.number);
-    case 'rating':
-      return num(cell?.rating);
-    case 'item_id':
-      return num(item.serial);
-    case 'auto_number':
-      return num(item.autoNumber);
-    case 'checkbox':
-      return cell?.checked === true;
-    default:
-      return null;
-  }
+  const filter = columnTypes.find(column.type)?.filter;
+  const kind = filter?.kind(column);
+  if (!filter || !kind) return null;
+  return filter.value(record(item.values[column.id]), item, column, kind);
 }
 
 function isEmptyCell(value: Cell): boolean {
@@ -350,6 +330,7 @@ function resolvePeople(ids: string[], ctx: QueryContext): string[] {
   for (const id of ids) {
     if (id === 'me') {
       if (ctx.userId) out.push(ctx.userId);
+      if (ctx.teamIds) out.push(...ctx.teamIds);
     } else {
       out.push(id);
     }
@@ -397,7 +378,8 @@ export function matchesRule(
     case 'people':
     case 'group': {
       if (!Array.isArray(rule.value)) return false;
-      const wanted = kind === 'people' ? resolvePeople(strArray(rule.value), ctx) : strArray(rule.value);
+      const expandsMe = kind === 'people' || !!columnTypes.find(columnById(rule.field, columns)?.type ?? '')?.filter?.resolvesMe;
+      const wanted = expandsMe ? resolvePeople(strArray(rule.value), ctx) : strArray(rule.value);
       const have = Array.isArray(value) ? value : [];
       const overlap = have.some((id) => wanted.includes(id));
       if (op === 'is_any_of') return overlap;
@@ -413,7 +395,7 @@ export function matchesRule(
         if (typeof from !== 'string' || typeof to !== 'string') return false;
         return value >= from && value <= to;
       }
-      const target = dateTarget(rule.value, ctx.now);
+      const target = dateTarget(rule.value, ctx);
       if (!target) return false;
       switch (op) {
         case 'is':
@@ -458,6 +440,23 @@ export function matchesRule(
       // Only the emptiness operators exist for files; handled above.
       return false;
 
+    case 'geo': {
+      // within_bbox: the geometry's bbox lies inside [minLng, minLat, maxLng, maxLat].
+      const box = parseBBox(rule.value);
+      if (!box || op !== 'within_bbox' || !Array.isArray(value) || value.length !== 4) return false;
+      return bboxWithin(value.map(Number) as BBox, box);
+    }
+
+    case 'relation': {
+      const needle = typeof rule.value === 'string' ? rule.value.toLowerCase() : null;
+      if (needle === null) return false;
+      const names = (Array.isArray(value) ? value : []).filter((n) => n !== '').map((n) => n.toLowerCase());
+      const hit = names.some((n) => n.includes(needle));
+      if (op === 'contains') return hit;
+      if (op === 'not_contains') return !hit;
+      return false;
+    }
+
     default:
       return false;
   }
@@ -480,16 +479,6 @@ export function matchesFilters(
 
 type SortKey = string | number | null;
 
-function labelsOf(column: QueryColumn): Array<{ id: string }> {
-  const labels = (column.settings as { labels?: unknown } | null)?.labels;
-  return Array.isArray(labels) ? (labels as Array<{ id: string }>) : [];
-}
-
-function optionsOf(column: QueryColumn): Array<{ id: string; label?: string }> {
-  const options = (column.settings as { options?: unknown } | null)?.options;
-  return Array.isArray(options) ? (options as Array<{ id: string; label?: string }>) : [];
-}
-
 function sortKey(field: string, columns: QueryColumn[], item: QueryItem, ctx: QueryContext): SortKey {
   switch (field) {
     case 'name':
@@ -504,39 +493,22 @@ function sortKey(field: string, columns: QueryColumn[], item: QueryItem, ctx: Qu
 
   const column = columnById(field, columns);
   if (!column) return null;
-  const kind = KIND_BY_TYPE[column.type];
+  const kind = kindOfColumn(column);
   if (!kind) return null;
   const value = cellValue(field, columns, item);
 
-  switch (column.type) {
-    case 'status': {
-      if (!Array.isArray(value) || value.length === 0) return null;
-      const index = labelsOf(column).findIndex((l) => l.id === value[0]);
-      // Unknown labels sort after every known label but before empty cells.
-      return index === -1 ? labelsOf(column).length : index;
-    }
-    case 'dropdown':
-    case 'tags': {
-      if (!Array.isArray(value) || value.length === 0) return null;
-      const index = optionsOf(column).findIndex((o) => o.id === value[0]);
-      return index === -1 ? optionsOf(column).length : index;
-    }
-    case 'people':
-    case 'vote': {
-      if (!Array.isArray(value) || value.length === 0) return null;
-      const first = value[0];
-      return (ctx.memberNames?.[first] ?? first).toLowerCase();
-    }
-    case 'checkbox':
-      // Unchecked is a value here, not a gap: checked first on asc, last on desc.
-      return value === true ? 0 : 1;
-    case 'files':
-      return Array.isArray(value) && value.length > 0 ? value.length : null;
-    default:
-      break;
-  }
+  // Type-specific keys (label/option order, member names, checkbox, file count).
+  const override = columnTypes.find(column.type)?.filter?.sortKey;
+  if (override) return override(value, column, ctx);
 
   if (isEmptyCell(value)) return null;
+  // Formula booleans sort like checkboxes; relations and mirrored people by their first entry.
+  if (typeof value === 'boolean') return value ? 0 : 1;
+  if (Array.isArray(value)) {
+    const first = value.find((v) => v !== '');
+    if (first === undefined) return null;
+    return (kind === 'people' ? (ctx.memberNames?.[first] ?? first) : first).toLowerCase();
+  }
   if (typeof value === 'string') return kind === 'text' ? value.toLowerCase() : value;
   if (typeof value === 'number') return value;
   return null;
@@ -673,6 +645,13 @@ const viewConfigSchema = z.object({
   conditionalColors: z.array(conditionalColorSchema).optional(),
   laneColumnId: z.string().min(1).optional(),
   dateColumnId: z.string().min(1).optional(),
+  // Map views: the geo/location columns drawn as layers, and the status/dropdown column that colours them.
+  geoColumnIds: z.array(z.string().min(1)).max(20).optional(),
+  colorColumnId: z.string().min(1).nullable().optional(),
+  peopleColumnId: z.string().min(1).optional(),
+  effortColumnId: z.string().min(1).optional(),
+  capacity: z.number().positive().max(100_000).optional(),
+  zoom: z.enum(['day', 'week', 'month']).optional(),
 });
 
 function isDateValue(v: unknown): boolean {
@@ -731,6 +710,9 @@ function normalizeRuleValue(kind: FieldKind, rule: FilterRule, groupIds: string[
       }
       return ids;
     }
+    case 'within_bbox':
+      if (!parseBBox(v)) fail('[minLng, minLat, maxLng, maxLat] with min <= max');
+      return parseBBox(v);
     case 'eq':
     case 'neq':
     case 'gt':
@@ -808,7 +790,7 @@ export function validateViewConfig(config: unknown, columns: QueryColumn[], grou
 
   if (raw.laneColumnId !== undefined) {
     const lane = columnById(raw.laneColumnId, columns);
-    if (!lane || (lane.type !== 'status' && lane.type !== 'dropdown')) {
+    if (!lane || !columnTypes.find(lane.type)?.capabilities.groupable) {
       throw new BadRequestException('laneColumnId must be a status or dropdown column of this board');
     }
     out.laneColumnId = raw.laneColumnId;
@@ -816,11 +798,44 @@ export function validateViewConfig(config: unknown, columns: QueryColumn[], grou
 
   if (raw.dateColumnId !== undefined) {
     const date = columnById(raw.dateColumnId, columns);
-    if (!date || (date.type !== 'date' && date.type !== 'timeline')) {
+    if (!date || !columnTypes.find(date.type)?.capabilities.schedulable) {
       throw new BadRequestException('dateColumnId must be a date or timeline column of this board');
     }
     out.dateColumnId = raw.dateColumnId;
   }
+
+  if (raw.geoColumnIds !== undefined) {
+    for (const id of raw.geoColumnIds) {
+      const type = columnById(id, columns)?.type;
+      if (type !== 'geo' && type !== 'location') {
+        throw new BadRequestException('geoColumnIds must be geography or location columns of this board');
+      }
+    }
+    out.geoColumnIds = [...new Set(raw.geoColumnIds)];
+  }
+
+  if (raw.colorColumnId !== undefined && raw.colorColumnId !== null) {
+    const color = columnById(raw.colorColumnId, columns);
+    if (!color || !columnTypes.find(color.type)?.capabilities.groupable) {
+      throw new BadRequestException('colorColumnId must be a status or dropdown column of this board');
+    }
+    out.colorColumnId = raw.colorColumnId;
+  }
+
+  if (raw.peopleColumnId !== undefined) {
+    if (columnById(raw.peopleColumnId, columns)?.type !== 'people') {
+      throw new BadRequestException('peopleColumnId must be a people column of this board');
+    }
+    out.peopleColumnId = raw.peopleColumnId;
+  }
+  if (raw.effortColumnId !== undefined) {
+    if (columnById(raw.effortColumnId, columns)?.type !== 'number') {
+      throw new BadRequestException('effortColumnId must be a number column of this board');
+    }
+    out.effortColumnId = raw.effortColumnId;
+  }
+  if (raw.capacity !== undefined) out.capacity = raw.capacity;
+  if (raw.zoom !== undefined) out.zoom = raw.zoom;
 
   return out;
 }
@@ -831,70 +846,6 @@ export function validateViewConfig(config: unknown, columns: QueryColumn[], grou
 
 /** A cell flattened to a single string for CSV/export. */
 export function displayValue(column: QueryColumn, item: QueryItem, ctx: QueryContext): string {
-  // Board-derived types render without a stored cell.
-  switch (column.type) {
-    case 'item_id':
-      return typeof item.serial === 'number' ? `#${item.serial}` : '';
-    case 'creation_log':
-      return localDayOf(item.createdAt) ?? '';
-    case 'last_updated':
-      return localDayOf(item.updatedAt) ?? '';
-    case 'auto_number':
-      return '';
-  }
-
-  const value = record(item.values[column.id]);
-  if (!value) return '';
-
-  switch (column.type) {
-    case 'status': {
-      const labels = (column.settings as { labels?: Array<{ id: string; label: string }> } | null)?.labels ?? [];
-      return labels.find((l) => l.id === value.labelId)?.label ?? '';
-    }
-    case 'people': {
-      const ids = strArray(value.userIds);
-      if (ctx.memberNames) return ids.map((id) => ctx.memberNames?.[id] ?? id).join('; ');
-      return ids.length ? `${ids.length} assigned` : '';
-    }
-    case 'vote': {
-      const n = strArray(value.userIds).length;
-      return `${n} vote(s)`;
-    }
-    case 'files': {
-      const n = strArray(value.fileIds).length;
-      return `${n} file(s)`;
-    }
-    case 'date':
-      return [value.date, value.time].filter(Boolean).join(' ');
-    case 'timeline':
-      return value.from && value.to ? `${value.from} → ${value.to}` : '';
-    case 'text':
-    case 'long_text':
-      return String(value.text ?? '');
-    case 'number':
-      return value.number === undefined || value.number === null ? '' : String(value.number);
-    case 'rating': {
-      const max = num((column.settings as { max?: unknown } | null)?.max) ?? 5;
-      return typeof value.rating === 'number' ? `${value.rating}/${max}` : '';
-    }
-    case 'checkbox':
-      return value.checked === true ? 'Yes' : '';
-    case 'link':
-      return String(value.url ?? '');
-    case 'email':
-      return String(value.email ?? '');
-    case 'phone':
-      return String(value.phone ?? '');
-    case 'location':
-      return String(value.address ?? '');
-    case 'tags':
-    case 'dropdown': {
-      const options = optionsOf(column);
-      return strArray(value.optionIds)
-        .map((id) => options.find((o) => o.id === id)?.label ?? id)
-        .join('; ');
-    }
-    default:
-      return '';
-  }
+  const def = columnTypes.find(column.type);
+  return def ? def.display(record(item.values[column.id]), column, item, ctx) : '';
 }

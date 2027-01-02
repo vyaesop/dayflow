@@ -6,8 +6,10 @@ import '../../core/api/api_exception.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/auth/auth_repository.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_text_field.dart';
+import '../account_security/login_steps.dart';
 import 'signup_flow_state.dart';
 
 /// Password log-in for an existing account, with a fallback to email codes.
@@ -42,6 +44,9 @@ class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
       switch (result) {
         case PasswordLoginSignedIn(:final me):
           ref.read(authControllerProvider.notifier).signedIn(me);
+        case PasswordLoginTwoFactor(:final challengeToken):
+          ref.read(twoFactorChallengeProvider.notifier).state = TwoFactorChallenge(challengeToken: challengeToken, setup: false);
+          context.push('/auth/2fa');
         case PasswordLoginChooseAccount(:final selectToken, :final accounts):
           ref
               .read(signupFlowProvider.notifier)
@@ -49,6 +54,7 @@ class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
           context.pushReplacement('/auth/accounts');
       }
     } on ApiException catch (e) {
+      if (mounted && handleLoginGate(context, ref, e)) return;
       setState(() => _error = e.message);
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -78,6 +84,7 @@ class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
     final flow = ref.watch(signupFlowProvider);
     final text = Theme.of(context).textTheme;
     final canSubmit = _password.text.isNotEmpty && !_loading;
+    final l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(leading: BackButton(onPressed: () => context.pop())),
@@ -85,17 +92,17 @@ class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: DfSpacing.xl, vertical: DfSpacing.md),
           children: [
-            Text('Enter your password', textAlign: TextAlign.center, style: text.headlineSmall),
+            Text(l10n.authPasswordTitle, textAlign: TextAlign.center, style: text.headlineSmall),
             const SizedBox(height: DfSpacing.xs),
             Text(
-              'Logging in as\n${flow.email}',
+              l10n.authLoggingInAs(flow.email),
               textAlign: TextAlign.center,
               style: text.bodySmall,
             ),
             const SizedBox(height: DfSpacing.xxl),
             DfTextField(
               controller: _password,
-              label: 'Password',
+              label: l10n.authPasswordLabel,
               obscure: true,
               autofocus: true,
               textInputAction: TextInputAction.done,
@@ -105,10 +112,10 @@ class _PasswordLoginScreenState extends ConsumerState<PasswordLoginScreen> {
               onSubmitted: (_) => canSubmit ? _login() : null,
             ),
             const SizedBox(height: DfSpacing.md),
-            DfButton(label: 'Log in', loading: _loading, onPressed: canSubmit ? _login : null),
+            DfButton(label: l10n.authLogIn, loading: _loading, onPressed: canSubmit ? _login : null),
             const SizedBox(height: DfSpacing.xs),
             DfButton(
-              label: 'Email me a one-time code instead',
+              label: l10n.authEmailCodeInstead,
               variant: DfButtonVariant.text,
               loading: _sendingCode,
               onPressed: _loading ? null : _emailACode,

@@ -4,6 +4,40 @@ Audit date: 2026-08-22. Covers `apps/api` (NestJS/Drizzle, deployed on Vercel se
 
 ---
 
+## Status update — 2026-12-31 (remaining code)
+
+Added: dashboards across boards, Timeline and Workload views, a condensed List
+view, push notifications (API and phone apps), item status history, GeoJSON
+import/export, draft Terms and Privacy screens, and SSO return for the web app.
+Login is Telegram and email only. drizzle-orm, zod and resend were upgraded to
+clear security advisories. The integration suite used to exit 0 when tests
+failed, so CI could not catch them; it now exits 1.
+
+Still needed for production: run the migrations up to `0023` on the hosted
+database **before** deploying this code, a long-running host, object storage,
+Firebase and Apple accounts, a Telegram bot, a Sentry DSN, an Android keystore,
+a legal review of Terms and Privacy, and native-speaker checks of the Spanish,
+Chinese and Amharic text.
+
+## Status update — 2026-11-01 (operations hardening)
+
+Closed from §3/§4: **object storage** (`STORAGE_DRIVER=s3` for S3/R2 with
+presigned 302 downloads that keep the inline/attachment/nosniff policy, plus
+optional presigned-PUT direct uploads verified on finalize; local disk stays
+the default) · **long-running deploy target** (multi-stage non-root
+`apps/api/Dockerfile`, `docker-compose.prod.yml` with api/worker/postgres/
+migrate, `fly.toml` with a migration `release_command`) · **observability**
+(`X-Request-Id` propagation into logs and error bodies, JSON logs in
+production, Prometheus `/metrics` behind `METRICS_TOKEN`, optional Sentry that
+never sends bodies or auth headers, `/readyz` vs liveness `/healthz`) ·
+**graceful shutdown** (readiness drain, in-flight requests finish, DB pool
+closed, watchdog deadline) · **backups** (`npm run db:backup`, restore runbook
+and Neon PITR notes in `DEPLOY.md`) · **Flutter crash-reporting seam**
+(`--dart-define=SENTRY_DSN`) · **Android release signing scaffold**
+(`key.properties`, loud debug-key fallback) · CI runs the integration suite and
+a Docker build check. Still needs accounts: a Sentry project, an R2/S3 bucket,
+a Fly app, and a real upload keystore.
+
 ## Status update — 2026-09-12 (P0 board parity)
 
 The P0 backlog from `MONDAY_FEATURE_GAP.md` shipped: saved views with an

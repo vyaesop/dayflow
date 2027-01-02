@@ -5,9 +5,12 @@ import 'package:intl/intl.dart';
 
 import '../../core/auth/auth_controller.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
 import 'board_controller.dart';
+import 'budget_card.dart';
 import 'dashboard_data.dart';
 import 'view_engine.dart' show ViewConfig, ViewContext, applyView;
 
@@ -27,6 +30,7 @@ class DashboardScreen extends ConsumerWidget {
     final auth = ref.watch(authControllerProvider);
     final meUserId = auth is SignedIn ? auth.me.id : null;
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     final view = state.value?.views.where((v) => v.id == viewId).firstOrNull;
 
     return Scaffold(
@@ -40,15 +44,15 @@ class DashboardScreen extends ConsumerWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(board.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-              Text(view?.name ?? 'Dashboard', style: text.labelSmall),
+              Text(view?.name ?? l10n.boardViewTypeDashboard, style: text.labelSmall),
             ],
           ),
-          orElse: () => const Text('Dashboard'),
+          orElse: () => Text(l10n.boardViewTypeDashboard),
         ),
         actions: [
           IconButton(
             icon: const Icon(Icons.table_rows_outlined),
-            tooltip: 'Table view',
+            tooltip: l10n.boardTableViewTooltip,
             onPressed: () => context.pushReplacement('/boards/$boardId'),
           ),
         ],
@@ -60,7 +64,7 @@ class DashboardScreen extends ConsumerWidget {
             Text('$error', style: text.bodySmall),
             const SizedBox(height: DfSpacing.md),
             DfButton(
-              label: 'Try again',
+              label: l10n.commonTryAgain,
               variant: DfButtonVariant.tonal,
               expand: false,
               onPressed: () => ref.invalidate(boardControllerProvider(boardId)),
@@ -73,7 +77,7 @@ class DashboardScreen extends ConsumerWidget {
           final scoped = config.hasFilters
               ? board.copyWith(groups: applyView(board, config, ViewContext.forBoard(board, meUserId: meUserId)))
               : board;
-          final data = computeDashboard(scoped);
+          final data = computeDashboard(scoped, l10n: context.l10n);
           if (data.itemCount == 0) {
             return Center(
               child: Padding(
@@ -81,10 +85,9 @@ class DashboardScreen extends ConsumerWidget {
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   const Icon(Icons.insert_chart_outlined_rounded, size: 40, color: DfColors.textTertiary),
                   const SizedBox(height: DfSpacing.sm),
-                  Text('Nothing to chart yet', style: text.titleMedium),
+                  Text(l10n.boardDashboardEmptyTitle, style: text.titleMedium),
                   const SizedBox(height: DfSpacing.xxs),
-                  Text('Add items to the board and this dashboard fills itself in.',
-                      style: text.bodySmall, textAlign: TextAlign.center),
+                  Text(l10n.boardDashboardEmptyBody(context.term.item.many, context.term.item.manyCap, context.term.board.one, context.term.board.oneCap), style: text.bodySmall, textAlign: TextAlign.center),
                 ]),
               ),
             );
@@ -94,6 +97,10 @@ class DashboardScreen extends ConsumerWidget {
             padding: const EdgeInsets.all(DfSpacing.md),
             children: [
               _StatRow(data: data),
+              if (boardHasBudgetColumns(board)) ...[
+                const SizedBox(height: DfSpacing.md),
+                BudgetCard(boardId: boardId),
+              ],
               if (data.statusSlices.isNotEmpty) ...[
                 const SizedBox(height: DfSpacing.md),
                 _StatusBattery(data: data),
@@ -124,21 +131,22 @@ class _StatRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Row(children: [
-      Expanded(child: _StatTile(label: 'Items', value: '${data.itemCount}')),
+      Expanded(child: _StatTile(label: l10n.boardDashboardItems(context.term.item.many, context.term.item.manyCap), value: DfFormat.number(context, data.itemCount))),
       const SizedBox(width: DfSpacing.xs),
       Expanded(
         child: _StatTile(
-          label: 'Done',
-          value: '${(data.donePercent * 100).round()}%',
-          caption: '${data.doneCount} of ${data.itemCount}',
+          label: l10n.boardDashboardDone,
+          value: NumberFormat.percentPattern(context.localeTag).format((data.donePercent * 100).round() / 100),
+          caption: l10n.boardDashboardDoneOf(data.doneCount, data.itemCount),
         ),
       ),
       const SizedBox(width: DfSpacing.xs),
       Expanded(
         child: _StatTile(
-          label: 'Overdue',
-          value: '${data.overdueCount}',
+          label: l10n.boardDashboardOverdue,
+          value: DfFormat.number(context, data.overdueCount),
           emphasize: data.overdueCount > 0,
         ),
       ),
@@ -184,7 +192,7 @@ class _StatusBattery extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return DfCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Status', style: text.titleSmall),
+        Text(context.l10n.boardDashboardStatus, style: text.titleSmall),
         const SizedBox(height: DfSpacing.sm),
         ClipRRect(
           borderRadius: BorderRadius.circular(6),
@@ -235,7 +243,7 @@ class _GroupChart extends StatelessWidget {
     final max = slices.fold<int>(1, (m, s) => s.count > m ? s.count : m);
     return DfCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Items per group', style: text.titleSmall),
+        Text(context.l10n.boardDashboardItemsPerGroup(context.term.item.many, context.term.item.manyCap, context.term.group.one, context.term.group.oneCap), style: text.titleSmall),
         const SizedBox(height: DfSpacing.sm),
         for (final slice in slices)
           Padding(
@@ -279,20 +287,24 @@ class _NumbersCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final format = NumberFormat.decimalPattern();
+    final l10n = context.l10n;
     return DfCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Numbers', style: text.titleSmall),
+        Text(l10n.boardDashboardNumbers, style: text.titleSmall),
         const SizedBox(height: DfSpacing.sm),
         for (final summary in summaries)
           Padding(
             padding: const EdgeInsets.only(bottom: DfSpacing.xs),
             child: Row(children: [
               Expanded(child: Text(summary.title, style: text.bodyMedium)),
-              Text('Σ ${format.format(summary.sum)}', style: text.titleSmall),
+              Text(l10n.boardDashboardSum(DfFormat.number(context, summary.sum)), style: text.titleSmall),
               const SizedBox(width: DfSpacing.sm),
               Text(
-                summary.count == 0 ? '—' : 'avg ${format.format(double.parse(summary.average.toStringAsFixed(1)))}',
+                summary.count == 0
+                    ? '—'
+                    : l10n.boardDashboardAverage(
+                        DfFormat.number(context, double.parse(summary.average.toStringAsFixed(1))),
+                      ),
                 style: text.labelSmall,
               ),
             ]),
@@ -310,12 +322,13 @@ class _UpcomingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     return DfCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Coming up', style: text.titleSmall),
+        Text(l10n.boardDashboardComingUp, style: text.titleSmall),
         const SizedBox(height: DfSpacing.sm),
         if (upcoming.isEmpty)
-          Text('Nothing scheduled — items with a date land here.', style: text.bodySmall)
+          Text(l10n.boardDashboardNothingScheduled(context.term.item.many, context.term.item.manyCap), style: text.bodySmall)
         else
           for (final entry in upcoming)
             InkWell(
@@ -335,7 +348,7 @@ class _UpcomingCard extends StatelessWidget {
                   Expanded(
                     child: Text(entry.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.bodyMedium),
                   ),
-                  Text(DateFormat.MMMd().format(entry.date), style: text.labelSmall),
+                  Text(DfFormat.monthDay(context, entry.date), style: text.labelSmall),
                 ]),
               ),
             ),

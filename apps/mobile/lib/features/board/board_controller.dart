@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,8 +7,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api/api_client.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/models/models.dart';
+import '../../core/offline/outbox.dart';
+import '../../core/offline/response_cache.dart';
 import '../../core/realtime/realtime_client.dart';
+import '../agile/agile_repository.dart' show AgileColumnDirectory;
+import 'relations/relations_api.dart' show RelationColumnDirectory, RelationsApi;
+import 'board_filters.dart';
+import 'board_paging.dart';
 import 'board_repository.dart';
+import 'view_engine.dart';
+import 'view_sheets.dart';
 
 final boardRepositoryProvider = Provider<BoardRepository>((ref) => BoardRepository(ApiClient.instance));
 
@@ -31,20 +40,50 @@ final boardControllerProvider =
 class BoardController extends AutoDisposeFamilyAsyncNotifier<BoardDetail, String> {
   BoardRepository get _repo => ref.read(boardRepositoryProvider);
   StreamSubscription<BoardEvent>? _live;
+  StreamSubscription<OutboxEvent>? _outboxEvents;
+  StreamSubscription<String>? _revalidated;
+  Timer? _revalidate;
   Timer? _poll;
   bool _wasDegraded = false;
+
+  /// True when the board was too large for one payload: groups hold only the
+  /// pages loaded so far, already filtered and sorted by the server.
+  bool _paged = false;
+
+  /// The `{filters, sort}` the loaded pages were fetched with.
+  Map<String, dynamic>? _queryBody;
+
+  /// Bumped whenever the loaded pages are replaced, so a page that arrives
+  /// for an older query is dropped instead of mixed in.
+  int _generation = 0;
+  Timer? _requery;
+  /// Versioned writes still awaiting the server, per item. While one is in
+  /// flight our own next write would carry a stale version, so it is sent
+  /// without one (last-writer-wins among this user's rapid edits).
+  final _inflight = <String, int>{};
 
   /// How often the board re-reads itself while the realtime link is down.
   static const pollInterval = Duration(seconds: 25);
 
+  /// Shown when a rename or cell write lost a race with someone else's change.
+  static const conflictMessage = 'Someone else changed this — reloaded';
+
   @override
   Future<BoardDetail> build(String boardId) async {
+    // Keeps the paging state alive for as long as the board is.
+    ref.listen(boardPagingProvider(boardId), (_, _) {});
+    // On a paged board the server filters and sorts, so a change to the
+    // active view, its working copy or the quick filters re-pages it.
+    ref.listen(workingViewConfigProvider(boardId), (_, _) => _scheduleRequery());
+    ref.listen(activeViewIdProvider(boardId), (_, _) => _scheduleRequery());
+    ref.listen(boardFilterProvider(boardId), (_, _) => _scheduleRequery());
+
     // Visit tracking is best-effort and must not fail the load.
     _repo.recordVisit(boardId).ignore();
 
-    // Live updates from other people editing the same board. The server never
-    // echoes our own changes back, so these are always someone else's.
-    RealtimeClient.instance.subscribe(boardId);
+    // Live updates from everyone else editing the board — including this
+    // user's other devices and tabs; only this app instance's own writes are
+    // left out (matched by its client id).
     _live = RealtimeClient.instance.events
         .where((event) => event.boardId == boardId)
         .listen(_applyRemoteEvent);
@@ -54,14 +93,233 @@ class BoardController extends AutoDisposeFamilyAsyncNotifier<BoardDetail, String
     RealtimeClient.instance.status.addListener(_onLinkChange);
     _onLinkChange();
 
+    // Offline: queued writes settle (or fail) later; a board shown from the
+    // device cache refreshes when the network answer arrives.
+    _outboxEvents = Outbox.instance.events.listen(_onOutboxEvent);
+    _revalidated = ResponseCache.instance.updates
+        .where((key) => key.startsWith('/boards/$boardId?') || key.startsWith('/boards/$boardId/items/query'))
+        .listen((_) {
+      _revalidate?.cancel();
+      _revalidate = Timer(const Duration(milliseconds: 300), () => unawaited(_refetch()));
+    });
+
     ref.onDispose(() {
       RealtimeClient.instance.status.removeListener(_onLinkChange);
       _poll?.cancel();
+      _requery?.cancel();
       _live?.cancel();
+      _outboxEvents?.cancel();
+      _revalidated?.cancel();
+      _revalidate?.cancel();
       RealtimeClient.instance.unsubscribe(boardId);
     });
 
-    return _repo.fetch(boardId);
+    final board = await _load(boardId);
+    // Subscribe from the snapshot's seq so nothing committed between the
+    // fetch and the subscription is lost (the server replays it).
+    RealtimeClient.instance.subscribe(boardId, sinceSeq: board.seq);
+    return _withPending(board);
+  }
+
+  // ------------------------------------------------------------------ offline
+
+  /// Re-applies writes still queued in the outbox on top of a board read
+  /// from the server (or the device cache), so a refetch never hides the
+  /// user's unsynced changes: items created offline, renames and cell values.
+  BoardDetail _withPending(BoardDetail board) {
+    var out = board;
+    for (final e in Outbox.instance.entries) {
+      final itemId = e.itemId;
+      switch (e.kind) {
+        case OutboxKind.itemCreate when e.boardId == board.id && e.tempId != null && out.findItem(e.tempId!) == null:
+          final groupId = e.body?['groupId'] as String?;
+          if (groupId == null || !out.groups.any((g) => g.id == groupId)) continue;
+          final temp = BoardItem(
+            id: e.tempId!,
+            name: e.body?['name'] as String? ?? '',
+            position: double.maxFinite,
+            updatesCount: 0,
+            values: const {},
+          );
+          out = out.copyWith(groups: [
+            for (final g in out.groups) if (g.id == groupId) g.copyWith(items: [...g.items, temp]) else g,
+          ]);
+        case OutboxKind.itemRename when itemId != null && out.findItem(itemId) != null:
+          final name = e.body?['name'] as String?;
+          if (name != null) out = out.withItem(itemId, (i) => i.copyWith(name: name));
+        case OutboxKind.cell when itemId != null && out.findItem(itemId) != null:
+          final match = RegExp(r'^/items/[^/]+/columns/([^/]+)$').firstMatch(e.path);
+          if (match != null) {
+            out = out.withItem(itemId, (i) => i.withCell(match.group(1)!, e.body?['value'] as Map<String, dynamic>?));
+          }
+        default:
+          break;
+      }
+    }
+    return out;
+  }
+
+  /// A queued write synced or was discarded while this board is open.
+  void _onOutboxEvent(OutboxEvent event) {
+    final board = _board;
+    if (board == null) return;
+    final entry = event.entry;
+    switch (event.type) {
+      case OutboxEventType.synced:
+        final response = event.response;
+        final temp = entry.tempId;
+        if (entry.kind == OutboxKind.itemCreate && temp != null && response != null && board.findItem(temp) != null) {
+          final created = BoardItem.fromJson(response);
+          final next = board.findItem(created.id) != null ? board.withoutItem(temp) : board.withItem(temp, (_) => created);
+          state = AsyncData(_withPending(next));
+          return;
+        }
+        final version = (response?['version'] as num?)?.toInt();
+        final itemId = entry.itemId;
+        if (version != null && itemId != null && board.findItem(itemId) != null) {
+          state = AsyncData(board.withItem(itemId, (i) => i.copyWith(version: version)));
+        }
+      case OutboxEventType.discarded:
+        if (entry.boardId == board.id || (entry.itemId != null && board.findItem(entry.itemId!) != null)) {
+          unawaited(_refetch());
+        }
+      case OutboxEventType.failed:
+        break;
+    }
+  }
+
+  // ------------------------------------------------------------------- paging
+
+  BoardPaging get _paging => ref.read(boardPagingProvider(arg));
+  set _paging(BoardPaging value) => ref.read(boardPagingProvider(arg).notifier).state = value;
+
+  /// Small boards arrive whole; large ones arrive as structure, then the
+  /// first page of every group is fetched through the active view.
+  Future<BoardDetail> _load(String boardId) async {
+    final load = await _repo.fetchAuto(boardId);
+    // Sprint / item-type cells resolve names through their board.
+    AgileColumnDirectory.register(boardId, load.board.columns);
+    RelationColumnDirectory.register(boardId, load.board.columns);
+    if (load.itemsIncluded) {
+      _paged = false;
+      _queryBody = null;
+      _paging = const BoardPaging();
+      return load.board;
+    }
+    _paged = true;
+    return _loadFirstPages(load.board, totalItems: load.itemCount);
+  }
+
+  /// The active view (or its unsaved working copy) plus quick filters, as the server query.
+  ({Map<String, dynamic> body, bool inMemory}) _serverQuery(BoardDetail board) {
+    final view = resolveActiveView(board, ref.read(activeViewIdProvider(arg)));
+    final config = ref.read(workingViewConfigProvider(arg)) ??
+        (view == null ? const ViewConfig.empty() : ViewConfig.fromJson(view.config));
+    return serverQueryFor(config, ref.read(boardFilterProvider(arg)), board.columns);
+  }
+
+  Future<BoardDetail> _loadFirstPages(BoardDetail board, {required int totalItems}) async {
+    final generation = ++_generation;
+    final query = _serverQuery(board);
+    _queryBody = query.body;
+    _paging = BoardPaging(
+      paged: true,
+      totalItems: totalItems,
+      inMemoryRefinement: query.inMemory,
+      groups: {for (final g in board.groups) g.id: const GroupPaging(loading: true)},
+    );
+
+    // A few groups at a time: boards can have dozens.
+    final pages = <String, BoardItemsPage>{};
+    for (var i = 0; i < board.groups.length; i += 4) {
+      final chunk = board.groups.skip(i).take(4).toList();
+      final results = await Future.wait([
+        for (final g in chunk) _repo.pageItems(board.id, query: query.body, groupId: g.id),
+      ]);
+      for (final (j, g) in chunk.indexed) {
+        pages[g.id] = results[j];
+      }
+    }
+    if (generation == _generation) {
+      _paging = BoardPaging(
+        paged: true,
+        totalItems: totalItems,
+        inMemoryRefinement: query.inMemory,
+        groups: {
+          for (final g in board.groups)
+            g.id: GroupPaging(
+              loaded: pages[g.id]!.items.length,
+              total: pages[g.id]!.groupTotals[g.id] ?? pages[g.id]!.total,
+              cursor: pages[g.id]!.nextCursor,
+            ),
+        },
+      );
+    }
+    return board.copyWith(groups: [
+      for (final g in board.groups) g.copyWith(items: pages[g.id]!.items),
+    ]);
+  }
+
+  void _scheduleRequery() {
+    if (!_paged) return;
+    _requery?.cancel();
+    // Debounced: Quick Find fires on every keystroke.
+    _requery = Timer(const Duration(milliseconds: 300), () => unawaited(_repage()));
+  }
+
+  /// Re-fetches the first pages when the effective query changed.
+  Future<void> _repage() async {
+    final board = _board;
+    if (!_paged || board == null) return;
+    final query = _serverQuery(board);
+    if (jsonEncode(query.body) == jsonEncode(_queryBody)) return;
+    try {
+      final paging = _paging;
+      state = AsyncData(_withPending(await _loadFirstPages(board, totalItems: paging.totalItems)));
+    } on ApiException {
+      // Keep what is shown; the footers offer a retry through loadMore.
+      _paging = BoardPaging(paged: true, totalItems: _paging.totalItems);
+    }
+  }
+
+  /// Appends the next page of [groupId] on a paged board; a no-op otherwise
+  /// or while that group is already loading.
+  Future<void> loadMore(String groupId) async {
+    final board = _board;
+    final body = _queryBody;
+    if (!_paged || board == null || body == null) return;
+    final page = _paging.group(groupId);
+    if (page.loading || (!page.hasMore && page.error == null)) return;
+
+    final generation = _generation;
+    _paging = _paging.withGroup(groupId, page.copyWith(loading: true, error: () => null));
+    try {
+      final result = page.hasMore
+          ? await _repo.pageItems(board.id, query: body, groupId: groupId, cursor: page.cursor)
+          // A failed first page has no cursor: start the group over.
+          : await _repo.pageItems(board.id, query: body, groupId: groupId);
+      if (generation != _generation) return;
+      final current = _board;
+      if (current == null) return;
+      final group = current.groups.where((g) => g.id == groupId).firstOrNull;
+      if (group == null) return;
+      final known = {for (final i in group.items) i.id};
+      final fresh = result.items.where((i) => !known.contains(i.id)).toList();
+      state = AsyncData(current.copyWith(groups: [
+        for (final g in current.groups) if (g.id == groupId) g.copyWith(items: [...g.items, ...fresh]) else g,
+      ]));
+      _paging = _paging.withGroup(
+        groupId,
+        GroupPaging(
+          loaded: group.items.length + fresh.length,
+          total: result.groupTotals[groupId] ?? page.total,
+          cursor: result.nextCursor,
+        ),
+      );
+    } on ApiException catch (e) {
+      if (generation != _generation) return;
+      _paging = _paging.withGroup(groupId, page.copyWith(loading: false, error: () => e.message));
+    }
   }
 
   void _onLinkChange() {
@@ -83,6 +341,9 @@ class BoardController extends AutoDisposeFamilyAsyncNotifier<BoardDetail, String
   /// Events carry only what changed, so anything we cannot apply confidently
   /// (an item arriving for an unknown group, a reorder we have no positions
   /// for) falls back to a refetch rather than guessing.
+  @visibleForTesting
+  void debugApplyEvent(BoardEvent event) => _applyRemoteEvent(event);
+
   void _applyRemoteEvent(BoardEvent event) {
     final board = _board;
     if (board == null) return;
@@ -126,6 +387,7 @@ class BoardController extends AutoDisposeFamilyAsyncNotifier<BoardDetail, String
             name: patch['name'] as String?,
             updatedAt: patch['updatedAt'] != null ? DateTime.tryParse(patch['updatedAt'] as String) : null,
             updatedByUserId: patch['updatedByUserId'] as String?,
+            version: event.version,
           ),
         ));
 
@@ -139,7 +401,10 @@ class BoardController extends AutoDisposeFamilyAsyncNotifier<BoardDetail, String
         final columnId = event.columnId;
         if (itemId == null || columnId == null || !event.hasValue) return;
         if (board.findItem(itemId) == null) return;
-        state = AsyncData(board.withItem(itemId, (item) => item.withCell(columnId, event.value)));
+        state = AsyncData(board.withItem(
+          itemId,
+          (item) => item.withCell(columnId, event.value).copyWith(version: event.version),
+        ));
 
       case 'group.created':
         final json = event.group;
@@ -196,15 +461,109 @@ class BoardController extends AutoDisposeFamilyAsyncNotifier<BoardDetail, String
       case 'column.moved':
       case 'views.changed':
       case 'board.updated':
+      // Too far behind to replay (or history was purged): start over.
+      case 'resync':
         unawaited(_refetch());
+
+      // Formula / mirror / progress values may have changed: re-read them.
+      case 'item.computed_changed':
+        final ids = [
+          for (final id in (event.data['itemIds'] as List<dynamic>? ?? const []))
+            if (board.findItem('$id') != null) '$id',
+        ];
+        if (ids.isNotEmpty) unawaited(_refreshComputed(board.id, ids));
+
+      // Presence: who else has this board open right now.
+      case 'presence':
+        final list = event.data['viewers'] as List<dynamic>? ?? const [];
+        state = AsyncData(board.copyWith(
+          viewers: [for (final v in list) BoardViewer.fromJson(v as Map<String, dynamic>)],
+        ));
+
+      case 'presence.joined':
+        final json = event.data['user'] as Map<String, dynamic>?;
+        if (json == null) return;
+        final viewer = BoardViewer.fromJson(json);
+        if (board.viewers.any((v) => v.userId == viewer.userId)) return;
+        state = AsyncData(board.copyWith(viewers: [...board.viewers, viewer]));
+
+      case 'presence.left':
+        final userId = event.data['userId'] as String?;
+        state = AsyncData(board.copyWith(viewers: board.viewers.where((v) => v.userId != userId).toList()));
     }
   }
 
+  /// Merges fresh computed values (`GET /boards/:id/computed`) into the items.
+  Future<void> _refreshComputed(String boardId, List<String> itemIds) async {
+    try {
+      final values = await RelationsApi.instance.computed(boardId, itemIds);
+      var current = _board;
+      if (current == null || current.id != boardId) return;
+      for (final MapEntry(key: itemId, value: cells) in values.entries) {
+        if (current!.findItem(itemId) == null) continue;
+        current = current.withItem(itemId, (item) {
+          var next = item;
+          cells.forEach((columnId, value) => next = next.withCell(columnId, value is Map<String, dynamic> ? value : null));
+          return next;
+        });
+      }
+      state = AsyncData(current!);
+    } catch (_) {
+      // A failed refresh keeps the last values; the next event or refetch heals it.
+    }
+  }
+
+  /// Re-reads the board, keeping live presence and advancing the realtime
+  /// resume point to the snapshot.
   Future<void> _refetch() async {
     try {
-      state = AsyncData(await _repo.fetch(arg));
+      _adopt(await _load(arg));
     } on ApiException {
       // A failed background refetch leaves the last good state in place.
+    }
+  }
+
+  void _adopt(BoardDetail fresh) {
+    RealtimeClient.instance.noteSeq(fresh.id, fresh.seq);
+    state = AsyncData(_withPending(fresh).copyWith(viewers: _board?.viewers));
+  }
+
+  /// After a 409: show the item exactly as the server has it now — from the
+  /// conflict response when it carries the item, else by re-reading the board.
+  Future<void> _reloadAfterConflict(String itemId, ApiException conflict) async {
+    final json = conflict.data?['item'];
+    final current = _board;
+    if (json is Map<String, dynamic> && current != null && current.findItem(itemId) != null) {
+      final fresh = BoardItem.fromJson(json);
+      state = AsyncData(current.withItem(itemId, (_) => fresh));
+      return;
+    }
+    await _refetch();
+  }
+
+  /// Runs a versioned item write: sends the version we hold (unless our own
+  /// earlier write is still in flight), and on a 409 — after the optimistic
+  /// change was rolled back — reloads the item and rethrows with
+  /// [conflictMessage] for the UI to show.
+  Future<T?> _versioned<T>(String itemId, Future<T?> Function(int? expectedVersion) run) async {
+    final pending = _inflight[itemId] ?? 0;
+    final known = _board?.findItem(itemId)?.version ?? 0;
+    final expected = pending == 0 && known > 0 ? known : null;
+    _inflight[itemId] = pending + 1;
+    try {
+      return await run(expected);
+    } on ApiException catch (e) {
+      if (!e.isConflict) rethrow;
+      await _reloadAfterConflict(itemId, e);
+      // `code` lets the UI show the localized message (see `localizeApiError`).
+      throw ApiException(conflictMessage, statusCode: 409, data: {...?e.data, 'code': 'stale_version'});
+    } finally {
+      final left = (_inflight[itemId] ?? 1) - 1;
+      if (left <= 0) {
+        _inflight.remove(itemId);
+      } else {
+        _inflight[itemId] = left;
+      }
     }
   }
 
@@ -234,7 +593,7 @@ class BoardController extends AutoDisposeFamilyAsyncNotifier<BoardDetail, String
   Future<void> refresh() async {
     final board = _board;
     if (board == null) return;
-    state = AsyncData(await _repo.fetch(board.id));
+    _adopt(await _load(board.id));
   }
 
   // -------------------------------------------------------------------- items
@@ -252,19 +611,27 @@ class BoardController extends AutoDisposeFamilyAsyncNotifier<BoardDetail, String
         if (g.id == groupId) g.copyWith(items: [...g.items, temp]) else g,
     ]));
 
-    try {
-      final created = await _repo.createItem(boardId: board.id, groupId: groupId, name: name);
+    void replaceTemp(BoardItem replacement) {
       final current = _board;
       if (current == null) return;
       state = AsyncData(current.copyWith(groups: [
         for (final g in current.groups)
           if (g.id == groupId)
             g.copyWith(items: [
-              for (final i in g.items) if (i.id == tempId) created else i,
+              for (final i in g.items) if (i.id == tempId) replacement else i,
             ])
           else
             g,
       ]));
+    }
+
+    try {
+      final created = await _repo.createItem(boardId: board.id, groupId: groupId, name: name);
+      replaceTemp(created);
+    } on QueuedOfflineException catch (queued) {
+      // Offline: the row stays under its local id, editable; it is swapped
+      // for the server's item when the create syncs.
+      replaceTemp(BoardItem(id: queued.tempId ?? Outbox.newTempId(), name: name, position: double.maxFinite, updatesCount: 0, values: const {}));
     } on ApiException {
       final current = _board;
       if (current != null) {
@@ -290,10 +657,18 @@ class BoardController extends AutoDisposeFamilyAsyncNotifier<BoardDetail, String
     return created;
   }
 
-  Future<void> renameItem(String itemId, String name) => _optimistic(
-        mutate: (board) => board.withItem(itemId, (item) => item.copyWith(name: name)),
-        call: () => _repo.renameItem(itemId, name),
-      );
+  Future<void> renameItem(String itemId, String name) => withOutboxLabel(name, () => _versioned(
+        itemId,
+        (expected) => _optimistic<int?>(
+          mutate: (board) => board.withItem(itemId, (item) => item.copyWith(name: name)),
+          call: () => _repo.renameItem(itemId, name, expectedVersion: expected),
+          reconcile: (version) {
+            final current = _board;
+            if (current == null || version == null) return;
+            state = AsyncData(current.withItem(itemId, (item) => item.copyWith(version: version)));
+          },
+        ),
+      ));
 
   /// Archive: hidden from the board, kept indefinitely, restorable.
   Future<void> archiveItem(String itemId) => _optimistic(
@@ -377,17 +752,24 @@ class BoardController extends AutoDisposeFamilyAsyncNotifier<BoardDetail, String
     required String columnId,
     required Map<String, dynamic>? value,
   }) async {
-    await _optimistic<Map<String, dynamic>?>(
-      mutate: (board) => board.withItem(itemId, (item) => item.withCell(columnId, value)),
-      call: () => _repo.setCellValue(itemId: itemId, columnId: columnId, value: value),
-      // The server canonicalises values (dropping empties, de-duplicating);
-      // adopt its version so the UI matches what was stored.
-      reconcile: (stored) {
-        final current = _board;
-        if (current == null) return;
-        state = AsyncData(current.withItem(itemId, (item) => item.withCell(columnId, stored)));
-      },
-    );
+    final label = _board?.findItem(itemId)?.name ?? '';
+    await withOutboxLabel(label, () => _versioned(
+      itemId,
+      (expected) => _optimistic<({Map<String, dynamic>? value, int? version})>(
+        mutate: (board) => board.withItem(itemId, (item) => item.withCell(columnId, value)),
+        call: () => _repo.writeCell(itemId: itemId, columnId: columnId, value: value, expectedVersion: expected),
+        // The server canonicalises values (dropping empties, de-duplicating);
+        // adopt what was stored, and the item's new version.
+        reconcile: (stored) {
+          final current = _board;
+          if (current == null) return;
+          state = AsyncData(current.withItem(
+            itemId,
+            (item) => item.withCell(columnId, stored.value).copyWith(version: stored.version),
+          ));
+        },
+      ),
+    ));
   }
 
   /// Applies one action to many items in a single request, then re-reads the

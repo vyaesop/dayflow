@@ -33,6 +33,10 @@ BoardItem _item({
       updatedByUserId: updatedByUserId,
     );
 
+/// Log chips use `DfFormat.shortDate`, which adds the year outside the
+/// current one, so fixtures stay in the current year.
+final _thisYear = DateTime.now().year;
+
 const _members = [
   BoardMember(userId: 'u1', fullName: 'Alex Smith', role: 'member'),
   BoardMember(userId: 'u2', fullName: 'Bea Jones', role: 'member'),
@@ -178,7 +182,7 @@ void main() {
       await _pumpChip(
         tester,
         _column('creation_log'),
-        _item(createdAt: DateTime(2026, 2, 14, 10), createdByUserId: 'u1'),
+        _item(createdAt: DateTime(_thisYear, 2, 14, 10), createdByUserId: 'u1'),
       );
       expect(find.text('Feb 14 · Alex Smith'), findsOneWidget);
     });
@@ -187,7 +191,7 @@ void main() {
       await _pumpChip(
         tester,
         _column('creation_log'),
-        _item(createdAt: DateTime(2026, 2, 14, 10), createdByUserId: 'ghost'),
+        _item(createdAt: DateTime(_thisYear, 2, 14, 10), createdByUserId: 'ghost'),
       );
       expect(find.text('Feb 14 · Someone'), findsOneWidget);
     });
@@ -196,9 +200,18 @@ void main() {
       await _pumpChip(
         tester,
         _column('last_updated'),
-        _item(updatedAt: DateTime(2026, 3, 1, 8), updatedByUserId: 'u2'),
+        _item(updatedAt: DateTime(_thisYear, 3, 1, 8), updatedByUserId: 'u2'),
       );
       expect(find.text('Mar 1 · Bea Jones'), findsOneWidget);
+    });
+
+    testWidgets('log chips add the year outside the current one', (tester) async {
+      await _pumpChip(
+        tester,
+        _column('creation_log'),
+        _item(createdAt: DateTime(_thisYear - 1, 2, 14, 10), createdByUserId: 'u1'),
+      );
+      expect(find.text('Feb 14, ${_thisYear - 1} · Alex Smith'), findsOneWidget);
     });
 
     testWidgets('auto_number from the caller-provided index', (tester) async {

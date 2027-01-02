@@ -75,11 +75,18 @@ flutter run --dart-define=API_BASE_URL=https://api.example.com
 
 **Auth & accounts**
 - Email OTP sign-up and log in (6-digit code, 30s resend cooldown, rate limited)
+- Telegram log in (OpenID Connect): the first time, the user proves an email
+  address with a code, which links the two; afterwards Telegram alone is enough
 - Password log in, argon2id hashed, with a fallback to one-time codes
 - JWT access tokens (15 min) + rotating refresh tokens (30 days) with
   reuse detection — a replayed refresh token revokes the family
 - Multiple accounts per email, account picker at login, in-app account switcher
 - Session restore on cold start; single-flight refresh on 401
+- Identity & security (API, see `docs/api/security.md`): per-account SSO (OIDC
+  and SAML 2.0) with DNS-verified domains, JIT provisioning and enforcement;
+  SCIM 2.0 provisioning; TOTP 2FA with recovery codes and a require-2FA
+  policy; session list/revoke; password policy (history, optional HIBP);
+  IP allowlists; an append-only, exportable security audit log
 
 **Onboarding**
 - Three persona questions (`I'm here for…`, `I want to manage…`, `I mainly work on…`)
@@ -116,13 +123,32 @@ flutter run --dart-define=API_BASE_URL=https://api.example.com
   with an Archive & trash screen to restore or delete permanently
 - Move an item to another board with a column-mapping preview (same-named
   columns keep their values, the rest is listed as lost); duplicate a board
-  (structure / items / items + updates); save a board as an account template
+  (structure / items / items + updates; set-based, and boards over 2,000 items
+  are copied by a background job — `202 {jobId, boardId}`, progress at
+  `GET /v1/boards/duplications/:jobId`, a notification when done); save a
+  board as an account template
 - Drag items to reorder within a group, or move them between groups; fractional
   positions so a reorder writes one row instead of renumbering the list
 - Kanban view with drag-and-drop between status lanes
 - Board creation from six built-in templates plus the account's own
 - Optimistic editing throughout: the UI updates first and rolls back if the
   server rejects the change
+
+**Solution packs (see `docs/api/solution-packs.md`)**
+- An organisation's setup as versioned data: workspaces, boards, columns, views and
+  dashboards, workflows, automations, teams and a settings fragment, with pack-local
+  keys instead of ids. Admins preview (dry run), install (one transaction) and
+  upgrade packs, and export workspaces/boards as a pack for the next organisation
+  (Settings → Solution packs). The board templates and a generic
+  "Government programme / PMO" pack ship as JSON in `apps/api/packs/`.
+
+**Agile (API only so far — see `docs/api/agile.md`)**
+- Status workflows (allowed transitions, assignee/owner/required-column
+  conditions, initial/done labels) enforced on every status write
+- Item types with required columns; Scrum and Kanban templates
+- Sprints with a ranked backlog, capacity and carry-over; releases with
+  release notes; status history with burndown/burnup, velocity, cumulative
+  flow, cycle/lead time and created-vs-resolved reports
 
 **Items**
 - Item card with Columns / Updates / Files / Subitems tabs
@@ -133,9 +159,10 @@ flutter run --dart-define=API_BASE_URL=https://api.example.com
 - Board discussion: an update thread on the board itself
 - Board activity log with filters, keyset pagination and a 7-day undo for
   value changes, renames, moves and archives
-- Files: upload attachments (15MB cap, local-disk storage in dev), image
-  previews, delete; served via unguessable-id URLs so image widgets can load
-  them without a bearer token (production would swap in presigned R2/S3 URLs)
+- Files: upload attachments (15MB cap; local disk or S3/R2 via
+  `STORAGE_DRIVER`), image previews, delete; served via unguessable-id URLs so
+  image widgets can load them without a bearer token (with S3 the URL
+  redirects to a short-lived presigned download)
 - Activity log under the Columns tab; every mutation writes an entry
 
 **Motion**
@@ -156,8 +183,16 @@ flutter run --dart-define=API_BASE_URL=https://api.example.com
 - Role enforcement across the API: viewers and guests can read but not write
 - People cells offer account members, so assignment works across the team
 - Real-time board sync over WebSocket (`/v1/realtime`): items, cells, groups and
-  columns update live for everyone viewing a board, with the actor excluded so
-  their optimistic update is never echoed back
+  columns update live for everyone viewing a board — including your own other
+  devices and tabs; only the app instance that made a change (its
+  `X-Client-Id`) is skipped, since it already applied it optimistically.
+  Events carry a gapless per-board `seq`, so a reconnecting client resumes
+  where it left off (or refetches when too far behind), and fan-out works
+  across API instances via Postgres LISTEN/NOTIFY
+- Presence: avatars of whoever else has the board open, live
+- Optimistic concurrency: renames and cell writes carry the item `version`;
+  losing a race answers 409 and the app reloads the item with a short
+  "Someone else changed this — reloaded" notice
 
 **Views & filtering**
 - Table (editable), Kanban (drag between status lanes), and a month Calendar
@@ -168,33 +203,126 @@ flutter run --dart-define=API_BASE_URL=https://api.example.com
 **My Work, search, notifications, feed**
 - My Work aggregates items assigned to you across every board, bucketed into
   overdue / today / this week / later / no date, with "Hide done items" and a
-  visible-boards filter as in the design
-- Search across board and item names (debounced, LIKE-escaped)
+  visible-boards filter as in the design (built on the cross-board query below)
+- Full-text search (`GET /v1/search/full`) over items (names and text cells),
+  boards, updates, files and people: Postgres FTS with prefix matching on the
+  word being typed, accent folding, trigram fuzzy matching for typos, ranked
+  and highlighted, filtered by board / workspace / board type, archived items
+  on request. `GET /v1/search` keeps its original shape
+
+**Query layer (large boards)**
+- Saved-view filters and sorts compile to SQL (`modules/query/view-sql.ts`)
+  with the exact semantics of the in-memory engine — a differential
+  integration test checks hundreds of random configs against `applyView`
+- `GET /v1/boards/:id/items` (or `POST …/items/query`): items through a view or
+  inline filters/sort, one group or all, keyset cursors, per-group totals.
+  `GET /v1/boards/:id?items=none|auto` returns structure without items; the
+  app pages boards above 1,000 items group by group and lets the server filter
+- `POST /v1/items/query`: items across every visible board by name, assignee,
+  done status, date range, board or workspace, keyset-paged
+- Indexes: jsonb GIN on cell values, `(column_id, date)`, a live-items paging
+  index, tsvector GINs and trigram GINs. `node -r ts-node/register/transpile-only
+  scripts/query-bench.ts` (in `apps/api`) seeds a 50k-item board in a throwaway
+  Postgres and prints EXPLAIN timings
 - Notification center with All / Unread / I was mentioned / Assigned tabs and
   in-feed search; per-user email/push preference toggles
 - Company-wide Update Feed with board filter and bookmarks-only view
 - Board CSV export (copies to clipboard in-app, or `GET /v1/boards/:id/export.csv`)
 
+**Offline & unreliable networks (see `docs/architecture/offline.md`)**
+- Every authenticated write accepts an `Idempotency-Key`: a retry within 24 h
+  replays the stored response instead of writing twice; the same key with a
+  different request answers 422 (table `idempotency_keys`, under RLS, purged
+  hourly per account)
+- The app caches what the user opened (home, My Work, boards and their loaded
+  pages, items with updates, notifications, org settings) on the device —
+  sembast on a file (Android) or IndexedDB (web) — and shows it at once,
+  refreshing in the background; "Offline — showing saved data, last synced
+  HH:MM" when there is no connection
+- Offline writes (cell edits, item create/rename/move, updates, approval
+  actions, files up to 5 MB) queue in an outbox with idempotency keys and
+  `expectedVersion`, replay in order with backoff when the link returns, and
+  show as pending rows; conflicts and workflow/permission/approval-lock
+  rejections become failed changes with the server's reason, to retry or
+  discard in the Pending changes sheet
+- Device data is per account and user: switching accounts drops the other
+  account's cache, logging out wipes everything
+- Installable web app (manifest, icons, service worker for the app shell,
+  update and install prompts; build with `node tool/pwa_postbuild.mjs` after
+  `flutter build web`) and an Android release setup (minSdk 24, HTTPS-only
+  release network config, adaptive icon and splash)
+
 **Profile & settings**
 - Profile photo upload, name and personal-status editing, change password
   (revokes other sessions), notification preferences, send feedback
 
+**Desktop, tablet & web**
+- Window size classes in `lib/ui/layout/breakpoints.dart`: compact `< 600`,
+  medium `600–1024`, expanded `≥ 1024` (`DfWindowSize.of(context)`), plus
+  `DfAdaptiveBuilder`, `DfMaxWidth` and `DfSidePanelLayout` in
+  `lib/ui/layout/adaptive.dart`
+- One adaptive shell around every signed-in route (`AdaptiveAppShell`, a
+  go_router `ShellRoute` — paths unchanged): phones keep the bottom tabs,
+  tablets get a navigation rail, desktop gets a collapsible sidebar (Home, My
+  Work, Notifications, Search, Feed, favorites, workspaces and their boards)
+  and a top bar
+- Board grid on expanded windows: sticky header and item-name column,
+  horizontal + vertical scrolling, resizable columns persisted with
+  `PATCH /v1/columns/:id {width}`, virtualized rows (thousands of items), hover
+  states, right-click item menus, mouse-drag reordering (also across groups),
+  and the item card in a right-side panel (`/items/:id` deep links still open
+  the full card)
+- Keyboard: `/` or Ctrl/Cmd+K search, `?` shortcut list, Esc closes panels and
+  dialogs; in the grid arrows move the focused cell, Enter edits, Shift+Enter
+  opens the item, Ctrl/Cmd+Enter adds an item below
+
+**Languages**
+- English, Spanish, Simplified Chinese and Amharic via `flutter gen-l10n` (ARB
+  files in `apps/mobile/lib/l10n/`, ICU plurals/placeholders, `intl` date and
+  number formatting through `DfFormat`). Amharic is a machine-assisted first
+  pass awaiting native-speaker review — see `docs/l10n/amharic.md`; Ge'ez text
+  renders with the bundled Noto Sans Ethiopic (SIL OFL 1.1)
+- Core nouns (workspace, board, group, item, subitem, update) always come from
+  the organisation's terminology: `context.term` in widgets, `l10n.term` in
+  context-less helpers; `test/terminology_leak_test.dart` fails on a
+  hard-coded noun
+- The profile's `language` picks the locale (falling back to the device
+  locale); pick it under Settings → Language, More, or the globe on Welcome
+
+To add a string: add the key to `lib/l10n/app_en.arb` (with an `@key` entry
+declaring any placeholders), add the same key to `app_es.arb`,
+`app_zh.arb` and `app_am.arb`, run `flutter gen-l10n` (also runs on `flutter run`/`build`),
+then use `context.l10n.yourKey`. `test/l10n_test.dart` fails if the files'
+keys or placeholders drift apart.
+
 ## Verification
 
 ```bash
-npm run typecheck && npm run lint && npm run api:test    # API — 81 unit tests
-cd apps/mobile && flutter analyze && flutter test        # client — 87 tests
+npm run typecheck && npm run lint && npm run api:test    # API — unit tests
+npm run test:int -w @dayflow/api                         # API — integration (embedded Postgres, S3 emulator)
+cd apps/mobile && flutter analyze && flutter test        # client
 ```
 
-The realtime gateway has its own smoke check, since WebSocket fan-out is not
-covered by the HTTP e2e suite. It needs two access tokens for the same account:
+`npm run test:int` boots a throwaway embedded Postgres on a free port, applies
+the migrations and runs the real API as a child process (never touching
+`DB_LIVE_URL`). Besides the HTTP flows it covers the event backbone: outbox
+rows written atomically with (and only with) their change, job retries and
+dead-lettering, the mention email job, realtime delivery to the same user's
+second connection but not the originating one, resume with `sinceSeq`,
+presence, 409 on a stale `expectedVersion`, and the drain endpoint's auth.
+It also runs the view-compiler differential test; set `DIFF_SEED` /
+`DIFF_CONFIGS` to reproduce a failure or run more configs.
+
+The realtime gateway also has a manual smoke check against a running API. It
+needs two access tokens for the same account:
 
 ```bash
 npm run realtime:check -w @dayflow/api -- <tokenA> <tokenB> <boardId> <groupId>
 ```
 
-It asserts that an unauthenticated handshake is refused, that a subscriber
-receives `item.created` and `cell.changed`, and that the actor receives nothing.
+It asserts that an unauthenticated connection is closed, that a teammate and
+the actor's second tab receive `item.created` and `cell.changed` (with `seq`),
+and that the connection which made the change receives nothing.
 
 `apps/mobile/test/api_e2e_test.dart` drives the real client stack (Dio, token
 store, repositories, models) against a live API across 33 tests: signup by OTP,
@@ -215,36 +343,40 @@ affected tests report themselves as skipped.
 
 ## Not built yet
 
-Automations, timeline/Gantt views, dependencies, mirror/formula columns and
-time tracking. See `MONDAY_FEATURE_GAP.md` for the full comparison and the
-remaining backlog.
+- **Coach-marks tour, audio notes, document scan, AI features, and Slack or
+  calendar integrations.** Not started (several are deferred to v1.1 in
+  `PLAN.md`).
+- **Documents extras.** No live co-typing (changes save and appear within about
+  15 seconds), comments, images or PDF export.
+- **Taking payments.** Plans, limits and invoices work, but the only checkout is
+  a demo that takes no money (`docs/api/billing.md`).
+- **Gantt extras.** The Timeline view has no baseline or critical path.
+- **Server-generated text.** API error messages and template names are mostly
+  English.
+- **Background sync.** Queued offline writes sync while the app is open, on
+  resume and when connectivity returns; there is no background worker.
+- **WASM web build.** Blocked by `flutter_secure_storage_web` 1.x (dart:html);
+  the web build uses CanvasKit/JS.
+- **Web push.** Push notifications are for the phone apps only.
 
-Also outstanding:
+Built, but waiting for an account, a key or a decision:
 
-- **Push delivery.** Notification prefs exist and email delivery works
-  (mentions, assignments, replies respect the email toggle), but
-  `device_tokens` is unused and nothing is delivered via FCM/APNs — that needs
-  a Firebase project.
-- **Realtime scale-out.** Fan-out is in-process, so more than one API instance
-  needs a shared bus (Redis pub/sub) before events reach clients on other
-  nodes. Clients fall back to polling (25s) with a visible notice whenever the
-  socket cannot connect — e.g. on a serverless host.
-- **Production file storage.** Attachments live on local disk and are served by
-  unguessable id (only allowlisted image types render inline; everything else
-  downloads as an opaque attachment). Production wants R2/S3 with presigned
-  URLs.
-- **List view.** The mobile table already renders as a list; a distinct
-  condensed list view was skipped (a `list` view type is accepted and renders
-  as the table).
-- **Google and Apple sign-in.** The mobile buttons show a "coming soon" toast
-  until OAuth client IDs exist; the API's `POST /v1/auth/google` verifies the
-  token audience and is ready once `GOOGLE_CLIENT_ID` is set.
-- **Crash reporting.** No Sentry/Crashlytics — needs an account/DSN.
-- **Release packaging.** Android still signs with the debug keystore and both
-  platforms ship the stock Flutter launcher icon; a keystore, icon set, and
-  splash art are needed before a store submission.
-- **Coach-marks tour, i18n, automations, workdocs, audio notes, document
-  scan.** Not started (several are deferred to v1.1 in the plan).
+- **Push notifications** need a Firebase project (`DEPLOY.md`, *Push
+  notifications*), and iOS also needs an Apple developer account. Delivery to a
+  real phone has not been tested.
+- **Telegram login** stays hidden until `TELEGRAM_CLIENT_ID` and
+  `TELEGRAM_CLIENT_SECRET` are set (`DEPLOY.md`, *Telegram login*).
+- **Crash reporting** needs a Sentry DSN (API: `SENTRY_DSN`; client:
+  `--dart-define=SENTRY_DSN=…`).
+- **File storage** uses local disk until `STORAGE_DRIVER=s3` is configured.
+- **Realtime** needs a long-running host. On Vercel clients poll every 25s and
+  show a notice; behind a pooled Neon URL set `DIRECT_DATABASE_URL`.
+- **Android release signing** needs a real keystore
+  (`apps/mobile/android/RELEASE_SIGNING.md`).
+- **Terms and Privacy** are drafts, marked as such in the app, until a lawyer
+  has reviewed them.
+- **Map tiles** default to OpenStreetMap's public server, which is not meant for
+  heavy use; set another in the organisation's map settings.
 
 Recently closed out (all verified by the e2e suite or manual probes): invite
 deep links (`dayflow:///invite/<token>` registered on both platforms, hosted
@@ -255,6 +387,125 @@ feedback persistence, the 30-day account-deletion grace flow, a `/healthz`
 endpoint, request logging + global error shaping, OTP lockouts that survive
 code re-issue, transactional refresh rotation, WS auth via first frame, and
 scheduled cleanup jobs for expired tokens/OTPs/invitations.
+
+## Events & jobs
+
+Every mutation writes **domain events** to the `domain_events` outbox in the
+same transaction as the change itself, so an event exists exactly when its
+change committed. Realtime fan-out, notification emails and anything built
+later (automations, webhooks) consume those events; no write path calls the
+WebSocket gateway or a mailer inline any more. Postgres is the only
+infrastructure — no Redis.
+
+**Recording an event** (inside the write's transaction):
+
+```ts
+await this.events.transaction(async (tx) => {
+  const [row] = await tx.update(items).set({ … }).where(…).returning();
+  await this.events.record(tx, auth, {
+    type: 'item.updated', boardId, itemId,
+    payload: { itemId, patch: { name: row.name, version: row.version } },
+  });
+});
+```
+
+- Types and payload shapes live in `apps/api/src/modules/events/event-types.ts`
+  (`DomainEventPayloads`). Board-scoped events get a **gapless per-board
+  `seq`** (`boards.event_seq`, bumped under the board row lock), which is what
+  lets realtime clients resume; `account.*` events have no board and no seq.
+- `actor` is the request's `AuthContext`: its `clientId` (from the
+  `X-Client-Id` header) is stored as `origin_client_id`.
+- `events.transaction()` is `db.transaction()` plus an in-process
+  after-commit announcement (the fast path on a single instance).
+
+**Subscribing** (from a module's `onModuleInit`):
+
+```ts
+this.events.subscribe('automations.evaluate', ['cell.changed', 'item.created'], async (event, ctx) => {
+  if (isEventOf(event, 'cell.changed')) { /* event.payload.columnId, .value, .previous */ }
+}, { maxAttempts: 8, when: (e) => e.boardId !== null });
+```
+
+Each matching subscriber gets its own job (`event:<name>`, payload
+`{eventId}`) inserted in the same transaction as the event. Delivery is
+**at-least-once and unordered**: a handler can run twice (a worker died after
+the side effect) and may see seq N+1 before N, so make it idempotent — key
+side effects on `event.id`, or check-then-act on a durable marker as the
+notification email does with `notifications.email_sent_at`. `when` is a
+cheap synchronous pre-filter; use `'*'` to receive every type. Subscribers
+only see events recorded after they registered, and the subscriber name is
+the queue name — renaming it orphans queued jobs.
+
+**Jobs.** `JobsService` is a Postgres queue (`jobs` table): `enqueue(tx, queue,
+payload, { runAt, dedupeKey, maxAttempts, backoffMs })`, `register(queue,
+handler)` and `schedule(queue, { dailyAtUtc: 'HH:MM' } | { everyMs })` for
+recurring work. Workers claim due rows with `FOR UPDATE SKIP LOCKED`, retry
+failures with exponential backoff (base · 2^(attempt−1), ±20% jitter, capped
+at an hour) and park a job as `dead` with its `last_error` once
+`max_attempts` is spent. A crashed worker's job is reclaimed when its 5-minute
+lock expires. Recurring occurrences are enqueued once across all instances
+via their dedupe key; the old `@Cron` housekeeping (auth artifacts, trash,
+account deletions) now runs this way, plus a daily purge of outbox events
+older than 30 days and finished jobs.
+
+Who runs jobs:
+
+| Host | How |
+| --- | --- |
+| Long-running API (`npm run dev` / `start`) | In-process worker loop, woken by NOTIFY. `JOBS_WORKER=off` disables it. |
+| Dedicated worker | `npm run worker` (`src/worker.ts`; `start:worker` after a build) — same handlers, no HTTP. |
+| Vercel / serverless | Vercel Cron calls `GET /v1/internal/jobs/drain` once a day (`vercel.json`) with `Authorization: Bearer $CRON_SECRET`; each call drains for up to ~20s. Daily is the most Vercel Hobby allows (anything more frequent fails the deploy), so on Hobby notification emails, reminders and webhooks can wait up to a day. For timely delivery, on Vercel Pro set the schedule to `* * * * *`, or call the endpoint every minute from an external scheduler (`POST` works too), or run the API on a long-running host with the `worker` process (see `DEPLOY.md`). |
+
+**Notification email** is a job (`notifications.email`, one per notification,
+6 attempts): the in-app notification row and its job are written in the
+request's transaction, the mail is sent afterwards with retries.
+
+**Realtime.** The gateway consumes committed board events (LISTEN on
+`dayflow_events`, payload = event id; the listener loads the row — NOTIFY
+payloads are capped at 8000 bytes). LISTEN uses `DIRECT_DATABASE_URL` when
+set, else the primary URL unless it is a Neon (pooled) endpoint; otherwise the
+API logs a warning and fans out in-process only, which is correct for a single
+instance. Protocol: `{action:'auth', token, clientId}` → `{type:'ready'}`;
+`{action:'subscribe', boardId, sinceSeq?}` replays up to 500 missed events
+(else `{type:'resync'}` — refetch the board), then `{type:'subscribed', seq}`
+and `{type:'presence', viewers}`; live frames keep their original shapes plus
+`seq`, `eventId` and `actorUserId`; presence changes arrive as
+`presence.joined` / `presence.left`. Subscribing checks board visibility.
+`GET /v1/boards/:id` returns the board's `seq`, so a client subscribes with
+`sinceSeq` from its snapshot and never misses a change in between.
+
+**Optimistic concurrency.** Items carry a `version`, bumped by every item or
+cell write and returned by `PATCH /v1/items/:id` and `PUT
+/v1/items/:id/columns/:columnId`. Both accept `expectedVersion`; a mismatch
+answers 409 with `{code:'stale_version', item}` (the item as it is now).
+Writes without it stay last-writer-wins.
+
+## Automations
+
+Per-board rules — "When X, if Y, then Z" — live in `modules/automations`
+(tables `automation_rules`, `automation_runs`; API in
+`docs/api/automations.md`). They are built entirely on the event backbone:
+
+- **Dispatch.** The `automations.dispatch` subscriber matches each item,
+  cell, move, archive and update event against the board's enabled rules
+  and enqueues one `automations.run` job per (event, rule). Date-arrives
+  rules get an `automations.date` job at their fire time (rescheduled when
+  the date changes — stale jobs notice and do nothing); recurring rules
+  chain `automations.recurring` jobs, with a 15-minute sweep as safety net.
+- **Runs.** A run first claims `automation_runs (rule_id, trigger_key)`, so
+  retries and duplicate jobs never act twice, and a crashed run resumes after
+  its last finished action. It then re-checks the creator's authority and
+  the rule's config against the board (disabling the rule when either broke),
+  the per-board rate limit (`AUTOMATIONS_MAX_RUNS_PER_MINUTE`, default 120)
+  and the conditions (the saved-view filter engine).
+- **Actions** call the ordinary write services as the rule's creator with an
+  `AuthContext` carrying `via: {automationId, depth}`. `EventsService.record`
+  stamps `via` on the event payload and on the activity rows the same
+  transaction wrote, so automation changes look like any other change plus a
+  label. Events of depth ≥ 3 stop the chain (`stopped / loop`).
+- **Maintenance.** The `automations.maintain` subscriber revalidates rules
+  when columns, labels or groups are deleted, or board/account membership
+  changes, and disables what no longer fits.
 
 ## Board types
 

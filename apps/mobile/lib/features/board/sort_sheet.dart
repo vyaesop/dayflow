@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/widgets/df_button.dart';
+import 'column_types/column_type_registry.dart';
 import 'columns_sheet.dart' show columnTypeIcon;
 import 'view_engine.dart';
 
@@ -15,18 +18,23 @@ class SortField {
   final IconData icon;
 }
 
-/// Name, Created, Updated, Item ID, then the board's item columns.
-List<SortField> sortableFields(BoardDetail board) => [
-      const SortField(id: 'name', label: 'Name', icon: Icons.title_rounded),
-      const SortField(id: 'created_at', label: 'Created', icon: Icons.history_rounded),
-      const SortField(id: 'updated_at', label: 'Updated', icon: Icons.update_rounded),
-      const SortField(id: 'serial', label: 'Item ID', icon: Icons.tag_rounded),
-      for (final column in board.itemColumns)
-        SortField(id: column.id, label: column.title, icon: columnTypeIcon(column.type)),
-    ];
+/// Name, Created, Updated, Item ID, then the board's item columns. The
+/// built-in labels come from [l10n] (English when omitted).
+List<SortField> sortableFields(BoardDetail board, {AppLocalizations? l10n}) {
+  final t = l10nOrEnglish(l10n);
+  return [
+    SortField(id: 'name', label: t.ruleFieldName, icon: Icons.title_rounded),
+    SortField(id: 'created_at', label: t.sortSheetFieldCreated, icon: Icons.history_rounded),
+    SortField(id: 'updated_at', label: t.sortSheetFieldUpdated, icon: Icons.update_rounded),
+    SortField(id: 'serial', label: t.colTypeItemId(t.term.item.one, t.term.item.oneCap), icon: Icons.tag_rounded),
+    for (final column in board.itemColumns)
+      if (ColumnTypes.of(column.type).sortable) SortField(id: column.id, label: column.title, icon: columnTypeIcon(column.type)),
+  ];
+}
 
-String sortFieldLabel(BoardDetail board, String field) =>
-    sortableFields(board).where((f) => f.id == field).firstOrNull?.label ?? 'Deleted column';
+String sortFieldLabel(BoardDetail board, String field, {AppLocalizations? l10n}) =>
+    sortableFields(board, l10n: l10n).where((f) => f.id == field).firstOrNull?.label ??
+    l10nOrEnglish(l10n).ruleFieldDeleted;
 
 /// Ordered sort rules: pick a field, flip the direction, add, remove, drag to
 /// reorder. Returns the new list (possibly empty) or null when dismissed.
@@ -62,7 +70,7 @@ class _SortSheet extends StatefulWidget {
 
 class _SortSheetState extends State<_SortSheet> {
   late List<SortRule> _rules = [...widget.initial];
-  late final List<SortField> _fields = sortableFields(widget.board);
+  late final List<SortField> _fields = sortableFields(widget.board, l10n: context.l10n);
 
   Future<void> _pickField(int index) async {
     final used = {for (final (i, r) in _rules.indexed) if (i != index) r.field};
@@ -79,7 +87,7 @@ class _SortSheetState extends State<_SortSheet> {
           children: [
             Padding(
               padding: const EdgeInsets.all(DfSpacing.md),
-              child: Text('Sort by', style: Theme.of(sheetContext).textTheme.titleMedium),
+              child: Text(context.l10n.sortSheetSortBy, style: Theme.of(sheetContext).textTheme.titleMedium),
             ),
             for (final field in _fields)
               ListTile(
@@ -113,15 +121,16 @@ class _SortSheetState extends State<_SortSheet> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Column(children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(DfSpacing.md, DfSpacing.md, DfSpacing.md, DfSpacing.xs),
         child: Row(children: [
-          Expanded(child: Text('Sort', style: text.titleLarge)),
+          Expanded(child: Text(l10n.sortSheetTitle, style: text.titleLarge)),
           if (_rules.isNotEmpty)
-            TextButton(onPressed: () => setState(() => _rules = []), child: const Text('Clear')),
+            TextButton(onPressed: () => setState(() => _rules = []), child: Text(l10n.commonClear)),
         ]),
       ),
       if (_rules.length > 1)
@@ -129,14 +138,14 @@ class _SortSheetState extends State<_SortSheet> {
           padding: const EdgeInsets.symmetric(horizontal: DfSpacing.md),
           child: Align(
             alignment: Alignment.centerLeft,
-            child: Text('Items sort by the first rule, then ties by the next.', style: text.labelSmall),
+            child: Text(l10n.sortSheetTieHint(context.term.item.many, context.term.item.manyCap), style: text.labelSmall),
           ),
         ),
       Expanded(
         child: _rules.isEmpty
             ? Center(
                 child: Text(
-                  'Items follow the board order. Add a rule to sort them.',
+                  l10n.sortSheetEmpty(context.term.item.many, context.term.item.manyCap, context.term.board.one, context.term.board.oneCap),
                   style: text.bodySmall,
                   textAlign: TextAlign.center,
                 ),
@@ -178,7 +187,7 @@ class _SortSheetState extends State<_SortSheet> {
                           child: Padding(
                             padding: const EdgeInsets.symmetric(vertical: DfSpacing.xs),
                             child: Text(
-                              sortFieldLabel(widget.board, rule.field),
+                              sortFieldLabel(widget.board, rule.field, l10n: l10n),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: text.bodyMedium,
@@ -196,12 +205,12 @@ class _SortSheetState extends State<_SortSheet> {
                           rule.isDescending ? Icons.arrow_downward_rounded : Icons.arrow_upward_rounded,
                           size: 16,
                         ),
-                        label: Text(rule.isDescending ? 'Desc' : 'Asc'),
+                        label: Text(rule.isDescending ? l10n.sortSheetDesc : l10n.sortSheetAsc),
                       ),
                       IconButton(
                         visualDensity: VisualDensity.compact,
                         icon: const Icon(Icons.close_rounded, size: 18, color: DfColors.textTertiary),
-                        tooltip: 'Remove',
+                        tooltip: l10n.commonRemove,
                         onPressed: () => setState(() => _rules = [..._rules]..removeAt(i)),
                       ),
                     ]),
@@ -216,13 +225,13 @@ class _SortSheetState extends State<_SortSheet> {
           child: TextButton.icon(
             onPressed: _rules.length < _fields.length ? _add : null,
             icon: const Icon(Icons.add_rounded, size: 18),
-            label: Text(_rules.isEmpty ? 'Add sort' : 'Add another'),
+            label: Text(_rules.isEmpty ? l10n.sortSheetAddSort : l10n.sortSheetAddAnother),
           ),
         ),
       ),
       Padding(
         padding: const EdgeInsets.fromLTRB(DfSpacing.md, 0, DfSpacing.md, DfSpacing.md),
-        child: DfButton(label: 'Apply', onPressed: () => Navigator.pop(context, _rules)),
+        child: DfButton(label: l10n.commonApply, onPressed: () => Navigator.pop(context, _rules)),
       ),
     ]);
   }

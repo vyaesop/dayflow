@@ -41,3 +41,27 @@ describe('describeNotification', () => {
     expect(describeNotification('unknown_type', 'Alex', {})).toBeNull();
   });
 });
+
+describe('describeNotification in Amharic', () => {
+  it('writes the recipient language and keeps names quoted', () => {
+    const copy = describeNotification('mention', 'አበበ', { itemName: 'የበጀት ረቂቅ', boardName: 'ዓመታዊ ዕቅድ', snippet: 'እባክዎ ይመልከቱት' }, 'am');
+    expect(copy?.subject).toBe('አበበ “የበጀት ረቂቅ” ላይ ጠቅሰውዎታል');
+    expect(copy?.line).toContain('(ዓመታዊ ዕቅድ ሰሌዳ)');
+    expect(copy?.line).toContain('፦ “እባክዎ ይመልከቱት”');
+  });
+
+  it('covers every type the English copy covers', () => {
+    const types = ['mention', 'reply', 'assigned', 'account_invite', 'board_invite', 'automation', 'webhook_disabled'];
+    for (const type of types) {
+      expect(describeNotification(type, '', {}, 'am')?.line).toMatch(/[\u1200-\u137F]/);
+    }
+    for (const kind of ['requested', 'reminder', 'approved', 'rejected']) {
+      expect(describeNotification('approval', '', { kind }, 'am-ET')?.subject).toMatch(/[\u1200-\u137F]/);
+    }
+    expect(describeNotification('update_on_subscribed', 'x', {}, 'am')).toBeNull();
+  });
+
+  it('falls back to English for other languages', () => {
+    expect(describeNotification('assigned', 'Dana', { itemName: 'Q3 report' }, 'es')?.subject).toBe('Dana assigned you to Q3 report');
+  });
+});

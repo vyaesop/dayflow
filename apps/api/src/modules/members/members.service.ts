@@ -7,20 +7,30 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { and, asc, count, eq, gt, isNull } from 'drizzle-orm';
+import { and, asc, count, eq, gt, inArray, isNotNull, isNull, max } from 'drizzle-orm';
 import { createHash, randomBytes } from 'node:crypto';
 import { Database, DRIZZLE } from '../../db/db.module';
 import {
   accountMembers,
   accounts,
   invitations,
+  teamMembers,
+  teams,
   userProfiles,
   users,
+  workspaceMembers,
+  workspaces,
+  userSessions,
+  userMfa,
 } from '../../db/schema';
 import type { AuthContext } from '../../common/auth-context';
 import type { Env } from '../../config/env';
+import { PlanLimitsService, usesSeat } from '../billing/plan-limits.service';
 import { MailService } from '../mail/mail.service';
+import { EventsService } from '../events/events.service';
 import { NotifierService } from '../notifications/notifier.service';
+import { AuditService } from '../security/audit.service';
+import { SessionRegistry } from '../security/session-registry.service';
 
 const INVITE_TTL_DAYS = 14;
 
@@ -32,6 +42,10 @@ export interface MemberPayload {
   role: string;
   status: string;
   isYou: boolean;
+  /** Admins only: latest activity of any of the member's sessions in this account. */
+  lastActiveAt?: string | null;
+  /** Admins only: whether the member has two-factor authentication on. */
+  twoFactor?: boolean;
 }
 
 export interface PendingInvitePayload {
@@ -59,7 +73,11 @@ export class MembersService {
     @Inject(DRIZZLE) private readonly db: Database,
     private readonly mail: MailService,
     private readonly notifier: NotifierService,
+    private readonly events: EventsService,
     config: ConfigService<Env, true>,
+    private readonly audit: AuditService,
+    private readonly sessions: SessionRegistry,
+    private readonly limits: PlanLimitsService,
   ) {
     // Like the OTP echo, dev links (which carry the raw invite token) must
     // never appear in production responses.
@@ -97,6 +115,27 @@ export class MembersService {
     }));
 
     if (auth.role !== 'admin') return { members, invitations: [] };
+
+    // Admin-only columns: last activity in this account and 2FA status (global identity tables, no RLS).
+    if (members.length) {
+      const ids = members.map((m) => m.userId);
+      const activity = await this.db
+        .select({ userId: userSessions.userId, lastActiveAt: max(userSessions.lastUsedAt) })
+        .from(userSessions)
+        .where(and(eq(userSessions.accountId, auth.accountId), inArray(userSessions.userId, ids)))
+        .groupBy(userSessions.userId);
+      const mfa = await this.db
+        .select({ userId: userMfa.userId })
+        .from(userMfa)
+        .where(and(inArray(userMfa.userId, ids), isNotNull(userMfa.enabledAt)));
+      const lastActive = new Map(activity.map((a) => [a.userId, a.lastActiveAt]));
+      const withMfa = new Set(mfa.map((m) => m.userId));
+      for (const m of members) {
+        const at = lastActive.get(m.userId);
+        m.lastActiveAt = at ? new Date(at).toISOString() : null;
+        m.twoFactor = withMfa.has(m.userId);
+      }
+    }
 
     const inviteRows = await this.db
       .select({
@@ -157,32 +196,41 @@ export class MembersService {
       if (alreadyMember) throw new ConflictException('That person is already in this account');
     }
 
-    // Re-inviting the same address replaces the outstanding invitation rather
-    // than piling up rows.
-    await this.db
-      .delete(invitations)
-      .where(
-        and(
-          eq(invitations.accountId, auth.accountId),
-          eq(invitations.email, normalized),
-          isNull(invitations.acceptedAt),
-        ),
-      );
-
     const token = randomBytes(32).toString('base64url');
     const expiresAt = new Date(Date.now() + INVITE_TTL_DAYS * 24 * 60 * 60 * 1000);
 
-    const [invitation] = await this.db
-      .insert(invitations)
-      .values({
-        accountId: auth.accountId,
-        email: normalized,
-        role,
-        invitedByUserId: auth.userId,
-        tokenHash: sha256(token),
-        expiresAt,
-      })
-      .returning();
+    const invitation = await this.events.transaction(async (tx) => {
+      // Checked again when they accept; this tells the admin now.
+      if (usesSeat(role)) await this.limits.assertSeat(tx, auth.accountId);
+      // Re-inviting the same address replaces the outstanding invitation rather
+      // than piling up rows.
+      await tx
+        .delete(invitations)
+        .where(
+          and(
+            eq(invitations.accountId, auth.accountId),
+            eq(invitations.email, normalized),
+            isNull(invitations.acceptedAt),
+          ),
+        );
+
+      const [created] = await tx
+        .insert(invitations)
+        .values({
+          accountId: auth.accountId,
+          email: normalized,
+          role,
+          invitedByUserId: auth.userId,
+          tokenHash: sha256(token),
+          expiresAt,
+        })
+        .returning();
+      await this.events.record(tx, auth, {
+        type: 'account.invitation_created',
+        payload: { invitationId: created.id, email: created.email, role: created.role },
+      });
+      return created;
+    });
 
     const [account] = await this.db
       .select({ name: accounts.name })
@@ -218,6 +266,8 @@ export class MembersService {
         { email: false },
       );
     }
+
+    await this.audit.record(auth, { action: 'member.invited', targetType: 'invitation', targetId: invitation.id, metadata: { email: normalized, role } });
 
     return {
       id: invitation.id,
@@ -270,7 +320,8 @@ export class MembersService {
       throw new ConflictException('You are already in this account');
     }
 
-    await this.db.transaction(async (tx) => {
+    await this.events.transaction(async (tx) => {
+      if (usesSeat(invitation.role)) await this.limits.assertSeat(tx, invitation.accountId);
       await tx.insert(accountMembers).values({
         accountId: invitation.accountId,
         userId: auth.userId,
@@ -279,6 +330,12 @@ export class MembersService {
         lastUsedAt: new Date(),
       });
       await tx.update(invitations).set({ acceptedAt: new Date() }).where(eq(invitations.id, invitation.id));
+      // The joining user acts in the account they are joining, not their current one.
+      await this.events.record(
+        tx,
+        { accountId: invitation.accountId, userId: auth.userId, clientId: auth.clientId },
+        { type: 'account.member_joined', payload: { userId: auth.userId, role: invitation.role } },
+      );
     });
 
     const [account] = await this.db
@@ -304,12 +361,27 @@ export class MembersService {
       await this.assertNotLastAdmin(auth);
     }
 
-    const [updated] = await this.db
-      .update(accountMembers)
-      .set({ role })
-      .where(and(eq(accountMembers.accountId, auth.accountId), eq(accountMembers.userId, userId)))
-      .returning();
-    if (!updated) throw new NotFoundException('Member not found');
+    const updated = await this.events.transaction(async (tx) => {
+      const [before] = await tx
+        .select({ role: accountMembers.role, status: accountMembers.status })
+        .from(accountMembers)
+        .where(and(eq(accountMembers.accountId, auth.accountId), eq(accountMembers.userId, userId)))
+        .for('update')
+        .limit(1);
+      if (!before) throw new NotFoundException('Member not found');
+      if (usesSeat(role) && !usesSeat(before.role) && before.status === 'active') await this.limits.assertSeat(tx, auth.accountId);
+      const [row] = await tx
+        .update(accountMembers)
+        .set({ role })
+        .where(and(eq(accountMembers.accountId, auth.accountId), eq(accountMembers.userId, userId)))
+        .returning();
+      await this.events.record(tx, auth, {
+        type: 'account.member_role_changed',
+        payload: { userId, role, previousRole: before.role },
+      });
+      await this.audit.record(auth, { action: 'member.role_changed', targetType: 'user', targetId: userId, metadata: { role, previousRole: before.role } }, tx);
+      return row;
+    });
 
     const [profile] = await this.db
       .select({ fullName: userProfiles.fullName, avatarUrl: userProfiles.avatarUrl, email: users.email })
@@ -348,11 +420,23 @@ export class MembersService {
       await this.assertNotLastActiveAdmin(auth);
     }
 
-    const [updated] = await this.db
-      .update(accountMembers)
-      .set({ status })
-      .where(and(eq(accountMembers.accountId, auth.accountId), eq(accountMembers.userId, userId)))
-      .returning();
+    const updated = await this.events.transaction(async (tx) => {
+      if (status === 'active' && target.status !== 'active' && usesSeat(target.role)) await this.limits.assertSeat(tx, auth.accountId);
+      const [row] = await tx
+        .update(accountMembers)
+        .set({ status })
+        .where(and(eq(accountMembers.accountId, auth.accountId), eq(accountMembers.userId, userId)))
+        .returning();
+      await this.events.record(tx, auth, { type: 'account.member_status_changed', payload: { userId, status } });
+      await this.audit.record(
+        auth,
+        { action: status === 'deactivated' ? 'member.deactivated' : 'member.reactivated', targetType: 'user', targetId: userId },
+        tx,
+      );
+      return row;
+    });
+    // A deactivated member is signed out of this account everywhere.
+    if (status === 'deactivated') await this.sessions.revokeForUser(userId, { accountId: auth.accountId, reason: 'deactivated' });
 
     const [profile] = await this.db
       .select({ fullName: userProfiles.fullName, avatarUrl: userProfiles.avatarUrl, email: users.email })
@@ -395,11 +479,28 @@ export class MembersService {
       await this.assertNotLastAdmin(auth);
     }
 
-    const deleted = await this.db
-      .delete(accountMembers)
-      .where(and(eq(accountMembers.accountId, auth.accountId), eq(accountMembers.userId, userId)))
-      .returning({ id: accountMembers.id });
-    if (deleted.length === 0) throw new NotFoundException('Member not found');
+    await this.events.transaction(async (tx) => {
+      const deleted = await tx
+        .delete(accountMembers)
+        .where(and(eq(accountMembers.accountId, auth.accountId), eq(accountMembers.userId, userId)))
+        .returning({ id: accountMembers.id });
+      if (deleted.length === 0) throw new NotFoundException('Member not found');
+      // Team and workspace memberships are per account: they go with it.
+      await tx
+        .delete(teamMembers)
+        .where(and(eq(teamMembers.userId, userId), inArray(teamMembers.teamId, tx.select({ id: teams.id }).from(teams).where(eq(teams.accountId, auth.accountId)))));
+      await tx
+        .delete(workspaceMembers)
+        .where(
+          and(
+            eq(workspaceMembers.userId, userId),
+            inArray(workspaceMembers.workspaceId, tx.select({ id: workspaces.id }).from(workspaces).where(eq(workspaces.accountId, auth.accountId))),
+          ),
+        );
+      await this.events.record(tx, auth, { type: 'account.member_removed', payload: { userId } });
+      await this.audit.record(auth, { action: 'member.removed', targetType: 'user', targetId: userId }, tx);
+    });
+    await this.sessions.revokeForUser(userId, { accountId: auth.accountId, reason: 'removed' });
     return { ok: true };
   }
 

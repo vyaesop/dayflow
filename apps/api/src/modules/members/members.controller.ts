@@ -1,7 +1,9 @@
 import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Patch, Post, UseGuards } from '@nestjs/common';
+import { RlsBypass } from '../../db/rls-bypass';
 import { ApiBearerAuth, ApiOperation, ApiProperty, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
 import { IsEmail, IsIn, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 import { CurrentAuth } from '../../common/current-auth.decorator';
+import { ApiTokenScope } from '../../common/api-scopes';
 import { JwtAuthGuard } from '../../common/jwt-auth.guard';
 import type { AuthContext } from '../../common/auth-context';
 import { MembersService } from './members.service';
@@ -36,6 +38,7 @@ export class ChangeRoleDto {
 @ApiTags('members')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
+@ApiTokenScope({ read: 'account:read', write: 'admin' })
 @Controller()
 export class MembersController {
   constructor(private readonly members: MembersService) {}
@@ -53,6 +56,7 @@ export class MembersController {
   }
 
   @Post('invitations/accept')
+  @RlsBypass('invite.accept')
   @ApiOperation({ summary: 'Accept an invitation as the signed-in user' })
   accept(@CurrentAuth() auth: AuthContext, @Body() dto: AcceptInviteDto) {
     return this.members.accept(auth, dto.token);

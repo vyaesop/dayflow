@@ -2,7 +2,16 @@ import { ForbiddenException, Inject, Injectable, UnauthorizedException } from '@
 import { and, desc, eq } from 'drizzle-orm';
 import { Database, DRIZZLE } from '../../db/db.module';
 import { accountMembers, accounts, userProfiles, users } from '../../db/schema';
+import { AuditService } from '../security/audit.service';
+import { SecurityPolicyService } from '../security/security-policy.service';
+import type { SessionMeta } from '../security/session-registry.service';
 import { TokenService } from './token.service';
+
+/** How a session came to be: the login method, whether 2FA was passed, and the client. */
+export type CreateSessionOptions = Partial<SessionMeta> & {
+  /** Recorded in the audit entry when the session came from somewhere other than a login (e.g. `switch`). */
+  via?: string;
+};
 
 export interface AccountSummary {
   id: string;
@@ -21,6 +30,9 @@ export interface MePayload {
     avatarUrl: string | null;
     personalStatus: string | null;
     language: string;
+    /** Per-user overrides of the organisation defaults (null = follow the organisation). */
+    timezone: string | null;
+    calendarDisplay: string | null;
     onboardingCompleted: boolean;
     setupChecklist: string[];
   };
@@ -32,6 +44,7 @@ export interface AuthSession extends MePayload {
   accessToken: string;
   accessExpiresInSec: number;
   refreshToken: string;
+  sessionId: string;
 }
 
 @Injectable()
@@ -39,6 +52,8 @@ export class SessionService {
   constructor(
     @Inject(DRIZZLE) private readonly db: Database,
     private readonly tokens: TokenService,
+    private readonly policy: SecurityPolicyService,
+    private readonly audit: AuditService,
   ) {}
 
   /** Deactivated members keep their data but cannot open a session for the account. */
@@ -80,6 +95,8 @@ export class SessionService {
         avatarUrl: userProfiles.avatarUrl,
         personalStatus: userProfiles.personalStatus,
         language: userProfiles.language,
+        timezone: userProfiles.timezone,
+        calendarDisplay: userProfiles.calendarDisplay,
         onboardingCompletedAt: userProfiles.onboardingCompletedAt,
         setupChecklist: userProfiles.setupChecklist,
       })
@@ -101,6 +118,8 @@ export class SessionService {
         avatarUrl: row.avatarUrl,
         personalStatus: row.personalStatus,
         language: row.language,
+        timezone: row.timezone,
+        calendarDisplay: row.calendarDisplay,
         onboardingCompleted: row.onboardingCompletedAt != null,
         setupChecklist: row.setupChecklist,
       },
@@ -109,9 +128,28 @@ export class SessionService {
     };
   }
 
-  async createSession(userId: string, accountId: string, userAgent?: string): Promise<AuthSession> {
+  /**
+   * Opens a session for a member. Every login path ends here, so this is
+   * where account policy applies: IP allowlist, SSO enforcement (with the
+   * audited admin OTP break-glass) and require-2FA for password logins.
+   */
+  async createSession(
+    userId: string,
+    accountId: string,
+    userAgent?: string,
+    options: CreateSessionOptions = {},
+  ): Promise<AuthSession> {
     await this.assertActiveMembership(userId, accountId);
     const me = await this.buildMe(userId, accountId);
+    const method = options.method ?? 'legacy';
+    const { breakGlass } = await this.policy.assertSessionAllowed({
+      userId,
+      accountId,
+      role: me.account.role,
+      method,
+      mfa: !!options.mfa,
+      ip: options.ip,
+    });
     await this.db
       .update(accountMembers)
       .set({ lastUsedAt: new Date() })
@@ -119,6 +157,16 @@ export class SessionService {
     const pair = await this.tokens.issuePair(
       { userId, accountId, role: me.account.role as 'admin' | 'member' | 'viewer' | 'guest' },
       userAgent,
+      { ...options, method },
+    );
+    await this.audit.record(
+      { userId, accountId, ip: options.ip, userAgent },
+      {
+        action: breakGlass ? 'auth.login.break_glass' : 'auth.login.succeeded',
+        targetType: 'session',
+        targetId: pair.sessionId,
+        metadata: { method, mfa: !!options.mfa, ...(options.via ? { via: options.via } : {}) },
+      },
     );
     return { ...me, ...pair };
   }

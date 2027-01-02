@@ -2,14 +2,18 @@ import { BadRequestException, ForbiddenException, Inject, Injectable, NotFoundEx
 import { and, asc, count, desc, eq, inArray, isNull, ne, or, type SQL } from 'drizzle-orm';
 import { Database, DRIZZLE } from '../../db/db.module';
 import { boardIsLive, itemIsLive } from '../../db/live';
+import { anyOf } from '../../db/sql-helpers';
 import {
   accountMembers,
   boardMembers,
   boards,
+  boardTeamMembers,
   columns,
   columnValues,
   groups,
   items,
+  teamMembers,
+  teams,
   updateBookmarks,
   updateReactions,
   updates,
@@ -19,10 +23,17 @@ import {
 import type { AuthContext } from '../../common/auth-context';
 import { BoardAccessService } from '../access/board-access.service';
 import { BoardContextService } from '../access/board-context.service';
+import { canEditColumn, hiddenColumnIdsFor, type ColumnViewer } from '../access/column-permissions';
 import { ActivityService, type ActivityEntry } from '../activity/activity.service';
 import { presentColumn, presentItem, type ColumnPayload, type ItemPayload } from '../boards/presenters';
 import { FilesService, type FilePayload } from '../files/files.service';
+import { EventsService } from '../events/events.service';
 import { NotifierService } from '../notifications/notifier.service';
+import { ItemQueryService } from '../query/item-query.service';
+import { RelationsService } from '../relations/relations.service';
+import { ApprovalsService, type AwaitingApproval } from '../approvals/approvals.service';
+import { SettingsService } from '../settings/settings.service';
+import { resolveDateRange, type PresetOptions } from '../boards/view-query';
 import { docToPlainText, mentionsIn, normalizeStoredDoc, parseMarkdownLite, serializeDoc, type Doc } from './rich-text';
 
 /** Emoji the API accepts as reactions, in picker order. */
@@ -40,14 +51,19 @@ export interface ItemDetailPayload {
   createdByUserId: string | null;
   updatedByUserId: string | null;
   serial: number;
+  /** Optimistic-concurrency token for renames and cell writes. */
+  version: number;
   parent: { id: string; name: string } | null;
   values: Record<string, unknown>;
+  /** Done/total of children through `parent` links; null without children. */
+  childProgress: { done: number; total: number } | null;
   /** Columns of this item's level (item columns, or the subitem set for a subitem). */
   columns: ColumnPayload[];
   subitemColumns: ColumnPayload[];
   subitems: ItemPayload[];
   updates: UpdatePayload[];
   activity: ActivityEntry[];
+  /** Whether you may edit this item (permission mode and assignment applied). */
   canEdit: boolean;
 }
 
@@ -103,6 +119,11 @@ export class ItemsService {
     private readonly ctx: BoardContextService,
     private readonly activity: ActivityService,
     private readonly files: FilesService,
+    private readonly itemQuery: ItemQueryService,
+    private readonly events: EventsService,
+    private readonly relations: RelationsService,
+    private readonly approvals: ApprovalsService,
+    private readonly settings: SettingsService,
   ) {}
 
   async getItem(auth: AuthContext, itemId: string): Promise<ItemDetailPayload> {
@@ -133,11 +154,12 @@ export class ItemsService {
     if (!row) throw new NotFoundException('Item not found');
     const item = row.item;
 
-    const [cols, valueRows, updateRows, activityRows, subRows, parentRow, canEdit] = await Promise.all([
+    const access = await this.boardAccess.capabilities(auth, row.boardId);
+    const viewer: ColumnViewer = { userId: auth.userId, teamIds: access.profile.teamIds, isManager: access.profile.isManager };
+    const [cols, valueRows, updateRows, subRows, parentRow, assigned] = await Promise.all([
       this.db.select().from(columns).where(eq(columns.boardId, row.boardId)).orderBy(asc(columns.position)),
       this.db.select().from(columnValues).where(eq(columnValues.itemId, itemId)),
       this.hydratedUpdates(auth, eq(updates.itemId, itemId)),
-      this.activity.forItem(itemId),
       item.parentItemId
         ? Promise.resolve([])
         : this.db
@@ -148,26 +170,36 @@ export class ItemsService {
       item.parentItemId
         ? this.db.select({ id: items.id, name: items.name }).from(items).where(eq(items.id, item.parentItemId)).limit(1)
         : Promise.resolve([]),
-      this.ctx.canEdit(auth, row.boardId),
+      access.canEditItems && !access.canEditAllItems
+        ? this.boardAccess.assignedItemIds(auth, access.profile, [itemId])
+        : Promise.resolve(new Set<string>()),
     ]);
+    // Column view permissions: hidden columns, their cells and their activity are left out.
+    const hidden = access.profile.isManager ? new Set<string>() : hiddenColumnIdsFor(cols, viewer);
+    const activityRows = await this.activity.forItem(itemId, 50, hidden);
+    const canEdit = access.canEditAllItems || (access.canEditItems && assigned.has(itemId));
+    const presentCol = (c: (typeof cols)[number]) => ({ ...presentColumn(c), canEdit: canEdit && canEditColumn(c.permissions, viewer) });
 
-    const values: Record<string, unknown> = {};
-    for (const v of valueRows) values[v.columnId] = v.value;
+    let values: Record<string, unknown> = {};
+    for (const v of valueRows) if (!hidden.has(v.columnId)) values[v.columnId] = v.value;
+    const visibleCols = cols.filter((c) => !hidden.has(c.id));
+    const computed = await this.relations.computeForItems(this.db, auth, [item], new Map([[row.boardId, visibleCols]]), new Map([[item.id, values]]));
+    values = { ...values, ...(computed.values.get(item.id) ?? {}) };
 
     const subIds = subRows.map((s) => s.id);
     const [subValues, subUpdateCounts] = await Promise.all([
-      subIds.length ? this.db.select().from(columnValues).where(inArray(columnValues.itemId, subIds)) : Promise.resolve([]),
+      subIds.length ? this.db.select().from(columnValues).where(anyOf(columnValues.itemId, subIds)) : Promise.resolve([]),
       subIds.length
         ? this.db
             .select({ itemId: updates.itemId, n: count() })
             .from(updates)
-            .where(inArray(updates.itemId, subIds))
+            .where(anyOf(updates.itemId, subIds))
             .groupBy(updates.itemId)
         : Promise.resolve([] as Array<{ itemId: string | null; n: number }>),
     ]);
     const subitems = subRows.map((s) => {
       const bag: Record<string, unknown> = {};
-      for (const v of subValues) if (v.itemId === s.id) bag[v.columnId] = v.value;
+      for (const v of subValues) if (v.itemId === s.id && !hidden.has(v.columnId)) bag[v.columnId] = v.value;
       return presentItem(s, bag, Number(subUpdateCounts.find((u) => u.itemId === s.id)?.n ?? 0));
     });
 
@@ -183,10 +215,12 @@ export class ItemsService {
       createdByUserId: item.createdByUserId,
       updatedByUserId: item.updatedByUserId,
       serial: item.serial,
+      version: item.version,
       parent: parentRow[0] ? { id: parentRow[0].id, name: parentRow[0].name } : null,
       values,
-      columns: cols.filter((c) => c.scope === ownScope).map(presentColumn),
-      subitemColumns: cols.filter((c) => c.scope === 'subitems').map(presentColumn),
+      childProgress: computed.childProgress.get(item.id) ?? null,
+      columns: cols.filter((c) => c.scope === ownScope && !hidden.has(c.id)).map(presentCol),
+      subitemColumns: cols.filter((c) => c.scope === 'subitems' && !hidden.has(c.id)).map(presentCol),
       subitems,
       updates: updateRows,
       activity: activityRows,
@@ -198,13 +232,14 @@ export class ItemsService {
 
   /** Posts an update (or reply) on an item. */
   async addUpdate(auth: AuthContext, itemId: string, body: string, parentId?: string): Promise<UpdatePayload> {
-    const item = await this.ctx.writableItem(auth, itemId);
+    // Writing updates is allowed in every permission mode (only read-only roles are refused).
+    const item = await this.ctx.writableItem(auth, itemId, { action: 'post_update' });
     return this.postUpdate(auth, { boardId: item.boardId, itemId: item.id, itemName: item.name }, body, parentId);
   }
 
   /** Board discussion: updates that belong to the board rather than one item. */
   async addBoardUpdate(auth: AuthContext, boardId: string, body: string, parentId?: string): Promise<UpdatePayload> {
-    const board = await this.ctx.writableBoard(auth, boardId);
+    const board = await this.ctx.writableBoard(auth, boardId, { action: 'post_update' });
     return this.postUpdate(auth, { boardId: board.id, itemId: null, itemName: null }, body, parentId);
   }
 
@@ -222,8 +257,9 @@ export class ItemsService {
     const doc = parseMarkdownLite(body);
     const bodyText = docToPlainText(doc);
     if (!bodyText.trim()) throw new BadRequestException('An update needs some text');
-    const { userIds: tokenMentions, everyone } = mentionsIn(doc);
-    const legacyMentions = tokenMentions.length || everyone ? [] : await this.resolveLegacyMentions(auth, bodyText);
+    const { userIds: tokenMentions, teamIds: teamMentions, everyone } = mentionsIn(doc);
+    const legacyMentions =
+      tokenMentions.length || teamMentions.length || everyone ? [] : await this.resolveLegacyMentions(auth, bodyText);
 
     // A reply must target a top-level update on the same item/board.
     let parentAuthorId: string | null = null;
@@ -241,8 +277,11 @@ export class ItemsService {
     }
 
     const mentioned = await this.activeMembers(auth, [...new Set([...tokenMentions, ...legacyMentions])]);
+    // A team mention reaches every active member of the team; someone
+    // mentioned several ways (directly, via teams, via the board) is notified once.
+    const viaTeams = await this.teamAudience(auth, teamMentions);
     const audience = everyone ? await this.boardAudience(auth, target.boardId) : [];
-    const notifyMention = [...new Set([...mentioned, ...audience])].filter((id) => id !== auth.userId);
+    const notifyMention = [...new Set([...mentioned, ...viaTeams.keys(), ...audience])].filter((id) => id !== auth.userId);
 
     const [profile] = await this.db
       .select({ fullName: userProfiles.fullName, avatarUrl: userProfiles.avatarUrl })
@@ -250,47 +289,72 @@ export class ItemsService {
       .where(eq(userProfiles.userId, auth.userId))
       .limit(1);
 
-    const [created] = await this.db
-      .insert(updates)
-      .values({
-        boardId: target.boardId,
-        itemId: target.itemId,
-        authorUserId: auth.userId,
-        parentId: parentId ?? null,
-        body: doc,
-        bodyText,
-        mentionedUserIds: notifyMention,
-      })
-      .returning();
-
     const [board] = await this.db.select({ name: boards.name }).from(boards).where(eq(boards.id, target.boardId)).limit(1);
     const snippet = bodyText.slice(0, 140);
-    const basePayload = {
-      boardId: target.boardId,
-      boardName: board?.name ?? '',
-      itemId: target.itemId ?? undefined,
-      itemName: target.itemName ?? board?.name ?? '',
-      updateId: created.id,
-      snippet,
-    };
 
-    // Replying notifies the parent author (never yourself, never twice).
-    if (parentAuthorId && parentAuthorId !== auth.userId && !notifyMention.includes(parentAuthorId)) {
-      await this.notifier.dispatch([
-        { accountId: auth.accountId, userId: parentAuthorId, type: 'reply', actorUserId: auth.userId, payload: basePayload },
-      ]);
-    }
-    if (notifyMention.length) {
-      await this.notifier.dispatch(
-        notifyMention.map((userId) => ({
-          accountId: auth.accountId,
-          userId,
-          type: 'mention' as const,
-          actorUserId: auth.userId,
-          payload: { ...basePayload, everyone: everyone && !mentioned.includes(userId) },
-        })),
-      );
-    }
+    // The update, its notifications (and their email jobs) and the domain
+    // event commit together.
+    const created = await this.events.transaction(async (tx) => {
+      const [row] = await tx
+        .insert(updates)
+        .values({
+          boardId: target.boardId,
+          itemId: target.itemId,
+          authorUserId: auth.userId,
+          parentId: parentId ?? null,
+          body: doc,
+          bodyText,
+          mentionedUserIds: notifyMention,
+        })
+        .returning();
+
+      const basePayload = {
+        boardId: target.boardId,
+        boardName: board?.name ?? '',
+        itemId: target.itemId ?? undefined,
+        itemName: target.itemName ?? board?.name ?? '',
+        updateId: row.id,
+        snippet,
+      };
+
+      // Replying notifies the parent author (never yourself, never twice).
+      if (parentAuthorId && parentAuthorId !== auth.userId && !notifyMention.includes(parentAuthorId)) {
+        await this.notifier.dispatch(
+          [{ accountId: auth.accountId, userId: parentAuthorId, type: 'reply', actorUserId: auth.userId, payload: basePayload }],
+          { tx },
+        );
+      }
+      if (notifyMention.length) {
+        await this.notifier.dispatch(
+          notifyMention.map((userId) => ({
+            accountId: auth.accountId,
+            userId,
+            type: 'mention' as const,
+            actorUserId: auth.userId,
+            payload: {
+              ...basePayload,
+              everyone: everyone && !mentioned.includes(userId) && !viaTeams.has(userId),
+              ...(!mentioned.includes(userId) && viaTeams.has(userId) ? { teamId: viaTeams.get(userId) } : {}),
+            },
+          })),
+          { tx },
+        );
+      }
+      await this.events.record(tx, auth, {
+        type: 'update.created',
+        boardId: target.boardId,
+        itemId: target.itemId,
+        payload: {
+          updateId: row.id,
+          itemId: target.itemId,
+          parentId: parentId ?? null,
+          authorUserId: auth.userId,
+          snippet,
+          mentionedUserIds: notifyMention,
+        },
+      });
+      return row;
+    });
 
     return {
       id: created.id,
@@ -317,13 +381,22 @@ export class ItemsService {
     const doc = parseMarkdownLite(body);
     const bodyText = docToPlainText(doc);
     if (!bodyText.trim()) throw new BadRequestException('An update needs some text');
-    const { userIds } = mentionsIn(doc);
-    const mentioned = await this.activeMembers(auth, userIds);
+    const { userIds, teamIds } = mentionsIn(doc);
+    const viaTeams = await this.teamAudience(auth, teamIds);
+    const mentioned = [...new Set([...(await this.activeMembers(auth, userIds)), ...viaTeams.keys()])];
 
-    await this.db
-      .update(updates)
-      .set({ body: doc, bodyText, mentionedUserIds: mentioned, editedAt: new Date() })
-      .where(eq(updates.id, updateId));
+    await this.events.transaction(async (tx) => {
+      await tx
+        .update(updates)
+        .set({ body: doc, bodyText, mentionedUserIds: mentioned, editedAt: new Date() })
+        .where(eq(updates.id, updateId));
+      await this.events.record(tx, auth, {
+        type: 'update.edited',
+        boardId: row.boardId,
+        itemId: row.itemId,
+        payload: { updateId, itemId: row.itemId },
+      });
+    });
     const [hydrated] = await this.hydratedUpdates(auth, eq(updates.id, updateId), { includeReplies: false });
     return hydrated;
   }
@@ -429,9 +502,17 @@ export class ItemsService {
     if (row.authorUserId !== auth.userId && auth.role !== 'admin') {
       throw new ForbiddenException('You can only delete your own updates');
     }
-    // Replies have no FK to their parent, so remove them explicitly.
-    await this.db.delete(updates).where(eq(updates.parentId, updateId));
-    await this.db.delete(updates).where(eq(updates.id, updateId));
+    await this.events.transaction(async (tx) => {
+      // Replies have no FK to their parent, so remove them explicitly.
+      await tx.delete(updates).where(eq(updates.parentId, updateId));
+      await tx.delete(updates).where(eq(updates.id, updateId));
+      await this.events.record(tx, auth, {
+        type: 'update.deleted',
+        boardId: row.boardId,
+        itemId: row.itemId,
+        payload: { updateId, itemId: row.itemId },
+      });
+    });
     return { ok: true };
   }
 
@@ -439,7 +520,7 @@ export class ItemsService {
 
   private async updateInAccount(auth: AuthContext, updateId: string) {
     const [row] = await this.db
-      .select({ id: updates.id, authorUserId: updates.authorUserId, boardId: updates.boardId })
+      .select({ id: updates.id, authorUserId: updates.authorUserId, boardId: updates.boardId, itemId: updates.itemId })
       .from(updates)
       .innerJoin(boards, eq(updates.boardId, boards.id))
       .where(and(eq(updates.id, updateId), eq(boards.accountId, auth.accountId), this.boardAccess.visibleTo(auth)))
@@ -554,6 +635,26 @@ export class ItemsService {
     return rows.map((r) => r.userId);
   }
 
+  /** Active account members of the mentioned teams, mapped to the (first) team that reached them. */
+  private async teamAudience(auth: AuthContext, teamIds: string[]): Promise<Map<string, string>> {
+    const out = new Map<string, string>();
+    if (teamIds.length === 0) return out;
+    const rows = await this.db
+      .select({ userId: teamMembers.userId, teamId: teamMembers.teamId })
+      .from(teamMembers)
+      .innerJoin(teams, eq(teams.id, teamMembers.teamId))
+      .innerJoin(
+        accountMembers,
+        and(eq(accountMembers.userId, teamMembers.userId), eq(accountMembers.accountId, auth.accountId)),
+      )
+      .where(and(inArray(teamMembers.teamId, teamIds), eq(teams.accountId, auth.accountId), eq(accountMembers.status, 'active')));
+    // Keep the order the teams were mentioned in.
+    for (const teamId of teamIds) {
+      for (const r of rows) if (r.teamId === teamId && !out.has(r.userId)) out.set(r.userId, teamId);
+    }
+    return out;
+  }
+
   /** "Everyone on this board": board members, plus every active non-guest member for main boards. */
   private async boardAudience(auth: AuthContext, boardId: string): Promise<string[]> {
     const [board] = await this.db.select({ type: boards.type }).from(boards).where(eq(boards.id, boardId)).limit(1);
@@ -566,6 +667,16 @@ export class ItemsService {
       )
       .where(and(eq(boardMembers.boardId, boardId), eq(accountMembers.status, 'active')));
     const ids = new Set(explicit.map((r) => r.userId));
+    const viaTeams = await this.db
+      .select({ userId: teamMembers.userId })
+      .from(boardTeamMembers)
+      .innerJoin(teamMembers, eq(teamMembers.teamId, boardTeamMembers.teamId))
+      .innerJoin(
+        accountMembers,
+        and(eq(accountMembers.userId, teamMembers.userId), eq(accountMembers.accountId, auth.accountId)),
+      )
+      .where(and(eq(boardTeamMembers.boardId, boardId), eq(accountMembers.status, 'active')));
+    for (const r of viaTeams) ids.add(r.userId);
     if (board?.type === 'main') {
       const everyone = await this.db
         .select({ userId: accountMembers.userId })
@@ -604,7 +715,15 @@ export class ItemsService {
 
   /**
    * My Work: items (and subitems) assigned to the caller through any `people`
-   * column, grouped by due date relative to today.
+   * column, grouped by due date relative to the caller's today: overdue,
+   * today, the rest of this week (the org's week start), later, no date.
+   * "Today" is the caller's day in their time zone (else the org's), and the
+   * week comes from `resolveDateRange` like the `this_week` preset — the
+   * same weeks in the Ethiopian calendar. `range` echoes the bounds used.
+   *
+   * Built on the cross-board query (`ItemQueryService`), so assignment is
+   * found through the column_values GIN index instead of loading every people
+   * cell in the account, and no id list is ever bound one parameter per item.
    */
   async myWork(
     auth: AuthContext,
@@ -617,78 +736,22 @@ export class ItemsService {
     noDate: MyWorkItem[];
     done: MyWorkItem[];
     doneCount: number;
+    /** Pending approvals whose current step awaits the caller (directly or through a team). */
+    awaitingApproval: AwaitingApproval[];
+    range: MyWorkRange;
   }> {
-    const peopleColumns = await this.db
-      .select({ id: columns.id, boardId: columns.boardId })
-      .from(columns)
-      .innerJoin(boards, eq(columns.boardId, boards.id))
-      .where(and(eq(boards.accountId, auth.accountId), eq(columns.type, 'people'), boardIsLive(), this.boardAccess.visibleTo(auth)));
-    if (peopleColumns.length === 0) return this.emptyMyWork();
-
-    const assignments = await this.db
-      .select({ itemId: columnValues.itemId, value: columnValues.value })
-      .from(columnValues)
-      .where(inArray(columnValues.columnId, peopleColumns.map((c) => c.id)));
-
-    const myItemIds = assignments
-      .filter((a) => {
-        const ids = (a.value as { userIds?: unknown })?.userIds;
-        return Array.isArray(ids) && ids.includes(auth.userId);
-      })
-      .map((a) => a.itemId);
-    if (myItemIds.length === 0) return this.emptyMyWork();
-
-    const rows = await this.db
-      .select({
-        id: items.id,
-        name: items.name,
-        parentItemId: items.parentItemId,
-        boardId: boards.id,
-        boardName: boards.name,
-        groupTitle: groups.title,
-        groupColor: groups.color,
-      })
-      .from(items)
-      .innerJoin(boards, eq(items.boardId, boards.id))
-      .innerJoin(groups, eq(items.groupId, groups.id))
-      .where(and(inArray(items.id, [...new Set(myItemIds)]), itemIsLive()))
-      .orderBy(asc(items.position));
-    if (rows.length === 0) return this.emptyMyWork();
-
-    const [allValues, boardColumns] = await Promise.all([
-      this.db.select().from(columnValues).where(inArray(columnValues.itemId, rows.map((r) => r.id))),
-      this.db
-        .select({ id: columns.id, boardId: columns.boardId, type: columns.type, scope: columns.scope, settings: columns.settings })
-        .from(columns)
-        .where(inArray(columns.boardId, [...new Set(rows.map((r) => r.boardId))])),
+    const [rows, awaitingApproval, presets] = await Promise.all([
+      this.itemQuery.all(auth, { assigneeIds: [auth.userId], sort: 'date' }),
+      this.approvals.awaitingMe(auth),
+      this.settings.presetOptionsFor(auth.accountId, auth.userId),
     ]);
 
-    const valuesByItem = new Map<string, Map<string, unknown>>();
-    for (const v of allValues) {
-      const bag = valuesByItem.get(v.itemId) ?? new Map<string, unknown>();
-      bag.set(v.columnId, v.value);
-      valuesByItem.set(v.itemId, bag);
-    }
-
     const buckets = this.emptyMyWork();
-    const today = startOfDay(new Date());
-    const weekEnd = new Date(today);
-    weekEnd.setDate(weekEnd.getDate() + 7);
+    const range = myWorkRange(new Date(), presets);
 
     for (const row of rows) {
-      const values = valuesByItem.get(row.id) ?? new Map<string, unknown>();
-      const scope = row.parentItemId ? 'subitems' : 'items';
-      const cols = boardColumns.filter((c) => c.boardId === row.boardId && c.scope === scope);
-
-      const dateColumn = cols.find((c) => c.type === 'date');
-      const rawDate = dateColumn ? (values.get(dateColumn.id) as { date?: string } | undefined)?.date : undefined;
-
-      const statusColumn = cols.find((c) => c.type === 'status');
-      const statusValue = statusColumn ? (values.get(statusColumn.id) as { labelId?: string } | undefined) : undefined;
-      const labels =
-        (statusColumn?.settings as { labels?: Array<{ id: string; label: string; color: string; isDone: boolean }> })?.labels ?? [];
-      const label = labels.find((l) => l.id === statusValue?.labelId);
-
+      const rawDate = row.date ?? undefined;
+      const label = row.status;
       const entry: MyWorkItem = {
         id: row.id,
         name: row.name,
@@ -696,7 +759,7 @@ export class ItemsService {
         boardName: row.boardName,
         groupTitle: row.groupTitle,
         groupColor: row.groupColor,
-        isSubitem: !!row.parentItemId,
+        isSubitem: row.isSubitem,
         date: rawDate ?? null,
         status: label ? { label: label.label, color: label.color, isDone: label.isDone } : null,
       };
@@ -712,13 +775,9 @@ export class ItemsService {
         buckets.noDate.push(entry);
         continue;
       }
-      const due = startOfDay(new Date(`${rawDate}T00:00:00Z`));
-      if (due < today) buckets.overdue.push(entry);
-      else if (due.getTime() === today.getTime()) buckets.today.push(entry);
-      else if (due < weekEnd) buckets.thisWeek.push(entry);
-      else buckets.later.push(entry);
+      buckets[myWorkBucket(rawDate, range)].push(entry);
     }
-    return buckets;
+    return { ...buckets, awaitingApproval, range };
   }
 
   private emptyMyWork() {
@@ -746,7 +805,33 @@ export interface MyWorkItem {
   status: { label: string; color: string; isDone: boolean } | null;
 }
 
-/** Midnight UTC, so date-only comparisons ignore the server's timezone. */
-function startOfDay(date: Date): Date {
-  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+/** The bounds My Work buckets by, all Gregorian `YYYY-MM-DD` (storage stays Gregorian). */
+export interface MyWorkRange {
+  /** The caller's today. */
+  today: string;
+  /** First and last day of the caller's current week (org week start). */
+  weekStart: string;
+  weekEnd: string;
+  calendar: 'gregorian' | 'ethiopian';
+  timeZone: string | null;
+}
+
+export function myWorkRange(now: Date, presets: PresetOptions): MyWorkRange {
+  const week = resolveDateRange('this_week', now, presets);
+  return {
+    today: resolveDateRange('today', now, presets).from,
+    weekStart: week.from,
+    weekEnd: week.to,
+    calendar: presets.calendar ?? 'gregorian',
+    timeZone: presets.timeZone ?? null,
+  };
+}
+
+/** Which dated bucket a due date falls in (dates compare as ISO strings). */
+export function myWorkBucket(date: string, range: MyWorkRange): 'overdue' | 'today' | 'thisWeek' | 'later' {
+  const day = date.slice(0, 10);
+  if (day < range.today) return 'overdue';
+  if (day === range.today) return 'today';
+  if (day <= range.weekEnd) return 'thisWeek';
+  return 'later';
 }

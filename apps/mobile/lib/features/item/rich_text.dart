@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_misc.dart';
 
 /// Label of the "everyone" mention; the token is `@[Everyone on this board](board)`.
@@ -299,7 +300,7 @@ class _RichDocTextState extends State<RichDocText> {
 
   Future<void> _copyLink(String href) async {
     await Clipboard.setData(ClipboardData(text: href));
-    if (mounted) showDfToast(context, 'Link copied', icon: Icons.link_rounded);
+    if (mounted) showDfToast(context, context.l10n.itemUpdateLinkCopied, icon: Icons.link_rounded);
   }
 
   @override

@@ -4,12 +4,16 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/auth/auth_controller.dart';
+import '../../core/settings/org_settings.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_button.dart';
+import '../../ui/widgets/df_logo.dart';
 import '../../ui/widgets/df_text_field.dart';
 import 'signup_flow_state.dart';
+import 'telegram_login.dart';
 
-/// "Create new account" / "Log in" — Google/Apple buttons + email entry.
+/// "Create new account" / "Log in" — Telegram button + email entry.
 class EmailScreen extends ConsumerStatefulWidget {
   const EmailScreen({super.key, required this.isSignup});
 
@@ -61,15 +65,23 @@ class _EmailScreenState extends ConsumerState<EmailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final title = widget.isSignup ? 'Create new account' : 'Log in to your account';
+    final l10n = context.l10n;
+    final title = widget.isSignup ? l10n.authEmailSignupTitle : l10n.authEmailLoginTitle;
     return Scaffold(
       appBar: AppBar(
         leading: BackButton(onPressed: () => context.pop()),
         actions: [
           IconButton(
             icon: const Icon(Icons.info_outline_rounded, size: 22),
-            tooltip: 'Help',
-            onPressed: () {},
+            tooltip: l10n.authHelp,
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (dialogContext) => AlertDialog(
+                title: Text(l10n.authHelpTitle),
+                content: SingleChildScrollView(child: Text(l10n.authHelpBody)),
+                actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(l10n.commonDone))],
+              ),
+            ),
           ),
         ],
       ),
@@ -77,38 +89,14 @@ class _EmailScreenState extends ConsumerState<EmailScreen> {
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: DfSpacing.xl, vertical: DfSpacing.md),
           children: [
+            if (!widget.isSignup) const _LoginBranding(),
             Text(title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: DfSpacing.xxl),
-            DfButton(
-              label: widget.isSignup ? 'Sign up with Google' : 'Log in with Google',
-              icon: const _GoogleG(),
-              onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Google sign-in will be enabled once a client ID is configured.')),
-              ),
-            ),
-            const SizedBox(height: DfSpacing.sm),
-            DfButton(
-              label: widget.isSignup ? 'Sign up with Apple' : 'Log in with Apple',
-              variant: DfButtonVariant.outline,
-              icon: const Icon(Icons.apple_rounded, size: 22),
-              onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Sign in with Apple is coming soon.')),
-              ),
-            ),
-            const SizedBox(height: DfSpacing.xl),
-            Row(children: [
-              const Expanded(child: Divider()),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: DfSpacing.md),
-                child: Text('or', style: Theme.of(context).textTheme.bodySmall),
-              ),
-              const Expanded(child: Divider()),
-            ]),
-            const SizedBox(height: DfSpacing.xl),
+            const TelegramLoginSection(),
             DfTextField(
               controller: _email,
-              label: 'Email address',
-              hint: 'Enter your work email address',
+              label: l10n.authEmailLabel,
+              hint: l10n.authEmailHint,
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.done,
               autofillHints: const [AutofillHints.email],
@@ -119,10 +107,23 @@ class _EmailScreenState extends ConsumerState<EmailScreen> {
             ),
             const SizedBox(height: DfSpacing.md),
             DfButton(
-              label: widget.isSignup ? 'Create account' : 'Continue with email',
+              label: widget.isSignup ? l10n.authCreateAccountButton : l10n.authContinueWithEmail,
               loading: _loading,
               onPressed: _valid ? _continue : null,
             ),
+            if (!widget.isSignup) ...[
+              const SizedBox(height: DfSpacing.xs),
+              DfButton(
+                key: const ValueKey('auth-sso'),
+                label: l10n.loginSsoContinue,
+                variant: DfButtonVariant.text,
+                icon: const Icon(Icons.apartment_rounded, size: 20),
+                onPressed: () {
+                  ref.read(signupFlowProvider.notifier).start(email: _email.text.trim(), isSignup: false);
+                  context.push('/auth/sso');
+                },
+              ),
+            ],
           ],
         ),
       ),
@@ -130,27 +131,30 @@ class _EmailScreenState extends ConsumerState<EmailScreen> {
   }
 }
 
-/// Minimal Google "G" in brand colors (no external asset needed).
-class _GoogleG extends StatelessWidget {
-  const _GoogleG();
+/// The organisation's logo, name and login message (Settings → Branding),
+/// when this device knows which organisation it signs in to.
+class _LoginBranding extends ConsumerWidget {
+  const _LoginBranding();
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 20,
-      height: 20,
-      decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-      alignment: Alignment.center,
-      child: const Text(
-        'G',
-        style: TextStyle(
-          fontFamily: 'Inter',
-          fontSize: 13,
-          fontWeight: FontWeight.w800,
-          fontVariations: [FontVariation('wght', 800)],
-          color: Color(0xFF4285F4),
-        ),
-      ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final branding = ref.watch(loginBrandingProvider).valueOrNull;
+    if (branding == null || (branding.logoUrl == null && branding.loginMessage == null)) return const SizedBox.shrink();
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      key: const ValueKey('login-branding'),
+      padding: const EdgeInsets.only(bottom: DfSpacing.lg),
+      child: Column(children: [
+        DfOrgLogo(logoUrl: branding.logoUrl, size: 56),
+        if (branding.displayName != null) ...[
+          const SizedBox(height: DfSpacing.xs),
+          Text(branding.displayName!, textAlign: TextAlign.center, style: text.titleMedium),
+        ],
+        if (branding.loginMessage != null) ...[
+          const SizedBox(height: DfSpacing.xs),
+          Text(branding.loginMessage!, textAlign: TextAlign.center, style: text.bodyMedium),
+        ],
+      ]),
     );
   }
 }

@@ -55,6 +55,21 @@ describe('validateEnv', () => {
     expect(() => validateEnv({ ...minimal, PORT: '0' })).toThrow(/PORT/);
   });
 
+  it('needs both Telegram credentials, and a public URL for them in production', () => {
+    expect(validateEnv({ ...minimal, TELEGRAM_CLIENT_ID: '', TELEGRAM_CLIENT_SECRET: '' }).TELEGRAM_CLIENT_ID).toBeUndefined();
+    expect(() => validateEnv({ ...minimal, TELEGRAM_CLIENT_ID: '123' })).toThrow(/TELEGRAM_CLIENT_SECRET/);
+    const production = {
+      ...minimal,
+      NODE_ENV: 'production',
+      RESEND_API_KEY: 're_x',
+      JWT_SECRET: 'x'.repeat(32),
+      TELEGRAM_CLIENT_ID: '123',
+      TELEGRAM_CLIENT_SECRET: 's',
+    };
+    expect(() => validateEnv(production)).toThrow(/PUBLIC_BASE_URL/);
+    expect(validateEnv({ ...production, PUBLIC_BASE_URL: 'https://api.example.com' }).TELEGRAM_ISSUER).toBe('https://oauth.telegram.org');
+  });
+
   it('reports every problem at once', () => {
     expect(() => validateEnv({})).toThrow(/DATABASE_URL[\s\S]*JWT_SECRET/);
   });
@@ -64,6 +79,18 @@ describe('validateEnv', () => {
       'https://api.dayflow.app',
     );
     expect(() => validateEnv({ ...minimal, PUBLIC_BASE_URL: 'not a url' })).toThrow(/PUBLIC_BASE_URL/);
+  });
+
+  it('configures the job queue: inline worker by default, optional drain secret', () => {
+    const env = validateEnv(minimal);
+    expect(env.JOBS_WORKER).toBe('inline');
+    expect(env.JOBS_POLL_MS).toBe(1_000);
+    expect(env.CRON_SECRET).toBeUndefined();
+
+    expect(validateEnv({ ...minimal, CRON_SECRET: '' }).CRON_SECRET).toBeUndefined();
+    expect(validateEnv({ ...minimal, CRON_SECRET: 'a-long-enough-cron-secret' }).CRON_SECRET).toBe('a-long-enough-cron-secret');
+    expect(() => validateEnv({ ...minimal, CRON_SECRET: 'short' })).toThrow(/CRON_SECRET/);
+    expect(validateEnv({ ...minimal, JOBS_WORKER: 'off', JOBS_POLL_MS: '250' })).toMatchObject({ JOBS_WORKER: 'off', JOBS_POLL_MS: 250 });
   });
 
   describe('production hardening', () => {

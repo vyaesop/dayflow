@@ -5,6 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/settings/org_settings.dart' show OrgFeature;
+import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
 import 'board_controller.dart';
@@ -16,18 +19,48 @@ import 'view_engine.dart';
 /// sort, columns or colors without saving them to the view yet.
 final workingViewConfigProvider = StateProvider.autoDispose.family<ViewConfig?, String>((ref, boardId) => null);
 
-const viewTypes = <({String type, String label, IconData icon})>[
-  (type: 'table', label: 'Table', icon: Icons.table_rows_outlined),
-  (type: 'list', label: 'List', icon: Icons.view_list_outlined),
-  (type: 'kanban', label: 'Kanban', icon: Icons.view_kanban_outlined),
-  (type: 'calendar', label: 'Calendar', icon: Icons.calendar_month_outlined),
-  (type: 'dashboard', label: 'Dashboard', icon: Icons.insert_chart_outlined_rounded),
+/// View types in picker order; labels come from [viewTypeLabel].
+const viewTypes = <({String type, IconData icon})>[
+  (type: 'table', icon: Icons.table_rows_outlined),
+  (type: 'list', icon: Icons.view_list_outlined),
+  (type: 'kanban', icon: Icons.view_kanban_outlined),
+  (type: 'calendar', icon: Icons.calendar_month_outlined),
+  (type: 'timeline', icon: Icons.view_timeline_outlined),
+  (type: 'workload', icon: Icons.groups_outlined),
+  (type: 'dashboard', icon: Icons.insert_chart_outlined_rounded),
+  (type: 'map', icon: Icons.map_outlined),
+  (type: 'form', icon: Icons.dynamic_form_outlined),
 ];
+
+/// The organisation feature a view type needs, if any.
+OrgFeature? viewTypeFeature(String type) => switch (type) {
+      'map' => OrgFeature.maps,
+      'form' => OrgFeature.forms,
+      _ => null,
+    };
+
+/// Whether [type] is available under the organisation's feature flags.
+bool viewTypeEnabled(BuildContext context, String type) {
+  final feature = viewTypeFeature(type);
+  return feature == null || context.featureOn(feature);
+}
 
 IconData viewTypeIcon(String type) =>
     viewTypes.where((t) => t.type == type).firstOrNull?.icon ?? Icons.table_rows_outlined;
 
-String viewTypeLabel(String type) => viewTypes.where((t) => t.type == type).firstOrNull?.label ?? type;
+/// Display name of a view type ("Table", "Kanban"…); unknown types pass through.
+String viewTypeLabel(AppLocalizations l10n, String type) => switch (type) {
+      'table' => l10n.boardViewTypeTable,
+      'list' => l10n.boardViewTypeList,
+      'kanban' => l10n.boardViewTypeKanban,
+      'calendar' => l10n.boardViewTypeCalendar,
+      'timeline' => l10n.boardViewTypeTimeline,
+      'workload' => l10n.boardViewTypeWorkload,
+      'dashboard' => l10n.boardViewTypeDashboard,
+      'map' => l10n.boardViewTypeMap,
+      'form' => l10n.boardViewTypeForm,
+      _ => type,
+    };
 
 /// True for the view types the table screen renders in place.
 bool isTableLikeView(String type) => type == 'table' || type == 'list';
@@ -66,7 +99,11 @@ bool jsonDeepEquals(Object? a, Object? b) {
 String routeForView(String boardId, BoardView view) => switch (view.type) {
       'kanban' => '/boards/$boardId/kanban?viewId=${view.id}',
       'calendar' => '/boards/$boardId/calendar?viewId=${view.id}',
+      'timeline' => '/boards/$boardId/timeline?viewId=${view.id}',
+      'workload' => '/boards/$boardId/workload?viewId=${view.id}',
       'dashboard' => '/boards/$boardId/dashboard?viewId=${view.id}',
+      'map' => '/boards/$boardId/map?viewId=${view.id}',
+      'form' => '/boards/$boardId/form?viewId=${view.id}',
       _ => '/boards/$boardId',
     };
 
@@ -105,6 +142,7 @@ class _ViewSwitcherSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     final board = ref.watch(boardControllerProvider(boardId)).value;
     if (board == null) return const SizedBox(height: 120, child: Center(child: CircularProgressIndicator()));
     final controller = ref.read(boardControllerProvider(boardId).notifier);
@@ -114,11 +152,11 @@ class _ViewSwitcherSheet extends ConsumerWidget {
       Padding(
         padding: const EdgeInsets.fromLTRB(DfSpacing.md, DfSpacing.md, DfSpacing.md, DfSpacing.xs),
         child: Row(children: [
-          Expanded(child: Text('Views', style: text.titleLarge)),
+          Expanded(child: Text(l10n.boardViewsTitle, style: text.titleLarge)),
           if (board.canEdit)
             IconButton(
               icon: const Icon(Icons.add_rounded, color: DfColors.primary),
-              tooltip: 'New view',
+              tooltip: l10n.boardNewView,
               onPressed: () => _createView(context, ref, board, controller),
             ),
         ]),
@@ -128,10 +166,10 @@ class _ViewSwitcherSheet extends ConsumerWidget {
           if (board.views.isEmpty)
             Padding(
               padding: const EdgeInsets.all(DfSpacing.md),
-              child: Text('No saved views yet. The table shows every item.', style: text.bodySmall),
+              child: Text(l10n.boardNoSavedViews(context.term.item.one, context.term.item.oneCap), style: text.bodySmall),
             ),
           for (final view in board.views)
-            ListTile(
+            if (viewTypeEnabled(context, view.type)) ListTile(
               leading: Icon(
                 viewTypeIcon(view.type),
                 color: view.id == active?.id ? DfColors.primary : DfColors.textSecondary,
@@ -143,23 +181,35 @@ class _ViewSwitcherSheet extends ConsumerWidget {
                   const Icon(Icons.star_rounded, size: 16, color: DfColors.accentAmber),
                 ],
               ]),
-              subtitle: Text(viewTypeLabel(view.type)),
+              subtitle: Text(viewTypeLabel(l10n, view.type)),
               trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                 if (view.id == active?.id) const Icon(Icons.check_rounded, color: DfColors.primary),
                 if (board.canEdit)
                   IconButton(
                     icon: const Icon(Icons.more_vert_rounded, size: 20),
+                    tooltip: l10n.boardViewOptions,
                     onPressed: () => _viewMenu(context, ref, board, controller, view),
                   ),
               ]),
               onTap: () => _open(context, ref, view),
               onLongPress: board.canEdit ? () => _viewMenu(context, ref, board, controller, view) : null,
             ),
+          // The agile hub (backlog, releases, reports) sits beside the saved views.
+          if (context.featureOn(OrgFeature.agile))
+            ListTile(
+              key: const ValueKey('view-agile'),
+              leading: const Icon(Icons.directions_run_rounded, color: DfColors.textSecondary),
+              title: Text(l10n.boardMenuAgile),
+              onTap: () {
+                Navigator.pop(context);
+                context.push('/boards/$boardId/agile');
+              },
+            ),
           if (board.canEdit)
             Padding(
               padding: const EdgeInsets.all(DfSpacing.md),
               child: DfButton(
-                label: 'New view',
+                label: l10n.boardNewView,
                 variant: DfButtonVariant.tonal,
                 icon: const Icon(Icons.add_rounded, size: 20),
                 onPressed: () => _createView(context, ref, board, controller),
@@ -208,6 +258,7 @@ class _ViewSwitcherSheet extends ConsumerWidget {
     BoardView view,
   ) async {
     final onlyView = board.views.length <= 1;
+    final l10n = context.l10n;
     final action = await showModalBottomSheet<String>(
       context: context,
       builder: (menuContext) => SafeArea(
@@ -218,24 +269,24 @@ class _ViewSwitcherSheet extends ConsumerWidget {
           ),
           ListTile(
             leading: const Icon(Icons.edit_outlined),
-            title: const Text('Rename'),
+            title: Text(l10n.commonRename),
             onTap: () => Navigator.pop(menuContext, 'rename'),
           ),
           ListTile(
             leading: const Icon(Icons.copy_rounded),
-            title: const Text('Duplicate'),
+            title: Text(l10n.commonDuplicate),
             onTap: () => Navigator.pop(menuContext, 'duplicate'),
           ),
           ListTile(
             leading: Icon(view.isDefault ? Icons.star_rounded : Icons.star_border_rounded),
-            title: const Text('Set as default'),
+            title: Text(l10n.boardViewSetDefault),
             enabled: !view.isDefault,
             onTap: () => Navigator.pop(menuContext, 'default'),
           ),
           ListTile(
             leading: Icon(Icons.delete_outline_rounded, color: onlyView ? DfColors.textTertiary : DfColors.danger),
-            title: Text('Delete', style: TextStyle(color: onlyView ? DfColors.textTertiary : DfColors.danger)),
-            subtitle: onlyView ? const Text('A board keeps at least one view') : null,
+            title: Text(l10n.commonDelete, style: TextStyle(color: onlyView ? DfColors.textTertiary : DfColors.danger)),
+            subtitle: onlyView ? Text(l10n.boardViewKeepOne(context.term.board.one, context.term.board.oneCap)) : null,
             enabled: !onlyView,
             onTap: () => Navigator.pop(menuContext, 'delete'),
           ),
@@ -246,7 +297,7 @@ class _ViewSwitcherSheet extends ConsumerWidget {
 
     switch (action) {
       case 'rename':
-        final name = await promptForText(context, title: 'Rename view', initial: view.name);
+        final name = await promptForText(context, title: l10n.boardRenameView, initial: view.name);
         if (name == null || name.isEmpty || name == view.name || !context.mounted) return;
         await _guard(context, () => controller.renameView(view.id, name));
       case 'duplicate':
@@ -259,16 +310,16 @@ class _ViewSwitcherSheet extends ConsumerWidget {
         final confirmed = await showDialog<bool>(
           context: context,
           builder: (dialogContext) => AlertDialog(
-            title: Text('Delete "${view.name}"?', style: Theme.of(dialogContext).textTheme.titleMedium),
+            title: Text(l10n.boardDeleteViewTitle(view.name), style: Theme.of(dialogContext).textTheme.titleMedium),
             content: Text(
-              'Its filters, sort and column settings are lost. Items are not affected.',
+              l10n.boardDeleteViewBody(context.term.item.many, context.term.item.manyCap),
               style: Theme.of(dialogContext).textTheme.bodyMedium,
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+              TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(l10n.commonCancel)),
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext, true),
-                child: const Text('Delete', style: TextStyle(color: DfColors.danger)),
+                child: Text(l10n.commonDelete, style: const TextStyle(color: DfColors.danger)),
               ),
             ],
           ),
@@ -317,20 +368,21 @@ class _NewViewSheetState extends State<_NewViewSheet> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final placeholder = viewTypeLabel(_type);
+    final l10n = context.l10n;
+    final placeholder = viewTypeLabel(l10n, _type);
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: Padding(
         padding: const EdgeInsets.all(DfSpacing.md),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('New view', style: text.titleLarge),
+          Text(l10n.boardNewView, style: text.titleLarge),
           const SizedBox(height: DfSpacing.sm),
           Wrap(spacing: DfSpacing.xs, runSpacing: DfSpacing.xs, children: [
             for (final option in viewTypes)
-              ChoiceChip(
+              if (viewTypeEnabled(context, option.type)) ChoiceChip(
                 avatar: Icon(option.icon, size: 16, color: _type == option.type ? DfColors.primary : null),
-                label: Text(option.label),
+                label: Text(viewTypeLabel(l10n, option.type)),
                 selected: _type == option.type,
                 onSelected: (_) => setState(() => _type = option.type),
                 selectedColor: isDark ? DfColors.primary.withValues(alpha: 0.22) : DfColors.primarySubtle,
@@ -344,11 +396,11 @@ class _NewViewSheetState extends State<_NewViewSheet> {
             autofocus: true,
             textInputAction: TextInputAction.done,
             onChanged: (_) => setState(() => _touched = true),
-            decoration: InputDecoration(hintText: placeholder, labelText: 'Name'),
+            decoration: InputDecoration(hintText: placeholder, labelText: l10n.boardFieldName),
             onSubmitted: (_) => _submit(placeholder),
           ),
           const SizedBox(height: DfSpacing.md),
-          DfButton(label: 'Create view', onPressed: () => _submit(placeholder)),
+          DfButton(label: l10n.boardCreateView, onPressed: () => _submit(placeholder)),
         ]),
       ),
     );

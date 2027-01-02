@@ -114,12 +114,16 @@ class BoardSummary {
     this.type = 'main',
     this.updatedAt,
     this.visitedAt,
+    this.folderId,
   });
 
   final String id;
   final String name;
   final String workspaceName;
   final bool isFavorite;
+
+  /// Folder inside its workspace (`GET /workspaces`), null at the top level.
+  final String? folderId;
 
   /// main | shareable | private — drives the lock/share badge in lists.
   final String type;
@@ -134,6 +138,7 @@ class BoardSummary {
         type: json['type'] as String? ?? 'main',
         updatedAt: json['updatedAt'] != null ? DateTime.tryParse(json['updatedAt'] as String) : null,
         visitedAt: json['visitedAt'] != null ? DateTime.tryParse(json['visitedAt'] as String) : null,
+        folderId: json['folderId'] as String?,
       );
 
   BoardSummary copyWith({bool? isFavorite}) => BoardSummary(
@@ -144,6 +149,7 @@ class BoardSummary {
         type: type,
         updatedAt: updatedAt,
         visitedAt: visitedAt,
+        folderId: folderId,
       );
 }
 
@@ -181,11 +187,39 @@ class HomeOverview {
 }
 
 class WorkspaceSummary {
-  const WorkspaceSummary({required this.id, required this.name, required this.boards});
+  const WorkspaceSummary({
+    required this.id,
+    required this.name,
+    required this.boards,
+    this.description,
+    this.kind = 'open',
+    this.myRole,
+    this.isMember = true,
+    this.canManage = false,
+    this.canAddBoards = true,
+    this.folders = const [],
+  });
 
   final String id;
   final String name;
   final List<BoardSummary> boards;
+  final String? description;
+
+  /// `open` (every member of the account) or `closed` (workspace members only).
+  final String kind;
+
+  /// owner | member | null (not a member).
+  final String? myRole;
+
+  /// False for a closed workspace reached only through boards you were added to.
+  final bool isMember;
+
+  /// Settings and membership (workspace owners, admins).
+  final bool canManage;
+  final bool canAddBoards;
+  final List<WorkspaceFolder> folders;
+
+  bool get isClosed => kind == 'closed';
 
   factory WorkspaceSummary.fromJson(Map<String, dynamic> json) => WorkspaceSummary(
         id: json['id'] as String,
@@ -193,6 +227,34 @@ class WorkspaceSummary {
         boards: (json['boards'] as List<dynamic>? ?? const [])
             .map((b) => BoardSummary.fromJson({...b as Map<String, dynamic>, 'workspaceName': json['name']}))
             .toList(),
+        description: json['description'] as String?,
+        kind: json['kind'] as String? ?? 'open',
+        myRole: json['myRole'] as String?,
+        isMember: json['isMember'] as bool? ?? true,
+        canManage: json['canManage'] as bool? ?? false,
+        canAddBoards: json['canAddBoards'] as bool? ?? true,
+        folders: (json['folders'] as List<dynamic>? ?? const [])
+            .map((f) => WorkspaceFolder.fromJson(f as Map<String, dynamic>))
+            .toList(),
+      );
+}
+
+/// A folder in a workspace (one nesting level: [parentFolderId] is a top-level folder).
+class WorkspaceFolder {
+  const WorkspaceFolder({required this.id, required this.name, this.color, this.parentFolderId, this.position = 0});
+
+  final String id;
+  final String name;
+  final String? color;
+  final String? parentFolderId;
+  final double position;
+
+  factory WorkspaceFolder.fromJson(Map<String, dynamic> json) => WorkspaceFolder(
+        id: json['id'] as String,
+        name: json['name'] as String? ?? '',
+        color: json['color'] as String?,
+        parentFolderId: json['parentFolderId'] as String?,
+        position: (json['position'] as num?)?.toDouble() ?? 0,
       );
 }
 
@@ -262,7 +324,7 @@ class StatusLabel {
 }
 
 /// Column types whose cells are rendered from item metadata and never written.
-const readOnlyColumnTypes = {'item_id', 'creation_log', 'last_updated', 'auto_number'};
+const readOnlyColumnTypes = {'item_id', 'creation_log', 'last_updated', 'auto_number', 'formula', 'mirror', 'progress'};
 
 class BoardColumn {
   const BoardColumn({
@@ -273,6 +335,8 @@ class BoardColumn {
     required this.position,
     this.scope = 'items',
     this.width,
+    this.canEdit = true,
+    this.permissions,
   });
 
   final String id;
@@ -280,6 +344,19 @@ class BoardColumn {
   final String title;
   final Map<String, dynamic> settings;
   final double position;
+
+  /// Server-computed: the caller may write this column's cells (board role,
+  /// permission mode and column permissions). Older servers omit it (true).
+  final bool canEdit;
+
+  /// Column permissions `{edit?: {userIds, teamIds}, view?: {userIds, teamIds}}`, or null (unrestricted).
+  final Map<String, dynamic>? permissions;
+
+  /// Edit restricted to some people/teams.
+  bool get hasEditRestriction => permissions?['edit'] is Map;
+
+  /// View restricted to some people/teams.
+  bool get hasViewRestriction => permissions?['view'] is Map;
 
   /// `items` (the board's rows) or `subitems` (the subitem column set).
   final String scope;
@@ -313,6 +390,8 @@ class BoardColumn {
         position: (json['position'] as num?)?.toDouble() ?? 0,
         scope: json['scope'] as String? ?? 'items',
         width: (json['width'] as num?)?.toDouble(),
+        canEdit: json['canEdit'] as bool? ?? true,
+        permissions: json['permissions'] is Map<String, dynamic> ? json['permissions'] as Map<String, dynamic> : null,
       );
 
   BoardColumn copyWith({String? title, Map<String, dynamic>? settings, double? position, double? width}) => BoardColumn(
@@ -323,6 +402,8 @@ class BoardColumn {
         position: position ?? this.position,
         scope: scope,
         width: width ?? this.width,
+        canEdit: canEdit,
+        permissions: permissions,
       );
 }
 
@@ -340,12 +421,17 @@ class BoardItem {
     this.updatedByUserId,
     this.parentItemId,
     this.subitems = const [],
+    this.version = 0,
   });
 
   final String id;
   final String name;
   final double position;
   final int updatesCount;
+
+  /// Optimistic-concurrency token from the server (0 = unknown). Sent back as
+  /// `expectedVersion` on renames and cell writes; a mismatch answers 409.
+  final int version;
 
   /// columnId → raw value json (shape owned by the column type).
   final Map<String, dynamic> values;
@@ -380,6 +466,7 @@ class BoardItem {
         subitems: (json['subitems'] as List<dynamic>? ?? const [])
             .map((s) => BoardItem.fromJson(s as Map<String, dynamic>))
             .toList(),
+        version: (json['version'] as num?)?.toInt() ?? 0,
       );
 
   BoardItem copyWith({
@@ -389,6 +476,7 @@ class BoardItem {
     DateTime? updatedAt,
     String? updatedByUserId,
     List<BoardItem>? subitems,
+    int? version,
   }) =>
       BoardItem(
         id: id,
@@ -403,6 +491,7 @@ class BoardItem {
         updatedByUserId: updatedByUserId ?? this.updatedByUserId,
         parentItemId: parentItemId,
         subitems: subitems ?? this.subitems,
+        version: version ?? this.version,
       );
 
   /// Count of subitems whose status cell sits on a label marked done.
@@ -527,10 +616,48 @@ class BoardMemberEntry {
       );
 }
 
+/// A team on a board (`GET /boards/:id/members` and `GET /boards/:id` → `teams`).
+class BoardTeam {
+  const BoardTeam({
+    required this.teamId,
+    required this.name,
+    required this.role,
+    this.color,
+    this.avatarUrl,
+    this.memberCount = 0,
+    this.isMine = false,
+  });
+
+  final String teamId;
+  final String name;
+
+  /// Role on this board: owner | member | viewer.
+  final String role;
+  final String? color;
+  final String? avatarUrl;
+  final int memberCount;
+
+  /// The caller belongs to this team.
+  final bool isMine;
+
+  factory BoardTeam.fromJson(Map<String, dynamic> json) => BoardTeam(
+        teamId: json['teamId'] as String? ?? json['id'] as String,
+        name: json['name'] as String? ?? '',
+        role: json['role'] as String? ?? 'member',
+        color: json['color'] as String?,
+        avatarUrl: resolveMediaUrl(json['avatarUrl'] as String?),
+        memberCount: (json['memberCount'] as num?)?.toInt() ?? 0,
+        isMine: json['isMine'] as bool? ?? false,
+      );
+}
+
 class BoardMemberList {
-  const BoardMemberList({required this.members, required this.canManage});
+  const BoardMemberList({required this.members, required this.canManage, this.teams = const []});
 
   final List<BoardMemberEntry> members;
+
+  /// Teams on the board with their role.
+  final List<BoardTeam> teams;
 
   /// True when the caller is a board owner or an account admin.
   final bool canManage;
@@ -540,7 +667,62 @@ class BoardMemberList {
             .map((m) => BoardMemberEntry.fromJson(m as Map<String, dynamic>))
             .toList(),
         canManage: json['canManage'] as bool? ?? false,
+        teams: [
+          for (final t in (json['teams'] as List<dynamic>? ?? const []))
+            if (t is Map<String, dynamic>) BoardTeam.fromJson(t),
+        ],
       );
+}
+
+/// Board permission modes (`PATCH /boards/:id {permissionMode}`), in menu order.
+const boardPermissionModes = ['edit_everything', 'edit_content', 'edit_assigned_rows', 'view_only'];
+
+/// What the caller may do on a board (`GET /boards/:id` → `permissionMode`,
+/// `assignedColumnId`, `me`). Null flags come from older servers and fall
+/// back to [BoardDetail.canEdit].
+class BoardAccess {
+  const BoardAccess({
+    this.permissionMode = 'edit_everything',
+    this.assignedColumnId,
+    this.userId,
+    this.role,
+    this.canEditStructure,
+    this.canCreateItems,
+    this.canEditAllItems,
+    this.canPostUpdates,
+    this.teamIds = const [],
+  });
+
+  final String permissionMode;
+
+  /// People column deciding "assigned" under `edit_assigned_rows` (null = any People column).
+  final String? assignedColumnId;
+  final String? userId;
+
+  /// Effective board role (owner | member | viewer), highest of direct and team roles.
+  final String? role;
+  final bool? canEditStructure;
+  final bool? canCreateItems;
+  final bool? canEditAllItems;
+  final bool? canPostUpdates;
+
+  /// The caller's teams (team assignment under `edit_assigned_rows`).
+  final List<String> teamIds;
+
+  factory BoardAccess.fromJson(Map<String, dynamic> board) {
+    final me = board['me'] as Map<String, dynamic>? ?? const {};
+    return BoardAccess(
+      permissionMode: board['permissionMode'] as String? ?? 'edit_everything',
+      assignedColumnId: board['assignedColumnId'] as String?,
+      userId: me['userId'] as String?,
+      role: me['role'] as String?,
+      canEditStructure: me['canEditStructure'] as bool?,
+      canCreateItems: me['canCreateItems'] as bool?,
+      canEditAllItems: me['canEditAllItems'] as bool?,
+      canPostUpdates: me['canPostUpdates'] as bool?,
+      teamIds: [for (final t in (me['teamIds'] as List<dynamic>? ?? const [])) '$t'],
+    );
+  }
 }
 
 /// A saved view: name, type and the raw config (parsed by the view engine).
@@ -588,6 +770,21 @@ class BoardView {
       );
 }
 
+/// Someone currently viewing a board (realtime presence).
+class BoardViewer {
+  const BoardViewer({required this.userId, required this.fullName, this.avatarUrl});
+
+  final String userId;
+  final String fullName;
+  final String? avatarUrl;
+
+  factory BoardViewer.fromJson(Map<String, dynamic> json) => BoardViewer(
+        userId: json['userId'] as String,
+        fullName: json['fullName'] as String? ?? '',
+        avatarUrl: json['avatarUrl'] as String?,
+      );
+}
+
 class BoardDetail {
   const BoardDetail({
     required this.id,
@@ -603,11 +800,73 @@ class BoardDetail {
     this.views = const [],
     this.canEdit = true,
     this.canManage = false,
+    this.seq = 0,
+    this.viewers = const [],
+    this.access = const BoardAccess(),
+    this.teams = const [],
   });
+
+  /// Permission mode and the caller's finer-grained rights.
+  final BoardAccess access;
+
+  /// Teams on the board with their role.
+  final List<BoardTeam> teams;
+
+  String get permissionMode => access.permissionMode;
+
+  /// Columns, groups, views, board name and settings.
+  bool get canEditStructure => access.canEditStructure ?? canEdit;
+  bool get canCreateItems => access.canCreateItems ?? canEdit;
+  bool get canEditAllItems => access.canEditAllItems ?? canEdit;
+  bool get canPostUpdates => access.canPostUpdates ?? canEdit;
+
+  /// The caller may edit [item] (under `edit_assigned_rows`: assigned to them
+  /// or one of their teams through the assigned People column, or, for a
+  /// subitem, its parent is).
+  bool canEditItem(BoardItem item) {
+    if (!canEdit) return false;
+    if (canEditAllItems) return true;
+    if (_assignedToMe(item)) return true;
+    final parentId = item.parentItemId;
+    if (parentId == null) return false;
+    final parent = findItem(parentId);
+    return parent != null && _assignedToMe(parent);
+  }
+
+  /// The caller may write [column]'s cell on [item].
+  bool canEditCell(BoardItem item, BoardColumn column) => column.canEdit && !column.isReadOnly && canEditItem(item);
+
+  bool _assignedToMe(BoardItem item) {
+    final me = access.userId;
+    final teamIds = access.teamIds.toSet();
+    final level = item.isSubitem ? 'subitems' : 'items';
+    // As on the server: the chosen column decides for its own level; the
+    // other level (or no valid choice) falls back to any People column.
+    final chosen = columns.where((c) => c.id == access.assignedColumnId).firstOrNull?.scope;
+    final peopleColumns = columns.where((c) =>
+        c.type == 'people' &&
+        c.scope == level &&
+        (chosen == null || c.scope != chosen || c.id == access.assignedColumnId));
+    for (final column in peopleColumns) {
+      final cell = item.values[column.id];
+      if (cell is! Map) continue;
+      final users = (cell['userIds'] as List<dynamic>? ?? const []);
+      final teams = (cell['teamIds'] as List<dynamic>? ?? const []);
+      if (me != null && users.contains(me)) return true;
+      if (teams.any(teamIds.contains)) return true;
+    }
+    return false;
+  }
 
   final String id;
   final String name;
   final String? description;
+
+  /// The board's event sequence this snapshot reflects; realtime resumes after it.
+  final int seq;
+
+  /// Who is looking at the board right now (live presence; empty when offline).
+  final List<BoardViewer> viewers;
   final String type;
   final String workspaceId;
   final String workspaceName;
@@ -651,6 +910,12 @@ class BoardDetail {
           .toList(),
       canEdit: me['canEdit'] as bool? ?? true,
       canManage: me['canManage'] as bool? ?? false,
+      seq: (json['seq'] as num?)?.toInt() ?? 0,
+      access: BoardAccess.fromJson(json),
+      teams: [
+        for (final t in (json['teams'] as List<dynamic>? ?? const []))
+          if (t is Map<String, dynamic>) BoardTeam.fromJson(t),
+      ],
     );
   }
 
@@ -661,6 +926,7 @@ class BoardDetail {
     List<BoardColumn>? columns,
     List<BoardGroup>? groups,
     List<BoardView>? views,
+    List<BoardViewer>? viewers,
   }) =>
       BoardDetail(
         id: id,
@@ -676,6 +942,10 @@ class BoardDetail {
         views: views ?? this.views,
         canEdit: canEdit,
         canManage: canManage,
+        seq: seq,
+        viewers: viewers ?? this.viewers,
+        access: access,
+        teams: teams,
       );
 
   /// Replaces one group in place, preserving order.
@@ -870,6 +1140,9 @@ class AppFile {
     required this.url,
     required this.uploadedByName,
     required this.createdAt,
+    this.versionNumber = 1,
+    this.currentVersionId,
+    this.lock,
   });
 
   final String id;
@@ -883,11 +1156,14 @@ class AppFile {
   final String uploadedByName;
   final DateTime createdAt;
 
-  String get sizeLabel {
-    if (sizeBytes < 1024) return '$sizeBytes B';
-    if (sizeBytes < 1024 * 1024) return '${(sizeBytes / 1024).toStringAsFixed(0)} KB';
-    return '${(sizeBytes / (1024 * 1024)).toStringAsFixed(1)} MB';
-  }
+  /// Current version number (1 for a file never revised).
+  final int versionNumber;
+  final String? currentVersionId;
+
+  /// Live check-out lock (the server reports expired locks as none).
+  final FileLock? lock;
+
+  String get sizeLabel => fileSizeLabel(sizeBytes);
 
   factory AppFile.fromJson(Map<String, dynamic> json) => AppFile(
         id: json['id'] as String,
@@ -898,6 +1174,100 @@ class AppFile {
         url: resolveMediaUrl(json['url'] as String?) ?? '',
         uploadedByName: json['uploadedByName'] as String? ?? '',
         createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ?? DateTime.now(),
+        versionNumber: (json['versionNumber'] as num?)?.toInt() ?? 1,
+        currentVersionId: json['currentVersionId'] as String?,
+        lock: json['lock'] is Map<String, dynamic> ? FileLock.fromJson(json['lock'] as Map<String, dynamic>) : null,
+      );
+}
+
+String fileSizeLabel(int sizeBytes) {
+  if (sizeBytes < 1024) return '$sizeBytes B';
+  if (sizeBytes < 1024 * 1024) return '${(sizeBytes / 1024).toStringAsFixed(0)} KB';
+  return '${(sizeBytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+}
+
+/// A check-out lock on a file: one person is editing it until [expiresAt].
+class FileLock {
+  const FileLock({required this.userId, required this.userName, required this.lockedAt, required this.expiresAt});
+
+  final String userId;
+  final String userName;
+  final DateTime lockedAt;
+  final DateTime expiresAt;
+
+  factory FileLock.fromJson(Map<String, dynamic> json) => FileLock(
+        userId: json['userId'] as String,
+        userName: json['userName'] as String? ?? '',
+        lockedAt: DateTime.tryParse(json['lockedAt'] as String? ?? '') ?? DateTime.now(),
+        expiresAt: DateTime.tryParse(json['expiresAt'] as String? ?? '') ?? DateTime.now(),
+      );
+}
+
+/// One version of a file (GET /files/:id/versions).
+class FileVersion {
+  const FileVersion({
+    required this.id,
+    required this.fileId,
+    required this.versionNumber,
+    required this.fileName,
+    required this.sizeBytes,
+    required this.uploadedByName,
+    required this.isCurrent,
+    required this.url,
+    required this.createdAt,
+    this.uploadedByUserId,
+    this.changeNote,
+    this.restoredFromVersionNumber,
+    this.checksumSha256,
+  });
+
+  final String id;
+  final String fileId;
+  final int versionNumber;
+  final String fileName;
+  final int sizeBytes;
+  final String? uploadedByUserId;
+  final String uploadedByName;
+  final String? changeNote;
+  final int? restoredFromVersionNumber;
+  final String? checksumSha256;
+  final bool isCurrent;
+
+  /// Absolute URL of this version's bytes.
+  final String url;
+  final DateTime createdAt;
+
+  String get sizeLabel => fileSizeLabel(sizeBytes);
+
+  factory FileVersion.fromJson(Map<String, dynamic> json) => FileVersion(
+        id: json['id'] as String,
+        fileId: json['fileId'] as String? ?? '',
+        versionNumber: (json['versionNumber'] as num?)?.toInt() ?? 1,
+        fileName: json['fileName'] as String? ?? 'file',
+        sizeBytes: (json['sizeBytes'] as num?)?.toInt() ?? 0,
+        uploadedByUserId: json['uploadedByUserId'] as String?,
+        uploadedByName: json['uploadedByName'] as String? ?? '',
+        changeNote: json['changeNote'] as String?,
+        restoredFromVersionNumber: (json['restoredFromVersionNumber'] as num?)?.toInt(),
+        checksumSha256: json['checksumSha256'] as String?,
+        isCurrent: json['isCurrent'] as bool? ?? false,
+        url: resolveMediaUrl(json['url'] as String?) ?? '',
+        createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ?? DateTime.now(),
+      );
+}
+
+/// A file with its full version history, newest first.
+class FileHistory {
+  const FileHistory({required this.file, required this.versions});
+
+  final AppFile file;
+  final List<FileVersion> versions;
+
+  factory FileHistory.fromJson(Map<String, dynamic> json) => FileHistory(
+        file: AppFile.fromJson(json['file'] as Map<String, dynamic>),
+        versions: (json['versions'] as List<dynamic>? ?? const [])
+            .map((v) => FileVersion.fromJson(v as Map<String, dynamic>))
+            .toList(),
       );
 }
 
@@ -1013,6 +1383,9 @@ class ActivityEntry {
         'member_added' => 'added a member',
         'member_removed' => 'removed a member',
         'activity_undone' => 'undid a change',
+        'file_version_added' => 'uploaded v${payload['versionNumber'] ?? ''} of ${payload['fileName'] ?? 'a file'}',
+        'file_version_restored' =>
+          'restored v${payload['restoredFromVersionNumber'] ?? ''} of ${payload['fileName'] ?? 'a file'} as v${payload['versionNumber'] ?? ''}',
         _ => event.replaceAll('_', ' '),
       };
 
@@ -1195,7 +1568,12 @@ class MyWork {
     required this.noDate,
     required this.done,
     required this.doneCount,
+    this.awaitingApproval = const [],
   });
+
+  /// Raw `awaitingApproval` rows (pending approvals whose current step awaits
+  /// me), parsed by `features/approvals` (`AwaitingApproval.fromJson`).
+  final List<Map<String, dynamic>> awaitingApproval;
 
   final List<MyWorkItem> overdue;
   final List<MyWorkItem> today;
@@ -1224,6 +1602,10 @@ class MyWork {
       noDate: bucket('noDate'),
       done: bucket('done'),
       doneCount: json['doneCount'] as int? ?? 0,
+      awaitingApproval: [
+        for (final a in json['awaitingApproval'] as List<dynamic>? ?? const [])
+          if (a is Map<String, dynamic>) a,
+      ],
     );
   }
 }

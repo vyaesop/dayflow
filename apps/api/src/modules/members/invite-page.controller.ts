@@ -1,4 +1,5 @@
 import { Controller, Get, Param, Res } from '@nestjs/common';
+import { RlsBypass } from '../../db/rls-bypass';
 import { ApiExcludeController } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { MembersService } from './members.service';
@@ -16,6 +17,7 @@ export class InvitePageController {
   constructor(private readonly members: MembersService) {}
 
   @Get('invite/:token')
+  @RlsBypass('invite.page')
   async invitePage(@Param('token') token: string, @Res() res: Response): Promise<void> {
     const preview = TOKEN_SHAPE.test(token) ? await this.members.preview(token) : { valid: false as const };
 

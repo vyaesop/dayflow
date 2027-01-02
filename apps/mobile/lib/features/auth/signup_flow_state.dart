@@ -16,6 +16,7 @@ class SignupFlow {
     this.manageCategory,
     this.workCategory,
     this.devCode,
+    this.telegramToken,
   });
 
   final String email;
@@ -32,6 +33,9 @@ class SignupFlow {
   /// Dev-mode OTP echo so the flow is testable without an inbox.
   final String? devCode;
 
+  /// A Telegram account waiting to be linked to the email being verified.
+  final String? telegramToken;
+
   SignupFlow copyWith({
     String? email,
     bool? isSignup,
@@ -44,6 +48,7 @@ class SignupFlow {
     String? manageCategory,
     String? workCategory,
     String? devCode,
+    String? telegramToken,
   }) =>
       SignupFlow(
         email: email ?? this.email,
@@ -57,6 +62,7 @@ class SignupFlow {
         manageCategory: manageCategory ?? this.manageCategory,
         workCategory: workCategory ?? this.workCategory,
         devCode: devCode ?? this.devCode,
+        telegramToken: telegramToken ?? this.telegramToken,
       );
 }
 

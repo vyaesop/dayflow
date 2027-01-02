@@ -5,41 +5,76 @@ import 'package:go_router/go_router.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_button.dart';
 import '../auth/signup_flow_state.dart';
 
-class _Option {
-  const _Option(this.key, this.label);
-  final String key;
-  final String label;
-}
-
-const _useForOptions = [
-  _Option('work', 'Work'),
-  _Option('personal', 'Personal'),
-  _Option('school', 'School'),
-];
+/// Persona answers, in display order. The keys are what `completeSignup`
+/// sends to the server; [_optionLabel] gives the localized text.
+const _useForOptions = ['work', 'personal', 'school'];
 
 const _manageOptions = [
-  _Option('more_workflows', 'More Workflows'),
-  _Option('construction', 'Construction'),
-  _Option('operations', 'Operations'),
-  _Option('product_management', 'Product management'),
-  _Option('hr_recruiting', 'HR and Recruiting'),
+  'more_workflows',
+  'construction',
+  'operations',
+  'product_management',
+  'hr_recruiting',
 ];
 
 const _workOptions = [
-  _Option('task_management', 'Task management'),
-  _Option('business_operations', 'Business operations'),
-  _Option('client_projects', 'Client projects'),
-  _Option('content_calendar', 'Content calendar'),
-  _Option('event_management', 'Event management'),
-  _Option('digital_asset_management', 'Digital asset management'),
-  _Option('requests_and_approvals', 'Requests and approvals'),
-  _Option('resource_management', 'Resource management'),
-  _Option('portfolio_management', 'Portfolio management'),
-  _Option('goals_and_strategy', 'Goals and strategy'),
+  'task_management',
+  'business_operations',
+  'client_projects',
+  'content_calendar',
+  'event_management',
+  'digital_asset_management',
+  'requests_and_approvals',
+  'resource_management',
+  'portfolio_management',
+  'goals_and_strategy',
 ];
+
+const _blank = '________';
+
+String _optionLabel(AppLocalizations l10n, String? key) => switch (key) {
+      'work' => l10n.onboardingUseForWork,
+      'personal' => l10n.onboardingUseForPersonal,
+      'school' => l10n.onboardingUseForSchool,
+      'more_workflows' => l10n.onboardingManageMoreWorkflows,
+      'construction' => l10n.onboardingManageConstruction,
+      'operations' => l10n.onboardingManageOperations,
+      'product_management' => l10n.onboardingManageProductManagement,
+      'hr_recruiting' => l10n.onboardingManageHrRecruiting,
+      'task_management' => l10n.onboardingWorkTaskManagement,
+      'business_operations' => l10n.onboardingWorkBusinessOperations,
+      'client_projects' => l10n.onboardingWorkClientProjects,
+      'content_calendar' => l10n.onboardingWorkContentCalendar,
+      'event_management' => l10n.onboardingWorkEventManagement,
+      'digital_asset_management' => l10n.onboardingWorkDigitalAssetManagement,
+      'requests_and_approvals' => l10n.onboardingWorkRequestsAndApprovals,
+      'resource_management' => l10n.onboardingWorkResourceManagement,
+      'portfolio_management' => l10n.onboardingWorkPortfolioManagement,
+      'goals_and_strategy' => l10n.onboardingWorkGoalsAndStrategy,
+      _ => _blank,
+    };
+
+/// Renders a localized sentence whose `{slot}` placeholder gets its own style,
+/// so translators can move the blank anywhere in the sentence.
+List<TextSpan> _sentenceWithSlot(
+  String Function(String slot) message,
+  String slotText, {
+  TextStyle? style,
+  TextStyle? slotStyle,
+}) {
+  const marker = '\u0000';
+  final parts = message(marker).split(marker);
+  return [
+    for (var i = 0; i < parts.length; i++) ...[
+      if (parts[i].isNotEmpty) TextSpan(text: parts[i], style: style),
+      if (i < parts.length - 1) TextSpan(text: slotText, style: slotStyle),
+    ],
+  ];
+}
 
 /// Three persona questions with animated transitions; the last step creates
 /// the account server-side and signs the user in.
@@ -87,14 +122,16 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
   Widget build(BuildContext context) {
     final flow = ref.watch(signupFlowProvider);
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
+    final blankStyle = text.headlineSmall?.copyWith(color: DfColors.textTertiary);
 
-    final (Widget title, List<_Option> options, String? selectedKey) = switch (_step) {
+    final (Widget title, List<String> options, String? selectedKey) = switch (_step) {
       0 => (
           Text.rich(
-            TextSpan(children: [
-              TextSpan(text: "I'm here for ", style: text.headlineSmall),
-              TextSpan(text: '________', style: text.headlineSmall?.copyWith(color: DfColors.textTertiary)),
-            ]),
+            TextSpan(
+              children: _sentenceWithSlot(l10n.onboardingHereFor, _blank,
+                  style: text.headlineSmall, slotStyle: blankStyle),
+            ),
             textAlign: TextAlign.center,
           ),
           _useForOptions,
@@ -102,10 +139,10 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
         ),
       1 => (
           Text.rich(
-            TextSpan(children: [
-              TextSpan(text: 'I want to manage ', style: text.headlineSmall),
-              TextSpan(text: '________', style: text.headlineSmall?.copyWith(color: DfColors.textTertiary)),
-            ]),
+            TextSpan(
+              children: _sentenceWithSlot(l10n.onboardingWantToManage, _blank,
+                  style: text.headlineSmall, slotStyle: blankStyle),
+            ),
             textAlign: TextAlign.center,
           ),
           _manageOptions,
@@ -115,13 +152,15 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
           Text.rich(
             TextSpan(children: [
               TextSpan(
-                  text: 'I want to manage ${_label(_manageOptions, flow.manageCategory)}',
+                  text: l10n.onboardingWantToManage(_optionLabel(l10n, flow.manageCategory)),
                   style: text.headlineSmall?.copyWith(decoration: TextDecoration.underline)),
-              TextSpan(text: '\nand I mainly work on ', style: text.headlineSmall),
-              TextSpan(
-                text: flow.workCategory == null ? '________' : _label(_workOptions, flow.workCategory),
-                style: flow.workCategory == null
-                    ? text.headlineSmall?.copyWith(color: DfColors.textTertiary)
+              TextSpan(text: '\n', style: text.headlineSmall),
+              ..._sentenceWithSlot(
+                l10n.onboardingMainlyWorkOn,
+                flow.workCategory == null ? _blank : _optionLabel(l10n, flow.workCategory),
+                style: text.headlineSmall,
+                slotStyle: flow.workCategory == null
+                    ? blankStyle
                     : text.headlineSmall?.copyWith(decoration: TextDecoration.underline),
               ),
             ]),
@@ -161,7 +200,7 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
           if (_step == 0)
             TextButton(
               onPressed: _creating ? null : _createAccount,
-              child: const Text('Skip'),
+              child: Text(l10n.commonSkip),
             ),
         ],
       ),
@@ -186,14 +225,14 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                   const SizedBox(height: DfSpacing.xl),
                   for (final option in options) ...[
                     _OptionCard(
-                      label: option.label,
-                      selected: selectedKey == option.key,
+                      label: _optionLabel(l10n, option),
+                      selected: selectedKey == option,
                       onTap: _creating
                           ? null
                           : () => _selectAndAdvance((n) => n.update((s) => switch (_step) {
-                                0 => s.copyWith(useFor: option.key),
-                                1 => s.copyWith(manageCategory: option.key),
-                                _ => s.copyWith(workCategory: option.key),
+                                0 => s.copyWith(useFor: option),
+                                1 => s.copyWith(manageCategory: option),
+                                _ => s.copyWith(workCategory: option),
                               })),
                     ),
                     const SizedBox(height: DfSpacing.sm),
@@ -206,14 +245,18 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
             padding: const EdgeInsets.fromLTRB(DfSpacing.xl, 0, DfSpacing.xl, DfSpacing.md),
             child: Column(children: [
               Text(
-                'By signing up you agree to the Terms of Use and Privacy Policy',
+                l10n.onboardingTermsNotice,
                 textAlign: TextAlign.center,
                 style: text.labelSmall,
               ),
+              Wrap(alignment: WrapAlignment.center, children: [
+                TextButton(onPressed: () => context.push('/legal/terms'), child: Text(l10n.legalTerms)),
+                TextButton(onPressed: () => context.push('/legal/privacy'), child: Text(l10n.legalPrivacy)),
+              ]),
               if (_step == 2) ...[
                 const SizedBox(height: DfSpacing.sm),
                 DfButton(
-                  label: 'Create your account',
+                  label: l10n.onboardingCreateAccount,
                   loading: _creating,
                   onPressed: flow.workCategory != null ? _createAccount : null,
                 ),
@@ -224,9 +267,6 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
       ),
     );
   }
-
-  String _label(List<_Option> options, String? key) =>
-      options.firstWhere((o) => o.key == key, orElse: () => const _Option('', '________')).label;
 }
 
 class _OptionCard extends StatelessWidget {

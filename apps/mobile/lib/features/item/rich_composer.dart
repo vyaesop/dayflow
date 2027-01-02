@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/models/models.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
+import '../../l10n/terminology.dart';
 import '../../ui/widgets/df_avatar.dart';
 import '../../ui/widgets/df_misc.dart';
 import '../members/members_providers.dart';
@@ -24,7 +26,7 @@ class RichComposer extends ConsumerStatefulWidget {
     super.key,
     required this.onSubmit,
     this.initialText,
-    this.hintText = 'Write an update… (@name to mention)',
+    this.hintText,
     this.replyingTo,
     this.onCancelReply,
     this.focusNode,
@@ -33,7 +35,9 @@ class RichComposer extends ConsumerStatefulWidget {
 
   final RichSubmit onSubmit;
   final String? initialText;
-  final String hintText;
+
+  /// Field hint; defaults to the localized "Write an update… (@name to mention)".
+  final String? hintText;
 
   /// Author name shown in the "Replying to X" banner; null hides it.
   final String? replyingTo;
@@ -123,6 +127,7 @@ class _RichComposerState extends ConsumerState<RichComposer> {
     final text = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final canSend = _controller.text.trim().isNotEmpty && !_submitting;
+    final l10n = context.l10n;
 
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (_mention != null) _MentionPanel(query: _mention!.query, onPick: _insertMention),
@@ -135,7 +140,7 @@ class _RichComposerState extends ConsumerState<RichComposer> {
             const SizedBox(width: DfSpacing.xs),
             Expanded(
               child: Text(
-                'Replying to ${widget.replyingTo}',
+                l10n.itemComposerReplyingTo(widget.replyingTo!),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: text.labelMedium,
@@ -145,7 +150,7 @@ class _RichComposerState extends ConsumerState<RichComposer> {
               IconButton(
                 visualDensity: VisualDensity.compact,
                 icon: const Icon(Icons.close_rounded, size: 16),
-                tooltip: 'Cancel reply',
+                tooltip: l10n.itemComposerCancelReply,
                 onPressed: widget.onCancelReply,
               ),
           ]),
@@ -168,24 +173,28 @@ class _RichComposerState extends ConsumerState<RichComposer> {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: DfSpacing.xxs),
         child: Row(children: [
-          _ToolButton(icon: Icons.attach_file_rounded, tooltip: 'Attach a file', onTap: _attach),
-          _ToolButton(icon: Icons.format_bold_rounded, tooltip: 'Bold', onTap: () => _wrap('**')),
-          _ToolButton(icon: Icons.format_italic_rounded, tooltip: 'Italic', onTap: () => _wrap('_')),
-          _ToolButton(icon: Icons.strikethrough_s_rounded, tooltip: 'Strikethrough', onTap: () => _wrap('~~')),
-          _ToolButton(icon: Icons.code_rounded, tooltip: 'Code', onTap: () => _wrap('`')),
+          _ToolButton(icon: Icons.attach_file_rounded, tooltip: l10n.itemComposerAttach, onTap: _attach),
+          _ToolButton(icon: Icons.format_bold_rounded, tooltip: l10n.itemComposerBold, onTap: () => _wrap('**')),
+          _ToolButton(icon: Icons.format_italic_rounded, tooltip: l10n.itemComposerItalic, onTap: () => _wrap('_')),
+          _ToolButton(
+            icon: Icons.strikethrough_s_rounded,
+            tooltip: l10n.itemComposerStrikethrough,
+            onTap: () => _wrap('~~'),
+          ),
+          _ToolButton(icon: Icons.code_rounded, tooltip: l10n.itemComposerCode, onTap: () => _wrap('`')),
           _ToolButton(
             icon: Icons.link_rounded,
-            tooltip: 'Link',
+            tooltip: l10n.itemComposerLink,
             onTap: () => _wrap('[', closing: '](https://)'),
           ),
           _ToolButton(
             icon: Icons.format_list_bulleted_rounded,
-            tooltip: 'Bullet list',
+            tooltip: l10n.itemComposerBulletList,
             onTap: () => _apply((v) => toggleLinePrefix(v, '- ')),
           ),
           _ToolButton(
             icon: Icons.format_list_numbered_rounded,
-            tooltip: 'Numbered list',
+            tooltip: l10n.itemComposerNumberedList,
             onTap: () => _apply((v) => toggleLinePrefix(v, '1. ')),
           ),
         ]),
@@ -202,13 +211,13 @@ class _RichComposerState extends ConsumerState<RichComposer> {
               maxLines: 6,
               textInputAction: TextInputAction.newline,
               keyboardType: TextInputType.multiline,
-              decoration: InputDecoration(hintText: widget.hintText),
+              decoration: InputDecoration(hintText: widget.hintText ?? l10n.itemWriteUpdateHint(context.term.update.one, context.term.update.oneCap)),
             ),
           ),
           const SizedBox(width: DfSpacing.xs),
           IconButton.filled(
             onPressed: canSend ? _submit : null,
-            tooltip: 'Send',
+            tooltip: l10n.commonSend,
             icon: _submitting
                 ? const SizedBox(
                     width: 18,
@@ -265,7 +274,11 @@ class _MentionPanel extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final members = ref.watch(assignableMembersProvider).valueOrNull ?? const <BoardMember>[];
     final people = members.where((m) => _matches(m.fullName)).take(6).toList();
-    final everyone = _matches(everyoneMentionLabel) || _matches('everyone');
+    final l10n = context.l10n;
+    // The token's label is part of the user's text, so it follows their
+    // language; the server resolves the mention by its `board` target.
+    final everyoneLabel = l10n.itemComposerMentionEveryone(context.term.board.one, context.term.board.oneCap);
+    final everyone = _matches(everyoneLabel) || _matches(everyoneMentionLabel) || _matches('everyone');
     if (!everyone && people.isEmpty) return const SizedBox.shrink();
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final text = Theme.of(context).textTheme;
@@ -287,9 +300,9 @@ class _MentionPanel extends ConsumerWidget {
               backgroundColor: DfColors.primarySubtle,
               child: Icon(Icons.groups_rounded, size: 14, color: DfColors.primary),
             ),
-            title: Text(everyoneMentionLabel, style: text.bodyMedium),
-            subtitle: Text('Notifies every member of this board', style: text.labelSmall),
-            onTap: () => onPick(everyoneMentionLabel, boardMentionTarget),
+            title: Text(everyoneLabel, style: text.bodyMedium),
+            subtitle: Text(l10n.itemComposerMentionEveryoneHint(context.term.board.one, context.term.board.oneCap), style: text.labelSmall),
+            onTap: () => onPick(everyoneLabel, boardMentionTarget),
           ),
         for (final member in people)
           ListTile(

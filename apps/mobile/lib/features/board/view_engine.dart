@@ -6,14 +6,38 @@
 /// export and the mobile table agree on what a view shows.
 library;
 
+import 'dart:ui' show Locale;
+
 import 'package:intl/intl.dart';
 
+import '../../core/calendar/ethiopian_calendar.dart';
 import '../../core/models/models.dart';
+import '../../l10n/l10n.dart';
+import 'column_types/column_type_definition.dart';
+import 'column_types/column_type_registry.dart';
+
+/// [l10n], or the English strings when a caller has no localizations at hand
+/// (unit tests, pure helpers).
+AppLocalizations l10nOrEnglish(AppLocalizations? l10n) => l10n ?? lookupAppLocalizations(const Locale('en'));
 
 // ---------- Config ----------
 
 /// Colour tokens a conditional colour rule may use.
 const viewColorPalette = ['blue', 'purple', 'green', 'pink', 'amber', 'red', 'teal', 'indigo', 'grey'];
+
+/// Display name of a colour token ("green" → "Green" / "Verde" / "绿色").
+String colorTokenLabel(AppLocalizations l10n, String token) => switch (token) {
+      'blue' => l10n.cellColorBlue,
+      'purple' => l10n.cellColorPurple,
+      'green' => l10n.cellColorGreen,
+      'pink' => l10n.cellColorPink,
+      'amber' => l10n.cellColorAmber,
+      'red' => l10n.cellColorRed,
+      'teal' => l10n.cellColorTeal,
+      'indigo' => l10n.cellColorIndigo,
+      'grey' || 'gray' => l10n.cellColorGrey,
+      _ => token,
+    };
 
 class FilterRule {
   const FilterRule({required this.id, required this.field, required this.operator, this.value});
@@ -164,6 +188,10 @@ class ViewConfig {
     this.conditionalColors = const [],
     this.laneColumnId,
     this.dateColumnId,
+    this.peopleColumnId,
+    this.effortColumnId,
+    this.capacity,
+    this.zoom,
   });
 
   const ViewConfig.empty() : this();
@@ -179,8 +207,17 @@ class ViewConfig {
   /// Kanban: a status/dropdown column.
   final String? laneColumnId;
 
-  /// Calendar: a date/timeline column.
+  /// Calendar, timeline, workload: a date/timeline column.
   final String? dateColumnId;
+
+  /// Workload: whose load, the number column weighing an item (null = count
+  /// items), and what one person can carry a week.
+  final String? peopleColumnId;
+  final String? effortColumnId;
+  final double? capacity;
+
+  /// Timeline: `day`, `week` or `month`.
+  final String? zoom;
 
   bool get hasFilters => filters != null && filters!.rules.isNotEmpty;
   bool get hasSort => sort.isNotEmpty;
@@ -191,7 +228,11 @@ class ViewConfig {
       columnOrder.isEmpty &&
       conditionalColors.isEmpty &&
       laneColumnId == null &&
-      dateColumnId == null;
+      dateColumnId == null &&
+      peopleColumnId == null &&
+      effortColumnId == null &&
+      capacity == null &&
+      zoom == null;
 
   factory ViewConfig.fromJson(Map<String, dynamic> json) => ViewConfig(
         filters: json['filters'] is Map<String, dynamic>
@@ -207,6 +248,10 @@ class ViewConfig {
             .toList(),
         laneColumnId: json['laneColumnId'] as String?,
         dateColumnId: json['dateColumnId'] as String?,
+        peopleColumnId: json['peopleColumnId'] as String?,
+        effortColumnId: json['effortColumnId'] as String?,
+        capacity: (json['capacity'] as num?)?.toDouble(),
+        zoom: json['zoom'] as String?,
       );
 
   Map<String, dynamic> toJson() => {
@@ -217,6 +262,10 @@ class ViewConfig {
         if (conditionalColors.isNotEmpty) 'conditionalColors': [for (final c in conditionalColors) c.toJson()],
         if (laneColumnId != null) 'laneColumnId': laneColumnId,
         if (dateColumnId != null) 'dateColumnId': dateColumnId,
+        if (peopleColumnId != null) 'peopleColumnId': peopleColumnId,
+        if (effortColumnId != null) 'effortColumnId': effortColumnId,
+        if (capacity != null) 'capacity': capacity,
+        if (zoom != null) 'zoom': zoom,
       };
 
   ViewConfig copyWith({
@@ -227,6 +276,10 @@ class ViewConfig {
     List<ConditionalColor>? conditionalColors,
     String? Function()? laneColumnId,
     String? Function()? dateColumnId,
+    String? Function()? peopleColumnId,
+    String? Function()? effortColumnId,
+    double? Function()? capacity,
+    String? Function()? zoom,
   }) =>
       ViewConfig(
         filters: filters != null ? filters() : this.filters,
@@ -236,6 +289,10 @@ class ViewConfig {
         conditionalColors: conditionalColors ?? this.conditionalColors,
         laneColumnId: laneColumnId != null ? laneColumnId() : this.laneColumnId,
         dateColumnId: dateColumnId != null ? dateColumnId() : this.dateColumnId,
+        peopleColumnId: peopleColumnId != null ? peopleColumnId() : this.peopleColumnId,
+        effortColumnId: effortColumnId != null ? effortColumnId() : this.effortColumnId,
+        capacity: capacity != null ? capacity() : this.capacity,
+        zoom: zoom != null ? zoom() : this.zoom,
       );
 }
 
@@ -253,16 +310,8 @@ FieldKind? fieldKindFor(String field, List<BoardColumn> columns) {
   return fieldKindForType(column.type);
 }
 
-FieldKind? fieldKindForType(String type) => switch (type) {
-      'text' || 'long_text' || 'email' || 'phone' || 'link' || 'location' => FieldKind.text,
-      'status' || 'dropdown' || 'tags' => FieldKind.choice,
-      'people' || 'vote' => FieldKind.people,
-      'date' || 'timeline' || 'creation_log' || 'last_updated' => FieldKind.date,
-      'number' || 'rating' || 'item_id' || 'auto_number' => FieldKind.number,
-      'checkbox' => FieldKind.checkbox,
-      'files' => FieldKind.files,
-      _ => null,
-    };
+/// Filter kind of a column type (see [ColumnTypeDefinition.fieldKind]).
+FieldKind? fieldKindForType(String type) => ColumnTypes.of(type).fieldKind;
 
 List<String> operatorsFor(FieldKind kind) => switch (kind) {
       FieldKind.text => const ['contains', 'not_contains', 'is', 'is_not', 'is_empty', 'is_not_empty'],
@@ -278,28 +327,33 @@ List<String> operatorsFor(FieldKind kind) => switch (kind) {
 /// Operators that take no value.
 bool operatorNeedsValue(String op) => !const {'is_empty', 'is_not_empty', 'is_checked', 'is_not_checked'}.contains(op);
 
-String operatorLabel(String op) => switch (op) {
-      'contains' => 'contains',
-      'not_contains' => 'does not contain',
-      'is' => 'is',
-      'is_not' => 'is not',
-      'is_any_of' => 'is any of',
-      'is_none_of' => 'is none of',
-      'is_empty' => 'is empty',
-      'is_not_empty' => 'is not empty',
-      'is_before' => 'is before',
-      'is_after' => 'is after',
-      'is_between' => 'is between',
-      'eq' => '=',
-      'neq' => '≠',
-      'gt' => '>',
-      'gte' => '≥',
-      'lt' => '<',
-      'lte' => '≤',
-      'is_checked' => 'is checked',
-      'is_not_checked' => 'is not checked',
-      _ => op.replaceAll('_', ' '),
-    };
+/// Display label of a filter operator. Pass [l10n] from widgets; without it
+/// the English label is returned.
+String operatorLabel(String op, {AppLocalizations? l10n}) {
+  final t = l10nOrEnglish(l10n);
+  return switch (op) {
+    'contains' => t.filterOpContains,
+    'not_contains' => t.filterOpNotContains,
+    'is' => t.filterOpIs,
+    'is_not' => t.filterOpIsNot,
+    'is_any_of' => t.filterOpIsAnyOf,
+    'is_none_of' => t.filterOpIsNoneOf,
+    'is_empty' => t.filterOpIsEmpty,
+    'is_not_empty' => t.filterOpIsNotEmpty,
+    'is_before' => t.filterOpIsBefore,
+    'is_after' => t.filterOpIsAfter,
+    'is_between' => t.filterOpIsBetween,
+    'eq' => '=',
+    'neq' => '≠',
+    'gt' => '>',
+    'gte' => '≥',
+    'lt' => '<',
+    'lte' => '≤',
+    'is_checked' => t.filterOpIsChecked,
+    'is_not_checked' => t.filterOpIsNotChecked,
+    _ => op.replaceAll('_', ' '),
+  };
+}
 
 // ---------- Dates ----------
 
@@ -313,57 +367,110 @@ const datePresets = [
   'this_month',
   'last_month',
   'next_month',
+  'this_quarter',
+  'last_quarter',
+  'next_quarter',
+  'this_year',
+  'last_year',
+  'next_year',
+  'this_efy',
+  'last_efy',
+  'next_efy',
+  'this_efy_quarter',
+  'last_efy_quarter',
+  'next_efy_quarter',
   'past',
   'future',
 ];
 
-String datePresetLabel(String preset) => switch (preset) {
-      'today' => 'Today',
-      'yesterday' => 'Yesterday',
-      'tomorrow' => 'Tomorrow',
-      'this_week' => 'This week',
-      'last_week' => 'Last week',
-      'next_week' => 'Next week',
-      'this_month' => 'This month',
-      'last_month' => 'Last month',
-      'next_month' => 'Next month',
-      'past' => 'In the past',
-      'future' => 'In the future',
-      _ => preset,
-    };
+/// Display label of a date preset. Pass [l10n] from widgets; without it the
+/// English label is returned.
+String datePresetLabel(String preset, {AppLocalizations? l10n}) {
+  final t = l10nOrEnglish(l10n);
+  return switch (preset) {
+    'today' => t.datePresetToday,
+    'yesterday' => t.datePresetYesterday,
+    'tomorrow' => t.datePresetTomorrow,
+    'this_week' => t.datePresetThisWeek,
+    'last_week' => t.datePresetLastWeek,
+    'next_week' => t.datePresetNextWeek,
+    'this_month' => t.datePresetThisMonth,
+    'last_month' => t.datePresetLastMonth,
+    'next_month' => t.datePresetNextMonth,
+    'this_quarter' => t.datePresetThisQuarter,
+    'last_quarter' => t.datePresetLastQuarter,
+    'next_quarter' => t.datePresetNextQuarter,
+    'this_year' => t.datePresetThisYear,
+    'last_year' => t.datePresetLastYear,
+    'next_year' => t.datePresetNextYear,
+    'this_efy' => t.datePresetThisEfy,
+    'last_efy' => t.datePresetLastEfy,
+    'next_efy' => t.datePresetNextEfy,
+    'this_efy_quarter' => t.datePresetThisEfyQuarter,
+    'last_efy_quarter' => t.datePresetLastEfyQuarter,
+    'next_efy_quarter' => t.datePresetNextEfyQuarter,
+    'past' => t.datePresetPast,
+    'future' => t.datePresetFuture,
+    _ => preset,
+  };
+}
 
 /// Formats a local calendar day as `YYYY-MM-DD`.
 String formatYmd(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-/// Resolves a preset to an inclusive `YYYY-MM-DD` range in the local calendar
-/// of [now]. Weeks start on Monday. A value that is not a preset is treated
-/// as a literal date and becomes a one-day range.
-({String from, String to}) resolveDateRange(String preset, DateTime now) {
-  final today = DateTime(now.year, now.month, now.day);
-  DateTime day(int offset) => DateTime(today.year, today.month, today.day + offset);
-  ({String from, String to}) range(DateTime a, DateTime b) => (from: formatYmd(a), to: formatYmd(b));
-  ({String from, String to}) week(int weekOffset) {
-    final monday = day(-(today.weekday - DateTime.monday) + weekOffset * 7);
-    return range(monday, DateTime(monday.year, monday.month, monday.day + 6));
+/// Resolves a preset to an inclusive `YYYY-MM-DD` range for the calendar day
+/// of [now] — the twin of the API's `resolveDateRange`. Weeks start on
+/// [weekStart] (`monday`/`sunday`/`saturday`). With [calendar] `ethiopian`
+/// months, quarters and years are Ethiopian (Pagume is its own month; Q4 =
+/// Sene–Pagume). `*_efy*` presets are Ethiopian fiscal years/quarters for
+/// every calendar. A value that is not a preset is treated as a literal date
+/// and becomes a one-day range.
+({String from, String to}) resolveDateRange(String preset, DateTime now, {String calendar = 'gregorian', String weekStart = 'monday'}) {
+  final today = dateTimeToJdn(now);
+  final ec = calendar == 'ethiopian';
+  JdnRange gcMonths(int delta, int months) {
+    final gc = jdnToGc(today);
+    final index = gc.year * 12 + ((gc.month - 1) ~/ months) * months + delta * months;
+    final year = (index / 12).floor();
+    final from = gcToJdn(CalDate(year, index - year * 12 + 1, 1));
+    final next = index + months;
+    final nextYear = (next / 12).floor();
+    return JdnRange(from, gcToJdn(CalDate(nextYear, next - nextYear * 12 + 1, 1)) - 1);
   }
-  ({String from, String to}) month(int monthOffset) {
-    final first = DateTime(today.year, today.month + monthOffset, 1);
-    return range(first, DateTime(first.year, first.month + 1, 0));
+  JdnRange week(int delta) {
+    final w = weekRange(today, weekStart);
+    return JdnRange(w.from + 7 * delta, w.to + 7 * delta);
   }
+  JdnRange month(int delta) => ec ? ecMonthRange(today, delta) : gcMonths(delta, 1);
+  JdnRange quarter(int delta) => ec ? ecQuarterRange(today, delta) : gcMonths(delta, 3);
+  JdnRange year(int delta) => ec ? ecYearRange(today, delta) : gcMonths(delta, 12);
+  ({String from, String to}) day(int offset) => JdnRange(today + offset, today + offset).iso;
 
   return switch (preset) {
-    'today' => range(today, today),
-    'yesterday' => range(day(-1), day(-1)),
-    'tomorrow' => range(day(1), day(1)),
-    'this_week' => week(0),
-    'last_week' => week(-1),
-    'next_week' => week(1),
-    'this_month' => month(0),
-    'last_month' => month(-1),
-    'next_month' => month(1),
-    'past' => (from: '0001-01-01', to: formatYmd(day(-1))),
-    'future' => (from: formatYmd(day(1)), to: '9999-12-31'),
+    'today' => day(0),
+    'yesterday' => day(-1),
+    'tomorrow' => day(1),
+    'this_week' => week(0).iso,
+    'last_week' => week(-1).iso,
+    'next_week' => week(1).iso,
+    'this_month' => month(0).iso,
+    'last_month' => month(-1).iso,
+    'next_month' => month(1).iso,
+    'this_quarter' => quarter(0).iso,
+    'last_quarter' => quarter(-1).iso,
+    'next_quarter' => quarter(1).iso,
+    'this_year' => year(0).iso,
+    'last_year' => year(-1).iso,
+    'next_year' => year(1).iso,
+    'this_efy' => efyRange(efyOfJdn(today)).iso,
+    'last_efy' => efyRange(efyOfJdn(today) - 1).iso,
+    'next_efy' => efyRange(efyOfJdn(today) + 1).iso,
+    'this_efy_quarter' => efyQuarterRangeOf(today).iso,
+    'last_efy_quarter' => efyQuarterRangeOf(today, -1).iso,
+    'next_efy_quarter' => efyQuarterRangeOf(today, 1).iso,
+    'past' => (from: '0001-01-01', to: jdnToIso(today - 1)),
+    'future' => (from: jdnToIso(today + 1), to: '9999-12-31'),
     _ => (from: preset, to: preset),
   };
 }
@@ -379,9 +486,12 @@ class ViewContext {
     this.memberNames = const {},
     this.groupIdByItemId = const {},
     this.indexByItemId = const {},
+    this.calendar = 'gregorian',
+    this.weekStart = 'monday',
   });
 
-  factory ViewContext.forBoard(BoardDetail board, {String? meUserId, DateTime? now}) {
+  factory ViewContext.forBoard(BoardDetail board, {String? meUserId, DateTime? now, CalendarPrefs? calendar}) {
+    final prefs = calendar ?? CalendarPrefs.current;
     final groupIds = <String, String>{};
     for (final group in board.groups) {
       for (final item in group.items) {
@@ -397,6 +507,8 @@ class ViewContext {
       memberNames: {for (final m in board.members) m.userId: m.fullName},
       groupIdByItemId: groupIds,
       indexByItemId: autoNumberIndex(board),
+      calendar: prefs.presetCalendar,
+      weekStart: prefs.weekStart,
     );
   }
 
@@ -411,6 +523,12 @@ class ViewContext {
 
   /// itemId → 1-based position among top-level items (`auto_number`).
   final Map<String, int> indexByItemId;
+
+  /// How date presets resolve: `gregorian` or `ethiopian` (EC months …).
+  final String calendar;
+
+  /// `monday` / `sunday` / `saturday`.
+  final String weekStart;
 }
 
 /// Top-level items in board order (groups then positions as delivered).
@@ -424,84 +542,40 @@ Map<String, int> autoNumberIndex(BoardDetail board) {
 
 // ---------- Value extraction ----------
 
-Map<String, dynamic>? _cell(BoardItem item, String columnId) {
-  final raw = item.values[columnId];
-  return raw is Map<String, dynamic> ? raw : null;
-}
+// Per-type reads come from the column type's definition (column_types/).
 
 /// Tolerant reads of the new item fields so this module compiles whether the
 /// coordinator declares them nullable or not.
-DateTime? _asDateTime(Object? v) => v is DateTime ? v : (v is String ? DateTime.tryParse(v) : null);
-num? _asNum(Object? v) => v is num ? v : (v is String ? num.tryParse(v.trim()) : null);
+DateTime? _asDateTime(Object? v) => asDateTime(v);
+num? _asNum(Object? v) => asNum(v);
 List<BoardItem> _subitemsOf(BoardItem item) => _asItemList(item.subitems);
 List<BoardItem> _asItemList(Object? v) => v is List<BoardItem> ? v : const [];
 String _scopeOf(BoardColumn column) => _asScope(column.scope);
 String _asScope(Object? v) => v is String && v.isNotEmpty ? v : 'items';
 
-List<String> _asStringList(Object? v) {
-  if (v is List) return [for (final e in v) if (e != null) e.toString()];
-  if (v is String && v.isNotEmpty) return [v];
-  return const [];
-}
+List<String> _asStringList(Object? v) => asStringList(v);
 
-/// Text-ish cell value, or null when empty.
-String? _textOf(BoardItem item, BoardColumn? column) {
-  if (column == null) return item.name;
-  final cell = _cell(item, column.id);
-  if (cell == null) return null;
-  final raw = switch (column.type) {
-    'link' => cell['url'] ?? cell['label'],
-    'email' => cell['email'],
-    'phone' => cell['phone'],
-    'location' => cell['address'],
-    _ => cell['text'],
-  };
-  final text = raw?.toString();
-  return text == null || text.isEmpty ? null : text;
-}
+/// Text-ish cell value, or null when empty. A null [column] means the item
+/// name.
+String? _textOf(BoardItem item, BoardColumn? column) =>
+    column == null ? item.name : ColumnTypes.of(column.type).textOf(item, column);
 
 /// Selected label/option ids of a choice cell.
-List<String> _choiceIdsOf(BoardItem item, BoardColumn column) {
-  final cell = _cell(item, column.id);
-  if (cell == null) return const [];
-  if (column.type == 'status') {
-    final id = cell['labelId'];
-    return id is String && id.isNotEmpty ? [id] : const [];
-  }
-  return _asStringList(cell['optionIds']);
-}
+List<String> _choiceIdsOf(BoardItem item, BoardColumn column) => ColumnTypes.of(column.type).choiceIdsOf(item, column);
 
-List<String> _userIdsOf(BoardItem item, BoardColumn column) => _asStringList(_cell(item, column.id)?['userIds']);
+List<String> _userIdsOf(BoardItem item, BoardColumn column) => cellUserIds(item, column);
 
 /// `YYYY-MM-DD` of a date-kind cell in the local calendar, or null.
-String? _dateOf(BoardItem item, BoardColumn column) {
-  switch (column.type) {
-    case 'creation_log':
-      final at = _asDateTime(item.createdAt);
-      return at == null ? null : formatYmd(at.toLocal());
-    case 'last_updated':
-      final at = _asDateTime(item.updatedAt);
-      return at == null ? null : formatYmd(at.toLocal());
-    case 'timeline':
-      final from = _cell(item, column.id)?['from'];
-      return from is String && from.isNotEmpty ? from : null;
-    default:
-      final date = _cell(item, column.id)?['date'];
-      return date is String && date.isNotEmpty ? date : null;
-  }
-}
+String? _dateOf(BoardItem item, BoardColumn column) => ColumnTypes.of(column.type).dateOf(item, column);
 
 /// Numeric value of a number-kind cell, or null.
-num? _numberOf(BoardItem item, BoardColumn column, ViewContext ctx) => switch (column.type) {
-      'item_id' => _asNum(item.serial),
-      'auto_number' => ctx.indexByItemId[item.id],
-      'rating' => _asNum(_cell(item, column.id)?['rating']),
-      _ => _asNum(_cell(item, column.id)?['number']),
-    };
+num? _numberOf(BoardItem item, BoardColumn column, ViewContext ctx) =>
+    ColumnTypes.of(column.type).numberOf(item, column, ctx);
 
-bool _isChecked(BoardItem item, BoardColumn column) => _cell(item, column.id)?['checked'] == true;
+bool _isChecked(BoardItem item, BoardColumn column) => cellChecked(item, column);
 
-List<String> _fileIdsOf(BoardItem item, BoardColumn column) => _asStringList(_cell(item, column.id)?['fileIds']);
+/// Whether an emptiness-only (files-kind) cell holds a value.
+bool _hasValue(BoardItem item, BoardColumn column) => ColumnTypes.of(column.type).hasValue(item, column);
 
 // ---------- Filtering ----------
 
@@ -542,7 +616,9 @@ bool matchesRule(BoardItem item, FilterRule rule, List<BoardColumn> columns, Vie
         selected = _choiceIdsOf(item, column!);
       }
       final wanted = _asStringList(rule.value)
-          .map((v) => kind == FieldKind.people && v == 'me' ? ctx.meUserId : v)
+          .map((v) => v == 'me' && (kind == FieldKind.people || (column != null && ColumnTypes.of(column.type).resolvesMe))
+              ? ctx.meUserId
+              : v)
           .whereType<String>()
           .toSet();
       final overlaps = selected.any(wanted.contains);
@@ -562,13 +638,13 @@ bool matchesRule(BoardItem item, FilterRule rule, List<BoardColumn> columns, Vie
       if (op == 'is_between') {
         final bounds = _betweenBounds(rule.value);
         if (bounds == null) return false;
-        final from = resolveDateRange(bounds.$1, ctx.now).from;
-        final to = resolveDateRange(bounds.$2, ctx.now).to;
+        final from = resolveDateRange(bounds.$1, ctx.now, calendar: ctx.calendar, weekStart: ctx.weekStart).from;
+        final to = resolveDateRange(bounds.$2, ctx.now, calendar: ctx.calendar, weekStart: ctx.weekStart).to;
         return date.compareTo(from) >= 0 && date.compareTo(to) <= 0;
       }
       final preset = rule.value?.toString();
       if (preset == null || preset.isEmpty) return false;
-      final range = resolveDateRange(preset, ctx.now);
+      final range = resolveDateRange(preset, ctx.now, calendar: ctx.calendar, weekStart: ctx.weekStart);
       return switch (op) {
         'is' => date.compareTo(range.from) >= 0 && date.compareTo(range.to) <= 0,
         'is_before' => date.compareTo(range.from) < 0,
@@ -598,8 +674,8 @@ bool matchesRule(BoardItem item, FilterRule rule, List<BoardColumn> columns, Vie
       return op == 'is_checked' ? checked : !checked;
 
     case FieldKind.files:
-      final files = _fileIdsOf(item, column!);
-      return op == 'is_empty' ? files.isEmpty : files.isNotEmpty;
+      final filled = _hasValue(item, column!);
+      return op == 'is_empty' ? !filled : filled;
   }
 }
 
@@ -646,46 +722,7 @@ Comparable<Object>? _sortKey(BoardItem item, String field, List<BoardColumn> col
   }
   final column = columns.where((c) => c.id == field).firstOrNull;
   if (column == null) return null;
-  switch (column.type) {
-    case 'status':
-      final id = _choiceIdsOf(item, column).firstOrNull;
-      if (id == null) return null;
-      final index = column.statusLabels.indexWhere((l) => l.id == id);
-      return index < 0 ? null : index;
-    case 'dropdown':
-    case 'tags':
-      final id = _choiceIdsOf(item, column).firstOrNull;
-      if (id == null) return null;
-      final options = (column.settings['options'] as List<dynamic>? ?? const []);
-      final index = options.indexWhere((o) => o is Map && o['id'] == id);
-      return index < 0 ? null : index;
-    case 'people':
-    case 'vote':
-      final id = _userIdsOf(item, column).firstOrNull;
-      return id == null ? null : (ctx.memberNames[id] ?? id).toLowerCase();
-    case 'checkbox':
-      return _isChecked(item, column) ? 0 : 1;
-    case 'files':
-      final files = _fileIdsOf(item, column);
-      return files.isEmpty ? null : files.length;
-    case 'date':
-      final cell = _cell(item, column.id);
-      final date = _dateOf(item, column);
-      if (date == null) return null;
-      final time = cell?['time'];
-      return time is String && time.isNotEmpty ? '$date $time' : date;
-    case 'timeline':
-    case 'creation_log':
-    case 'last_updated':
-      return _dateOf(item, column);
-    case 'number':
-    case 'rating':
-    case 'item_id':
-    case 'auto_number':
-      return _numberOf(item, column, ctx);
-    default:
-      return _textOf(item, column)?.toLowerCase();
-  }
+  return ColumnTypes.of(column.type).sortKey(item, column, ctx);
 }
 
 /// Contract sort: rules in order, missing values last in both directions,
@@ -839,6 +876,22 @@ class PeopleSummary extends ColumnSummary {
   final int distinct;
 }
 
+/// One currency's total in a money footer (exact decimal string).
+class MoneyTotal {
+  const MoneyTotal({required this.currency, required this.amount, required this.decimals});
+  final String currency;
+  final String amount;
+  final int decimals;
+}
+
+/// Currency column footer: one total per currency — different currencies
+/// are never added together. Formatted by the widget (org number format).
+class CurrencySummary extends ColumnSummary {
+  const CurrencySummary({required this.totals, this.display = 'symbol'});
+  final List<MoneyTotal> totals;
+  final String display;
+}
+
 class DateRangeSummary extends ColumnSummary {
   const DateRangeSummary({required this.from, required this.to, required this.formatted});
 
@@ -852,95 +905,22 @@ class DateRangeSummary extends ColumnSummary {
 
 /// Footer summary for [column] over [items], or null when the type has no
 /// summary, `settings.summary` is `none`, or there is nothing to summarise.
-ColumnSummary? summarize(BoardColumn column, List<BoardItem> items) {
+/// [locale] (an `intl` locale tag, e.g. `context.localeTag`) drives the
+/// number and date formatting of `formatted`; null uses the `intl` default.
+ColumnSummary? summarize(BoardColumn column, List<BoardItem> items, {String? locale}) {
   if (column.settings['summary'] == 'none') return null;
-  switch (column.type) {
-    case 'number':
-      final values = [for (final i in items) ?_asNum(_cell(i, column.id)?['number'])];
-      if (values.isEmpty) return null;
-      final mode = column.settings['summary'] as String? ?? 'sum';
-      final num value = switch (mode) {
-        'avg' => values.fold<num>(0, (s, v) => s + v) / values.length,
-        'min' => values.reduce((a, b) => a < b ? a : b),
-        'max' => values.reduce((a, b) => a > b ? a : b),
-        'count' => values.length,
-        _ => values.fold<num>(0, (s, v) => s + v),
-      };
-      final formatted = mode == 'count' ? NumberFormat.decimalPattern().format(value) : formatNumberCell(column, value);
-      return NumberSummary(value: value, mode: mode == 'count' ? 'count' : _numberMode(mode), formatted: formatted);
-
-    case 'rating':
-      final values = [for (final i in items) ?_asNum(_cell(i, column.id)?['rating'])];
-      if (values.isEmpty) return null;
-      final average = values.fold<num>(0, (s, v) => s + v) / values.length;
-      return RatingSummary(average: average, formatted: '★ ${average.toStringAsFixed(1)}');
-
-    case 'status':
-      if (items.isEmpty) return null;
-      final counts = <String, int>{};
-      for (final item in items) {
-        final id = _choiceIdsOf(item, column).firstOrNull;
-        if (id != null) counts[id] = (counts[id] ?? 0) + 1;
-      }
-      final ordered = <String, int>{};
-      for (final label in column.statusLabels) {
-        final count = counts.remove(label.id);
-        if (count != null) ordered[label.id] = count;
-      }
-      ordered.addAll(counts); // labels no longer in settings keep their count
-      return StatusSummary(counts: ordered, total: items.length);
-
-    case 'checkbox':
-      if (items.isEmpty) return null;
-      return CheckboxSummary(checked: items.where((i) => _isChecked(i, column)).length, total: items.length);
-
-    case 'people':
-      final distinct = {for (final i in items) ..._userIdsOf(i, column)};
-      return distinct.isEmpty ? null : PeopleSummary(distinct: distinct.length);
-
-    case 'date':
-      final dates = [for (final i in items) ?_dateOf(i, column)]..sort();
-      return dates.isEmpty ? null : _dateRange(dates.first, dates.last);
-
-    case 'timeline':
-      final froms = <String>[];
-      final tos = <String>[];
-      for (final item in items) {
-        final cell = _cell(item, column.id);
-        final from = cell?['from'];
-        final to = cell?['to'];
-        if (from is String && from.isNotEmpty) froms.add(from);
-        if (to is String && to.isNotEmpty) tos.add(to);
-      }
-      if (froms.isEmpty && tos.isEmpty) return null;
-      froms.sort();
-      tos.sort();
-      final from = froms.isEmpty ? tos.first : froms.first;
-      final to = tos.isEmpty ? froms.last : tos.last;
-      return _dateRange(from, to);
-
-    default:
-      return null;
-  }
-}
-
-String _numberMode(String mode) => const {'sum', 'avg', 'min', 'max'}.contains(mode) ? mode : 'sum';
-
-DateRangeSummary _dateRange(String from, String to) {
-  String label(String ymd) {
-    final parsed = DateTime.tryParse(ymd);
-    return parsed == null ? ymd : DateFormat.MMMd().format(parsed);
-  }
-  return DateRangeSummary(from: from, to: to, formatted: from == to ? label(from) : '${label(from)} – ${label(to)}');
+  return ColumnTypes.of(column.type).summarize(column, items, locale: locale);
 }
 
 /// Formats a number cell per the column's `unit`, `unitPosition` and
 /// `decimals` settings. Without `decimals`, integers print without a fraction
 /// and other values with up to two decimals. A one-character suffix unit
-/// (`%`, `h`) is glued to the number; longer units get a space.
-String formatNumberCell(BoardColumn column, num value) {
+/// (`%`, `h`) is glued to the number; longer units get a space. [locale]
+/// (e.g. `context.localeTag`) picks the grouping and decimal separators; null
+/// uses the `intl` default.
+String formatNumberCell(BoardColumn column, num value, {String? locale}) {
   final decimals = _asNum(column.settings['decimals'])?.toInt();
-  final format = NumberFormat.decimalPattern();
+  final format = NumberFormat.decimalPattern(locale);
   if (decimals != null) {
     format.minimumFractionDigits = decimals.clamp(0, 6);
     format.maximumFractionDigits = decimals.clamp(0, 6);

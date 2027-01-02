@@ -3,59 +3,59 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/models/models.dart';
+import '../../core/settings/org_settings.dart' show OrgFeature;
+import '../../l10n/terminology.dart';
+import '../workflows/workflow_editor.dart';
 import '../../core/theme/tokens.dart';
 import '../../ui/widgets/df_button.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_misc.dart';
+import '../../core/api/api_errors.dart';
 import 'board_controller.dart';
+import 'board_permissions.dart';
 import 'cell_editors.dart';
 import 'column_settings_sheet.dart';
+import 'column_types/column_type_registry.dart';
 import 'view_engine.dart';
 
 /// One entry of the "Add column" picker.
 class ColumnTypeEntry {
-  const ColumnTypeEntry({required this.type, required this.label, required this.icon, this.section});
+  const ColumnTypeEntry({required this.type, required this.icon, this.boardInfo = false});
 
   final String type;
-  final String label;
   final IconData icon;
 
-  /// Set on the read-only "Board info" types.
-  final String? section;
+  /// True for the read-only "Board info" types.
+  final bool boardInfo;
+
+  /// Localized display name of [type].
+  String label(AppLocalizations l10n) => columnTypeLabel(type, l10n: l10n);
 }
 
-/// Column types in the order the contract's picker lists them (§1).
-const columnTypeCatalog = <ColumnTypeEntry>[
-  ColumnTypeEntry(type: 'status', label: 'Status', icon: Icons.donut_large_rounded),
-  ColumnTypeEntry(type: 'people', label: 'People', icon: Icons.person_outline_rounded),
-  ColumnTypeEntry(type: 'date', label: 'Date', icon: Icons.event_rounded),
-  ColumnTypeEntry(type: 'timeline', label: 'Timeline', icon: Icons.date_range_rounded),
-  ColumnTypeEntry(type: 'text', label: 'Text', icon: Icons.notes_rounded),
-  ColumnTypeEntry(type: 'long_text', label: 'Long text', icon: Icons.subject_rounded),
-  ColumnTypeEntry(type: 'number', label: 'Number', icon: Icons.numbers_rounded),
-  ColumnTypeEntry(type: 'checkbox', label: 'Checkbox', icon: Icons.check_box_outlined),
-  ColumnTypeEntry(type: 'dropdown', label: 'Dropdown', icon: Icons.arrow_drop_down_circle_outlined),
-  ColumnTypeEntry(type: 'tags', label: 'Tags', icon: Icons.sell_outlined),
-  ColumnTypeEntry(type: 'link', label: 'Link', icon: Icons.link_rounded),
-  ColumnTypeEntry(type: 'email', label: 'Email', icon: Icons.alternate_email_rounded),
-  ColumnTypeEntry(type: 'phone', label: 'Phone', icon: Icons.phone_outlined),
-  ColumnTypeEntry(type: 'location', label: 'Location', icon: Icons.place_outlined),
-  ColumnTypeEntry(type: 'files', label: 'Files', icon: Icons.attach_file_rounded),
-  ColumnTypeEntry(type: 'rating', label: 'Rating', icon: Icons.star_border_rounded),
-  ColumnTypeEntry(type: 'vote', label: 'Vote', icon: Icons.thumb_up_alt_outlined),
-  ColumnTypeEntry(type: 'item_id', label: 'Item ID', icon: Icons.tag_rounded, section: 'Board info'),
-  ColumnTypeEntry(type: 'creation_log', label: 'Creation log', icon: Icons.history_rounded, section: 'Board info'),
-  ColumnTypeEntry(type: 'last_updated', label: 'Last updated', icon: Icons.update_rounded, section: 'Board info'),
-  ColumnTypeEntry(type: 'auto_number', label: 'Auto number', icon: Icons.format_list_numbered_rounded, section: 'Board info'),
+/// Column types in the order the contract's picker lists them (§1), taken
+/// from the column type registry.
+final columnTypeCatalog = <ColumnTypeEntry>[
+  for (final type in ColumnTypes.pickable)
+    ColumnTypeEntry(type: type.id, icon: type.pickerIcon!, boardInfo: type.boardInfo),
 ];
 
-IconData columnTypeIcon(String type) =>
-    columnTypeCatalog.where((t) => t.type == type).firstOrNull?.icon ?? Icons.view_column_outlined;
+IconData columnTypeIcon(String type) => ColumnTypes.of(type).icon;
 
-String columnTypeLabel(String type) =>
-    columnTypeCatalog.where((t) => t.type == type).firstOrNull?.label ?? type.replaceAll('_', ' ');
+/// Display name of a column type ("long_text" -> "Long text"). Pass [l10n]
+/// from widgets; without it the English name is returned.
+String columnTypeLabel(String type, {AppLocalizations? l10n}) {
+  return ColumnTypes.of(type).label(l10nOrEnglish(l10n));
+}
 
-/// Type picker followed by a name prompt. Returns null when dismissed.
-Future<({String type, String title})?> showAddColumnSheet(BuildContext context, {String scope = 'items'}) async {
+/// Type picker followed by a name prompt — and, for types with their own
+/// settings sheet (formula, mirror, …) and a known [board], that sheet.
+/// Returns null when dismissed.
+Future<({String type, String title, Map<String, dynamic>? settings})?> showAddColumnSheet(
+  BuildContext context, {
+  String scope = 'items',
+  BoardDetail? board,
+}) async {
+  final l10n = context.l10n;
   final picked = await showModalBottomSheet<ColumnTypeEntry>(
     context: context,
     isScrollControlled: true,
@@ -70,20 +70,24 @@ Future<({String type, String title})?> showAddColumnSheet(BuildContext context, 
           Padding(
             padding: const EdgeInsets.all(DfSpacing.md),
             child: Text(
-              scope == 'subitems' ? 'Add a subitem column' : 'Add a column',
+              scope == 'subitems' ? l10n.colTypePickerTitleSubitem(context.term.subitem.one, context.term.subitem.oneCap) : l10n.colTypePickerTitle,
               style: Theme.of(sheetContext).textTheme.titleMedium,
             ),
           ),
-          for (final (index, entry) in columnTypeCatalog.indexed) ...[
-            if (entry.section != null && (index == 0 || columnTypeCatalog[index - 1].section != entry.section))
+          for (final (index, entry) in columnTypeCatalog.indexed)
+            if (scope != 'subitems' || ColumnTypes.of(entry.type).allowedOnSubitems) ...[
+            if (entry.boardInfo && (index == 0 || !columnTypeCatalog[index - 1].boardInfo))
               Padding(
                 padding: const EdgeInsets.fromLTRB(DfSpacing.md, DfSpacing.sm, DfSpacing.md, DfSpacing.xxs),
-                child: Text(entry.section!.toUpperCase(), style: Theme.of(sheetContext).textTheme.labelSmall),
+                child: Text(
+                  l10n.colTypeSectionBoardInfo(context.term.board.one, context.term.board.oneCap).toUpperCase(),
+                  style: Theme.of(sheetContext).textTheme.labelSmall,
+                ),
               ),
             ListTile(
               leading: Icon(entry.icon, color: DfColors.primary),
-              title: Text(entry.label),
-              subtitle: entry.section != null ? const Text('Read-only, filled in automatically') : null,
+              title: Text(entry.label(l10n)),
+              subtitle: entry.boardInfo ? Text(l10n.colTypeReadOnlyHint) : null,
               onTap: () => Navigator.pop(sheetContext, entry),
             ),
           ],
@@ -93,9 +97,19 @@ Future<({String type, String title})?> showAddColumnSheet(BuildContext context, 
   );
   if (picked == null || !context.mounted) return null;
 
-  final title = await promptForText(context, title: 'Column name', initial: picked.label);
+  final title = await promptForText(context, title: l10n.colTypeColumnName, initial: picked.label(l10n));
   if (title == null || title.isEmpty) return null;
-  return (type: picked.type, title: title);
+  final definition = ColumnTypes.of(picked.type);
+  if (!definition.hasSettingsSheet || board == null || !context.mounted) {
+    return (type: picked.type, title: title, settings: null);
+  }
+  final draft = BoardColumn(id: '', type: picked.type, title: title, settings: const {}, position: 0, scope: scope);
+  final changes = await definition.editSettings(context, draft, board);
+  if (changes == null) return null;
+  return (type: picked.type, title: title, settings: {
+    for (final e in changes.entries)
+      if (e.value != null) e.key: e.value,
+  });
 }
 
 /// Columns sheet: reorder (board-level, via `moveColumn`), show/hide (view
@@ -152,7 +166,7 @@ class _ColumnsSheetState extends ConsumerState<_ColumnsSheet> {
     try {
       await action();
     } on ApiException catch (e) {
-      if (mounted) showDfToast(context, e.message, icon: Icons.error_outline_rounded);
+      if (mounted) showDfToast(context, context.apiErrorText(e), icon: Icons.error_outline_rounded);
     }
   }
 
@@ -171,31 +185,32 @@ class _ColumnsSheetState extends ConsumerState<_ColumnsSheet> {
   }
 
   Future<void> _rename(BoardColumn column) async {
-    final title = await promptForText(context, title: 'Rename column', initial: column.title);
+    final title = await promptForText(context, title: context.l10n.columnsSheetRenameColumn, initial: column.title);
     if (title == null || title.isEmpty || title == column.title) return;
     await _guard(() => _controller.renameColumn(column.id, title));
   }
 
   Future<void> _settings(BoardColumn column) async {
-    final settings = await editColumnSettings(context, column);
+    final settings = await editColumnSettings(context, column, board: ref.read(boardControllerProvider(widget.boardId)).value);
     if (settings == null) return;
     await _guard(() => _controller.updateColumnSettings(column.id, settings));
   }
 
   Future<void> _delete(BoardColumn column) async {
+    final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Delete "${column.title}"?', style: Theme.of(dialogContext).textTheme.titleMedium),
+        title: Text(l10n.columnsSheetDeleteTitle(column.title), style: Theme.of(dialogContext).textTheme.titleMedium),
         content: Text(
-          'Its values are removed from every ${column.isSubitemColumn ? 'subitem' : 'item'} on this board.',
+          column.isSubitemColumn ? l10n.columnsSheetDeleteBodySubitems(context.term.subitem.one, context.term.subitem.oneCap, context.term.board.one, context.term.board.oneCap) : l10n.columnsSheetDeleteBodyItems(context.term.item.one, context.term.item.oneCap, context.term.board.one, context.term.board.oneCap),
           style: Theme.of(dialogContext).textTheme.bodyMedium,
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(l10n.commonCancel)),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Delete', style: TextStyle(color: DfColors.danger)),
+            child: Text(l10n.commonDelete, style: const TextStyle(color: DfColors.danger)),
           ),
         ],
       ),
@@ -205,30 +220,32 @@ class _ColumnsSheetState extends ConsumerState<_ColumnsSheet> {
   }
 
   Future<void> _add() async {
-    final picked = await showAddColumnSheet(context, scope: _scope);
+    final picked = await showAddColumnSheet(context, scope: _scope, board: ref.read(boardControllerProvider(widget.boardId)).value);
     if (picked == null) return;
-    await _guard(() => _controller.addColumn(type: picked.type, title: picked.title, scope: _scope));
+    await _guard(() => _controller.addColumn(type: picked.type, title: picked.title, scope: _scope, settings: picked.settings));
   }
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
     final board = ref.watch(boardControllerProvider(widget.boardId)).value;
     if (board == null) return const Center(child: CircularProgressIndicator());
 
     final columns = _scope == 'subitems' ? board.subitemColumns : board.itemColumns;
     final hidden = _config.hiddenColumnIds.toSet();
-    final canEdit = board.canEdit;
+    final canEdit = board.canEditStructure;
+    final canManage = board.canManage;
 
     return Column(children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(DfSpacing.md, DfSpacing.md, DfSpacing.md, DfSpacing.xs),
         child: Row(children: [
-          Expanded(child: Text('Columns', style: text.titleLarge)),
+          Expanded(child: Text(l10n.columnsSheetTitle, style: text.titleLarge)),
           if (canEdit)
             IconButton(
               icon: const Icon(Icons.add_rounded, color: DfColors.primary),
-              tooltip: 'Add column',
+              tooltip: _scope == 'subitems' ? l10n.columnsSheetAddSubitemColumn(context.term.subitem.one, context.term.subitem.oneCap) : l10n.columnsSheetAddColumn,
               onPressed: _add,
             ),
         ]),
@@ -237,9 +254,9 @@ class _ColumnsSheetState extends ConsumerState<_ColumnsSheet> {
         padding: const EdgeInsets.symmetric(horizontal: DfSpacing.md),
         child: SegmentedButton<String>(
           showSelectedIcon: false,
-          segments: const [
-            ButtonSegment(value: 'items', label: Text('Item columns')),
-            ButtonSegment(value: 'subitems', label: Text('Subitem columns')),
+          segments: [
+            ButtonSegment(value: 'items', label: Text(l10n.columnsSheetItemColumns(context.term.item.one, context.term.item.oneCap))),
+            ButtonSegment(value: 'subitems', label: Text(l10n.columnsSheetSubitemColumns(context.term.subitem.one, context.term.subitem.oneCap))),
           ],
           selected: {_scope},
           onSelectionChanged: (selection) => setState(() => _scope = selection.first),
@@ -250,9 +267,7 @@ class _ColumnsSheetState extends ConsumerState<_ColumnsSheet> {
         child: Align(
           alignment: Alignment.centerLeft,
           child: Text(
-            canEdit
-                ? 'Drag to reorder the board. The eye only changes this view.'
-                : 'The eye only changes this view.',
+            canEdit ? l10n.columnsSheetHintEditable(context.term.board.one, context.term.board.oneCap) : l10n.columnsSheetHintReadOnly,
             style: text.labelSmall,
           ),
         ),
@@ -261,9 +276,7 @@ class _ColumnsSheetState extends ConsumerState<_ColumnsSheet> {
         child: columns.isEmpty
             ? Center(
                 child: Text(
-                  _scope == 'subitems'
-                      ? 'No subitem columns yet — they appear with the first subitem.'
-                      : 'No columns yet.',
+                  _scope == 'subitems' ? l10n.columnsSheetEmptySubitems(context.term.subitem.one, context.term.subitem.oneCap) : l10n.columnsSheetEmpty,
                   style: text.bodySmall,
                 ),
               )
@@ -288,7 +301,9 @@ class _ColumnsSheetState extends ConsumerState<_ColumnsSheet> {
                       column.title,
                       style: isHidden ? text.bodyMedium?.copyWith(color: DfColors.textTertiary) : null,
                     ),
-                    subtitle: Text(columnTypeLabel(column.type)),
+                    subtitle: Text(column.hasEditRestriction || column.hasViewRestriction
+                        ? '${columnTypeLabel(column.type, l10n: l10n)} · ${l10n.permRestricted}'
+                        : columnTypeLabel(column.type, l10n: l10n)),
                     trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                       IconButton(
                         icon: Icon(
@@ -296,25 +311,34 @@ class _ColumnsSheetState extends ConsumerState<_ColumnsSheet> {
                           size: 20,
                           color: isHidden ? DfColors.textTertiary : DfColors.textSecondary,
                         ),
-                        tooltip: isHidden ? 'Show in this view' : 'Hide in this view',
+                        tooltip: isHidden ? l10n.columnsSheetShowInView : l10n.columnsSheetHideInView,
                         onPressed: () => _setHidden(column.id, !isHidden),
                       ),
-                      if (canEdit)
+                      if (canEdit || canManage)
                         PopupMenuButton<String>(
                           icon: const Icon(Icons.more_vert_rounded, size: 20),
                           onSelected: (action) => switch (action) {
                             'rename' => _rename(column),
                             'settings' => _settings(column),
+                            'workflow' => openWorkflowEditor(context, board: board, column: column),
                             'delete' => _delete(column),
+                            'permissions' => showColumnPermissionsSheet(context, board: board, column: column),
                             _ => null,
                           },
-                          itemBuilder: (context) => const [
-                            PopupMenuItem(value: 'rename', child: Text('Rename')),
-                            PopupMenuItem(value: 'settings', child: Text('Settings')),
-                            PopupMenuItem(
-                              value: 'delete',
-                              child: Text('Delete', style: TextStyle(color: DfColors.danger)),
-                            ),
+                          itemBuilder: (context) => [
+                            if (canEdit) ...[
+                              PopupMenuItem(value: 'rename', child: Text(l10n.commonRename)),
+                              PopupMenuItem(value: 'settings', child: Text(l10n.columnsSheetSettings)),
+                              if (column.type == 'status' && context.featureOn(OrgFeature.agile))
+                                PopupMenuItem(value: 'workflow', child: Text(l10n.wfMenu)),
+                            ],
+                            if (canManage)
+                              PopupMenuItem(value: 'permissions', child: Text(l10n.permColumnMenu)),
+                            if (canEdit)
+                              PopupMenuItem(
+                                value: 'delete',
+                                child: Text(l10n.commonDelete, style: const TextStyle(color: DfColors.danger)),
+                              ),
                           ],
                         ),
                     ]),
@@ -326,7 +350,7 @@ class _ColumnsSheetState extends ConsumerState<_ColumnsSheet> {
         Padding(
           padding: const EdgeInsets.all(DfSpacing.md),
           child: DfButton(
-            label: _scope == 'subitems' ? 'Add subitem column' : 'Add column',
+            label: _scope == 'subitems' ? l10n.columnsSheetAddSubitemColumn(context.term.subitem.one, context.term.subitem.oneCap) : l10n.columnsSheetAddColumn,
             variant: DfButtonVariant.tonal,
             icon: const Icon(Icons.add_rounded, size: 20),
             onPressed: _add,

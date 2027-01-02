@@ -6,12 +6,14 @@ import 'package:go_router/go_router.dart';
 import '../../core/api/api_client.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/models/models.dart';
+import '../../core/offline/offline_providers.dart';
 import '../../core/theme/motion.dart';
 import '../../core/theme/tokens.dart';
+import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_avatar.dart';
 import '../../ui/widgets/df_button.dart';
 import '../../ui/widgets/df_misc.dart';
-import '../item/update_card.dart' show relativeTime;
+import '../../ui/layout/adaptive.dart';
 
 class NotificationFeed {
   const NotificationFeed({required this.items, required this.unreadCount});
@@ -21,6 +23,7 @@ class NotificationFeed {
 }
 
 final notificationsProvider = FutureProvider.autoDispose<NotificationFeed>((ref) async {
+  refreshWhenRevalidated(ref, '/notifications');
   final json = await ApiClient.instance.get('/notifications');
   return NotificationFeed(
     items: (json['notifications'] as List<dynamic>? ?? const [])
@@ -30,14 +33,42 @@ final notificationsProvider = FutureProvider.autoDispose<NotificationFeed>((ref)
   );
 });
 
-enum _Filter {
-  all('All'),
-  unread('Unread'),
-  mentioned('I was mentioned'),
-  assigned('Assigned to me');
+/// Localized one-line description of a notification (`AppNotification.headline`
+/// is English-only).
+String notificationText(AppLocalizations l10n, AppNotification n) {
+  final actor = n.actorName ?? l10n.commonSomeone;
+  return switch (n.type) {
+    'assigned' => l10n.notificationsAssigned(actor, n.itemName),
+    'mention' => l10n.notificationsMentioned(actor, n.itemName),
+    'reply' => l10n.notificationsReplied(actor, l10n.term.update.one, l10n.term.update.oneCap),
+    'update_on_subscribed' => l10n.notificationsNewUpdate(n.itemName, l10n.term.update.one, l10n.term.update.oneCap),
+    'board_invite' => l10n.notificationsBoardInvite(actor, n.boardName),
+    'account_invite' => l10n.notificationsAccountInvite(actor),
+    'approval' => switch (n.payload['kind']) {
+        'reminder' => l10n.notificationsApprovalReminder(n.itemName),
+        'approved' => l10n.notificationsApprovalApproved(n.itemName),
+        'rejected' => l10n.notificationsApprovalRejected(actor, n.itemName),
+        _ => l10n.notificationsApprovalRequested(actor, n.itemName),
+      },
+    'board_duplicated' => n.payload['kind'] == 'failed'
+        ? l10n.notificationsBoardCopyFailed(n.boardName)
+        : l10n.notificationsBoardCopied(n.boardName),
+    _ => n.type.replaceAll('_', ' '),
+  };
+}
 
-  const _Filter(this.label);
-  final String label;
+enum _Filter {
+  all,
+  unread,
+  mentioned,
+  assigned;
+
+  String label(AppLocalizations l10n) => switch (this) {
+        _Filter.all => l10n.notificationsFilterAll,
+        _Filter.unread => l10n.notificationsFilterUnread,
+        _Filter.mentioned => l10n.notificationsFilterMentioned,
+        _Filter.assigned => l10n.notificationsFilterAssigned,
+      };
 
   bool matches(AppNotification notification) => switch (this) {
         _Filter.all => true,
@@ -66,12 +97,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     super.dispose();
   }
 
-  List<AppNotification> _visible(List<AppNotification> items) {
+  List<AppNotification> _visible(AppLocalizations l10n, List<AppNotification> items) {
     final query = _query.text.trim().toLowerCase();
     return items.where((n) {
       if (!_filter.matches(n)) return false;
       if (query.isEmpty) return true;
-      return n.headline.toLowerCase().contains(query) ||
+      return notificationText(l10n, n).toLowerCase().contains(query) ||
           (n.snippet?.toLowerCase().contains(query) ?? false) ||
           n.boardName.toLowerCase().contains(query);
     }).toList();
@@ -81,6 +112,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(notificationsProvider);
     final text = Theme.of(context).textTheme;
+    final l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(
@@ -91,19 +123,19 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 controller: _query,
                 autofocus: true,
                 onChanged: (_) => setState(() {}),
-                decoration: const InputDecoration(
-                  hintText: 'Search notifications',
+                decoration: InputDecoration(
+                  hintText: l10n.notificationsSearchHint,
                   filled: false,
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
                 ),
               )
-            : const Text('Notifications'),
+            : Text(l10n.navNotifications),
         actions: [
           IconButton(
             icon: Icon(_searching ? Icons.close_rounded : Icons.search_rounded),
-            tooltip: _searching ? 'Stop searching' : 'Search',
+            tooltip: _searching ? l10n.notificationsStopSearching : l10n.commonSearch,
             onPressed: () => setState(() {
               _searching = !_searching;
               if (!_searching) _query.clear();
@@ -124,7 +156,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                           }
                         }
                       },
-                      child: const Text('Mark all read'),
+                      child: Text(l10n.notificationsMarkAllRead),
                     ),
                   ],
             orElse: () => const <Widget>[],
@@ -142,7 +174,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                   Padding(
                     padding: const EdgeInsets.only(right: DfSpacing.xs, bottom: DfSpacing.xs),
                     child: _FilterChip(
-                      label: filter.label,
+                      label: filter.label(l10n),
                       selected: _filter == filter,
                       onTap: () => setState(() => _filter = filter),
                     ),
@@ -152,7 +184,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           ),
         ),
       ),
-      body: state.when(
+      body: DfMaxWidth(child: state.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(
           child: Padding(
@@ -163,7 +195,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               Text('$error', textAlign: TextAlign.center, style: text.bodySmall),
               const SizedBox(height: DfSpacing.md),
               DfButton(
-                label: 'Try again',
+                label: l10n.commonTryAgain,
                 variant: DfButtonVariant.tonal,
                 expand: false,
                 onPressed: () => ref.invalidate(notificationsProvider),
@@ -172,7 +204,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           ),
         ),
         data: (feed) {
-          final visible = _visible(feed.items);
+          final visible = _visible(l10n, feed.items);
           return RefreshIndicator(
             onRefresh: () async {
               ref.invalidate(notificationsProvider);
@@ -211,7 +243,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                   ),
           );
         },
-      ),
+      )),
     );
   }
 }
@@ -285,7 +317,7 @@ class _NotificationTile extends StatelessWidget {
             const SizedBox(width: DfSpacing.sm),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(notification.headline, style: text.bodyMedium),
+                Text(notificationText(context.l10n, notification), style: text.bodyMedium),
                 if (notification.snippet != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
@@ -298,7 +330,7 @@ class _NotificationTile extends StatelessWidget {
                   ),
                 const SizedBox(height: 2),
                 Text(
-                  '${notification.boardName} · ${relativeTime(notification.createdAt)}',
+                  '${notification.boardName} · ${DfFormat.relativeShort(context, notification.createdAt)}',
                   style: text.labelSmall,
                 ),
               ]),
@@ -326,6 +358,7 @@ class _EmptyFeed extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final l10n = context.l10n;
     return ListView(
       children: [
         const SizedBox(height: 80),
@@ -348,15 +381,13 @@ class _EmptyFeed extends StatelessWidget {
               ),
               const SizedBox(height: DfSpacing.md),
               Text(
-                filtered ? 'Nothing matches' : 'Ready, set, get notified!',
+                filtered ? l10n.notificationsEmptyFilteredTitle : l10n.notificationsEmptyTitle,
                 textAlign: TextAlign.center,
                 style: text.titleLarge,
               ),
               const SizedBox(height: DfSpacing.xxs),
               Text(
-                filtered
-                    ? 'Try a different filter or search term.'
-                    : "Here's where you'll get notified every time\nsomething important happens.",
+                filtered ? l10n.notificationsEmptyFilteredBody : l10n.notificationsEmptyBody,
                 textAlign: TextAlign.center,
                 style: text.bodySmall,
               ),
