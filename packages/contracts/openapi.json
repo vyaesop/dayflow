@@ -7769,6 +7769,411 @@
         }
       }
     },
+    "/v1/documents": {
+      "get": {
+        "operationId": "DocumentsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Your documents and the open ones, last changed first",
+        "tags": [
+          "documents"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      },
+      "post": {
+        "operationId": "DocumentsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDocumentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a document",
+        "tags": [
+          "documents"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/documents/{id}": {
+      "get": {
+        "operationId": "DocumentsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A document with its text",
+        "tags": [
+          "documents"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      },
+      "patch": {
+        "operationId": "DocumentsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDocumentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change the title, the text or who sees it",
+        "tags": [
+          "documents"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      },
+      "delete": {
+        "operationId": "DocumentsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a document and its history for good (owner, or an admin for open ones)",
+        "tags": [
+          "documents"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/documents/{id}/versions": {
+      "get": {
+        "operationId": "DocumentsController_versions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Earlier versions, newest first",
+        "tags": [
+          "documents"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/documents/{id}/versions/{versionId}": {
+      "get": {
+        "operationId": "DocumentsController_version",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "versionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The text of an earlier version",
+        "tags": [
+          "documents"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/documents/{id}/versions/{versionId}/restore": {
+      "post": {
+        "operationId": "DocumentsController_restore",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "versionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Make an earlier version current; the replaced text is kept in the history",
+        "tags": [
+          "documents"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/billing": {
+      "get": {
+        "operationId": "BillingController_overview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Plan, usage, prices and invoices ({mode: off} when billing is not enabled)",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/v1/billing/trial": {
+      "post": {
+        "operationId": "BillingController_startTrial",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start the one-time Pro trial",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/v1/billing/checkout": {
+      "post": {
+        "operationId": "BillingController_checkout",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create the invoice for a month or year of Pro",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/v1/billing/seats": {
+      "post": {
+        "operationId": "BillingController_addSeats",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeatsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create the prorated invoice for more seats; `seats` is the new total",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/v1/billing/invoices/{id}/pay-demo": {
+      "post": {
+        "operationId": "BillingController_payDemo",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Demo mode: mark an invoice paid without taking money",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
     "/v1/admin/account/deletion": {
       "get": {
         "operationId": "AdminController_deletionStatus",
@@ -12564,6 +12969,95 @@
             }
           }
         }
+      },
+      "CreateDocumentDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Site visit notes"
+          },
+          "access": {
+            "type": "string",
+            "enum": [
+              "private",
+              "view",
+              "edit"
+            ],
+            "description": "What every non-guest member may do (default private)"
+          },
+          "blocks": {
+            "description": "Blocks in order: {id, type: paragraph|heading1|heading2|heading3|bullet|numbered|check|quote|code|divider|board, text, checked?, boardId?}",
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "UpdateDocumentDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "access": {
+            "type": "string",
+            "enum": [
+              "private",
+              "view",
+              "edit"
+            ]
+          },
+          "blocks": {
+            "description": "Replaces the text. Blocks in order: {id, type: paragraph|heading1|heading2|heading3|bullet|numbered|check|quote|code|divider|board, text, checked?, boardId?}",
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "baseVersion": {
+            "type": "number",
+            "description": "The version being edited; required with title or blocks. 409 document_changed when it is not the current one"
+          }
+        }
+      },
+      "CheckoutDto": {
+        "type": "object",
+        "properties": {
+          "seats": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "interval": {
+            "type": "string",
+            "enum": [
+              "month",
+              "year"
+            ]
+          }
+        },
+        "required": [
+          "seats",
+          "interval"
+        ]
+      },
+      "SeatsDto": {
+        "type": "object",
+        "properties": {
+          "seats": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "seats"
+        ]
       },
       "UpdateSecurityPolicyDto": {
         "type": "object",

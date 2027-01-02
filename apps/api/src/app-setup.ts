@@ -26,7 +26,7 @@ export function configureApp(app: INestApplication): OpenAPIObject | null {
   app.use(app.get(MetricsService).middleware());
   app.use(helmet());
   // Files sent as JSON outgrow the default 100kb body limit. Vercel stops at 4.5 MB.
-  app.use(['/v1/boards/:id/geojson', '/v1/packs/validate', '/v1/packs/preview', '/v1/packs/install'], json({ limit: '4mb' }));
+  app.use(['/v1/boards/:id/geojson', '/v1/packs/validate', '/v1/packs/preview', '/v1/packs/install', '/v1/documents'], json({ limit: '4mb' }));
   // Nest leaves out its own JSON parser once it sees one, so add the default for every other route.
   app.use(json());
   app.setGlobalPrefix('v1', { exclude: ['healthz', 'readyz', 'metrics', 'invite/:token', 'f/:token'] });

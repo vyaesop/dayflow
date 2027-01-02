@@ -28,6 +28,7 @@ import { defaultSettingsFor, normalizeColumnSettings, normalizeColumnValue, type
 import { positionAtEnd } from '../boards/positioning';
 import { validateViewConfig } from '../boards/view-query';
 import { EventsService } from '../events/events.service';
+import { PlanLimitsService } from '../billing/plan-limits.service';
 import { RelationSettingsService } from '../relations/relation-settings.service';
 import { AuditService } from '../security/audit.service';
 import { parseSettingsPatch, SettingsValidationError, type Feature } from '../settings/settings.schema';
@@ -146,6 +147,7 @@ export class PackInstallerService {
     private readonly settings: SettingsService,
     private readonly audit: AuditService,
     private readonly engine: AutomationEngine,
+    private readonly limits: PlanLimitsService,
   ) {}
 
   async install(auth: AuthContext, req: InstallRequest): Promise<InstallResult> {
@@ -190,7 +192,7 @@ export class PackInstallerService {
     let createdRules: Array<typeof automationRules.$inferSelect> = [];
     try {
       const result = await this.events.transaction(async (tx) => {
-        const run = new InstallRun(tx, auth, pack, req, plan, mapping, this.relationSettings, this.settings, this.events);
+        const run = new InstallRun(tx, auth, pack, req, plan, mapping, this.relationSettings, this.settings, this.events, this.limits);
         await run.execute();
         createdRules = run.createdRules;
         const { mapping: finalMapping } = run;
@@ -424,6 +426,7 @@ class InstallRun {
     private readonly relationSettings: RelationSettingsService,
     private readonly settings: SettingsService,
     private readonly events: EventsService,
+    private readonly limits: PlanLimitsService,
   ) {}
 
   async execute(): Promise<void> {
@@ -573,6 +576,8 @@ class InstallRun {
       const id = this.mapping.boards[b.key];
       if (id && live.some((r) => r.id === id && !r.archivedAt && !r.trashedAt)) this.liveBoards.set(b.key, id);
     }
+
+    await this.limits.assertBoards(this.tx, this.auth.accountId, this.pack.boards.filter((b) => this.isNew('boards', b.key)).length);
 
     let fallbackWorkspace: string | null = null;
     for (const [bi, board] of this.pack.boards.entries()) {

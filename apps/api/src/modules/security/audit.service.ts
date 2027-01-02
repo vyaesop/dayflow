@@ -38,6 +38,8 @@ export const AUDIT_ACTIONS = [
   'account.deletion_scheduled',
   'account.deletion_cancelled',
   'account.settings_updated',
+  'billing.trial_started',
+  'billing.invoice_paid',
   'pack.installed',
   'pack.upgraded',
   'pack.exported',

@@ -10061,4 +10061,288 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get navDocuments => 'Documentos';
+
+  @override
+  String get docNew => 'Nuevo documento';
+
+  @override
+  String get docEmptyTitle => 'Aún no hay documentos';
+
+  @override
+  String get docEmptyBody =>
+      'Escribe notas, planes y actas, y compártelos con tu equipo.';
+
+  @override
+  String get docHint =>
+      'Empieza a escribir. Usa # para un título y - para una lista.';
+
+  @override
+  String get docParagraph => 'Texto';
+
+  @override
+  String docHeading(int level) {
+    return 'Título $level';
+  }
+
+  @override
+  String get docBullet => 'Lista con viñetas';
+
+  @override
+  String get docNumbered => 'Lista numerada';
+
+  @override
+  String get docCheck => 'Lista de tareas';
+
+  @override
+  String get docQuote => 'Cita';
+
+  @override
+  String get docCode => 'Código';
+
+  @override
+  String get docDivider => 'Separador';
+
+  @override
+  String get docBlockType => 'Tipo de bloque';
+
+  @override
+  String get docBold => 'Negrita';
+
+  @override
+  String get docItalic => 'Cursiva';
+
+  @override
+  String get docStrike => 'Tachado';
+
+  @override
+  String docAddBoard(String board) {
+    return 'Enlazar $board';
+  }
+
+  @override
+  String get docMoveUp => 'Subir';
+
+  @override
+  String get docMoveDown => 'Bajar';
+
+  @override
+  String get docDeleteBlock => 'Eliminar bloque';
+
+  @override
+  String docBoardUnavailable(String board) {
+    return '$board: no tienes acceso';
+  }
+
+  @override
+  String get docShare => 'Quién puede abrirlo';
+
+  @override
+  String get docAccessPrivate => 'Solo yo';
+
+  @override
+  String get docAccessView => 'Todos pueden leer';
+
+  @override
+  String get docAccessEdit => 'Todos pueden editar';
+
+  @override
+  String get docReadOnly => 'Solo lectura';
+
+  @override
+  String get docSaving => 'Guardando…';
+
+  @override
+  String get docNotSaved => 'Sin guardar';
+
+  @override
+  String docConflict(String name) {
+    return '$name cambió este documento mientras escribías.';
+  }
+
+  @override
+  String get docUseTheirs => 'Usar la suya';
+
+  @override
+  String get docKeepMine => 'Conservar la mía';
+
+  @override
+  String get docErrChanged =>
+      'Otra persona cambió este documento. Vuelve a cargarlo e inténtalo de nuevo.';
+
+  @override
+  String get docHistory => 'Historial';
+
+  @override
+  String get docHistoryEmpty => 'Aún no hay versiones anteriores.';
+
+  @override
+  String get docExport => 'Exportar como Markdown';
+
+  @override
+  String docDeleteTitle(String title) {
+    return '¿Eliminar «$title»?';
+  }
+
+  @override
+  String get docDeleteBody =>
+      'El documento y su historial se eliminan para todos.';
+
+  @override
+  String get docLeaveTitle => '¿Salir sin guardar?';
+
+  @override
+  String get docLeaveBody => 'Tus últimos cambios no están guardados.';
+
+  @override
+  String get docLeave => 'Salir';
+
+  @override
+  String get billTitle => 'Plan y facturación';
+
+  @override
+  String get billBlurb => 'Tu plan, plazas y facturas.';
+
+  @override
+  String get billDemoNotice =>
+      'Facturación de demostración: no se cobra dinero ni se pide tarjeta.';
+
+  @override
+  String get billPlanFree => 'Gratis';
+
+  @override
+  String get billPlanPro => 'Pro';
+
+  @override
+  String get billPlanTrial => 'Prueba de Pro';
+
+  @override
+  String get billCurrentPlan => 'Plan actual';
+
+  @override
+  String billEnds(String date) {
+    return 'Termina el $date. No se renueva automáticamente.';
+  }
+
+  @override
+  String get billSeats => 'Plazas';
+
+  @override
+  String get billSeatsNote => 'Los lectores e invitados no ocupan plaza.';
+
+  @override
+  String billOfLimit(String used, String limit) {
+    return '$used de $limit';
+  }
+
+  @override
+  String billUnlimited(String used) {
+    return '$used, sin límite';
+  }
+
+  @override
+  String billStartTrial(int days) {
+    return 'Probar Pro gratis $days días';
+  }
+
+  @override
+  String get billUpgrade => 'Pasar a Pro';
+
+  @override
+  String get billRenew => 'Renovar';
+
+  @override
+  String get billAddSeats => 'Añadir plazas';
+
+  @override
+  String get billMonthly => 'Mensual';
+
+  @override
+  String get billYearly => 'Anual';
+
+  @override
+  String billPerSeat(String price) {
+    return '$price por plaza';
+  }
+
+  @override
+  String get billNewTotal => 'Nuevo número de plazas';
+
+  @override
+  String billSeatsRange(int min, int max) {
+    return 'Escribe un número entre $min y $max';
+  }
+
+  @override
+  String billTotal(String amount) {
+    return 'Total: $amount';
+  }
+
+  @override
+  String get billProrated =>
+      'Solo pagas lo que queda de este período. Verás el importe antes de pagar.';
+
+  @override
+  String get billContinue => 'Continuar';
+
+  @override
+  String billPayTitle(String amount) {
+    return '¿Pagar $amount?';
+  }
+
+  @override
+  String get billPayDemo => 'Pagar (demostración)';
+
+  @override
+  String get billPaidToast => 'Tu plan se ha actualizado.';
+
+  @override
+  String get billInvoices => 'Facturas';
+
+  @override
+  String get billNoInvoices => 'Aún no hay facturas.';
+
+  @override
+  String get billPaid => 'Pagada';
+
+  @override
+  String get billPending => 'Sin pagar';
+
+  @override
+  String billInvoiceSeats(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plazas',
+      one: '1 plaza',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String billErrSeats(int limit) {
+    return 'Tu plan incluye $limit plazas y todas están ocupadas. Un administrador puede añadir plazas en Plan y facturación.';
+  }
+
+  @override
+  String billErrBoards(int limit, String boards) {
+    return 'El plan Gratis incluye $limit $boards. Un administrador puede mejorar el plan en Plan y facturación.';
+  }
+
+  @override
+  String get billErrTrialUsed => 'La prueba gratuita ya se ha usado.';
+
+  @override
+  String get billErrSeatsFixed =>
+      'Al renovar se mantienen tus plazas. Añade plazas por separado.';
+
+  @override
+  String get billErrSeatsTooFew =>
+      'Son menos plazas que las personas que ocupan una.';
+
+  @override
+  String get billErrInvoiceExpired =>
+      'Esta factura ya no es válida. Empieza de nuevo.';
 }

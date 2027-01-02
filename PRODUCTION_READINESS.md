@@ -13,7 +13,7 @@ Login is Telegram and email only. drizzle-orm, zod and resend were upgraded to
 clear security advisories. The integration suite used to exit 0 when tests
 failed, so CI could not catch them; it now exits 1.
 
-Still needed for production: run the migrations up to `0022` on the hosted
+Still needed for production: run the migrations up to `0023` on the hosted
 database **before** deploying this code, a long-running host, object storage,
 Firebase and Apple accounts, a Telegram bot, a Sentry DSN, an Android keystore,
 a legal review of Terms and Privacy, and native-speaker checks of the Spanish,

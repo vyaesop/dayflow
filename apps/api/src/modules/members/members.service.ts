@@ -25,6 +25,7 @@ import {
 } from '../../db/schema';
 import type { AuthContext } from '../../common/auth-context';
 import type { Env } from '../../config/env';
+import { PlanLimitsService, usesSeat } from '../billing/plan-limits.service';
 import { MailService } from '../mail/mail.service';
 import { EventsService } from '../events/events.service';
 import { NotifierService } from '../notifications/notifier.service';
@@ -76,6 +77,7 @@ export class MembersService {
     config: ConfigService<Env, true>,
     private readonly audit: AuditService,
     private readonly sessions: SessionRegistry,
+    private readonly limits: PlanLimitsService,
   ) {
     // Like the OTP echo, dev links (which carry the raw invite token) must
     // never appear in production responses.
@@ -198,6 +200,8 @@ export class MembersService {
     const expiresAt = new Date(Date.now() + INVITE_TTL_DAYS * 24 * 60 * 60 * 1000);
 
     const invitation = await this.events.transaction(async (tx) => {
+      // Checked again when they accept; this tells the admin now.
+      if (usesSeat(role)) await this.limits.assertSeat(tx, auth.accountId);
       // Re-inviting the same address replaces the outstanding invitation rather
       // than piling up rows.
       await tx
@@ -317,6 +321,7 @@ export class MembersService {
     }
 
     await this.events.transaction(async (tx) => {
+      if (usesSeat(invitation.role)) await this.limits.assertSeat(tx, invitation.accountId);
       await tx.insert(accountMembers).values({
         accountId: invitation.accountId,
         userId: auth.userId,
@@ -358,12 +363,13 @@ export class MembersService {
 
     const updated = await this.events.transaction(async (tx) => {
       const [before] = await tx
-        .select({ role: accountMembers.role })
+        .select({ role: accountMembers.role, status: accountMembers.status })
         .from(accountMembers)
         .where(and(eq(accountMembers.accountId, auth.accountId), eq(accountMembers.userId, userId)))
         .for('update')
         .limit(1);
       if (!before) throw new NotFoundException('Member not found');
+      if (usesSeat(role) && !usesSeat(before.role) && before.status === 'active') await this.limits.assertSeat(tx, auth.accountId);
       const [row] = await tx
         .update(accountMembers)
         .set({ role })
@@ -415,6 +421,7 @@ export class MembersService {
     }
 
     const updated = await this.events.transaction(async (tx) => {
+      if (status === 'active' && target.status !== 'active' && usesSeat(target.role)) await this.limits.assertSeat(tx, auth.accountId);
       const [row] = await tx
         .update(accountMembers)
         .set({ status })

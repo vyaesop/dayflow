@@ -54,6 +54,11 @@ class MoreScreen extends ConsumerWidget {
             onTap: () => context.push('/dashboards'),
           ),
           _MoreTile(
+            icon: Icons.description_outlined,
+            label: l10n.navDocuments,
+            onTap: () => context.push('/documents'),
+          ),
+          _MoreTile(
             icon: Icons.dynamic_feed_rounded,
             label: l10n.moreUpdateFeed(context.term.update.one, context.term.update.oneCap),
             onTap: () => context.push('/feed'),

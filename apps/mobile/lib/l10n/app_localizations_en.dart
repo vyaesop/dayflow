@@ -10018,4 +10018,287 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get navDocuments => 'Documents';
+
+  @override
+  String get docNew => 'New document';
+
+  @override
+  String get docEmptyTitle => 'No documents yet';
+
+  @override
+  String get docEmptyBody =>
+      'Write notes, plans and meeting minutes, and share them with your team.';
+
+  @override
+  String get docHint => 'Start writing. Type # for a heading, - for a list.';
+
+  @override
+  String get docParagraph => 'Text';
+
+  @override
+  String docHeading(int level) {
+    return 'Heading $level';
+  }
+
+  @override
+  String get docBullet => 'Bulleted list';
+
+  @override
+  String get docNumbered => 'Numbered list';
+
+  @override
+  String get docCheck => 'Checklist';
+
+  @override
+  String get docQuote => 'Quote';
+
+  @override
+  String get docCode => 'Code';
+
+  @override
+  String get docDivider => 'Divider';
+
+  @override
+  String get docBlockType => 'Kind of block';
+
+  @override
+  String get docBold => 'Bold';
+
+  @override
+  String get docItalic => 'Italic';
+
+  @override
+  String get docStrike => 'Strikethrough';
+
+  @override
+  String docAddBoard(String board) {
+    return 'Link a $board';
+  }
+
+  @override
+  String get docMoveUp => 'Move up';
+
+  @override
+  String get docMoveDown => 'Move down';
+
+  @override
+  String get docDeleteBlock => 'Delete block';
+
+  @override
+  String docBoardUnavailable(String board) {
+    return 'A $board you cannot open';
+  }
+
+  @override
+  String get docShare => 'Who can open this';
+
+  @override
+  String get docAccessPrivate => 'Only me';
+
+  @override
+  String get docAccessView => 'Everyone can read';
+
+  @override
+  String get docAccessEdit => 'Everyone can edit';
+
+  @override
+  String get docReadOnly => 'Read only';
+
+  @override
+  String get docSaving => 'Saving…';
+
+  @override
+  String get docNotSaved => 'Not saved';
+
+  @override
+  String docConflict(String name) {
+    return '$name changed this document while you were writing.';
+  }
+
+  @override
+  String get docUseTheirs => 'Use theirs';
+
+  @override
+  String get docKeepMine => 'Keep mine';
+
+  @override
+  String get docErrChanged =>
+      'Someone else changed this document. Reload it and try again.';
+
+  @override
+  String get docHistory => 'History';
+
+  @override
+  String get docHistoryEmpty => 'No earlier versions yet.';
+
+  @override
+  String get docExport => 'Export as Markdown';
+
+  @override
+  String docDeleteTitle(String title) {
+    return 'Delete “$title”?';
+  }
+
+  @override
+  String get docDeleteBody =>
+      'The document and its history are removed for everyone.';
+
+  @override
+  String get docLeaveTitle => 'Leave without saving?';
+
+  @override
+  String get docLeaveBody => 'Your latest changes are not saved.';
+
+  @override
+  String get docLeave => 'Leave';
+
+  @override
+  String get billTitle => 'Plan and billing';
+
+  @override
+  String get billBlurb => 'Your plan, seats and invoices.';
+
+  @override
+  String get billDemoNotice =>
+      'Demo billing: no money is taken and no card is asked for.';
+
+  @override
+  String get billPlanFree => 'Free';
+
+  @override
+  String get billPlanPro => 'Pro';
+
+  @override
+  String get billPlanTrial => 'Pro trial';
+
+  @override
+  String get billCurrentPlan => 'Current plan';
+
+  @override
+  String billEnds(String date) {
+    return 'Ends on $date. It does not renew by itself.';
+  }
+
+  @override
+  String get billSeats => 'Seats';
+
+  @override
+  String get billSeatsNote => 'Viewers and guests do not use a seat.';
+
+  @override
+  String billOfLimit(String used, String limit) {
+    return '$used of $limit';
+  }
+
+  @override
+  String billUnlimited(String used) {
+    return '$used, unlimited';
+  }
+
+  @override
+  String billStartTrial(int days) {
+    return 'Try Pro free for $days days';
+  }
+
+  @override
+  String get billUpgrade => 'Upgrade to Pro';
+
+  @override
+  String get billRenew => 'Renew';
+
+  @override
+  String get billAddSeats => 'Add seats';
+
+  @override
+  String get billMonthly => 'Monthly';
+
+  @override
+  String get billYearly => 'Yearly';
+
+  @override
+  String billPerSeat(String price) {
+    return '$price per seat';
+  }
+
+  @override
+  String get billNewTotal => 'New number of seats';
+
+  @override
+  String billSeatsRange(int min, int max) {
+    return 'Enter a number from $min to $max';
+  }
+
+  @override
+  String billTotal(String amount) {
+    return 'Total: $amount';
+  }
+
+  @override
+  String get billProrated =>
+      'You pay only for the rest of this period. The amount is shown before you pay.';
+
+  @override
+  String get billContinue => 'Continue';
+
+  @override
+  String billPayTitle(String amount) {
+    return 'Pay $amount?';
+  }
+
+  @override
+  String get billPayDemo => 'Pay (demo)';
+
+  @override
+  String get billPaidToast => 'Your plan is updated.';
+
+  @override
+  String get billInvoices => 'Invoices';
+
+  @override
+  String get billNoInvoices => 'No invoices yet.';
+
+  @override
+  String get billPaid => 'Paid';
+
+  @override
+  String get billPending => 'Not paid';
+
+  @override
+  String billInvoiceSeats(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seats',
+      one: '1 seat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String billErrSeats(int limit) {
+    return 'Your plan includes $limit seats and all are in use. An admin can add seats under Plan and billing.';
+  }
+
+  @override
+  String billErrBoards(int limit, String boards) {
+    return 'The Free plan includes $limit $boards. An admin can upgrade under Plan and billing.';
+  }
+
+  @override
+  String get billErrTrialUsed => 'The free trial has already been used.';
+
+  @override
+  String get billErrSeatsFixed =>
+      'Renewing keeps the seats you have. Add seats separately.';
+
+  @override
+  String get billErrSeatsTooFew =>
+      'That is fewer seats than the people who use one.';
+
+  @override
+  String get billErrInvoiceExpired =>
+      'This invoice is no longer valid. Start again.';
 }

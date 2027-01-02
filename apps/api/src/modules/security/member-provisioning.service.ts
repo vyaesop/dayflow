@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { and, eq } from 'drizzle-orm';
 import { Database, DRIZZLE, type Tx } from '../../db/db.module';
 import { accountMembers, notificationPrefs, userProfiles, users } from '../../db/schema';
+import { PlanLimitsService, usesSeat } from '../billing/plan-limits.service';
 import type { EventActor } from '../events/event-types';
 import { EventsService } from '../events/events.service';
 import { SessionRegistry } from './session-registry.service';
@@ -20,6 +21,7 @@ export class MemberProvisioningService {
     @Inject(DRIZZLE) private readonly db: Database,
     private readonly events: EventsService,
     private readonly sessions: SessionRegistry,
+    private readonly limits: PlanLimitsService,
   ) {}
 
   /** Finds the user for `email`, creating user + profile + notification prefs when absent. */
@@ -59,6 +61,7 @@ export class MemberProvisioningService {
 
   /** Adds an active membership (idempotent) and records `account.member_joined`. */
   async addMember(tx: Tx, actor: EventActor, accountId: string, userId: string, role: AccountRole, active = true): Promise<boolean> {
+    if (active && usesSeat(role) && !(await this.membership(accountId, userId, tx))) await this.limits.assertSeat(tx, accountId);
     const inserted = await tx
       .insert(accountMembers)
       .values({ accountId, userId, role, status: active ? 'active' : 'deactivated' })
@@ -78,6 +81,10 @@ export class MemberProvisioningService {
   async setActive(actor: EventActor, accountId: string, userId: string, active: boolean): Promise<boolean> {
     const status = active ? 'active' : 'deactivated';
     const changed = await this.events.transaction(async (tx) => {
+      if (active) {
+        const current = await this.membership(accountId, userId, tx);
+        if (current && current.status !== 'active' && usesSeat(current.role)) await this.limits.assertSeat(tx, accountId);
+      }
       const rows = await tx
         .update(accountMembers)
         .set({ status })

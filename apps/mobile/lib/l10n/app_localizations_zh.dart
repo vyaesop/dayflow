@@ -9742,4 +9742,278 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get navDocuments => '文档';
+
+  @override
+  String get docNew => '新建文档';
+
+  @override
+  String get docEmptyTitle => '暂无文档';
+
+  @override
+  String get docEmptyBody => '撰写笔记、计划和会议纪要，并与团队共享。';
+
+  @override
+  String get docHint => '开始撰写。输入 # 创建标题，输入 - 创建列表。';
+
+  @override
+  String get docParagraph => '正文';
+
+  @override
+  String docHeading(int level) {
+    return '标题 $level';
+  }
+
+  @override
+  String get docBullet => '项目符号列表';
+
+  @override
+  String get docNumbered => '编号列表';
+
+  @override
+  String get docCheck => '待办清单';
+
+  @override
+  String get docQuote => '引用';
+
+  @override
+  String get docCode => '代码';
+
+  @override
+  String get docDivider => '分隔线';
+
+  @override
+  String get docBlockType => '块类型';
+
+  @override
+  String get docBold => '粗体';
+
+  @override
+  String get docItalic => '斜体';
+
+  @override
+  String get docStrike => '删除线';
+
+  @override
+  String docAddBoard(String board) {
+    return '链接$board';
+  }
+
+  @override
+  String get docMoveUp => '上移';
+
+  @override
+  String get docMoveDown => '下移';
+
+  @override
+  String get docDeleteBlock => '删除块';
+
+  @override
+  String docBoardUnavailable(String board) {
+    return '您无法打开的$board';
+  }
+
+  @override
+  String get docShare => '谁可以打开';
+
+  @override
+  String get docAccessPrivate => '仅自己';
+
+  @override
+  String get docAccessView => '所有人可阅读';
+
+  @override
+  String get docAccessEdit => '所有人可编辑';
+
+  @override
+  String get docReadOnly => '只读';
+
+  @override
+  String get docSaving => '正在保存…';
+
+  @override
+  String get docNotSaved => '未保存';
+
+  @override
+  String docConflict(String name) {
+    return '您撰写期间，$name 更改了此文档。';
+  }
+
+  @override
+  String get docUseTheirs => '使用对方版本';
+
+  @override
+  String get docKeepMine => '保留我的版本';
+
+  @override
+  String get docErrChanged => '其他人更改了此文档。请重新加载后再试。';
+
+  @override
+  String get docHistory => '历史记录';
+
+  @override
+  String get docHistoryEmpty => '暂无早期版本。';
+
+  @override
+  String get docExport => '导出为 Markdown';
+
+  @override
+  String docDeleteTitle(String title) {
+    return '删除“$title”？';
+  }
+
+  @override
+  String get docDeleteBody => '该文档及其历史记录将对所有人删除。';
+
+  @override
+  String get docLeaveTitle => '不保存就离开？';
+
+  @override
+  String get docLeaveBody => '您最近的更改尚未保存。';
+
+  @override
+  String get docLeave => '离开';
+
+  @override
+  String get billTitle => '套餐与账单';
+
+  @override
+  String get billBlurb => '您的套餐、席位和发票。';
+
+  @override
+  String get billDemoNotice => '演示账单：不会扣款，也不会要求提供银行卡。';
+
+  @override
+  String get billPlanFree => '免费版';
+
+  @override
+  String get billPlanPro => '专业版';
+
+  @override
+  String get billPlanTrial => '专业版试用';
+
+  @override
+  String get billCurrentPlan => '当前套餐';
+
+  @override
+  String billEnds(String date) {
+    return '$date 到期，不会自动续订。';
+  }
+
+  @override
+  String get billSeats => '席位';
+
+  @override
+  String get billSeatsNote => '查看者和访客不占用席位。';
+
+  @override
+  String billOfLimit(String used, String limit) {
+    return '$used / $limit';
+  }
+
+  @override
+  String billUnlimited(String used) {
+    return '$used，无限制';
+  }
+
+  @override
+  String billStartTrial(int days) {
+    return '免费试用专业版 $days 天';
+  }
+
+  @override
+  String get billUpgrade => '升级到专业版';
+
+  @override
+  String get billRenew => '续订';
+
+  @override
+  String get billAddSeats => '增加席位';
+
+  @override
+  String get billMonthly => '按月';
+
+  @override
+  String get billYearly => '按年';
+
+  @override
+  String billPerSeat(String price) {
+    return '每席位 $price';
+  }
+
+  @override
+  String get billNewTotal => '新的席位总数';
+
+  @override
+  String billSeatsRange(int min, int max) {
+    return '请输入 $min 到 $max 之间的数字';
+  }
+
+  @override
+  String billTotal(String amount) {
+    return '合计：$amount';
+  }
+
+  @override
+  String get billProrated => '您只需支付本周期剩余时间的费用。付款前会显示金额。';
+
+  @override
+  String get billContinue => '继续';
+
+  @override
+  String billPayTitle(String amount) {
+    return '支付 $amount？';
+  }
+
+  @override
+  String get billPayDemo => '支付（演示）';
+
+  @override
+  String get billPaidToast => '您的套餐已更新。';
+
+  @override
+  String get billInvoices => '发票';
+
+  @override
+  String get billNoInvoices => '暂无发票。';
+
+  @override
+  String get billPaid => '已支付';
+
+  @override
+  String get billPending => '未支付';
+
+  @override
+  String billInvoiceSeats(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个席位',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String billErrSeats(int limit) {
+    return '您的套餐包含 $limit 个席位，已全部使用。管理员可在“套餐与账单”中增加席位。';
+  }
+
+  @override
+  String billErrBoards(int limit, String boards) {
+    return '免费版包含 $limit 个$boards。管理员可在“套餐与账单”中升级。';
+  }
+
+  @override
+  String get billErrTrialUsed => '免费试用已使用过。';
+
+  @override
+  String get billErrSeatsFixed => '续订会保留现有席位数。请单独增加席位。';
+
+  @override
+  String get billErrSeatsTooFew => '席位数少于当前使用席位的人数。';
+
+  @override
+  String get billErrInvoiceExpired => '此发票已失效，请重新开始。';
 }

@@ -9,6 +9,7 @@ import '../../l10n/terminology.dart';
 import '../../ui/layout/adaptive.dart';
 import '../members/members_providers.dart';
 import 'admin_audit.dart';
+import 'admin_billing.dart';
 import 'admin_developer.dart';
 import 'admin_import.dart';
 import 'admin_members.dart';
@@ -23,6 +24,7 @@ enum AdminSection {
   security('security', Icons.shield_outlined, null),
   sso('sso', Icons.vpn_key_outlined, OrgFeature.sso),
   audit('audit', Icons.receipt_long_outlined, null),
+  billing('billing', Icons.credit_card_rounded, null),
   apiTokens('api', Icons.key_rounded, OrgFeature.publicApi),
   webhooks('webhooks', Icons.webhook_rounded, OrgFeature.webhooks),
   importExport('data', Icons.import_export_rounded, OrgFeature.importExport);
@@ -43,6 +45,7 @@ enum AdminSection {
       security => l10n.admSectionSecurity,
       sso => l10n.admSectionSso,
       audit => l10n.admSectionAudit,
+      billing => l10n.billTitle,
       apiTokens => l10n.admSectionApi,
       webhooks => l10n.admSectionWebhooks,
       importExport => l10n.admSectionData,
@@ -57,6 +60,7 @@ enum AdminSection {
       security => l10n.admSectionSecurityBlurb,
       sso => l10n.admSectionSsoBlurb,
       audit => l10n.admSectionAuditBlurb,
+      billing => l10n.billBlurb,
       apiTokens => l10n.admSectionApiBlurb,
       webhooks => l10n.admSectionWebhooksBlurb,
       importExport => l10n.admSectionDataBlurb(context.term.board.one),
@@ -69,15 +73,19 @@ enum AdminSection {
         security => const AdminSecuritySection(),
         sso => const AdminSsoSection(),
         audit => const AdminAuditSection(),
+        billing => const AdminBillingSection(),
         apiTokens => const AdminApiTokensSection(),
         webhooks => const AdminWebhooksSection(),
         importExport => const AdminImportExportSection(),
       };
 }
 
-/// Sections this organisation shows (feature flags applied).
-List<AdminSection> visibleAdminSections(BuildContext context) =>
-    [for (final s in AdminSection.values) if (s.feature == null || context.featureOn(s.feature!)) s];
+/// Sections this organisation shows (feature flags applied). Billing exists
+/// only where the server has it switched on.
+List<AdminSection> visibleAdminSections(BuildContext context, {bool billing = false}) => [
+      for (final s in AdminSection.values)
+        if (s == AdminSection.billing ? billing : s.feature == null || context.featureOn(s.feature!)) s,
+    ];
 
 /// Admin console (`/admin`, `/admin/<section>`): a section menu beside the
 /// selected section on wide windows; the menu, then a pushed section on
@@ -101,7 +109,7 @@ class AdminConsoleScreen extends ConsumerWidget {
         body: Center(child: Text(l10n.admAdminOnly, key: const ValueKey('admin-only'))),
       );
     }
-    final sections = visibleAdminSections(context);
+    final sections = visibleAdminSections(context, billing: ref.watch(billingProvider).valueOrNull != null);
     final requested = AdminSection.bySlug(section);
     final current = requested != null && sections.contains(requested) ? requested : null;
 

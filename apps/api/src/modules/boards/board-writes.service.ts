@@ -18,6 +18,7 @@ import {
   workspaces,
 } from '../../db/schema';
 import type { AuthContext } from '../../common/auth-context';
+import { PlanLimitsService } from '../billing/plan-limits.service';
 import { BoardAccessService } from '../access/board-access.service';
 import { BoardContextService } from '../access/board-context.service';
 import { normalizeColumnPermissions, type ColumnPermissions } from '../access/column-permissions';
@@ -79,6 +80,7 @@ export class BoardWritesService {
     private readonly ctx: BoardContextService,
     private readonly relationSettings: RelationSettingsService,
     private readonly orgSettings: SettingsService,
+    private readonly limits: PlanLimitsService,
   ) {}
 
   /** Database-backed settings checks of the column's type (ColumnTypeDefinition.prepareSettings). */
@@ -141,6 +143,7 @@ export class BoardWritesService {
     if (!template) throw new BadRequestException(`Unknown template "${templateKey}"`);
 
     return this.events.transaction(async (tx) => {
+      await this.limits.assertBoards(tx, auth.accountId);
       const [board] = await tx
         .insert(boards)
         .values({
@@ -276,6 +279,7 @@ export class BoardWritesService {
     const board = await this.ctx.writableBoard(auth, boardId, { includeInactive: true });
     if (!board.archivedAt && !board.trashedAt) return { ok: true as const };
     await this.events.transaction(async (tx) => {
+      await this.limits.assertBoards(tx, auth.accountId);
       await tx
         .update(boards)
         .set({ archivedAt: null, trashedAt: null, updatedAt: new Date() })

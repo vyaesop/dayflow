@@ -6,6 +6,7 @@ import { itemIsLive } from '../../db/live';
 import { activityLog, boardDuplications, boardMembers, boards, boardViews, columns, groups, items } from '../../db/schema';
 import { runAsAccount } from '../../db/tenant-scope';
 import type { AuthContext } from '../../common/auth-context';
+import { PlanLimitsService } from '../billing/plan-limits.service';
 import { BoardAccessService } from '../access/board-access.service';
 import { BoardContextService } from '../access/board-context.service';
 import { copyAgileConfig } from '../agile/agile-blueprint';
@@ -91,6 +92,7 @@ export class BoardDuplicateService implements OnModuleInit {
     private readonly notifier: NotifierService,
     private readonly boardAccess: BoardAccessService,
     private readonly ctx: BoardContextService,
+    private readonly limits: PlanLimitsService,
   ) {}
 
   onModuleInit(): void {
@@ -241,6 +243,7 @@ export class BoardDuplicateService implements OnModuleInit {
         const [current] = await tx.select({ status: boardDuplications.status }).from(boardDuplications).where(eq(boardDuplications.id, job.duplicationId)).limit(1);
         if (current?.status === 'completed') return { id: copyId, name: spec.name, workspaceId };
       }
+      await this.limits.assertBoards(tx, accountId);
       // Child rows below carry account_id explicitly; the RLS triggers trust it (0020).
       await tx.execute(sql`select set_config('dayflow.bulk_account_id', ${accountId}, true)`);
 

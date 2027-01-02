@@ -21,7 +21,7 @@ Legend: ✅ Have · 🟡 Partial · ❌ Missing · ⏸ Deliberately out of scope
 > **Status update, 2026-12-31:** Timeline and Workload views, a condensed List view, cross-board
 > dashboards, automations, forms, maps, relations, formulas, time tracking, imports, SSO/2FA/SCIM, teams and
 > push notifications have been built since. The tables below were not updated, so check the
-> code or `docs/api` before relying on a ❌. Still missing: workdocs, AI, billing, third-party
+> code or `docs/api` before relying on a ❌. Still missing: AI, real payments, third-party
 > integrations, and Gantt baselines and critical path.
 
 ---
@@ -281,7 +281,7 @@ monday.com exposes 36 column types in its API (plus AI columns and the Status va
 
 | Product / feature | Dayflow | Notes |
 |---|---|---|
-| Workdocs (real-time co-editing, live board/widget embeds, checklists, version history, comments, templates, export PDF) | ⏸ | Deferred in `PLAN.md`. |
+| Workdocs (real-time co-editing, live board/widget embeds, checklists, version history, comments, templates, export PDF) | 🟡 | Documents with checklists, board links, sharing, version history and Markdown export. No live co-typing, embeds, comments or PDF. |
 | Doc column, doc view on boards | ❌ | |
 | WorkForms (form view per board, conditional logic, branding, multi-page, prefill, anonymous share/embed, response → item) | ❌ | The "Requests & approvals" template is a plain board, not a form. |
 | WorkCanvas (whiteboard, diagrams, mind maps) | ❌ | |
@@ -376,7 +376,7 @@ All ⏸ — `PLAN.md` explicitly defers the Sidekick assistant to v1.1 and notes
 | Manage teams | ❌ | |
 | General settings (account name, logo/branding, custom URL slug, date format, first day of week, timezone, work week) | ❌ | `accounts.logo_url` and `slug` exist in schema only. |
 | Usage stats, storage usage | ❌ | |
-| Billing & plan management, seat counts, free trial | ❌ | No plans/tiers concept at all. |
+| Billing & plan management, seat counts, free trial | 🟡 | Free and Pro plans, seats, trial, invoices. Demo checkout only, no payment provider. |
 | Apps management (install, approve, permissions) | ❌ | |
 | Content directory (all boards/docs/dashboards with owners) | ❌ | |
 | Archive & Trash management with restore | ❌ | |
@@ -407,7 +407,7 @@ The monday.com mobile app is the closest like-for-like comparison since Dayflow 
 | Table, Kanban, Calendar views | ✅ | |
 | Cards, Chart, Timeline, Gantt (read-only), Files, Form views on mobile | ❌ | |
 | Dashboards on mobile (mobile-optimized widgets) | 🟡 | Fixed per-board dashboard. |
-| Workdocs on mobile | ❌ | |
+| Workdocs on mobile | ✅ | Same editor as the web. |
 | Push notifications with deep link into item | ❌ | In-app tap navigates to the item; no push. |
 | iOS calendar sync for My Work | ❌ | |
 | Home-screen widgets (My Work, notifications) | ⏸ | Deferred. |
