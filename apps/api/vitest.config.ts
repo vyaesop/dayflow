@@ -6,5 +6,6 @@ export default defineConfig({
     exclude: ['test/integration/**', 'node_modules/**'],
     environment: 'node',
     globals: false,
+    setupFiles: ['src/config/zod-messages.ts'],
   },
 });

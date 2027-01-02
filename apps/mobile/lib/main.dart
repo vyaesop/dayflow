@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -9,11 +11,14 @@ import 'core/api/api_client.dart';
 import 'core/offline/connectivity_monitor.dart';
 import 'core/offline/outbox.dart';
 import 'core/errors/error_reporting.dart';
+import 'core/auth/auth_controller.dart';
+import 'core/push/push_controller.dart';
 import 'core/realtime/realtime_client.dart';
 import 'core/settings/org_settings.dart';
 import 'core/theme/theme.dart';
 import 'features/board/board_repository.dart';
 import 'features/board/cell_editors.dart' show peopleTeamsLoader;
+import 'features/notifications/notifications_screen.dart' show notificationsProvider;
 import 'features/workflows/workflow_models.dart';
 import 'l10n/l10n.dart';
 import 'l10n/locale_controller.dart';
@@ -55,6 +60,7 @@ class DayflowApp extends ConsumerStatefulWidget {
 
 class _DayflowAppState extends ConsumerState<DayflowApp> {
   late final AppLifecycleListener _lifecycle;
+  late final List<StreamSubscription<void>> _push;
 
   @override
   void initState() {
@@ -75,10 +81,39 @@ class _DayflowAppState extends ConsumerState<DayflowApp> {
       ..addReconnectListener(() => Outbox.instance.flush())
       ..addReconnectListener(RealtimeClient.instance.reconnectNow);
     ConnectivityMonitor.instance.start(healthUrl: '${apiBaseUrl()}/healthz');
+
+    final push = ref.read(pushControllerProvider);
+    _push = [
+      push.taps.listen(_openPush),
+      push.arrivals.listen((_) => ref.invalidate(notificationsProvider)),
+    ];
+    // Someone new to this device is asked once signed in; a fresh sign-up is
+    // asked by its own onboarding step instead.
+    ref.listenManual(authControllerProvider, (previous, next) {
+      if (next is SignedIn && previous is! SignedIn) push.start(ask: !next.isFirstRun);
+    }, fireImmediately: true);
+  }
+
+  /// Opens what a tapped notification is about, in the account it belongs to.
+  Future<void> _openPush(Map<String, dynamic> data) async {
+    final auth = ref.read(authControllerProvider);
+    if (auth is! SignedIn) return;
+    final accountId = data['accountId'];
+    try {
+      if (accountId is String && accountId != auth.me.account.id) {
+        await ref.read(authControllerProvider.notifier).switchAccount(accountId);
+      }
+      if (mounted) ref.read(routerProvider).push(pushRoute(data));
+    } catch (_) {
+      // No longer a member there, or offline: stay where we are.
+    }
   }
 
   @override
   void dispose() {
+    for (final s in _push) {
+      s.cancel();
+    }
     _lifecycle.dispose();
     super.dispose();
   }

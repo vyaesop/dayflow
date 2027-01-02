@@ -118,8 +118,9 @@ final accountSecurityApiProvider = Provider<AccountSecurityApi>((ref) => const A
 // ------------------------------------------------------------------------ SSO
 
 /// Where the IdP sends the browser back: the app's scheme on devices, this
-/// web app's `/sso/callback` on the web (must be in the server's SSO_RETURN_URLS).
-String ssoReturnUrl() => kIsWeb ? '${Uri.base.origin}/sso/callback' : 'dayflow://sso/callback';
+/// web app's `/#/sso/callback` on the web, since it uses hash URLs (the
+/// server's SSO_RETURN_URLS must hold `<origin>/#/sso/`).
+String ssoReturnUrl() => kIsWeb ? '${Uri.base.origin}/#/sso/callback' : 'dayflow://sso/callback';
 
 /// PKCE pair: a random verifier the app keeps and `base64url(SHA-256(verifier))`.
 ({String verifier, String challenge}) newPkce([Random? random]) {

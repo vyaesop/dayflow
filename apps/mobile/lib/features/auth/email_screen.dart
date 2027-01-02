@@ -74,7 +74,14 @@ class _EmailScreenState extends ConsumerState<EmailScreen> {
           IconButton(
             icon: const Icon(Icons.info_outline_rounded, size: 22),
             tooltip: l10n.authHelp,
-            onPressed: () {},
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (dialogContext) => AlertDialog(
+                title: Text(l10n.authHelpTitle),
+                content: SingleChildScrollView(child: Text(l10n.authHelpBody)),
+                actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(l10n.commonDone))],
+              ),
+            ),
           ),
         ],
       ),

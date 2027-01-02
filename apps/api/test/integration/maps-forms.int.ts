@@ -169,6 +169,15 @@ describe('geography column', () => {
     expect(broken.errors[0].message).toMatch(/longitude/);
   });
 
+  it('imports files over the default 100kb body limit', async () => {
+    const target = await setupBoard(alice);
+    const ring = Array.from({ length: 6000 }, (_, i) => [38 + Math.cos((i / 6000) * 2 * Math.PI) / 10, 9 + Math.sin((i / 6000) * 2 * Math.PI) / 10]);
+    const feature = { type: 'Feature', geometry: { type: 'LineString', coordinates: ring }, properties: { name: 'Long road' } };
+    expect(JSON.stringify(feature).length).toBeGreaterThan(150_000);
+    const res = await alice.call('POST', `/v1/boards/${target.boardId}/geojson`, { featureCollection: { type: 'FeatureCollection', features: [feature] } });
+    expect(res.status).toBe(201);
+  });
+
   it('is switched off by the maps feature flag', async () => {
     expectStatus(await alice.call('PATCH', '/v1/account/settings', { features: { maps: false }, maps: { tileUrl: '/tiles/{z}/{x}/{y}.png' } }), 200);
     const settings = expectStatus(await alice.call('GET', '/v1/account/settings'), 200).body;

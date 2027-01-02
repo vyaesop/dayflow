@@ -83,7 +83,7 @@ const groupSchema = z.object({ key, title: z.string().trim().min(1).max(200), co
 const viewSchema = z
   .object({
     key,
-    type: z.enum(['table', 'list', 'kanban', 'calendar', 'dashboard', 'map']),
+    type: z.enum(['table', 'list', 'kanban', 'calendar', 'dashboard', 'map', 'timeline', 'workload']),
     name: z.string().trim().min(1).max(200),
     isDefault: z.boolean().optional(),
     /** Saved-view config (filters, sort, hidden columns, lane/date column…) with column/group keys. */

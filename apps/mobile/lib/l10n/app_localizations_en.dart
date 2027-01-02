@@ -9722,4 +9722,300 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get autoPeriodEfyQuarter => 'EFY quarter';
+
+  @override
+  String get boardViewTypeTimeline => 'Timeline';
+
+  @override
+  String get boardViewTypeWorkload => 'Workload';
+
+  @override
+  String scheduleNoDateBody(String items) {
+    return 'This view places $items by their dates.\nAdd a date or timeline column on the table view to use it.';
+  }
+
+  @override
+  String schedulePartial(String loaded, String total, String items) {
+    return 'Showing $loaded of $total $items';
+  }
+
+  @override
+  String get scheduleLoadAll => 'Load all';
+
+  @override
+  String get timelineZoomDay => 'Days';
+
+  @override
+  String get timelineZoomWeek => 'Weeks';
+
+  @override
+  String get timelineZoomMonth => 'Months';
+
+  @override
+  String get timelineNoDates => 'No dates';
+
+  @override
+  String get workloadNoPeopleTitle => 'No people column';
+
+  @override
+  String workloadNoPeopleBody(String items) {
+    return 'Workload counts $items per person.\nAdd a people column on the table view to use it.';
+  }
+
+  @override
+  String get workloadPeopleFrom => 'People from';
+
+  @override
+  String get workloadEffortFrom => 'Effort from';
+
+  @override
+  String workloadCountItems(String items) {
+    return 'Count $items';
+  }
+
+  @override
+  String workloadCapacity(String value) {
+    return 'Capacity: $value a week';
+  }
+
+  @override
+  String get workloadCapacityTitle => 'Weekly capacity per person';
+
+  @override
+  String workloadLeftOut(int unscheduled, int unassigned) {
+    return 'Not counted: $unscheduled without dates, $unassigned unassigned';
+  }
+
+  @override
+  String get workloadNobody => 'No one to show yet';
+
+  @override
+  String get workloadFormerMember => 'Former member';
+
+  @override
+  String get workloadOver => 'Over capacity';
+
+  @override
+  String get workloadEarlier => 'Earlier weeks';
+
+  @override
+  String get workloadLater => 'Later weeks';
+
+  @override
+  String workloadWeekOf(String date) {
+    return 'Week of $date';
+  }
+
+  @override
+  String get navDashboards => 'Dashboards';
+
+  @override
+  String get dashNew => 'New dashboard';
+
+  @override
+  String get dashEmptyTitle => 'No dashboards yet';
+
+  @override
+  String dashEmptyBody(String boards) {
+    return 'A dashboard brings numbers from several $boards together.';
+  }
+
+  @override
+  String get dashShared => 'Shared with everyone';
+
+  @override
+  String get dashShare => 'Share with everyone';
+
+  @override
+  String get dashRefresh => 'Refresh';
+
+  @override
+  String get dashAddWidget => 'Add widget';
+
+  @override
+  String get dashEditWidget => 'Edit widget';
+
+  @override
+  String dashDeleteTitle(String name) {
+    return 'Delete “$name”?';
+  }
+
+  @override
+  String dashDeleteBody(String boards) {
+    return 'The $boards it reads from are not affected.';
+  }
+
+  @override
+  String get dashNoWidgetsTitle => 'Nothing here yet';
+
+  @override
+  String dashNoWidgetsBody(String boards) {
+    return 'Add a widget and choose the $boards it reads from.';
+  }
+
+  @override
+  String dashUnavailableBoards(int count, String boards) {
+    return '$count of the chosen $boards not available to you';
+  }
+
+  @override
+  String get dashUnassigned => 'Unassigned';
+
+  @override
+  String get dashOther => 'Other';
+
+  @override
+  String get dashNothing => 'Nothing to show';
+
+  @override
+  String dashMetricCount(String itemsCap) {
+    return '$itemsCap';
+  }
+
+  @override
+  String get dashMetricSum => 'Sum';
+
+  @override
+  String get dashMetricAverage => 'Average';
+
+  @override
+  String get dashByPerson => 'Person';
+
+  @override
+  String get dashTypeNumber => 'Number';
+
+  @override
+  String get dashTypeChart => 'Chart';
+
+  @override
+  String get dashTypeBattery => 'Status battery';
+
+  @override
+  String get dashShow => 'Show';
+
+  @override
+  String get dashGroupBy => 'Split by';
+
+  @override
+  String get dashChartBar => 'Bars';
+
+  @override
+  String get dashChartPie => 'Ring';
+
+  @override
+  String get dashWidgetTitle => 'Title';
+
+  @override
+  String get dashWidgetTitleHint => 'Named automatically when empty';
+
+  @override
+  String get dashFullWidth => 'Full width';
+
+  @override
+  String get dashNumberColumns => 'Number columns to use';
+
+  @override
+  String get dashMoveEarlier => 'Move earlier';
+
+  @override
+  String get dashMoveLater => 'Move later';
+
+  @override
+  String get authHelpTitle => 'Trouble signing in?';
+
+  @override
+  String get authHelpBody =>
+      'Enter your email and we send a 6-digit code. It works for 10 minutes.\n\nNo code? Check your spam folder and that the address is spelled correctly, then ask for a new one.\n\nInvited by your team? Use the address the invitation was sent to.';
+
+  @override
+  String get legalTerms => 'Terms of Use';
+
+  @override
+  String get legalPrivacy => 'Privacy Policy';
+
+  @override
+  String get legalDraftNotice =>
+      'Draft: this text has not had a legal review yet.';
+
+  @override
+  String get statusHistoryTitle => 'Status history';
+
+  @override
+  String get statusHistoryEmpty => 'No status changes recorded yet';
+
+  @override
+  String get statusHistoryRemovedLabel => 'Deleted label';
+
+  @override
+  String get statusHistoryAutomatic => 'Automatic';
+
+  @override
+  String statusHistoryDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statusHistoryHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statusHistoryMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String get agileBackfill => 'Import older status history';
+
+  @override
+  String get agileBackfillHint =>
+      'Fills reports with changes made before history was recorded. Safe to repeat.';
+
+  @override
+  String agileBackfillDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes added',
+      one: '1 change added',
+      zero: 'Nothing to add',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mapGeoJsonExport => 'Export GeoJSON';
+
+  @override
+  String get mapGeoJsonImport => 'Import GeoJSON';
+
+  @override
+  String get mapGeoJsonInvalid =>
+      'This file is not a GeoJSON FeatureCollection';
+
+  @override
+  String get mapGeoJsonProblems => 'Some features had problems:';
+
+  @override
+  String mapGeoJsonImported(int count, String item, String items) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count $items created',
+      one: '1 $item created',
+    );
+    return '$_temp0';
+  }
 }

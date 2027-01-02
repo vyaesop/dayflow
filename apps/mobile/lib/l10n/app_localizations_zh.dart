@@ -9453,4 +9453,293 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get autoPeriodEfyQuarter => '埃塞俄比亚财年（EFY）季度';
+
+  @override
+  String get boardViewTypeTimeline => '时间线';
+
+  @override
+  String get boardViewTypeWorkload => '工作量';
+
+  @override
+  String scheduleNoDateBody(String items) {
+    return '此视图按日期放置$items。\n请在表格视图中添加日期或时间线栏后使用。';
+  }
+
+  @override
+  String schedulePartial(String loaded, String total, String items) {
+    return '显示 $loaded/$total 个$items';
+  }
+
+  @override
+  String get scheduleLoadAll => '全部加载';
+
+  @override
+  String get timelineZoomDay => '日';
+
+  @override
+  String get timelineZoomWeek => '周';
+
+  @override
+  String get timelineZoomMonth => '月';
+
+  @override
+  String get timelineNoDates => '无日期';
+
+  @override
+  String get workloadNoPeopleTitle => '没有人员栏';
+
+  @override
+  String workloadNoPeopleBody(String items) {
+    return '工作量按人员统计$items。\n请在表格视图中添加人员栏后使用。';
+  }
+
+  @override
+  String get workloadPeopleFrom => '人员来自';
+
+  @override
+  String get workloadEffortFrom => '工作量来自';
+
+  @override
+  String workloadCountItems(String items) {
+    return '统计$items数量';
+  }
+
+  @override
+  String workloadCapacity(String value) {
+    return '产能：每周 $value';
+  }
+
+  @override
+  String get workloadCapacityTitle => '每人每周产能';
+
+  @override
+  String workloadLeftOut(int unscheduled, int unassigned) {
+    return '未计入：$unscheduled 个无日期，$unassigned 个未分配';
+  }
+
+  @override
+  String get workloadNobody => '暂无人员';
+
+  @override
+  String get workloadFormerMember => '前成员';
+
+  @override
+  String get workloadOver => '超出产能';
+
+  @override
+  String get workloadEarlier => '更早的周';
+
+  @override
+  String get workloadLater => '更晚的周';
+
+  @override
+  String workloadWeekOf(String date) {
+    return '$date当周';
+  }
+
+  @override
+  String get navDashboards => '仪表板';
+
+  @override
+  String get dashNew => '新建仪表板';
+
+  @override
+  String get dashEmptyTitle => '暂无仪表板';
+
+  @override
+  String dashEmptyBody(String boards) {
+    return '仪表板可汇总多个$boards的数据。';
+  }
+
+  @override
+  String get dashShared => '已与所有人共享';
+
+  @override
+  String get dashShare => '与所有人共享';
+
+  @override
+  String get dashRefresh => '刷新';
+
+  @override
+  String get dashAddWidget => '添加组件';
+
+  @override
+  String get dashEditWidget => '编辑组件';
+
+  @override
+  String dashDeleteTitle(String name) {
+    return '删除“$name”？';
+  }
+
+  @override
+  String dashDeleteBody(String boards) {
+    return '其数据来源的$boards不受影响。';
+  }
+
+  @override
+  String get dashNoWidgetsTitle => '这里还没有内容';
+
+  @override
+  String dashNoWidgetsBody(String boards) {
+    return '添加组件并选择其数据来源的$boards。';
+  }
+
+  @override
+  String dashUnavailableBoards(int count, String boards) {
+    return '所选$boards中有 $count 个您无法访问';
+  }
+
+  @override
+  String get dashUnassigned => '未分配';
+
+  @override
+  String get dashOther => '其他';
+
+  @override
+  String get dashNothing => '没有可显示的内容';
+
+  @override
+  String dashMetricCount(String itemsCap) {
+    return '$itemsCap';
+  }
+
+  @override
+  String get dashMetricSum => '总和';
+
+  @override
+  String get dashMetricAverage => '平均值';
+
+  @override
+  String get dashByPerson => '人员';
+
+  @override
+  String get dashTypeNumber => '数字';
+
+  @override
+  String get dashTypeChart => '图表';
+
+  @override
+  String get dashTypeBattery => '状态进度条';
+
+  @override
+  String get dashShow => '显示';
+
+  @override
+  String get dashGroupBy => '划分依据';
+
+  @override
+  String get dashChartBar => '条形图';
+
+  @override
+  String get dashChartPie => '环形图';
+
+  @override
+  String get dashWidgetTitle => '标题';
+
+  @override
+  String get dashWidgetTitleHint => '留空则自动命名';
+
+  @override
+  String get dashFullWidth => '全宽';
+
+  @override
+  String get dashNumberColumns => '要使用的数字栏';
+
+  @override
+  String get dashMoveEarlier => '前移';
+
+  @override
+  String get dashMoveLater => '后移';
+
+  @override
+  String get authHelpTitle => '登录遇到问题？';
+
+  @override
+  String get authHelpBody =>
+      '输入邮箱后，我们会发送 6 位验证码，10 分钟内有效。\n\n没有收到？请检查垃圾邮件和邮箱拼写，然后重新获取。\n\n受团队邀请？请使用收到邀请的邮箱。';
+
+  @override
+  String get legalTerms => '使用条款';
+
+  @override
+  String get legalPrivacy => '隐私政策';
+
+  @override
+  String get legalDraftNotice => '草稿：本文尚未经过法律审核。';
+
+  @override
+  String get statusHistoryTitle => '状态历史';
+
+  @override
+  String get statusHistoryEmpty => '尚无状态变更记录';
+
+  @override
+  String get statusHistoryRemovedLabel => '已删除的标签';
+
+  @override
+  String get statusHistoryAutomatic => '自动';
+
+  @override
+  String statusHistoryDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statusHistoryHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 小时',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statusHistoryMinutes(int count) {
+    return '$count 分钟';
+  }
+
+  @override
+  String get agileBackfill => '导入较早的状态历史';
+
+  @override
+  String get agileBackfillHint => '用开始记录历史之前的变更补全报告，可安全重复执行。';
+
+  @override
+  String agileBackfillDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已添加 $count 项变更',
+      zero: '没有可添加的内容',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mapGeoJsonExport => '导出 GeoJSON';
+
+  @override
+  String get mapGeoJsonImport => '导入 GeoJSON';
+
+  @override
+  String get mapGeoJsonInvalid => '该文件不是 GeoJSON FeatureCollection';
+
+  @override
+  String get mapGeoJsonProblems => '部分要素存在问题：';
+
+  @override
+  String mapGeoJsonImported(int count, String item, String items) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已创建 $count 个$items',
+    );
+    return '$_temp0';
+  }
 }

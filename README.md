@@ -343,49 +343,36 @@ affected tests report themselves as skipped.
 
 ## Not built yet
 
-Timeline/Gantt views and the client UI for item links, dependency, connect
-boards, mirror, formula, time tracking and progress columns (the API is done:
-see `docs/api/relations.md` and `docs/api/formulas.md`). See `MONDAY_FEATURE_GAP.md` for the full comparison and the
-remaining backlog.
-
-Also outstanding:
-
-- **Push delivery.** Notification prefs exist and email delivery works
-  (mentions, assignments, replies respect the email toggle), but
-  `device_tokens` is unused and nothing is delivered via FCM/APNs — that needs
-  a Firebase project.
-- **Realtime on serverless.** Fan-out crosses API instances via Postgres
-  LISTEN/NOTIFY (see *Events & jobs*), but serverless functions cannot hold a
-  WebSocket, so on Vercel clients fall back to polling (25s) with a visible
-  notice. Realtime needs a long-running host (and, behind a pooled Neon URL,
-  `DIRECT_DATABASE_URL` for LISTEN).
-- **Production file storage.** Done: `STORAGE_DRIVER=s3` stores attachments in
-  S3/R2 with presigned downloads and optional direct uploads; local disk stays
-  the default. See `DEPLOY.md` for deployment (Docker, Fly.io), observability,
-  backups and restore.
-- **List view.** The mobile table already renders as a list; a distinct
-  condensed list view was skipped (a `list` view type is accepted and renders
-  as the table).
-- **Telegram bot.** "Continue with Telegram" is built (see `DEPLOY.md`,
-  *Telegram login*); the button stays hidden until `TELEGRAM_CLIENT_ID` and
-  `TELEGRAM_CLIENT_SECRET` are set.
-- **Crash reporting.** Wired (API: `SENTRY_DSN`; client:
-  `--dart-define=SENTRY_DSN=…`), but needs a Sentry project/DSN to turn on.
-- **Release packaging.** Android release signing reads
-  `android/key.properties` (see `apps/mobile/android/RELEASE_SIGNING.md`) and
-  falls back to the debug key with a warning; a real keystore is still needed
-  before a store submission (icons and splash are generated from the Dayflow
-  mark by `flutter test tool/generate_icons.dart`).
+- **Coach-marks tour, workdocs, audio notes, document scan, AI features, billing, and Slack or
+  calendar integrations.** Not started (several are deferred to v1.1 in
+  `PLAN.md`).
+- **Gantt extras.** The Timeline view has no baseline or critical path.
+- **Server-generated text.** API error messages and template names are mostly
+  English.
 - **Background sync.** Queued offline writes sync while the app is open, on
-  resume and when connectivity returns; there is no background worker yet.
+  resume and when connectivity returns; there is no background worker.
 - **WASM web build.** Blocked by `flutter_secure_storage_web` 1.x (dart:html);
   the web build uses CanvasKit/JS.
-- **Coach-marks tour, workdocs, audio notes, document scan.** Not started
-  (several are deferred to v1.1 in the plan).
-- **Server-generated text.** API error messages and server-provided content
-  (template names, notification emails) are still English only.
-- **Automations UI.** The engine and API are done (see *Automations* below
-  and `docs/api/automations.md`); the Flutter screens are not built yet.
+- **Web push.** Push notifications are for the phone apps only.
+
+Built, but waiting for an account, a key or a decision:
+
+- **Push notifications** need a Firebase project (`DEPLOY.md`, *Push
+  notifications*), and iOS also needs an Apple developer account. Delivery to a
+  real phone has not been tested.
+- **Telegram login** stays hidden until `TELEGRAM_CLIENT_ID` and
+  `TELEGRAM_CLIENT_SECRET` are set (`DEPLOY.md`, *Telegram login*).
+- **Crash reporting** needs a Sentry DSN (API: `SENTRY_DSN`; client:
+  `--dart-define=SENTRY_DSN=…`).
+- **File storage** uses local disk until `STORAGE_DRIVER=s3` is configured.
+- **Realtime** needs a long-running host. On Vercel clients poll every 25s and
+  show a notice; behind a pooled Neon URL set `DIRECT_DATABASE_URL`.
+- **Android release signing** needs a real keystore
+  (`apps/mobile/android/RELEASE_SIGNING.md`).
+- **Terms and Privacy** are drafts, marked as such in the app, until a lawyer
+  has reviewed them.
+- **Map tiles** default to OpenStreetMap's public server, which is not meant for
+  heavy use; set another in the organisation's map settings.
 
 Recently closed out (all verified by the e2e suite or manual probes): invite
 deep links (`dayflow:///invite/<token>` registered on both platforms, hosted

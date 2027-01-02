@@ -896,6 +896,11 @@ describe('validateViewConfig', () => {
   });
 
   it('accepts a dropdown lane and a timeline date column', () => {
+    const workload = { peopleColumnId: 'owner', effortColumnId: 'amount', capacity: 40, zoom: 'week' };
+    expect(validateViewConfig(workload, columns, groupIds)).toEqual(workload);
+    for (const bad of [{ peopleColumnId: 'amount' }, { effortColumnId: 'owner' }, { capacity: 0 }, { zoom: 'year' }]) {
+      expect(() => validateViewConfig(bad, columns, groupIds)).toThrow(BadRequestException);
+    }
     expect(validateViewConfig({ laneColumnId: 'cat', dateColumnId: 'span' }, columns, groupIds)).toEqual({
       laneColumnId: 'cat',
       dateColumnId: 'span',

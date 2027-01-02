@@ -9657,4 +9657,298 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get autoPeriodEfyQuarter => 'የበጀት ዓመት ሩብ';
+
+  @override
+  String get boardViewTypeTimeline => 'የጊዜ መስመር';
+
+  @override
+  String get boardViewTypeWorkload => 'የሥራ ጫና';
+
+  @override
+  String scheduleNoDateBody(String items) {
+    return 'ይህ እይታ $items በቀናቸው ያስቀምጣል።\nለመጠቀም በሰንጠረዥ እይታ ላይ የቀን ወይም የጊዜ መስመር ዓምድ ያክሉ።';
+  }
+
+  @override
+  String schedulePartial(String loaded, String total, String items) {
+    return 'ከ$total $items ውስጥ $loaded ይታያሉ';
+  }
+
+  @override
+  String get scheduleLoadAll => 'ሁሉንም ጫን';
+
+  @override
+  String get timelineZoomDay => 'ቀናት';
+
+  @override
+  String get timelineZoomWeek => 'ሳምንታት';
+
+  @override
+  String get timelineZoomMonth => 'ወራት';
+
+  @override
+  String get timelineNoDates => 'ቀን የለውም';
+
+  @override
+  String get workloadNoPeopleTitle => 'የሰዎች ዓምድ የለም';
+
+  @override
+  String workloadNoPeopleBody(String items) {
+    return 'የሥራ ጫና $items በሰው ይቆጥራል።\nለመጠቀም በሰንጠረዥ እይታ ላይ የሰዎች ዓምድ ያክሉ።';
+  }
+
+  @override
+  String get workloadPeopleFrom => 'ሰዎች ከ';
+
+  @override
+  String get workloadEffortFrom => 'ጥረት ከ';
+
+  @override
+  String workloadCountItems(String items) {
+    return '$items ቁጠር';
+  }
+
+  @override
+  String workloadCapacity(String value) {
+    return 'አቅም፦ በሳምንት $value';
+  }
+
+  @override
+  String get workloadCapacityTitle => 'የአንድ ሰው ሳምንታዊ አቅም';
+
+  @override
+  String workloadLeftOut(int unscheduled, int unassigned) {
+    return 'ያልተቆጠሩ፦ $unscheduled ቀን የሌላቸው፣ $unassigned ያልተመደቡ';
+  }
+
+  @override
+  String get workloadNobody => 'እስካሁን የሚታይ ሰው የለም';
+
+  @override
+  String get workloadFormerMember => 'የቀድሞ አባል';
+
+  @override
+  String get workloadOver => 'ከአቅም በላይ';
+
+  @override
+  String get workloadEarlier => 'ያለፉ ሳምንታት';
+
+  @override
+  String get workloadLater => 'ቀጣይ ሳምንታት';
+
+  @override
+  String workloadWeekOf(String date) {
+    return 'የ$date ሳምንት';
+  }
+
+  @override
+  String get navDashboards => 'ዳሽቦርዶች';
+
+  @override
+  String get dashNew => 'አዲስ ዳሽቦርድ';
+
+  @override
+  String get dashEmptyTitle => 'እስካሁን ዳሽቦርድ የለም';
+
+  @override
+  String dashEmptyBody(String boards) {
+    return 'ዳሽቦርድ ከተለያዩ $boards ቁጥሮችን በአንድ ላይ ያመጣል።';
+  }
+
+  @override
+  String get dashShared => 'ለሁሉም የተጋራ';
+
+  @override
+  String get dashShare => 'ለሁሉም አጋራ';
+
+  @override
+  String get dashRefresh => 'አድስ';
+
+  @override
+  String get dashAddWidget => 'መግብር ያክሉ';
+
+  @override
+  String get dashEditWidget => 'መግብር ያርትዑ';
+
+  @override
+  String dashDeleteTitle(String name) {
+    return '“$name” ይሰረዝ?';
+  }
+
+  @override
+  String dashDeleteBody(String boards) {
+    return 'የሚያነባቸው $boards አይነኩም።';
+  }
+
+  @override
+  String get dashNoWidgetsTitle => 'እስካሁን ምንም የለም';
+
+  @override
+  String dashNoWidgetsBody(String boards) {
+    return 'መግብር ያክሉና የሚያነባቸውን $boards ይምረጡ።';
+  }
+
+  @override
+  String dashUnavailableBoards(int count, String boards) {
+    return 'ከተመረጡት $boards ውስጥ $count ለእርስዎ አይገኙም';
+  }
+
+  @override
+  String get dashUnassigned => 'ያልተመደበ';
+
+  @override
+  String get dashOther => 'ሌሎች';
+
+  @override
+  String get dashNothing => 'የሚታይ ነገር የለም';
+
+  @override
+  String dashMetricCount(String itemsCap) {
+    return '$itemsCap';
+  }
+
+  @override
+  String get dashMetricSum => 'ድምር';
+
+  @override
+  String get dashMetricAverage => 'አማካይ';
+
+  @override
+  String get dashByPerson => 'ሰው';
+
+  @override
+  String get dashTypeNumber => 'ቁጥር';
+
+  @override
+  String get dashTypeChart => 'ገበታ';
+
+  @override
+  String get dashTypeBattery => 'የሁኔታ ባትሪ';
+
+  @override
+  String get dashShow => 'አሳይ';
+
+  @override
+  String get dashGroupBy => 'ክፈል በ';
+
+  @override
+  String get dashChartBar => 'አሞሌዎች';
+
+  @override
+  String get dashChartPie => 'ቀለበት';
+
+  @override
+  String get dashWidgetTitle => 'ርዕስ';
+
+  @override
+  String get dashWidgetTitleHint => 'ባዶ ከሆነ በራሱ ይሰየማል';
+
+  @override
+  String get dashFullWidth => 'ሙሉ ስፋት';
+
+  @override
+  String get dashNumberColumns => 'የሚጠቀሙባቸው የቁጥር ዓምዶች';
+
+  @override
+  String get dashMoveEarlier => 'ወደ ፊት አምጣ';
+
+  @override
+  String get dashMoveLater => 'ወደ ኋላ ውሰድ';
+
+  @override
+  String get authHelpTitle => 'መግባት አልቻሉም?';
+
+  @override
+  String get authHelpBody =>
+      'ኢሜይልዎን ያስገቡ፤ ባለ 6 አሃዝ ኮድ እንልካለን። ለ10 ደቂቃ ይሠራል።\n\nኮዱ አልደረሰም? የአይፈለጌ መልዕክት አቃፊን እና የኢሜይሉን አጻጻፍ ያረጋግጡ፣ ከዚያ አዲስ ይጠይቁ።\n\nበቡድንዎ ተጋብዘዋል? ግብዣው የተላከበትን ኢሜይል ይጠቀሙ።';
+
+  @override
+  String get legalTerms => 'የአጠቃቀም ውል';
+
+  @override
+  String get legalPrivacy => 'የግላዊነት ፖሊሲ';
+
+  @override
+  String get legalDraftNotice => 'ረቂቅ፦ ይህ ጽሑፍ ገና የሕግ ግምገማ አልተደረገበትም።';
+
+  @override
+  String get statusHistoryTitle => 'የሁኔታ ታሪክ';
+
+  @override
+  String get statusHistoryEmpty => 'እስካሁን የተመዘገበ የሁኔታ ለውጥ የለም';
+
+  @override
+  String get statusHistoryRemovedLabel => 'የተሰረዘ መለያ';
+
+  @override
+  String get statusHistoryAutomatic => 'በራስ-ሰር';
+
+  @override
+  String statusHistoryDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ቀናት',
+      one: '1 ቀን',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statusHistoryHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ሰዓታት',
+      one: '1 ሰዓት',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String statusHistoryMinutes(int count) {
+    return '$count ደቂቃ';
+  }
+
+  @override
+  String get agileBackfill => 'የቆየ የሁኔታ ታሪክ አስገባ';
+
+  @override
+  String get agileBackfillHint =>
+      'ታሪክ መመዝገብ ከመጀመሩ በፊት የተደረጉ ለውጦችን ወደ ሪፖርቶች ያክላል። መድገም ችግር የለውም።';
+
+  @override
+  String agileBackfillDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ለውጦች ተጨምረዋል',
+      one: '1 ለውጥ ተጨምሯል',
+      zero: 'የሚጨመር ነገር የለም',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mapGeoJsonExport => 'GeoJSON ላክ';
+
+  @override
+  String get mapGeoJsonImport => 'GeoJSON አስገባ';
+
+  @override
+  String get mapGeoJsonInvalid => 'ይህ ፋይል የGeoJSON FeatureCollection አይደለም';
+
+  @override
+  String get mapGeoJsonProblems => 'አንዳንድ ክፍሎች ችግር ነበረባቸው፦';
+
+  @override
+  String mapGeoJsonImported(int count, String item, String items) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count $items ተፈጥረዋል',
+      one: '1 $item ተፈጥሯል',
+    );
+    return '$_temp0';
+  }
 }

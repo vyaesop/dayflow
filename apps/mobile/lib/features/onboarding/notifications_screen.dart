@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/push/push_controller.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
 import '../../ui/widgets/df_button.dart';
 
-/// Post-signup notification permission ask (permission wiring lands with FCM).
-class NotificationsAskScreen extends StatelessWidget {
+/// Post-signup notification permission ask. Continue brings up the system
+/// prompt where push is available, and just moves on where it is not.
+class NotificationsAskScreen extends ConsumerWidget {
   const NotificationsAskScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
     final l10n = context.l10n;
     return Scaffold(
@@ -33,7 +36,10 @@ class NotificationsAskScreen extends StatelessWidget {
               style: text.bodySmall,
             ),
             const Spacer(),
-            DfButton(label: l10n.commonContinue, onPressed: () => context.go('/onboarding/done')),
+            DfButton(label: l10n.commonContinue, onPressed: () async {
+              await ref.read(pushControllerProvider).start(ask: true);
+              if (context.mounted) context.go('/onboarding/done');
+            }),
             const SizedBox(height: DfSpacing.xl),
           ]),
         ),

@@ -97,6 +97,13 @@ export interface ViewConfig {
   geoColumnIds?: string[];
   /** Map views: status/dropdown column whose label colours the shapes. */
   colorColumnId?: string;
+  /** Workload views: whose load is counted, and the number column that weighs an item (absent = 1 each). */
+  peopleColumnId?: string;
+  effortColumnId?: string;
+  /** Workload views: what one person can carry per week, in effort units. */
+  capacity?: number;
+  /** Timeline views: the scale. */
+  zoom?: 'day' | 'week' | 'month';
 }
 
 export interface QueryGroup {
@@ -641,6 +648,10 @@ const viewConfigSchema = z.object({
   // Map views: the geo/location columns drawn as layers, and the status/dropdown column that colours them.
   geoColumnIds: z.array(z.string().min(1)).max(20).optional(),
   colorColumnId: z.string().min(1).nullable().optional(),
+  peopleColumnId: z.string().min(1).optional(),
+  effortColumnId: z.string().min(1).optional(),
+  capacity: z.number().positive().max(100_000).optional(),
+  zoom: z.enum(['day', 'week', 'month']).optional(),
 });
 
 function isDateValue(v: unknown): boolean {
@@ -810,6 +821,21 @@ export function validateViewConfig(config: unknown, columns: QueryColumn[], grou
     }
     out.colorColumnId = raw.colorColumnId;
   }
+
+  if (raw.peopleColumnId !== undefined) {
+    if (columnById(raw.peopleColumnId, columns)?.type !== 'people') {
+      throw new BadRequestException('peopleColumnId must be a people column of this board');
+    }
+    out.peopleColumnId = raw.peopleColumnId;
+  }
+  if (raw.effortColumnId !== undefined) {
+    if (columnById(raw.effortColumnId, columns)?.type !== 'number') {
+      throw new BadRequestException('effortColumnId must be a number column of this board');
+    }
+    out.effortColumnId = raw.effortColumnId;
+  }
+  if (raw.capacity !== undefined) out.capacity = raw.capacity;
+  if (raw.zoom !== undefined) out.zoom = raw.zoom;
 
   return out;
 }

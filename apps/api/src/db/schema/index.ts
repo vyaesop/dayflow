@@ -17,3 +17,4 @@ export * from './settings';
 export * from './packs';
 export * from './idempotency';
 export * from './forms';
+export * from './dashboards';

@@ -9,6 +9,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/models/models.dart';
 import '../../core/offline/outbox.dart';
+import '../../core/settings/org_settings.dart';
 import '../../core/theme/motion.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
@@ -26,6 +27,7 @@ import 'file_versions_sheet.dart';
 import 'item_links.dart';
 import 'item_repository.dart';
 import 'rich_composer.dart';
+import 'status_history_sheet.dart';
 import 'update_card.dart';
 
 export 'update_card.dart' show relativeTime;
@@ -393,6 +395,16 @@ class _ColumnsTab extends ConsumerWidget {
           },
         ),
         const SizedBox(height: DfSpacing.md),
+        if (item.columns.any((c) => c.type == 'status') && context.featureOn(OrgFeature.agile))
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              key: const ValueKey('item-status-history'),
+              icon: const Icon(Icons.history_rounded, size: 18),
+              label: Text(context.l10n.statusHistoryTitle),
+              onPressed: () => showStatusHistory(context, itemId: item.id, columns: item.columns),
+            ),
+          ),
         // Activity lives under Columns, as secondary context.
         if (item.activity.isNotEmpty) ...[
           Text(context.l10n.activityTitle, style: text.labelMedium),

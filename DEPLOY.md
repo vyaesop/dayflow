@@ -248,6 +248,29 @@ keys; those only matter if you migrate dev data.)
 Keep the bot: Telegram identities are tied to it, so with a different bot people
 may have to confirm their email again.
 
+## Push notifications
+
+Optional: without these values the apps work and simply do not send push.
+
+1. Create a Firebase project and add an Android app (and an iOS app) with the
+   bundle ids of `apps/mobile`.
+2. API: in Project settings → Service accounts, generate a private key and set
+   `FCM_SERVICE_ACCOUNT` to the JSON, raw or base64. Keep it secret.
+3. App: build with `--dart-define=FIREBASE_API_KEY=…`, `FIREBASE_APP_ID=…`,
+   `FIREBASE_SENDER_ID=…` and `FIREBASE_PROJECT_ID=…`. The app id differs per
+   platform. These are not secret.
+4. iOS: upload an APNs key to Firebase and add the Push Notifications capability
+   in Xcode; both need a paid Apple developer account.
+
+Push goes out through the job queue, so jobs must be running, and respects each
+person's push setting. Phones only; there is no web push.
+
+## SSO from the web app (`SSO_RETURN_URLS`)
+
+The browser comes back to `<origin>/#/sso/callback`, so allow
+`https://<origin>/#/sso/`. The phone apps' `dayflow://sso/callback` is always
+allowed.
+
 ## Client addresses behind a proxy (`TRUST_PROXY`)
 
 Rate limits, IP allowlists and the audit log use the client's address. Behind a
@@ -403,6 +426,8 @@ survive the loss of the Neon project, and move data between providers.
 | `S3_DIRECT_UPLOADS` | `false` | Enable presigned PUT uploads + finalize |
 | `TRUST_PROXY` | unset | Proxy hops to skip when reading the client address (see above) |
 | `TELEGRAM_CLIENT_ID` / `TELEGRAM_CLIENT_SECRET` | — | Telegram login (both or neither) |
+| `FCM_SERVICE_ACCOUNT` | — | Push notifications (off when unset) |
+| `SSO_RETURN_URLS` | — | Web URLs an SSO login may return to |
 | `LOG_FORMAT` | `json` in production, else `text` | Log line format |
 | `METRICS_TOKEN` | — | Bearer token required by `/metrics` |
 | `SENTRY_DSN` / `SENTRY_ENVIRONMENT` | — / `NODE_ENV` | Server error reporting |

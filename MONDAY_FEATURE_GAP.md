@@ -18,6 +18,12 @@ Legend: ✅ Have · 🟡 Partial · ❌ Missing · ⏸ Deliberately out of scope
 > member deactivate/reactivate (§13). The tables are kept as the pre-P0 baseline for comparison; the
 > P1–P3 backlog in §16 is unchanged.
 
+> **Status update, 2026-12-31:** Timeline and Workload views, a condensed List view, cross-board
+> dashboards, automations, forms, maps, relations, formulas, time tracking, imports, SSO/2FA/SCIM, teams and
+> push notifications have been built since. The tables below were not updated, so check the
+> code or `docs/api` before relying on a ❌. Still missing: workdocs, AI, billing, third-party
+> integrations, and Gantt baselines and critical path.
+
 ---
 
 ## 1. Executive summary

@@ -17,12 +17,16 @@ import '../features/admin/admin_console_screen.dart';
 import '../features/agile/agile_screen.dart';
 import '../features/agile/agile_setup_screen.dart';
 import '../features/archive/archive_screen.dart' deferred as archive;
+import '../features/dashboards/dashboards_screen.dart' deferred as dashboards;
+import '../features/legal/legal_screen.dart';
 import '../features/board/board_discussion_screen.dart';
 import '../features/board/board_screen.dart';
 import '../features/board/calendar_screen.dart';
 import '../features/board/create_board_screen.dart';
 import '../features/board/dashboard_screen.dart';
 import '../features/board/kanban_screen.dart';
+import '../features/board/timeline_screen.dart';
+import '../features/board/workload_screen.dart';
 import '../features/feed/update_feed_screen.dart';
 import '../features/forms/form_builder_screen.dart';
 import '../features/home/home_screen.dart';
@@ -73,6 +77,8 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final auth = ref.read(authControllerProvider);
       final path = state.matchedLocation;
+      // Terms and privacy are readable at any point, signed in or not.
+      if (path.startsWith('/legal/')) return null;
       // A browser sign-in coming back; on the web and on a cold start this is the first route.
       final loginCallback = path == '/sso/callback' || path == '/callback' || path == '/telegram/callback';
       final inAuthFlow = path.startsWith('/auth') ||
@@ -105,6 +111,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       };
     },
     routes: [
+      GoRoute(
+        path: '/legal/:document',
+        builder: (context, state) => LegalScreen(document: state.pathParameters['document']!),
+      ),
       GoRoute(path: '/splash', builder: (context, state) => const SplashScreen()),
       GoRoute(path: '/welcome', builder: (context, state) => const WelcomeScreen()),
       GoRoute(
@@ -157,6 +167,20 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/boards/:id/calendar',
             builder: (context, state) => CalendarScreen(
+              boardId: state.pathParameters['id']!,
+              viewId: state.uri.queryParameters['viewId'],
+            ),
+          ),
+          GoRoute(
+            path: '/boards/:id/timeline',
+            builder: (context, state) => TimelineScreen(
+              boardId: state.pathParameters['id']!,
+              viewId: state.uri.queryParameters['viewId'],
+            ),
+          ),
+          GoRoute(
+            path: '/boards/:id/workload',
+            builder: (context, state) => WorkloadScreen(
               boardId: state.pathParameters['id']!,
               viewId: state.uri.queryParameters['viewId'],
             ),
@@ -219,6 +243,18 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/support',
             builder: (context, state) => DeferredPage(load: support.loadLibrary, builder: () => support.SupportScreen()),
+          ),
+          GoRoute(
+            path: '/dashboards',
+            builder: (context, state) =>
+                DeferredPage(load: dashboards.loadLibrary, builder: () => dashboards.DashboardsScreen()),
+          ),
+          GoRoute(
+            path: '/dashboards/:id',
+            builder: (context, state) => DeferredPage(
+              load: dashboards.loadLibrary,
+              builder: () => dashboards.DashboardDetailScreen(dashboardId: state.pathParameters['id']!),
+            ),
           ),
           GoRoute(
             path: '/feed',
