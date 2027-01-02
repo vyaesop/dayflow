@@ -18,6 +18,7 @@ import '../features/agile/agile_screen.dart';
 import '../features/agile/agile_setup_screen.dart';
 import '../features/archive/archive_screen.dart' deferred as archive;
 import '../features/dashboards/dashboards_screen.dart' deferred as dashboards;
+import '../features/documents/documents_screen.dart' deferred as documents;
 import '../features/legal/legal_screen.dart';
 import '../features/board/board_discussion_screen.dart';
 import '../features/board/board_screen.dart';
@@ -254,6 +255,21 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => DeferredPage(
               load: dashboards.loadLibrary,
               builder: () => dashboards.DashboardDetailScreen(dashboardId: state.pathParameters['id']!),
+            ),
+          ),
+          GoRoute(
+            path: '/documents',
+            builder: (context, state) =>
+                DeferredPage(load: documents.loadLibrary, builder: () => documents.DocumentsScreen()),
+          ),
+          GoRoute(
+            path: '/documents/:id',
+            builder: (context, state) => DeferredPage(
+              load: documents.loadLibrary,
+              builder: () => documents.DocumentScreen(
+                key: ValueKey(state.pathParameters['id']),
+                documentId: state.pathParameters['id']!,
+              ),
             ),
           ),
           GoRoute(

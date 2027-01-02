@@ -13,7 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _phone = Size(390, 844);
-const _desktop = Size(1440, 900);
+const _desktop = Size(1440, 1000);
 
 void _setSize(WidgetTester tester, Size size) {
   tester.view.physicalSize = size;

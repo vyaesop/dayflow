@@ -343,9 +343,13 @@ affected tests report themselves as skipped.
 
 ## Not built yet
 
-- **Coach-marks tour, workdocs, audio notes, document scan, AI features, billing, and Slack or
+- **Coach-marks tour, audio notes, document scan, AI features, and Slack or
   calendar integrations.** Not started (several are deferred to v1.1 in
   `PLAN.md`).
+- **Documents extras.** No live co-typing (changes save and appear within about
+  15 seconds), comments, images or PDF export.
+- **Taking payments.** Plans, limits and invoices work, but the only checkout is
+  a demo that takes no money (`docs/api/billing.md`).
 - **Gantt extras.** The Timeline view has no baseline or critical path.
 - **Server-generated text.** API error messages and template names are mostly
   English.

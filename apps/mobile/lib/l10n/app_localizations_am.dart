@@ -9951,4 +9951,279 @@ class AppLocalizationsAm extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get navDocuments => 'ሰነዶች';
+
+  @override
+  String get docNew => 'አዲስ ሰነድ';
+
+  @override
+  String get docEmptyTitle => 'እስካሁን ሰነድ የለም';
+
+  @override
+  String get docEmptyBody => 'ማስታወሻዎችን፣ ዕቅዶችን እና ቃለ ጉባኤዎችን ይጻፉ፣ ለቡድንዎ ያጋሩ።';
+
+  @override
+  String get docHint => 'መጻፍ ይጀምሩ። ለርዕስ #፣ ለዝርዝር - ይጻፉ።';
+
+  @override
+  String get docParagraph => 'ጽሑፍ';
+
+  @override
+  String docHeading(int level) {
+    return 'ርዕስ $level';
+  }
+
+  @override
+  String get docBullet => 'ባለ ነጥብ ዝርዝር';
+
+  @override
+  String get docNumbered => 'ባለ ቁጥር ዝርዝር';
+
+  @override
+  String get docCheck => 'የማረጋገጫ ዝርዝር';
+
+  @override
+  String get docQuote => 'ጥቅስ';
+
+  @override
+  String get docCode => 'ኮድ';
+
+  @override
+  String get docDivider => 'መለያ መስመር';
+
+  @override
+  String get docBlockType => 'የክፍል ዓይነት';
+
+  @override
+  String get docBold => 'ደማቅ';
+
+  @override
+  String get docItalic => 'ሰያፍ';
+
+  @override
+  String get docStrike => 'የተሰረዘ';
+
+  @override
+  String docAddBoard(String board) {
+    return '$board ያገናኙ';
+  }
+
+  @override
+  String get docMoveUp => 'ወደ ላይ ውሰድ';
+
+  @override
+  String get docMoveDown => 'ወደ ታች ውሰድ';
+
+  @override
+  String get docDeleteBlock => 'ክፍሉን ሰርዝ';
+
+  @override
+  String docBoardUnavailable(String board) {
+    return 'ሊከፍቱት የማይችሉት $board';
+  }
+
+  @override
+  String get docShare => 'ማን መክፈት ይችላል';
+
+  @override
+  String get docAccessPrivate => 'እኔ ብቻ';
+
+  @override
+  String get docAccessView => 'ሁሉም ማንበብ ይችላል';
+
+  @override
+  String get docAccessEdit => 'ሁሉም ማርትዕ ይችላል';
+
+  @override
+  String get docReadOnly => 'ለማንበብ ብቻ';
+
+  @override
+  String get docSaving => 'በማስቀመጥ ላይ…';
+
+  @override
+  String get docNotSaved => 'አልተቀመጠም';
+
+  @override
+  String docConflict(String name) {
+    return 'እርስዎ ሲጽፉ $name ይህን ሰነድ ቀይሯል።';
+  }
+
+  @override
+  String get docUseTheirs => 'የእነሱን ተጠቀም';
+
+  @override
+  String get docKeepMine => 'የእኔን አቆይ';
+
+  @override
+  String get docErrChanged => 'ሌላ ሰው ይህን ሰነድ ቀይሯል። እንደገና ጭነው ይሞክሩ።';
+
+  @override
+  String get docHistory => 'ታሪክ';
+
+  @override
+  String get docHistoryEmpty => 'እስካሁን ቀዳሚ ስሪት የለም።';
+
+  @override
+  String get docExport => 'እንደ Markdown ላክ';
+
+  @override
+  String docDeleteTitle(String title) {
+    return '“$title” ይሰረዝ?';
+  }
+
+  @override
+  String get docDeleteBody => 'ሰነዱ እና ታሪኩ ለሁሉም ይሰረዛሉ።';
+
+  @override
+  String get docLeaveTitle => 'ሳይቀመጥ ይውጡ?';
+
+  @override
+  String get docLeaveBody => 'የቅርብ ጊዜ ለውጦችዎ አልተቀመጡም።';
+
+  @override
+  String get docLeave => 'ውጣ';
+
+  @override
+  String get billTitle => 'ዕቅድ እና ክፍያ';
+
+  @override
+  String get billBlurb => 'ዕቅድዎ፣ መቀመጫዎች እና ደረሰኞች።';
+
+  @override
+  String get billDemoNotice => 'የማሳያ ክፍያ፦ ገንዘብ አይወሰድም፣ ካርድም አይጠየቅም።';
+
+  @override
+  String get billPlanFree => 'ነጻ';
+
+  @override
+  String get billPlanPro => 'Pro';
+
+  @override
+  String get billPlanTrial => 'የPro ሙከራ';
+
+  @override
+  String get billCurrentPlan => 'የአሁኑ ዕቅድ';
+
+  @override
+  String billEnds(String date) {
+    return 'በ$date ያበቃል። በራሱ አይታደስም።';
+  }
+
+  @override
+  String get billSeats => 'መቀመጫዎች';
+
+  @override
+  String get billSeatsNote => 'ተመልካቾች እና እንግዶች መቀመጫ አይጠቀሙም።';
+
+  @override
+  String billOfLimit(String used, String limit) {
+    return '$used ከ$limit';
+  }
+
+  @override
+  String billUnlimited(String used) {
+    return '$used፣ ያልተገደበ';
+  }
+
+  @override
+  String billStartTrial(int days) {
+    return 'Proን ለ$days ቀናት በነጻ ይሞክሩ';
+  }
+
+  @override
+  String get billUpgrade => 'ወደ Pro ያሳድጉ';
+
+  @override
+  String get billRenew => 'አድስ';
+
+  @override
+  String get billAddSeats => 'መቀመጫ ጨምር';
+
+  @override
+  String get billMonthly => 'በወር';
+
+  @override
+  String get billYearly => 'በዓመት';
+
+  @override
+  String billPerSeat(String price) {
+    return '$price በመቀመጫ';
+  }
+
+  @override
+  String get billNewTotal => 'አዲስ የመቀመጫ ብዛት';
+
+  @override
+  String billSeatsRange(int min, int max) {
+    return 'ከ$min እስከ $max ያለ ቁጥር ያስገቡ';
+  }
+
+  @override
+  String billTotal(String amount) {
+    return 'ድምር፦ $amount';
+  }
+
+  @override
+  String get billProrated => 'የሚከፍሉት ለቀረው ጊዜ ብቻ ነው። መጠኑ ከመክፈልዎ በፊት ይታያል።';
+
+  @override
+  String get billContinue => 'ቀጥል';
+
+  @override
+  String billPayTitle(String amount) {
+    return '$amount ይከፈል?';
+  }
+
+  @override
+  String get billPayDemo => 'ክፈል (ማሳያ)';
+
+  @override
+  String get billPaidToast => 'ዕቅድዎ ተዘምኗል።';
+
+  @override
+  String get billInvoices => 'ደረሰኞች';
+
+  @override
+  String get billNoInvoices => 'እስካሁን ደረሰኝ የለም።';
+
+  @override
+  String get billPaid => 'ተከፍሏል';
+
+  @override
+  String get billPending => 'አልተከፈለም';
+
+  @override
+  String billInvoiceSeats(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count መቀመጫዎች',
+      one: '1 መቀመጫ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String billErrSeats(int limit) {
+    return 'ዕቅድዎ $limit መቀመጫዎች አሉት፣ ሁሉም ተይዘዋል። አስተዳዳሪ በ“ዕቅድ እና ክፍያ” መቀመጫ መጨመር ይችላል።';
+  }
+
+  @override
+  String billErrBoards(int limit, String boards) {
+    return 'ነጻ ዕቅዱ $limit $boards ይዟል። አስተዳዳሪ በ“ዕቅድ እና ክፍያ” ማሳደግ ይችላል።';
+  }
+
+  @override
+  String get billErrTrialUsed => 'ነጻ ሙከራው አስቀድሞ ጥቅም ላይ ውሏል።';
+
+  @override
+  String get billErrSeatsFixed => 'ማደስ ያለዎትን መቀመጫ ያቆያል። መቀመጫ ለብቻው ይጨምሩ።';
+
+  @override
+  String get billErrSeatsTooFew => 'ይህ መቀመጫ ከሚጠቀሙት ሰዎች ቁጥር ያነሰ ነው።';
+
+  @override
+  String get billErrInvoiceExpired => 'ይህ ደረሰኝ ከእንግዲህ አይሰራም። እንደገና ይጀምሩ።';
 }

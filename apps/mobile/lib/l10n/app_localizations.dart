@@ -15169,6 +15169,480 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 {item} created} other{{count} {items} created}}'**
   String mapGeoJsonImported(int count, String item, String items);
+
+  /// No description provided for @navDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get navDocuments;
+
+  /// No description provided for @docNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New document'**
+  String get docNew;
+
+  /// No description provided for @docEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No documents yet'**
+  String get docEmptyTitle;
+
+  /// No description provided for @docEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Write notes, plans and meeting minutes, and share them with your team.'**
+  String get docEmptyBody;
+
+  /// No description provided for @docHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Start writing. Type # for a heading, - for a list.'**
+  String get docHint;
+
+  /// No description provided for @docParagraph.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get docParagraph;
+
+  /// No description provided for @docHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Heading {level}'**
+  String docHeading(int level);
+
+  /// No description provided for @docBullet.
+  ///
+  /// In en, this message translates to:
+  /// **'Bulleted list'**
+  String get docBullet;
+
+  /// No description provided for @docNumbered.
+  ///
+  /// In en, this message translates to:
+  /// **'Numbered list'**
+  String get docNumbered;
+
+  /// No description provided for @docCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Checklist'**
+  String get docCheck;
+
+  /// No description provided for @docQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote'**
+  String get docQuote;
+
+  /// No description provided for @docCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get docCode;
+
+  /// No description provided for @docDivider.
+  ///
+  /// In en, this message translates to:
+  /// **'Divider'**
+  String get docDivider;
+
+  /// No description provided for @docBlockType.
+  ///
+  /// In en, this message translates to:
+  /// **'Kind of block'**
+  String get docBlockType;
+
+  /// No description provided for @docBold.
+  ///
+  /// In en, this message translates to:
+  /// **'Bold'**
+  String get docBold;
+
+  /// No description provided for @docItalic.
+  ///
+  /// In en, this message translates to:
+  /// **'Italic'**
+  String get docItalic;
+
+  /// No description provided for @docStrike.
+  ///
+  /// In en, this message translates to:
+  /// **'Strikethrough'**
+  String get docStrike;
+
+  /// No description provided for @docAddBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Link a {board}'**
+  String docAddBoard(String board);
+
+  /// No description provided for @docMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get docMoveUp;
+
+  /// No description provided for @docMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get docMoveDown;
+
+  /// No description provided for @docDeleteBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete block'**
+  String get docDeleteBlock;
+
+  /// No description provided for @docBoardUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'A {board} you cannot open'**
+  String docBoardUnavailable(String board);
+
+  /// No description provided for @docShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can open this'**
+  String get docShare;
+
+  /// No description provided for @docAccessPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Only me'**
+  String get docAccessPrivate;
+
+  /// No description provided for @docAccessView.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone can read'**
+  String get docAccessView;
+
+  /// No description provided for @docAccessEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone can edit'**
+  String get docAccessEdit;
+
+  /// No description provided for @docReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Read only'**
+  String get docReadOnly;
+
+  /// No description provided for @docSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get docSaving;
+
+  /// No description provided for @docNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved'**
+  String get docNotSaved;
+
+  /// No description provided for @docConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} changed this document while you were writing.'**
+  String docConflict(String name);
+
+  /// No description provided for @docUseTheirs.
+  ///
+  /// In en, this message translates to:
+  /// **'Use theirs'**
+  String get docUseTheirs;
+
+  /// No description provided for @docKeepMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep mine'**
+  String get docKeepMine;
+
+  /// No description provided for @docErrChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone else changed this document. Reload it and try again.'**
+  String get docErrChanged;
+
+  /// No description provided for @docHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get docHistory;
+
+  /// No description provided for @docHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No earlier versions yet.'**
+  String get docHistoryEmpty;
+
+  /// No description provided for @docExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as Markdown'**
+  String get docExport;
+
+  /// No description provided for @docDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{title}”?'**
+  String docDeleteTitle(String title);
+
+  /// No description provided for @docDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The document and its history are removed for everyone.'**
+  String get docDeleteBody;
+
+  /// No description provided for @docLeaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave without saving?'**
+  String get docLeaveTitle;
+
+  /// No description provided for @docLeaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your latest changes are not saved.'**
+  String get docLeaveBody;
+
+  /// No description provided for @docLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get docLeave;
+
+  /// No description provided for @billTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan and billing'**
+  String get billTitle;
+
+  /// No description provided for @billBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan, seats and invoices.'**
+  String get billBlurb;
+
+  /// No description provided for @billDemoNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo billing: no money is taken and no card is asked for.'**
+  String get billDemoNotice;
+
+  /// No description provided for @billPlanFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get billPlanFree;
+
+  /// No description provided for @billPlanPro.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro'**
+  String get billPlanPro;
+
+  /// No description provided for @billPlanTrial.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro trial'**
+  String get billPlanTrial;
+
+  /// No description provided for @billCurrentPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Current plan'**
+  String get billCurrentPlan;
+
+  /// No description provided for @billEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends on {date}. It does not renew by itself.'**
+  String billEnds(String date);
+
+  /// No description provided for @billSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Seats'**
+  String get billSeats;
+
+  /// No description provided for @billSeatsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewers and guests do not use a seat.'**
+  String get billSeatsNote;
+
+  /// No description provided for @billOfLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {limit}'**
+  String billOfLimit(String used, String limit);
+
+  /// No description provided for @billUnlimited.
+  ///
+  /// In en, this message translates to:
+  /// **'{used}, unlimited'**
+  String billUnlimited(String used);
+
+  /// No description provided for @billStartTrial.
+  ///
+  /// In en, this message translates to:
+  /// **'Try Pro free for {days} days'**
+  String billStartTrial(int days);
+
+  /// No description provided for @billUpgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to Pro'**
+  String get billUpgrade;
+
+  /// No description provided for @billRenew.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew'**
+  String get billRenew;
+
+  /// No description provided for @billAddSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Add seats'**
+  String get billAddSeats;
+
+  /// No description provided for @billMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get billMonthly;
+
+  /// No description provided for @billYearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get billYearly;
+
+  /// No description provided for @billPerSeat.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} per seat'**
+  String billPerSeat(String price);
+
+  /// No description provided for @billNewTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'New number of seats'**
+  String get billNewTotal;
+
+  /// No description provided for @billSeatsRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number from {min} to {max}'**
+  String billSeatsRange(int min, int max);
+
+  /// No description provided for @billTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total: {amount}'**
+  String billTotal(String amount);
+
+  /// No description provided for @billProrated.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay only for the rest of this period. The amount is shown before you pay.'**
+  String get billProrated;
+
+  /// No description provided for @billContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get billContinue;
+
+  /// No description provided for @billPayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount}?'**
+  String billPayTitle(String amount);
+
+  /// No description provided for @billPayDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay (demo)'**
+  String get billPayDemo;
+
+  /// No description provided for @billPaidToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan is updated.'**
+  String get billPaidToast;
+
+  /// No description provided for @billInvoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoices'**
+  String get billInvoices;
+
+  /// No description provided for @billNoInvoices.
+  ///
+  /// In en, this message translates to:
+  /// **'No invoices yet.'**
+  String get billNoInvoices;
+
+  /// No description provided for @billPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get billPaid;
+
+  /// No description provided for @billPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Not paid'**
+  String get billPending;
+
+  /// No description provided for @billInvoiceSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 seat} other{{count} seats}}'**
+  String billInvoiceSeats(int count);
+
+  /// No description provided for @billErrSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan includes {limit} seats and all are in use. An admin can add seats under Plan and billing.'**
+  String billErrSeats(int limit);
+
+  /// No description provided for @billErrBoards.
+  ///
+  /// In en, this message translates to:
+  /// **'The Free plan includes {limit} {boards}. An admin can upgrade under Plan and billing.'**
+  String billErrBoards(int limit, String boards);
+
+  /// No description provided for @billErrTrialUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'The free trial has already been used.'**
+  String get billErrTrialUsed;
+
+  /// No description provided for @billErrSeatsFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Renewing keeps the seats you have. Add seats separately.'**
+  String get billErrSeatsFixed;
+
+  /// No description provided for @billErrSeatsTooFew.
+  ///
+  /// In en, this message translates to:
+  /// **'That is fewer seats than the people who use one.'**
+  String get billErrSeatsTooFew;
+
+  /// No description provided for @billErrInvoiceExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This invoice is no longer valid. Start again.'**
+  String get billErrInvoiceExpired;
 }
 
 class _AppLocalizationsDelegate

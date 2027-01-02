@@ -67,6 +67,12 @@ final shellDestinations = <ShellDestination>[
     label: (c) => c.l10n.navDashboards,
   ),
   ShellDestination(
+    path: '/documents',
+    icon: Icons.description_outlined,
+    selectedIcon: Icons.description_rounded,
+    label: (c) => c.l10n.navDocuments,
+  ),
+  ShellDestination(
     path: '/notifications',
     icon: Icons.notifications_none_rounded,
     selectedIcon: Icons.notifications_rounded,

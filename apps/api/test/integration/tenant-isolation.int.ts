@@ -83,6 +83,8 @@ beforeAll(async () => {
     201,
   ).body;
   bIds.set('file', file.id);
+  const document = expectStatus(await b.call('POST', '/v1/documents', { title: `Doc ${marker}`, access: 'edit' }), 201).body;
+  bIds.set('document', document.id);
   const invite = expectStatus(await b.call('POST', '/v1/invitations', { email: `${marker.toLowerCase()}@example.test` }), 201).body;
   if (invite?.id) bIds.set('invitation', invite.id);
   const activity = expectStatus(await b.call('GET', `/v1/boards/${board.id}/activity`), 200).body;

@@ -18,6 +18,8 @@ import { ArchiveModule } from './modules/archive/archive.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { AutomationsModule } from './modules/automations/automations.module';
 import { BoardsModule } from './modules/boards/boards.module';
+import { BillingModule } from './modules/billing/billing.module';
+import { DocumentsModule } from './modules/documents/documents.module';
 import { DashboardsModule } from './modules/dashboards/dashboards.module';
 import { EventsModule } from './modules/events/events.module';
 import { FilesModule } from './modules/files/files.module';
@@ -91,6 +93,8 @@ import { WorkspacesModule } from './modules/workspaces/workspaces.module';
     SearchModule,
     QueryModule,
     DashboardsModule,
+    DocumentsModule,
+    BillingModule,
     NotificationsModule,
     AdminModule,
     HealthModule,

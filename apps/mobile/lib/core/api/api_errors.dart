@@ -112,6 +112,14 @@ String localizeApiError(AppLocalizations l10n, Object error, {ApiErrorNames name
     'invalid_code' => l10n.acctErrInvalidCode,
     '2fa_locked' => l10n.acctErr2faLocked,
     'invalid_password' => l10n.acctErrInvalidPassword,
+    // Plans and documents.
+    'plan_limit_seats' => l10n.billErrSeats((data['limit'] as num?)?.toInt() ?? 0),
+    'plan_limit_boards' => l10n.billErrBoards((data['limit'] as num?)?.toInt() ?? 0, l10n.term.board.many),
+    'trial_used' => l10n.billErrTrialUsed,
+    'seats_fixed' => l10n.billErrSeatsFixed,
+    'seats_too_few' => l10n.billErrSeatsTooFew,
+    'invoice_expired' => l10n.billErrInvoiceExpired,
+    'document_changed' => l10n.docErrChanged,
     _ => e.message,
   };
 }

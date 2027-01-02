@@ -39,6 +39,15 @@ const envSchema = z
      * through FCM. Unset = push is off and the app never asks for permission.
      */
     FCM_SERVICE_ACCOUNT: unsetIfBlank(z.string().optional()),
+    /**
+     * Plans and seat/board limits. `off` = everything is unlimited and billing
+     * is hidden. `demo` = the full flow with a checkout that takes no money.
+     */
+    BILLING_MODE: unsetIfBlank(z.enum(['off', 'demo']).default('off')),
+    /** ISO 4217 code; prices are per seat in its minor unit (900 = 9.00). */
+    BILLING_CURRENCY: unsetIfBlank(z.string().regex(/^[A-Z]{3}$/).default('USD')),
+    BILLING_PRICE_MONTH: unsetIfBlank(z.coerce.number().int().min(1).max(1_000_000).default(900)),
+    BILLING_PRICE_YEAR: unsetIfBlank(z.coerce.number().int().min(1).max(1_000_000).default(9000)),
     CORS_ORIGINS: z.string().default(''),
     /** Where uploaded files live. Required on read-only checkouts (serverless → /tmp/uploads). */
     UPLOAD_DIR: unsetIfBlank(z.string().optional()),

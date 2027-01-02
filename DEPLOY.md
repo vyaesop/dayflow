@@ -427,6 +427,8 @@ survive the loss of the Neon project, and move data between providers.
 | `TRUST_PROXY` | unset | Proxy hops to skip when reading the client address (see above) |
 | `TELEGRAM_CLIENT_ID` / `TELEGRAM_CLIENT_SECRET` | — | Telegram login (both or neither) |
 | `FCM_SERVICE_ACCOUNT` | — | Push notifications (off when unset) |
+| `BILLING_MODE` | `off` | `demo` turns on plans and limits with a checkout that takes no money (`docs/api/billing.md`) |
+| `BILLING_CURRENCY` / `BILLING_PRICE_MONTH` / `BILLING_PRICE_YEAR` | `USD` / `900` / `9000` | Price per seat, in the minor unit |
 | `SSO_RETURN_URLS` | — | Web URLs an SSO login may return to |
 | `LOG_FORMAT` | `json` in production, else `text` | Log line format |
 | `METRICS_TOKEN` | — | Bearer token required by `/metrics` |

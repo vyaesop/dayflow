@@ -9,7 +9,9 @@ import 'package:dayflow/core/api/api_exception.dart';
 import 'package:dayflow/core/auth/auth_repository.dart';
 import 'package:dayflow/core/auth/token_store.dart';
 import 'package:dayflow/core/models/models.dart';
+import 'package:dayflow/features/admin/admin_billing.dart';
 import 'package:dayflow/features/board/board_repository.dart';
+import 'package:dayflow/features/documents/document_models.dart';
 import 'package:dayflow/features/item/item_repository.dart';
 import 'package:dayflow/features/members/members_providers.dart';
 import 'package:flutter/services.dart';
@@ -1268,6 +1270,58 @@ void main() {
       await members.reactivate(other.userId);
       after = MemberDirectory.fromJson(await ApiClient.instance.get('/members'));
       expect(after.members.firstWhere((m) => m.userId == other.userId).status, 'active');
+    });
+  });
+
+  group('documents and billing', () {
+    test('a document is saved, refused when stale, shared and deleted', () async {
+      if (skipIfDown()) return;
+      if (!sessionReady) return markTestSkipped('no session');
+      const api = DocumentsApi();
+      final created = await api.create('Notes');
+      expect(created.canEdit && created.canManage, isTrue);
+      final saved = await api.save(
+        created.id,
+        title: 'Notes',
+        blocks: const [DocBlock(id: 'a', type: 'check', text: 'first', checked: true), DocBlock(id: 'b', type: 'divider')],
+        baseVersion: created.version,
+      );
+      expect(saved.blocks.first.checked, isTrue);
+
+      await expectLater(
+        api.save(created.id, title: 'Stale', blocks: const [], baseVersion: created.version),
+        throwsA(isA<ApiException>()
+            .having((e) => e.statusCode, 'status', 409)
+            .having((e) => DocumentDetail.fromJson(e.data!['document'] as Map<String, dynamic>).version, 'current version', saved.version)),
+      );
+
+      // One person's edits within ten minutes are one version.
+      expect(await api.versions(created.id), isEmpty);
+      expect((await api.setAccess(created.id, 'view')).access, 'view');
+      expect((await api.list()).map((d) => d.id), contains(created.id));
+      await api.delete(created.id);
+      expect((await api.list()).map((d) => d.id), isNot(contains(created.id)));
+    });
+
+    test('billing is hidden, or sells a plan in demo mode', () async {
+      if (skipIfDown()) return;
+      if (!sessionReady) return markTestSkipped('no session');
+      const api = BillingApi();
+      final before = await api.overview();
+      if (before == null) return; // BILLING_MODE=off
+      expect(before.pro, isFalse);
+      await api.startTrial();
+      expect((await api.overview())!.trial, isTrue);
+      final invoice = await api.checkout(5, 'year');
+      expect(invoice.amountMinor, 5 * before.prices['year']!);
+      await api.payDemo(invoice.id);
+      final after = (await api.overview())!;
+      expect(after.paid, isTrue);
+      expect(after.seats.limit, 5);
+      expect(after.invoices.single.paid, isTrue);
+      expect((await api.addSeats(6)).amountMinor, greaterThan(0));
+      // ignore: avoid_print
+      print('BILLING DEMO FLOW OK');
     });
   });
 

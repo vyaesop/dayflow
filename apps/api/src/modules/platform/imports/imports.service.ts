@@ -27,6 +27,7 @@ import {
   workspaces,
 } from '../../../db/schema';
 import type { AuthContext } from '../../../common/auth-context';
+import { PlanLimitsService } from '../../billing/plan-limits.service';
 import { BoardContextService } from '../../access/board-context.service';
 import { normalizeColumnSettings, ratingMax, type ColumnSettings } from '../../boards/column-values';
 import { presentColumn } from '../../boards/presenters';
@@ -128,6 +129,7 @@ export class ImportsService implements OnModuleInit {
     private readonly events: EventsService,
     private readonly jobs: JobsService,
     private readonly itemWrites: ItemWritesService,
+    private readonly limits: PlanLimitsService,
   ) {}
 
   onModuleInit(): void {
@@ -714,6 +716,7 @@ export class ImportsService implements OnModuleInit {
     }
     const name = (target.name || preview.boardName || row.fileName).trim().slice(0, 200);
     return this.events.transaction(async (tx) => {
+      await this.limits.assertBoards(tx, auth.accountId);
       const [board] = await tx
         .insert(boards)
         .values({ accountId: auth.accountId, workspaceId: workspaceId!, name, type: target.type ?? 'main', createdByUserId: auth.userId })
