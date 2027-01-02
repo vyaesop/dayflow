@@ -14707,6 +14707,468 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'EFY quarter'**
   String get autoPeriodEfyQuarter;
+
+  /// No description provided for @boardViewTypeTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get boardViewTypeTimeline;
+
+  /// No description provided for @boardViewTypeWorkload.
+  ///
+  /// In en, this message translates to:
+  /// **'Workload'**
+  String get boardViewTypeWorkload;
+
+  /// No description provided for @scheduleNoDateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This view places {items} by their dates.\nAdd a date or timeline column on the table view to use it.'**
+  String scheduleNoDateBody(String items);
+
+  /// No description provided for @schedulePartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing {loaded} of {total} {items}'**
+  String schedulePartial(String loaded, String total, String items);
+
+  /// No description provided for @scheduleLoadAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Load all'**
+  String get scheduleLoadAll;
+
+  /// No description provided for @timelineZoomDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get timelineZoomDay;
+
+  /// No description provided for @timelineZoomWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Weeks'**
+  String get timelineZoomWeek;
+
+  /// No description provided for @timelineZoomMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Months'**
+  String get timelineZoomMonth;
+
+  /// No description provided for @timelineNoDates.
+  ///
+  /// In en, this message translates to:
+  /// **'No dates'**
+  String get timelineNoDates;
+
+  /// No description provided for @workloadNoPeopleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No people column'**
+  String get workloadNoPeopleTitle;
+
+  /// No description provided for @workloadNoPeopleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Workload counts {items} per person.\nAdd a people column on the table view to use it.'**
+  String workloadNoPeopleBody(String items);
+
+  /// No description provided for @workloadPeopleFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'People from'**
+  String get workloadPeopleFrom;
+
+  /// No description provided for @workloadEffortFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Effort from'**
+  String get workloadEffortFrom;
+
+  /// No description provided for @workloadCountItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Count {items}'**
+  String workloadCountItems(String items);
+
+  /// No description provided for @workloadCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Capacity: {value} a week'**
+  String workloadCapacity(String value);
+
+  /// No description provided for @workloadCapacityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly capacity per person'**
+  String get workloadCapacityTitle;
+
+  /// No description provided for @workloadLeftOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Not counted: {unscheduled} without dates, {unassigned} unassigned'**
+  String workloadLeftOut(int unscheduled, int unassigned);
+
+  /// No description provided for @workloadNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'No one to show yet'**
+  String get workloadNobody;
+
+  /// No description provided for @workloadFormerMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Former member'**
+  String get workloadFormerMember;
+
+  /// No description provided for @workloadOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Over capacity'**
+  String get workloadOver;
+
+  /// No description provided for @workloadEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier weeks'**
+  String get workloadEarlier;
+
+  /// No description provided for @workloadLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later weeks'**
+  String get workloadLater;
+
+  /// No description provided for @workloadWeekOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Week of {date}'**
+  String workloadWeekOf(String date);
+
+  /// No description provided for @navDashboards.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboards'**
+  String get navDashboards;
+
+  /// No description provided for @dashNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New dashboard'**
+  String get dashNew;
+
+  /// No description provided for @dashEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No dashboards yet'**
+  String get dashEmptyTitle;
+
+  /// No description provided for @dashEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A dashboard brings numbers from several {boards} together.'**
+  String dashEmptyBody(String boards);
+
+  /// No description provided for @dashShared.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared with everyone'**
+  String get dashShared;
+
+  /// No description provided for @dashShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share with everyone'**
+  String get dashShare;
+
+  /// No description provided for @dashRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get dashRefresh;
+
+  /// No description provided for @dashAddWidget.
+  ///
+  /// In en, this message translates to:
+  /// **'Add widget'**
+  String get dashAddWidget;
+
+  /// No description provided for @dashEditWidget.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit widget'**
+  String get dashEditWidget;
+
+  /// No description provided for @dashDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}”?'**
+  String dashDeleteTitle(String name);
+
+  /// No description provided for @dashDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The {boards} it reads from are not affected.'**
+  String dashDeleteBody(String boards);
+
+  /// No description provided for @dashNoWidgetsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet'**
+  String get dashNoWidgetsTitle;
+
+  /// No description provided for @dashNoWidgetsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a widget and choose the {boards} it reads from.'**
+  String dashNoWidgetsBody(String boards);
+
+  /// No description provided for @dashUnavailableBoards.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of the chosen {boards} not available to you'**
+  String dashUnavailableBoards(int count, String boards);
+
+  /// No description provided for @dashUnassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Unassigned'**
+  String get dashUnassigned;
+
+  /// No description provided for @dashOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get dashOther;
+
+  /// No description provided for @dashNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to show'**
+  String get dashNothing;
+
+  /// No description provided for @dashMetricCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{itemsCap}'**
+  String dashMetricCount(String itemsCap);
+
+  /// No description provided for @dashMetricSum.
+  ///
+  /// In en, this message translates to:
+  /// **'Sum'**
+  String get dashMetricSum;
+
+  /// No description provided for @dashMetricAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average'**
+  String get dashMetricAverage;
+
+  /// No description provided for @dashByPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get dashByPerson;
+
+  /// No description provided for @dashTypeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Number'**
+  String get dashTypeNumber;
+
+  /// No description provided for @dashTypeChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Chart'**
+  String get dashTypeChart;
+
+  /// No description provided for @dashTypeBattery.
+  ///
+  /// In en, this message translates to:
+  /// **'Status battery'**
+  String get dashTypeBattery;
+
+  /// No description provided for @dashShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get dashShow;
+
+  /// No description provided for @dashGroupBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Split by'**
+  String get dashGroupBy;
+
+  /// No description provided for @dashChartBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Bars'**
+  String get dashChartBar;
+
+  /// No description provided for @dashChartPie.
+  ///
+  /// In en, this message translates to:
+  /// **'Ring'**
+  String get dashChartPie;
+
+  /// No description provided for @dashWidgetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get dashWidgetTitle;
+
+  /// No description provided for @dashWidgetTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Named automatically when empty'**
+  String get dashWidgetTitleHint;
+
+  /// No description provided for @dashFullWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Full width'**
+  String get dashFullWidth;
+
+  /// No description provided for @dashNumberColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'Number columns to use'**
+  String get dashNumberColumns;
+
+  /// No description provided for @dashMoveEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Move earlier'**
+  String get dashMoveEarlier;
+
+  /// No description provided for @dashMoveLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Move later'**
+  String get dashMoveLater;
+
+  /// No description provided for @authHelpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trouble signing in?'**
+  String get authHelpTitle;
+
+  /// No description provided for @authHelpBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email and we send a 6-digit code. It works for 10 minutes.\n\nNo code? Check your spam folder and that the address is spelled correctly, then ask for a new one.\n\nInvited by your team? Use the address the invitation was sent to.'**
+  String get authHelpBody;
+
+  /// No description provided for @legalTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Use'**
+  String get legalTerms;
+
+  /// No description provided for @legalPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get legalPrivacy;
+
+  /// No description provided for @legalDraftNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft: this text has not had a legal review yet.'**
+  String get legalDraftNotice;
+
+  /// No description provided for @statusHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Status history'**
+  String get statusHistoryTitle;
+
+  /// No description provided for @statusHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No status changes recorded yet'**
+  String get statusHistoryEmpty;
+
+  /// No description provided for @statusHistoryRemovedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted label'**
+  String get statusHistoryRemovedLabel;
+
+  /// No description provided for @statusHistoryAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get statusHistoryAutomatic;
+
+  /// No description provided for @statusHistoryDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String statusHistoryDays(int count);
+
+  /// No description provided for @statusHistoryHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour} other{{count} hours}}'**
+  String statusHistoryHours(int count);
+
+  /// No description provided for @statusHistoryMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String statusHistoryMinutes(int count);
+
+  /// No description provided for @agileBackfill.
+  ///
+  /// In en, this message translates to:
+  /// **'Import older status history'**
+  String get agileBackfill;
+
+  /// No description provided for @agileBackfillHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fills reports with changes made before history was recorded. Safe to repeat.'**
+  String get agileBackfillHint;
+
+  /// No description provided for @agileBackfillDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing to add} =1{1 change added} other{{count} changes added}}'**
+  String agileBackfillDone(int count);
+
+  /// No description provided for @mapGeoJsonExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export GeoJSON'**
+  String get mapGeoJsonExport;
+
+  /// No description provided for @mapGeoJsonImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import GeoJSON'**
+  String get mapGeoJsonImport;
+
+  /// No description provided for @mapGeoJsonInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a GeoJSON FeatureCollection'**
+  String get mapGeoJsonInvalid;
+
+  /// No description provided for @mapGeoJsonProblems.
+  ///
+  /// In en, this message translates to:
+  /// **'Some features had problems:'**
+  String get mapGeoJsonProblems;
+
+  /// No description provided for @mapGeoJsonImported.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 {item} created} other{{count} {items} created}}'**
+  String mapGeoJsonImported(int count, String item, String items);
 }
 
 class _AppLocalizationsDelegate

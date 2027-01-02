@@ -19,7 +19,7 @@ export const teamRole = pgEnum('team_role', ['owner', 'member']);
 /** Open workspaces are visible to every account member; closed ones only to their members. */
 export const workspaceKind = pgEnum('workspace_kind', ['open', 'closed']);
 export const workspaceRole = pgEnum('workspace_role', ['owner', 'member']);
-export const viewType = pgEnum('view_type', ['table', 'list', 'kanban', 'calendar', 'dashboard', 'map', 'form']);
+export const viewType = pgEnum('view_type', ['table', 'list', 'kanban', 'calendar', 'dashboard', 'map', 'form', 'timeline', 'workload']);
 export const columnType = pgEnum('column_type', [
   'status',
   'people',

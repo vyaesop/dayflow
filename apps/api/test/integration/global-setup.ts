@@ -36,6 +36,15 @@ declare module 'vitest' {
 
 const apiRoot = resolve(__dirname, '..', '..');
 
+/**
+ * embedded-postgres registers an exit hook that ends the process with code 0,
+ * replacing the failure code vitest set: a run with failed tests looked green in
+ * CI. Leave first, with vitest's code, when there is one (teardown is done by then).
+ */
+process.prependListener('beforeExit', () => {
+  if (process.exitCode) process.exit(process.exitCode);
+});
+
 function freePort(): Promise<number> {
   return new Promise((ok, fail) => {
     const srv = createServer();

@@ -116,7 +116,7 @@ beforeAll(async () => {
     TRUST_PROXY: 'loopback',
     PASSWORD_BREACH_CHECK: 'true',
     HIBP_API_URL: hibp.url,
-    SSO_RETURN_URLS: 'https://app.dayflow.test/sso/',
+    SSO_RETURN_URLS: 'https://app.dayflow.test/sso/,https://app.dayflow.test/#/sso/',
   });
 }, 240_000);
 
@@ -199,6 +199,9 @@ describe('OIDC single sign-on', () => {
     const web = await browseOidc(await startFor('https://app.dayflow.test/sso/done'));
     expect(web.origin).toBe('https://app.dayflow.test');
     expect(web.searchParams.get('error')).toBe('email_domain_not_allowed');
+    // The web app uses hash URLs: the parameters must land inside the fragment, where its router reads them.
+    const hashed = await browseOidc(await startFor('https://app.dayflow.test/#/sso/callback'));
+    expect(hashed.href.startsWith('https://app.dayflow.test/#/sso/callback?error=email_domain_not_allowed')).toBe(true);
     expect((await call('POST', '/v1/auth/sso/start', { body: { email, returnTo: 'https://evil.test/' } })).body.code).toBe('invalid_return_url');
 
     ok(await admin.call('PUT', '/v1/admin/sso', { protocol: 'oidc', jitProvisioning: false }), 200);

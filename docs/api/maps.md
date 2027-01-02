@@ -135,3 +135,6 @@ Response `201 { created, itemIds, errors: [{feature, message}] }` — invalid
 geometries skip their feature; unmappable property values are reported but
 the item is still created. An export imported into a board with the same
 columns re-exports identically (ids aside).
+
+Import bodies may be up to 4 MB (Vercel stops at 4.5 MB). The app sends 100
+features per request; the menu is on the map view.

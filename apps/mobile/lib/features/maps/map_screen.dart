@@ -26,6 +26,7 @@ import '../board/board_controller.dart';
 import '../board/view_engine.dart';
 import 'geo_editor.dart';
 import 'geo_value.dart';
+import 'geojson_transfer.dart';
 import 'map_tiles.dart';
 
 /// Column types the map can draw.
@@ -126,6 +127,7 @@ class MapScreen extends ConsumerWidget {
             tooltip: l10n.boardTableViewTooltip,
             onPressed: () => context.pushReplacement('/boards/$boardId'),
           ),
+          if (board != null) GeoJsonMenu(board: board, viewId: view?.id),
         ],
       ),
       body: state.when(

@@ -4,6 +4,21 @@ Audit date: 2026-08-22. Covers `apps/api` (NestJS/Drizzle, deployed on Vercel se
 
 ---
 
+## Status update — 2026-12-31 (remaining code)
+
+Added: dashboards across boards, Timeline and Workload views, a condensed List
+view, push notifications (API and phone apps), item status history, GeoJSON
+import/export, draft Terms and Privacy screens, and SSO return for the web app.
+Login is Telegram and email only. drizzle-orm, zod and resend were upgraded to
+clear security advisories. The integration suite used to exit 0 when tests
+failed, so CI could not catch them; it now exits 1.
+
+Still needed for production: run the migrations up to `0022` on the hosted
+database **before** deploying this code, a long-running host, object storage,
+Firebase and Apple accounts, a Telegram bot, a Sentry DSN, an Android keystore,
+a legal review of Terms and Privacy, and native-speaker checks of the Spanish,
+Chinese and Amharic text.
+
 ## Status update — 2026-11-01 (operations hardening)
 
 Closed from §3/§4: **object storage** (`STORAGE_DRIVER=s3` for S3/R2 with

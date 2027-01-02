@@ -47,7 +47,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     final text = Theme.of(context).textTheme;
     final l10n = context.l10n;
     final prefs = CalendarPrefs.of(context);
-    final shown = _shownMonth(_anchor, prefs.ethiopian);
+    final shown = shownMonth(_anchor, prefs.ethiopian);
 
     final board = state.value;
     final view = board?.views.where((v) => v.id == widget.viewId).firstOrNull;
@@ -145,8 +145,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               ),
             _MonthHeader(
               month: shown,
-              onPrevious: () => setState(() => _anchor = _shownMonth(_anchor, prefs.ethiopian, -1).from),
-              onNext: () => setState(() => _anchor = _shownMonth(_anchor, prefs.ethiopian, 1).from),
+              onPrevious: () => setState(() => _anchor = shownMonth(_anchor, prefs.ethiopian, -1).from),
+              onNext: () => setState(() => _anchor = shownMonth(_anchor, prefs.ethiopian, 1).from),
               onToday: () => setState(() {
                 _anchor = dateTimeToJdn(DateTime.now());
                 _selectedDay = DateTime.now();
@@ -228,7 +228,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
 
 /// The month containing [anchor], shifted by [delta]: an Ethiopian month
 /// (Pagume included) when [ethiopian], else a Gregorian one.
-JdnRange _shownMonth(int anchor, bool ethiopian, [int delta = 0]) {
+JdnRange shownMonth(int anchor, bool ethiopian, [int delta = 0]) {
   if (ethiopian) return ecMonthRange(anchor, delta);
   final gc = jdnToGc(anchor);
   final first = DateTime(gc.year, gc.month + delta, 1);

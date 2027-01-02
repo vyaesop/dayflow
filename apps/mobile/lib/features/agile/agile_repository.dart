@@ -25,6 +25,11 @@ class AgileRepository {
     return [for (final i in (json['items'] as List<dynamic>? ?? const [])) AgileItem.fromJson(i as Map<String, dynamic>)];
   }
 
+  /// Imports older status changes from the activity log (safe to repeat);
+  /// returns how many were added.
+  Future<int> backfillHistory(String boardId) async =>
+      (await _api.post('/boards/$boardId/agile/backfill-history'))['inserted'] as int? ?? 0;
+
   // sprints & backlog
   Future<BacklogData> backlog(String boardId) async => BacklogData.fromJson(await _api.get('/boards/$boardId/backlog'));
 

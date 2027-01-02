@@ -8,6 +8,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/auth/auth_controller.dart';
 import '../../core/models/models.dart';
 import '../../core/settings/org_settings.dart';
+import '../../core/push/push_controller.dart';
 import '../../core/theme/tokens.dart';
 import '../../l10n/l10n.dart';
 import '../../l10n/locale_controller.dart';
@@ -214,6 +215,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         'pushEnabled': ?push,
       });
       ref.invalidate(notificationPrefsProvider);
+      if (push == true) await ref.read(pushControllerProvider).start(ask: true);
     } on ApiException catch (e) {
       if (mounted) showDfToast(context, e.message, icon: Icons.error_outline_rounded);
     }

@@ -12,7 +12,7 @@ import { EventsService } from '../events/events.service';
 import type { DomainEventPayloads } from '../events/event-types';
 import { SettingsService } from '../settings/settings.service';
 
-export type ViewType = 'table' | 'list' | 'kanban' | 'calendar' | 'dashboard' | 'map' | 'form';
+export type ViewType = 'table' | 'list' | 'kanban' | 'calendar' | 'dashboard' | 'map' | 'form' | 'timeline' | 'workload';
 
 /**
  * Saved views: named, per-board, shared by everyone on the board. Each view

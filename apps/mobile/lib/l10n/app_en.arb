@@ -10196,5 +10196,190 @@
         "type": "String"
       }
     }
-  }
+  },
+  "boardViewTypeTimeline": "Timeline",
+  "boardViewTypeWorkload": "Workload",
+  "scheduleNoDateBody": "This view places {items} by their dates.\nAdd a date or timeline column on the table view to use it.",
+  "@scheduleNoDateBody": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "schedulePartial": "Showing {loaded} of {total} {items}",
+  "@schedulePartial": {
+    "placeholders": {
+      "loaded": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleLoadAll": "Load all",
+  "timelineZoomDay": "Days",
+  "timelineZoomWeek": "Weeks",
+  "timelineZoomMonth": "Months",
+  "timelineNoDates": "No dates",
+  "workloadNoPeopleTitle": "No people column",
+  "workloadNoPeopleBody": "Workload counts {items} per person.\nAdd a people column on the table view to use it.",
+  "@workloadNoPeopleBody": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "workloadPeopleFrom": "People from",
+  "workloadEffortFrom": "Effort from",
+  "workloadCountItems": "Count {items}",
+  "@workloadCountItems": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "workloadCapacity": "Capacity: {value} a week",
+  "@workloadCapacity": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "workloadCapacityTitle": "Weekly capacity per person",
+  "workloadLeftOut": "Not counted: {unscheduled} without dates, {unassigned} unassigned",
+  "@workloadLeftOut": {
+    "placeholders": {
+      "unscheduled": {
+        "type": "int"
+      },
+      "unassigned": {
+        "type": "int"
+      }
+    }
+  },
+  "workloadNobody": "No one to show yet",
+  "workloadFormerMember": "Former member",
+  "workloadOver": "Over capacity",
+  "workloadEarlier": "Earlier weeks",
+  "workloadLater": "Later weeks",
+  "workloadWeekOf": "Week of {date}",
+  "@workloadWeekOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "navDashboards": "Dashboards",
+  "dashNew": "New dashboard",
+  "dashEmptyTitle": "No dashboards yet",
+  "dashEmptyBody": "A dashboard brings numbers from several {boards} together.",
+  "@dashEmptyBody": {
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      }
+    }
+  },
+  "dashShared": "Shared with everyone",
+  "dashShare": "Share with everyone",
+  "dashRefresh": "Refresh",
+  "dashAddWidget": "Add widget",
+  "dashEditWidget": "Edit widget",
+  "dashDeleteTitle": "Delete “{name}”?",
+  "@dashDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dashDeleteBody": "The {boards} it reads from are not affected.",
+  "@dashDeleteBody": {
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      }
+    }
+  },
+  "dashNoWidgetsTitle": "Nothing here yet",
+  "dashNoWidgetsBody": "Add a widget and choose the {boards} it reads from.",
+  "@dashNoWidgetsBody": {
+    "placeholders": {
+      "boards": {
+        "type": "String"
+      }
+    }
+  },
+  "dashUnavailableBoards": "{count} of the chosen {boards} not available to you",
+  "@dashUnavailableBoards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "boards": {
+        "type": "String"
+      }
+    }
+  },
+  "dashUnassigned": "Unassigned",
+  "dashOther": "Other",
+  "dashNothing": "Nothing to show",
+  "dashMetricCount": "{itemsCap}",
+  "@dashMetricCount": {
+    "placeholders": {
+      "itemsCap": {
+        "type": "String"
+      }
+    }
+  },
+  "dashMetricSum": "Sum",
+  "dashMetricAverage": "Average",
+  "dashByPerson": "Person",
+  "dashTypeNumber": "Number",
+  "dashTypeChart": "Chart",
+  "dashTypeBattery": "Status battery",
+  "dashShow": "Show",
+  "dashGroupBy": "Split by",
+  "dashChartBar": "Bars",
+  "dashChartPie": "Ring",
+  "dashWidgetTitle": "Title",
+  "dashWidgetTitleHint": "Named automatically when empty",
+  "dashFullWidth": "Full width",
+  "dashNumberColumns": "Number columns to use",
+  "dashMoveEarlier": "Move earlier",
+  "dashMoveLater": "Move later",
+  "authHelpTitle": "Trouble signing in?",
+  "authHelpBody": "Enter your email and we send a 6-digit code. It works for 10 minutes.\n\nNo code? Check your spam folder and that the address is spelled correctly, then ask for a new one.\n\nInvited by your team? Use the address the invitation was sent to.",
+  "legalTerms": "Terms of Use",
+  "legalPrivacy": "Privacy Policy",
+  "legalDraftNotice": "Draft: this text has not had a legal review yet.",
+  "statusHistoryTitle": "Status history",
+  "statusHistoryEmpty": "No status changes recorded yet",
+  "statusHistoryRemovedLabel": "Deleted label",
+  "statusHistoryAutomatic": "Automatic",
+  "statusHistoryDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@statusHistoryDays": {"placeholders": {"count": {"type": "int"}}},
+  "statusHistoryHours": "{count, plural, =1{1 hour} other{{count} hours}}",
+  "@statusHistoryHours": {"placeholders": {"count": {"type": "int"}}},
+  "statusHistoryMinutes": "{count} min",
+  "@statusHistoryMinutes": {"placeholders": {"count": {"type": "int"}}},
+  "agileBackfill": "Import older status history",
+  "agileBackfillHint": "Fills reports with changes made before history was recorded. Safe to repeat.",
+  "agileBackfillDone": "{count, plural, =0{Nothing to add} =1{1 change added} other{{count} changes added}}",
+  "@agileBackfillDone": {"placeholders": {"count": {"type": "int"}}},
+  "mapGeoJsonExport": "Export GeoJSON",
+  "mapGeoJsonImport": "Import GeoJSON",
+  "mapGeoJsonInvalid": "This file is not a GeoJSON FeatureCollection",
+  "mapGeoJsonProblems": "Some features had problems:",
+  "mapGeoJsonImported": "{count, plural, =1{1 {item} created} other{{count} {items} created}}",
+  "@mapGeoJsonImported": {"placeholders": {"count": {"type": "int"}, "item": {"type": "String"}, "items": {"type": "String"}}}
 }

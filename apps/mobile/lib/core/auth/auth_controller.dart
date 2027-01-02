@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api_client.dart';
 import '../models/models.dart';
+import '../push/push_controller.dart';
 import '../realtime/realtime_client.dart';
 import 'auth_repository.dart';
 
@@ -77,6 +78,7 @@ class AuthController extends Notifier<AuthState> {
   }
 
   Future<void> logout() async {
+    await ref.read(pushControllerProvider).stop();
     await ref.read(authRepositoryProvider).logout();
     RealtimeClient.instance.reset();
     state = const SignedOut();

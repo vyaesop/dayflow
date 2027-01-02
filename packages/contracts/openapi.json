@@ -2687,6 +2687,86 @@
         ]
       }
     },
+    "/v1/notifications/push": {
+      "get": {
+        "operationId": "NotificationsController_pushStatus",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Whether this server can send push notifications",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/v1/notifications/devices": {
+      "post": {
+        "operationId": "NotificationsController_registerDevice",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDeviceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Register this device for push; it moves to the caller if someone else used it before",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/v1/notifications/devices/remove": {
+      "post": {
+        "operationId": "NotificationsController_removeDevice",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceTokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Stop push to this device (on sign-out)",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
     "/v1/notifications/{id}/read": {
       "post": {
         "operationId": "NotificationsController_markRead",
@@ -7485,6 +7565,210 @@
         }
       }
     },
+    "/v1/dashboards": {
+      "get": {
+        "operationId": "DashboardsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Your dashboards and the ones shared with the organisation",
+        "tags": [
+          "dashboards"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      },
+      "post": {
+        "operationId": "DashboardsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDashboardDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a cross-board dashboard",
+        "tags": [
+          "dashboards"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/dashboards/{id}": {
+      "get": {
+        "operationId": "DashboardsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A dashboard's configuration",
+        "tags": [
+          "dashboards"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      },
+      "patch": {
+        "operationId": "DashboardsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDashboardDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rename, share or replace the widgets (owner, or an admin for shared dashboards)",
+        "tags": [
+          "dashboards"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      },
+      "delete": {
+        "operationId": "DashboardsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a dashboard (boards are untouched)",
+        "tags": [
+          "dashboards"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
+    "/v1/dashboards/{id}/data": {
+      "get": {
+        "operationId": "DashboardsController_data",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "today",
+            "required": false,
+            "in": "query",
+            "description": "The viewer's day, for overdue and upcoming (default: UTC today)",
+            "schema": {
+              "example": "2026-11-30",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The widgets' numbers, counting only boards and columns the caller can see",
+        "tags": [
+          "dashboards"
+        ],
+        "x-dayflow-token-scope": {
+          "read": "boards:read",
+          "write": "boards:write"
+        }
+      }
+    },
     "/v1/admin/account/deletion": {
       "get": {
         "operationId": "AdminController_deletionStatus",
@@ -11185,6 +11469,39 @@
           }
         }
       },
+      "RegisterDeviceDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Firebase installation id of the device"
+          },
+          "platform": {
+            "type": "string",
+            "enum": [
+              "android",
+              "ios",
+              "web"
+            ]
+          }
+        },
+        "required": [
+          "token",
+          "platform"
+        ]
+      },
+      "DeviceTokenDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Firebase installation id of the device"
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
       "CreateViewDto": {
         "type": "object",
         "properties": {
@@ -11197,7 +11514,9 @@
               "calendar",
               "dashboard",
               "map",
-              "form"
+              "form",
+              "timeline",
+              "workload"
             ]
           },
           "name": {
@@ -11206,7 +11525,7 @@
           },
           "config": {
             "type": "object",
-            "description": "ViewConfig: filters, sort, hiddenColumnIds, columnOrder, conditionalColors, laneColumnId, dateColumnId"
+            "description": "ViewConfig: filters, sort, hiddenColumnIds, columnOrder, conditionalColors, laneColumnId, dateColumnId, peopleColumnId, effortColumnId, capacity, zoom"
           },
           "isDefault": {
             "type": "boolean"
@@ -12202,6 +12521,47 @@
           "withTotal": {
             "type": "boolean",
             "description": "Count every match (first page only)"
+          }
+        }
+      },
+      "CreateDashboardDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Delivery overview"
+          },
+          "isShared": {
+            "type": "boolean",
+            "description": "Visible to every non-guest member (default false: only you)"
+          },
+          "widgets": {
+            "description": "Widgets in display order: {id, type: number|chart|battery|upcoming, title, boardIds, metric?: count|done|overdue|sum|average, columnIds?, groupBy?: status|person|board|group, chart?: bar|pie, size?: half|full}",
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateDashboardDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "isShared": {
+            "type": "boolean"
+          },
+          "widgets": {
+            "description": "Replaces the list. Widgets in display order: {id, type: number|chart|battery|upcoming, title, boardIds, metric?: count|done|overdue|sum|average, columnIds?, groupBy?: status|person|board|group, chart?: bar|pie, size?: half|full}",
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
           }
         }
       },

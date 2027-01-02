@@ -1,5 +1,6 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule, type OpenAPIObject } from '@nestjs/swagger';
+import { json } from 'express';
 import helmet from 'helmet';
 import { requestIdMiddleware } from './common/request-context';
 import { tenantScopeMiddleware } from './db/tenant-scope';
@@ -24,6 +25,10 @@ export function configureApp(app: INestApplication): OpenAPIObject | null {
   app.use(tenantScopeMiddleware);
   app.use(app.get(MetricsService).middleware());
   app.use(helmet());
+  // Files sent as JSON outgrow the default 100kb body limit. Vercel stops at 4.5 MB.
+  app.use(['/v1/boards/:id/geojson', '/v1/packs/validate', '/v1/packs/preview', '/v1/packs/install'], json({ limit: '4mb' }));
+  // Nest leaves out its own JSON parser once it sees one, so add the default for every other route.
+  app.use(json());
   app.setGlobalPrefix('v1', { exclude: ['healthz', 'readyz', 'metrics', 'invite/:token', 'f/:token'] });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
 

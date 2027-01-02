@@ -188,6 +188,10 @@ class ViewConfig {
     this.conditionalColors = const [],
     this.laneColumnId,
     this.dateColumnId,
+    this.peopleColumnId,
+    this.effortColumnId,
+    this.capacity,
+    this.zoom,
   });
 
   const ViewConfig.empty() : this();
@@ -203,8 +207,17 @@ class ViewConfig {
   /// Kanban: a status/dropdown column.
   final String? laneColumnId;
 
-  /// Calendar: a date/timeline column.
+  /// Calendar, timeline, workload: a date/timeline column.
   final String? dateColumnId;
+
+  /// Workload: whose load, the number column weighing an item (null = count
+  /// items), and what one person can carry a week.
+  final String? peopleColumnId;
+  final String? effortColumnId;
+  final double? capacity;
+
+  /// Timeline: `day`, `week` or `month`.
+  final String? zoom;
 
   bool get hasFilters => filters != null && filters!.rules.isNotEmpty;
   bool get hasSort => sort.isNotEmpty;
@@ -215,7 +228,11 @@ class ViewConfig {
       columnOrder.isEmpty &&
       conditionalColors.isEmpty &&
       laneColumnId == null &&
-      dateColumnId == null;
+      dateColumnId == null &&
+      peopleColumnId == null &&
+      effortColumnId == null &&
+      capacity == null &&
+      zoom == null;
 
   factory ViewConfig.fromJson(Map<String, dynamic> json) => ViewConfig(
         filters: json['filters'] is Map<String, dynamic>
@@ -231,6 +248,10 @@ class ViewConfig {
             .toList(),
         laneColumnId: json['laneColumnId'] as String?,
         dateColumnId: json['dateColumnId'] as String?,
+        peopleColumnId: json['peopleColumnId'] as String?,
+        effortColumnId: json['effortColumnId'] as String?,
+        capacity: (json['capacity'] as num?)?.toDouble(),
+        zoom: json['zoom'] as String?,
       );
 
   Map<String, dynamic> toJson() => {
@@ -241,6 +262,10 @@ class ViewConfig {
         if (conditionalColors.isNotEmpty) 'conditionalColors': [for (final c in conditionalColors) c.toJson()],
         if (laneColumnId != null) 'laneColumnId': laneColumnId,
         if (dateColumnId != null) 'dateColumnId': dateColumnId,
+        if (peopleColumnId != null) 'peopleColumnId': peopleColumnId,
+        if (effortColumnId != null) 'effortColumnId': effortColumnId,
+        if (capacity != null) 'capacity': capacity,
+        if (zoom != null) 'zoom': zoom,
       };
 
   ViewConfig copyWith({
@@ -251,6 +276,10 @@ class ViewConfig {
     List<ConditionalColor>? conditionalColors,
     String? Function()? laneColumnId,
     String? Function()? dateColumnId,
+    String? Function()? peopleColumnId,
+    String? Function()? effortColumnId,
+    double? Function()? capacity,
+    String? Function()? zoom,
   }) =>
       ViewConfig(
         filters: filters != null ? filters() : this.filters,
@@ -260,6 +289,10 @@ class ViewConfig {
         conditionalColors: conditionalColors ?? this.conditionalColors,
         laneColumnId: laneColumnId != null ? laneColumnId() : this.laneColumnId,
         dateColumnId: dateColumnId != null ? dateColumnId() : this.dateColumnId,
+        peopleColumnId: peopleColumnId != null ? peopleColumnId() : this.peopleColumnId,
+        effortColumnId: effortColumnId != null ? effortColumnId() : this.effortColumnId,
+        capacity: capacity != null ? capacity() : this.capacity,
+        zoom: zoom != null ? zoom() : this.zoom,
       );
 }
 

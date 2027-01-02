@@ -39,7 +39,8 @@ Every session payload now includes `sessionId`.
    → `{ sso: false }` (use password/OTP) or
    `{ sso: true, protocol, accountId, accountName, enforced, redirectUrl }`.
    - `returnTo`: `dayflow://sso/callback` (default; the app registers this scheme) or a web URL
-     allowed by the server's `SSO_RETURN_URLS`.
+     allowed by the server's `SSO_RETURN_URLS` (the web app returns to `<origin>/#/sso/callback`,
+     so list `<origin>/#/sso/`).
    - `clientChallenge` (recommended for the app): `base64url(SHA-256(codeVerifier))`, with a
      random `codeVerifier` the app keeps. Protects the hand-off against another app that
      registered the same URL scheme.

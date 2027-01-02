@@ -249,6 +249,10 @@ class _OnboardingWizardScreenState extends ConsumerState<OnboardingWizardScreen>
                 textAlign: TextAlign.center,
                 style: text.labelSmall,
               ),
+              Wrap(alignment: WrapAlignment.center, children: [
+                TextButton(onPressed: () => context.push('/legal/terms'), child: Text(l10n.legalTerms)),
+                TextButton(onPressed: () => context.push('/legal/privacy'), child: Text(l10n.legalPrivacy)),
+              ]),
               if (_step == 2) ...[
                 const SizedBox(height: DfSpacing.sm),
                 DfButton(

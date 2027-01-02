@@ -485,6 +485,7 @@ class _BoardScreenState extends ConsumerState<BoardScreen> {
                 ),
                 config: config,
                 quickFilter: filter,
+                condensed: view?.type == 'list',
                 meUserId: meUserId,
                 openItemId: panelItemId,
                 onOpenItem: usePanel ? (item) => setState(() => _panelItemId = item.id) : null,
@@ -1022,6 +1023,7 @@ class BoardTableBody extends StatefulWidget {
     this.onOpenItem,
     this.openItemId,
     this.layout,
+    this.condensed = false,
   });
 
   /// Opens an item card. Null pushes the `/items/:id` route.
@@ -1032,6 +1034,10 @@ class BoardTableBody extends StatefulWidget {
 
   /// Forces a layout; null picks the grid on expanded windows.
   final BoardTableLayout? layout;
+
+  /// The `list` view: rows at every window size, showing only filled cells
+  /// and no column totals.
+  final bool condensed;
 
   final BoardDetail board;
   final BoardTableActions actions;
@@ -1075,7 +1081,7 @@ class _BoardTableBodyState extends State<BoardTableBody> {
     final canReorder = !filtersActive && !config.hasSort && board.canEditAllItems && widget.selectedIds == null;
     final originals = {for (final g in board.groups) g.id: g};
     final layout =
-        widget.layout ?? (DfWindowSize.of(context).isExpanded ? BoardTableLayout.grid : BoardTableLayout.list);
+        widget.layout ?? (!widget.condensed && DfWindowSize.of(context).isExpanded ? BoardTableLayout.grid : BoardTableLayout.list);
 
     if (layout == BoardTableLayout.grid) {
       return _BoardGrid(
@@ -1135,6 +1141,7 @@ class _BoardTableBodyState extends State<BoardTableBody> {
               columns: columns,
               config: config,
               ctx: ctx,
+              condensed: widget.condensed,
               autoNumbers: autoNumbers,
               actions: widget.actions,
               canReorder: canReorder,
@@ -1172,6 +1179,7 @@ class _GroupSection extends StatelessWidget {
     required this.columns,
     required this.config,
     required this.ctx,
+    required this.condensed,
     required this.autoNumbers,
     required this.actions,
     required this.canReorder,
@@ -1194,6 +1202,7 @@ class _GroupSection extends StatelessWidget {
   final List<BoardColumn> columns;
   final ViewConfig config;
   final ViewContext ctx;
+  final bool condensed;
   final Map<String, int> autoNumbers;
   final BoardTableActions actions;
   final bool canReorder;
@@ -1252,6 +1261,7 @@ class _GroupSection extends StatelessWidget {
                           columns: columns,
                           config: config,
                           ctx: ctx,
+                          condensed: condensed,
                           autoNumber: autoNumbers[item.id],
                           accent: color,
                           actions: actions,
@@ -1266,7 +1276,7 @@ class _GroupSection extends StatelessWidget {
                         );
                       },
                     ),
-                    if (visibleItems.isNotEmpty) SummaryFooter(columns: columns, items: visibleItems),
+                    if (visibleItems.isNotEmpty && !condensed) SummaryFooter(columns: columns, items: visibleItems),
                     // Large boards: "Showing N of M" and the next page as it scrolls in.
                     PagedGroupFooter(boardId: board.id, groupId: group.id),
                     if (canEdit && selectedIds == null) ...[
@@ -1436,6 +1446,7 @@ class _ItemRow extends ConsumerWidget {
     required this.columns,
     required this.config,
     required this.ctx,
+    required this.condensed,
     required this.autoNumber,
     required this.accent,
     required this.actions,
@@ -1455,6 +1466,7 @@ class _ItemRow extends ConsumerWidget {
   final List<BoardColumn> columns;
   final ViewConfig config;
   final ViewContext ctx;
+  final bool condensed;
   final int? autoNumber;
   final Color accent;
   final BoardTableActions actions;
@@ -1515,7 +1527,7 @@ class _ItemRow extends ConsumerWidget {
                   ? null
                   : () => _showActionSheet(context, item.name, menu()),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: DfSpacing.sm, vertical: DfSpacing.sm),
+                padding: EdgeInsets.symmetric(horizontal: DfSpacing.sm, vertical: condensed ? DfSpacing.xxs : DfSpacing.sm),
                 child: Row(children: [
                   if (selecting)
                     Padding(
@@ -1546,6 +1558,7 @@ class _ItemRow extends ConsumerWidget {
                             onTap: onToggleExpanded,
                           ),
                         for (final column in columns)
+                          if (!condensed || cellChip(context, column, item, board.members, autoNumber: autoNumber) != null)
                           DfCellChip(
                             column: column,
                             item: item,

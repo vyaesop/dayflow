@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { parseServiceAccount } from './fcm-account';
+import './zod-messages';
 
 /** `KEY=` in a .env file arrives as '' — for optional settings that must mean "unset", not "invalid". */
 const unsetIfBlank = <T extends z.ZodTypeAny>(schema: T) =>
@@ -32,6 +34,11 @@ const envSchema = z
     TELEGRAM_CLIENT_SECRET: unsetIfBlank(z.string().trim().optional()),
     /** Only overridden by tests. */
     TELEGRAM_ISSUER: unsetIfBlank(z.string().url().default('https://oauth.telegram.org')),
+    /**
+     * Firebase service account JSON (raw or base64) for push notifications
+     * through FCM. Unset = push is off and the app never asks for permission.
+     */
+    FCM_SERVICE_ACCOUNT: unsetIfBlank(z.string().optional()),
     CORS_ORIGINS: z.string().default(''),
     /** Where uploaded files live. Required on read-only checkouts (serverless → /tmp/uploads). */
     UPLOAD_DIR: unsetIfBlank(z.string().optional()),
@@ -150,6 +157,13 @@ const envSchema = z
         code: z.ZodIssueCode.custom,
         path: ['TELEGRAM_CLIENT_SECRET'],
         message: 'TELEGRAM_CLIENT_ID and TELEGRAM_CLIENT_SECRET must be set together',
+      });
+    }
+    if (env.FCM_SERVICE_ACCOUNT && !parseServiceAccount(env.FCM_SERVICE_ACCOUNT)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['FCM_SERVICE_ACCOUNT'],
+        message: 'must be a Firebase service account JSON (raw or base64) with project_id, client_email and private_key',
       });
     }
     if (env.NODE_ENV !== 'production') return;

@@ -50,6 +50,11 @@ class AgileSetupScreen extends ConsumerWidget {
           await ref.read(agileRepositoryProvider).updateSettings(boardId, patch);
           refreshAgile(ref, boardId);
         },
+        onBackfill: () async {
+          final added = await ref.read(agileRepositoryProvider).backfillHistory(boardId);
+          refreshAgile(ref, boardId);
+          return added;
+        },
       );
     }
     return Scaffold(
@@ -80,12 +85,15 @@ class _Message extends StatelessWidget {
 
 /// The editable form; [onSave] sends the PATCH body.
 class AgileSetupForm extends StatefulWidget {
-  const AgileSetupForm({super.key, required this.board, required this.settings, required this.flagged, required this.onSave});
+  const AgileSetupForm({super.key, required this.board, required this.settings, required this.flagged, required this.onSave, this.onBackfill});
 
   final BoardDetail board;
   final AgileSettings settings;
   final List<AgileItem> flagged;
   final Future<void> Function(Map<String, dynamic> patch) onSave;
+
+  /// Imports status changes made before history was recorded; returns the number added.
+  final Future<int> Function()? onBackfill;
 
   @override
   State<AgileSetupForm> createState() => _AgileSetupFormState();
@@ -112,6 +120,18 @@ class _AgileSetupFormState extends State<AgileSetupForm> {
         'defaultItemTypeId': _types.any((t) => t.id == _defaultType) ? _defaultType : null,
       });
       if (mounted) showDfToast(context, context.l10n.agileSettingsSaved);
+    } on ApiException catch (e) {
+      if (mounted) showDfToast(context, e.message, icon: Icons.error_outline_rounded);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _backfill() async {
+    setState(() => _saving = true);
+    try {
+      final added = await widget.onBackfill!();
+      if (mounted) showDfToast(context, context.l10n.agileBackfillDone(added));
     } on ApiException catch (e) {
       if (mounted) showDfToast(context, e.message, icon: Icons.error_outline_rounded);
     } finally {
@@ -181,6 +201,16 @@ class _AgileSetupFormState extends State<AgileSetupForm> {
             ],
             onChanged: (v) => setState(() => _status = v),
           ),
+          if (widget.onBackfill != null)
+            ListTile(
+              key: const ValueKey('agile-backfill'),
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.history_rounded),
+              title: Text(l10n.agileBackfill),
+              subtitle: Text(l10n.agileBackfillHint),
+              enabled: !_saving,
+              onTap: _backfill,
+            ),
           const SizedBox(height: DfSpacing.xl),
           Row(children: [
             Expanded(child: Text(l10n.agileItemTypes(context.term.item.one, context.term.item.oneCap), style: text.titleMedium)),
